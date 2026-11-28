@@ -1,0 +1,238 @@
+# 11 — An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale
+
+Dosovitskiy, Beyer, Kolesnikov, Weissenborn, Zhai, Unterthiner, Dehghani, Minderer,
+Heigold, Gelly, Uszkoreit, Houlsby. Google Research, Brain Team. ICLR 2021.
+arXiv:[2010.11929](https://arxiv.org/abs/2010.11929) (v2, 3 Jun 2021).
+
+Category B (CNN / vision) — the paper that closes the section by removing the
+convolution entirely.
+
+---
+
+## Entry 1 — Sourcing and first read (2026-11-28)
+
+Fetched the v2 PDF with `curl -sL -f https://arxiv.org/pdf/2010.11929 -o 11_vit/vit.pdf`
+and read it before writing any code, per the repo workflow rule. The PDF is a local
+reading aid only and is not committed (`*.pdf` is gitignored repo-wide).
+
+Pages actually read in full before implementation started: 1-9 (abstract through
+conclusion, i.e. all of Sections 1-5 including Table 1, Table 2, Figures 1-7) and
+13-17 (Table 3 training hyperparameters, Appendix A multihead self-attention,
+Appendix B.1 experiment details, Appendix B.1.1 fine-tuning, Appendix C Tables 5-6,
+Appendix D.1-D.4 including Table 8's positional-embedding ablation).
+
+What the paper actually is, stated plainly so the scope decision below is honest:
+**it is a scaling result, not an architecture result.** Section 3 says so outright —
+"we follow the original Transformer as closely as possible", "an advantage of this
+intentionally simple setup is that scalable NLP Transformer architectures and their
+efficient implementations can be used almost out of the box." The architectural delta
+versus Vaswani et al. 2017 is three things and nothing else:
+
+1. cut the image into non-overlapping `P x P` patches and linearly project each one
+   (Eq. 1) — this is the only place 2D structure enters the model at all;
+2. prepend a learnable `[class]` token, BERT-style, whose final state is the image
+   representation (Eq. 4);
+3. add learnable **1D** position embeddings, deliberately not 2D-aware ones.
+
+Everything else — pre-LN blocks, MSA, the 2-layer GELU MLP, residuals — is the 2017
+encoder unchanged. So the thing worth reproducing here is not "does a transformer
+work", it is the paper's actual claim about **where** it works: Section 1, "when
+trained on mid-sized datasets such as ImageNet without strong regularization, these
+models yield modest accuracies of a few percentage points below ResNets of comparable
+size", and the explanation given, "Transformers lack some of the inductive biases
+inherent to CNNs, such as translation equivariance and locality, and therefore do not
+generalize well when trained on insufficient amounts of data."
+
+That claim is the one part of this paper that is testable on a CPU in pure numpy, and
+it is testable *against this repository's own 09_resnet result*, which was trained on
+exactly the same CIFAR-10 subset. That comparison is the experiment. See entry 3.
+
+A note on what cannot be reproduced and will not be faked: Table 2's headline numbers
+(88.55% ImageNet, 94.55% CIFAR-100) come from ViT-H/14 pre-trained on JFT-300M, a
+private 303M-image Google dataset, at a cost the paper itself quotes as 2.5k
+TPUv3-core-days. Table 6 puts ViT-H/14 pre-training at 4262 exaFLOPs. There will be no
+comparison drawn in this folder between anything trained here and those numbers; the
+only quantitative targets taken from the paper are the qualitative orderings it
+reports (entry 3), which survive a change of scale, and Table 8's ablation, which is
+a controlled comparison rather than an absolute number.
+
+---
+
+## Entry 2 — Transcribing the mechanism from the paper (2026-11-28)
+
+Transcribed before implementing, so the code can be checked against the paper's own
+symbols rather than against recollection of how ViT is "usually" written.
+
+### Patch embedding and the input sequence (Section 3.1, Eq. 1)
+
+Image `x` in `R^(H x W x C)` is reshaped to `x_p` in `R^(N x (P^2 C))` where `(P, P)`
+is the patch resolution and `N = HW / P^2` is the number of patches, which "also
+serves as the effective input sequence length". The constant latent width across all
+layers is `D`. Then:
+
+```
+z_0 = [ x_class ; x_p^1 E ; x_p^2 E ; ... ; x_p^N E ] + E_pos      (1)
+      E     in R^((P^2 C) x D)
+      E_pos in R^((N+1) x D)
+```
+
+Three things to get right from this one equation: `E` is shared across patches (one
+projection, applied to every patch); `x_class` is a *learned parameter*, not a
+function of the input; `E_pos` has `N+1` rows, so the class token gets a position
+embedding too.
+
+### Encoder (Section 3.1, Eq. 2-4), pre-LN
+
+```
+z'_l = MSA(LN(z_{l-1})) + z_{l-1}        l = 1..L      (2)
+z_l  = MLP(LN(z'_l))    + z'_l           l = 1..L      (3)
+y    = LN(z_L^0)                                        (4)
+```
+
+Explicitly stated in the text: "Layernorm (LN) is applied before every block, and
+residual connections after every block" (citing Wang et al. 2019; Baevski & Auli
+2019), and "The MLP contains two layers with a GELU non-linearity". Eq. 4 is the
+detail that is easy to miss — there is a **final LN on the class-token output**
+before the head, not just inside the blocks.
+
+### Multihead self-attention (Appendix A, Eq. 5-8)
+
+```
+[q, k, v] = z U_qkv            U_qkv in R^(D x 3 D_h)          (5)
+A         = softmax(q k^T / sqrt(D_h))      A in R^(N x N)     (6)
+SA(z)     = A v                                                 (7)
+MSA(z)    = [SA_1(z) ; SA_2(z) ; ... ; SA_k(z)] U_msa
+                                U_msa in R^(k D_h x D)          (8)
+```
+
+with "`D_h` is typically set to `D/k`" to hold compute and parameter count constant as
+head count `k` changes. Note Eq. 5-8 are written with **no bias terms** on `U_qkv` or
+`U_msa`, and the scaling is `1/sqrt(D_h)` (per-head width), not `1/sqrt(D)`.
+
+### Head
+
+Section 3.1: "The classification head is implemented by an MLP with one hidden layer
+at pre-training time and by a single linear layer at fine-tuning time." Appendix D.3
+adds the non-linearity used: "transformed into a class prediction via a small
+multi-layer perceptron (MLP) with `tanh` as non-linearity in the single hidden layer".
+This run trains from scratch and does not fine-tune, so the pre-training form applies:
+`Linear -> tanh -> Linear`.
+
+Appendix D.3 also records that GAP over patch tokens instead of a class token works
+just as well, "both work similarly well, but require different learning-rates"
+(Figure 9) — so the class token is a choice inherited from BERT, not a load-bearing
+contribution. Implemented as the paper's default (class token) with that noted.
+
+### Regularization and optimizer (Table 3, Appendix B.1)
+
+For the `ViT-*` row trained on ImageNet from scratch — the relevant row here, since
+there is no pre-training dataset in this repo — the paper's own values are: Adam,
+`beta_1 = 0.9`, `beta_2 = 0.999`, 300 epochs, base LR `3e-3`, cosine decay, weight
+decay **0.3**, dropout 0.1, batch size 4096, LR warmup 10k steps, and for ImageNet
+specifically "gradient clipping at global norm 1". Appendix B.1 places the dropout
+precisely: "Dropout, when used, is applied after every dense layer except for the
+qkv-projections and directly after adding positional- to patch embeddings."
+
+Weight decay 0.3 is extreme by the standards of every prior paper in this repo
+(5e-4 in 07/08, 1e-4 in 09). The paper flags it itself in Section 4.1: "a high weight
+decay of 0.1, which we found to be useful for transfer of all models." The 0.3 figure
+in Table 3 is higher still and belongs to the regularization-heavy from-scratch
+ImageNet setting, which is consistent with Section 4.3's finding that the small-data
+regime needs "weight decay, dropout, and label smoothing" tuned up. Whether it
+transfers to this folder's much smaller scale is an empirical question, not an
+assumption — see the entries below.
+
+---
+
+## Entry 3 — Scope decision (2026-11-28)
+
+### What is being built
+
+Full ViT as specified above, every piece from scratch in numpy: patch embedding,
+learned class token, learned 1D position embeddings, pre-LN encoder blocks, multihead
+self-attention with the exact Eq. 5-8 shapes, GELU MLP, final LN, tanh-hidden MLP
+head, Adam with decoupled-from-nothing L2 weight decay, cosine schedule with linear
+warmup, and global-norm gradient clipping. Nothing in the architecture is cut.
+
+### What is scaled down, and why
+
+The paper's own configurations (Table 1) start at ViT-Base: 12 layers, `D = 768`,
+MLP 3072, 12 heads, 86M parameters, trained with batch 4096 for 300 epochs. On this
+machine (Apple Silicon M5, 16GB, CPU-only pure numpy, no autograd library) that is not
+a question of patience, it is several orders of magnitude out of reach.
+
+Scaled configuration, chosen to keep every *ratio* the paper fixes while shrinking the
+absolute size:
+
+| | paper (ViT-Base) | here |
+|---|---|---|
+| input | 224x224x3 | 32x32x3 (CIFAR-10) |
+| patch size `P` | 16 | 4 |
+| sequence length `N`+1 | 197 | 65 |
+| layers `L` | 12 | 4 |
+| width `D` | 768 | 64 |
+| heads `k` | 12 | 4 |
+| `D_h = D/k` | 64 | 16 |
+| MLP width | 3072 (4D) | 256 (4D) |
+
+`MLP = 4D` and `D_h = D/k` are both held at the paper's own ratios. Patch size 4 on a
+32x32 image gives 64 patches, the same order as the paper's 196, rather than the 64x
+shorter sequence a naive 16x16 patch on CIFAR would give (4 patches), which would
+make the self-attention mechanism nearly vacuous and the reproduction meaningless.
+
+Dataset: CIFAR-10, same 5000-example training subset and same test set already used by
+08_vggnet and 09_resnet in this repo. Keeping the subset identical is deliberate — it
+is what makes the headline comparison below a controlled one rather than an anecdote.
+
+### The experiments, and what counts as a result
+
+1. **Gradcheck.** Every layer and the composed model, against numerical gradients.
+   Pass criterion is median relative error across checked entries, for the ReLU/GELU
+   kink reason established in 10_unet entry 5 (a worst-case-only criterion produces
+   false failures on any net with many piecewise-nonlinear units). Figure:
+   `figures/gradcheck_summary.png`.
+
+2. **ViT from scratch vs. this repo's own ResNet-20, same data, same budget.** This is
+   the reproduction of the paper's central small-data claim (Section 1, quoted in
+   entry 1). 09_resnet reached 56.13% test error (best 55.42%) on this exact subset in
+   8 epochs. The paper predicts ViT loses in this regime, for a stated reason
+   (missing inductive bias). Either outcome is a real result and will be reported as
+   measured; a ViT win would be the more interesting finding and would need explaining
+   rather than celebrating.
+
+3. **Positional-embedding ablation, mirroring Table 8.** The paper reports, on
+   ImageNet 5-shot linear with ViT-B/16: no position embedding 0.61382, 1-D 0.64206,
+   2-D 0.64001, relative 0.64032. The quantitative values are not reachable here, but
+   the *ordering* is the claim: dropping position information entirely costs
+   meaningfully more than the choice between 1-D and 2-D costs. Running none / 1-D /
+   2-D at this scale tests whether that ordering survives. Figure:
+   `figures/pos_embed_ablation.png`.
+
+4. **Inspection figures mirroring Figure 7.** Position-embedding cosine-similarity
+   grid (Figure 7 centre — does a 1-D embedding learn 2-D image topology?) and the
+   principal components of the learned patch-projection `E` (Figure 7 left). These are
+   the paper's own interpretability claims and cost nothing extra to produce from a
+   trained checkpoint. Figures: `figures/pos_embed_similarity.png`,
+   `figures/embedding_filters.png`.
+
+5. **Attention maps** over the input, in the spirit of Figure 6. Figure:
+   `figures/attention_maps.png`.
+
+### Tracking
+
+New from this paper onward: every run logs live to Weights & Biases
+(project `papers-from-scratch`, entity `srjnupadhyay-pune-university`) in addition to
+the committed matplotlib figures. The figures stay the artifact of record in git — the
+wandb run is for watching a run while it is still going, and its URL is recorded in
+the entry for that run below.
+
+### Known gaps, stated now rather than discovered later
+
+- No pre-training dataset, therefore no transfer experiment, therefore the paper's
+  entire headline (scale is what makes ViT win) is only testable here in its negative
+  half: the small-data regime where the paper itself says ViT should lose.
+- No hybrid (ResNet feature maps as the patch sequence, Section 3.1).
+- No fine-tuning at higher resolution with 2D-interpolated position embeddings
+  (Section 3.2).
+- Label smoothing, used by the paper in the small-data regularization sweep of
+  Section 4.3, is not implemented.
