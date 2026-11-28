@@ -1,0 +1,18 @@
+{"epochs": 15, "batch_size": 64, "lr": 0.003, "weight_decay": 0.3, "dropout": 0.1, "warmup_frac": 0.1, "clip": 1.0, "decoupled_wd": true, "no_decay_norm": false, "train_subset": 5000, "test_subset": 2000, "depth": 4, "width": 64, "heads": 4, "patch": 4, "pos_mode": "none", "seed": 0, "tag": "posabl_none", "wandb_project": "papers-from-scratch", "wandb_group": "11_vit_pos_ablation", "no_wandb": false, "max_steps": 0, "n_params": 206986, "steps_per_epoch": 78, "total_steps": 1170, "warmup_steps": 117, "seq_len": 65, "paper": "arXiv:2010.11929", "machine": "Apple M5, CPU, numpy"}
+206986 parameters, sequence length 65, 78 steps/epoch, 1170 total, 117 warmup
+epoch   1/15  train_loss 2.1302  train_acc 0.2047  test_loss 2.0128  test_acc 0.2495  test_err 0.7505  grad_norm 2.359  param_norm 45.627  clipped 78/78  lr 2.00e-03  22.4s
+epoch   2/15  train_loss 1.9458  train_acc 0.2634  test_loss 1.8925  test_acc 0.2895  test_err 0.7105  grad_norm 1.722  param_norm 43.291  clipped 77/78  lr 2.99e-03  23.8s
+epoch   3/15  train_loss 1.8566  train_acc 0.2987  test_loss 1.8069  test_acc 0.3380  test_err 0.6620  grad_norm 1.386  param_norm 41.061  clipped 73/78  lr 2.91e-03  23.6s
+epoch   4/15  train_loss 1.7852  train_acc 0.3309  test_loss 1.7761  test_acc 0.3320  test_err 0.6680  grad_norm 1.417  param_norm 39.193  clipped 78/78  lr 2.76e-03  24.3s
+epoch   5/15  train_loss 1.7243  train_acc 0.3612  test_loss 1.7967  test_acc 0.3380  test_err 0.6620  grad_norm 1.432  param_norm 37.652  clipped 75/78  lr 2.53e-03  23.7s
+epoch   6/15  train_loss 1.6893  train_acc 0.3788  test_loss 1.7241  test_acc 0.3835  test_err 0.6165  grad_norm 1.445  param_norm 36.400  clipped 77/78  lr 2.25e-03  23.7s
+epoch   7/15  train_loss 1.6418  train_acc 0.4038  test_loss 1.6993  test_acc 0.3855  test_err 0.6145  grad_norm 1.587  param_norm 35.366  clipped 78/78  lr 1.93e-03  23.6s
+epoch   8/15  train_loss 1.5762  train_acc 0.4309  test_loss 1.6330  test_acc 0.4000  test_err 0.6000  grad_norm 1.595  param_norm 34.549  clipped 78/78  lr 1.59e-03  23.3s
+epoch   9/15  train_loss 1.5161  train_acc 0.4497  test_loss 1.6357  test_acc 0.4055  test_err 0.5945  grad_norm 1.730  param_norm 33.990  clipped 78/78  lr 1.24e-03  23.3s
+epoch  10/15  train_loss 1.4621  train_acc 0.4694  test_loss 1.5850  test_acc 0.4305  test_err 0.5695  grad_norm 1.919  param_norm 33.496  clipped 78/78  lr 9.10e-04  23.4s
+epoch  11/15  train_loss 1.4292  train_acc 0.4778  test_loss 1.5758  test_acc 0.4265  test_err 0.5735  grad_norm 2.011  param_norm 33.164  clipped 78/78  lr 6.08e-04  23.3s
+epoch  12/15  train_loss 1.3780  train_acc 0.5018  test_loss 1.5623  test_acc 0.4305  test_err 0.5695  grad_norm 2.097  param_norm 32.969  clipped 78/78  lr 3.54e-04  23.4s
+epoch  13/15  train_loss 1.3513  train_acc 0.5098  test_loss 1.5484  test_acc 0.4455  test_err 0.5545  grad_norm 2.199  param_norm 32.861  clipped 78/78  lr 1.62e-04  23.5s
+epoch  14/15  train_loss 1.3235  train_acc 0.5240  test_loss 1.5426  test_acc 0.4475  test_err 0.5525  grad_norm 2.164  param_norm 32.821  clipped 78/78  lr 4.15e-05  23.5s
+epoch  15/15  train_loss 1.3065  train_acc 0.5250  test_loss 1.5418  test_acc 0.4475  test_err 0.5525  grad_norm 2.172  param_norm 32.815  clipped 78/78  lr 6.68e-09  23.6s
+done in 5.9 min. final test_err 0.5525, best test_err 0.5525

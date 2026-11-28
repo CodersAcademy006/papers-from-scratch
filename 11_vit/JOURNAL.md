@@ -519,3 +519,91 @@ headline, which is a statement about pre-training on 300M images.
   logged per epoch during training as mean attention distance in pixels, per layer.
   This is the Section 4.5 / Figure 7 right measurement, and the per-layer curves are
   in the figure rather than summarized here.
+
+---
+
+## Entry 9 — Table 8 ablation: right ordering, no signal (2026-11-28)
+
+Three arms, 15 epochs each, identical seed so all three see identical batches,
+`--decoupled-wd` throughout, only `--pos-mode` differing. Evaluated on 2000 test
+images to pay for three runs instead of one.
+
+| arm | final test error | best test error | final train loss | paper Table 8 (5-shot acc) |
+|---|---|---|---|---|
+| none | 55.25% | 55.25% | 1.3065 | 0.61382 |
+| 1-D | 55.15% | **54.80%** | 1.2979 | **0.64206** |
+| 2-D | 55.20% | 55.20% | 1.2999 | 0.64001 |
+
+**The ordering matches the paper exactly** — 1-D best, 2-D essentially tied with it,
+no position embedding worst — and **the result is nonetheless not evidence of
+anything**, because the spread is 0.45 points and the binomial standard error on a
+2000-image test split at this accuracy is 1.11 points. Three arms separated by less
+than half a standard error, at one seed each, is noise that happens to be sorted
+correctly. Reporting the ordering as a reproduction would be reading a coin flip.
+
+This is worth stating plainly rather than quietly presenting the table and letting the
+ordering speak: the paper's own gap is 2.8 accuracy points between no-position and
+1-D, measured on ImageNet 5-shot linear with a 86M-parameter model pre-trained on
+JFT-300M. The experiment that would actually test it here needs 5+ seeds per arm and
+the full 10000-image test split, which is roughly 5x the compute this ablation used.
+That is affordable (about 1.5 hours) and is the first thing to do if this folder gets
+revisited — logged in entry 10 rather than silently skipped.
+
+One result that *is* solid and worth keeping: **all three arms train to within half a
+point of each other**, meaning that at this scale the model is not bottlenecked on
+position information at all. A bag-of-patches transformer with no positional input
+whatsoever gets 55.25% on CIFAR-10, against 54.80% for the paper's own choice. The
+mechanism the paper says matters (patches must learn their spatial relations) is
+simply not yet the binding constraint when there are 5000 images to learn from.
+That is consistent with entry 8's reading of the position-embedding similarity map,
+where the learned 1-D embeddings showed only a weak (-0.2482) relationship to grid
+distance: the model never needed to learn the geometry, so it mostly did not.
+
+Figure: `figures/pos_embed_ablation.png`. The comparison panel plots the paper's own
+Table 8 accuracies on a separate axis, and says in its own title that it is an
+ordering check, not a value comparison — different task, different data scale,
+opposite metric direction.
+
+## Entry 10 — What this folder got, and what it would need to do better (2026-11-28)
+
+### Results
+
+- Full ViT from scratch in numpy, no autograd library: patch embedding (Eq. 1),
+  learned class token, three position-embedding variants, pre-LN encoder blocks
+  (Eq. 2-3), multihead self-attention exactly as Appendix A writes it, GELU MLP,
+  final LN on the class token (Eq. 4), tanh-hidden pre-training head, Adam with
+  warmup/cosine/clipping. 211146 parameters.
+- Gradcheck passes on every layer and the composed model, first run, median relative
+  error 1e-11 to 3.4e-9 (entry 5).
+- **54.34% test error** on the 5000-example CIFAR-10 subset, 30 epochs, 20.9 minutes
+  CPU (entry 8).
+- The paper's small-data claim reproduced in the form that is actually testable here:
+  at equal epochs, this repo's own ResNet-20 beats this ViT by 5 points (entry 8).
+- A real failure found, root-caused with a controlled five-arm diagnostic, and fixed:
+  Adam + L2-in-gradient at weight decay 0.3 erases the model to exactly zero weights
+  (entry 7).
+
+### Honest gaps
+
+1. **Single seed everywhere.** Entry 9's ablation is below its own noise floor because
+   of it. 5 seeds per arm on the full test split is the first fix, ~1.5 hours.
+2. **No pre-training, therefore no transfer experiment.** The paper's actual claim —
+   that ViT overtakes CNNs when pre-trained at 14M-300M images — is untouched and
+   untouchable here. Everything in this folder lives in the regime the paper says ViT
+   should lose in.
+3. **The ResNet comparison is not controlled for augmentation or epoch count.** A
+   clean version would run ResNet-20 for 30 epochs with no augmentation, and the ViT
+   with ResNet's augmentation, i.e. four runs instead of two.
+4. **No hybrid architecture** (Section 3.1: ResNet feature maps as the patch
+   sequence), **no higher-resolution fine-tuning with 2-D interpolated position
+   embeddings** (Section 3.2), **no relative position embeddings** (the fourth arm of
+   Table 8 — it biases attention logits rather than the input, a different mechanism),
+   **no label smoothing**, and **no masked-patch-prediction self-supervision**
+   (Appendix B.1.2).
+5. **GELU is the tanh approximation, not exact erf** (entry 4). Self-consistent and
+   gradchecked, but not literally the paper's function.
+6. **Attention is the naive quadratic implementation.** At N=65 that is irrelevant;
+   at the paper's N=197, with no fused kernel and no autograd, it would dominate.
+7. **The decoupled-vs-L2 question is answered empirically, not textually.** What the
+   paper's released Flax code actually does was not checked, only what its text says
+   and what each reading does at this scale.
