@@ -444,3 +444,78 @@ Table 3 destroys the model, and the decoupled reading does not.
 wandb, and onto the third panel of the training figure. The collapse was visible in
 that single number at epoch 3; without it, it took a 22-minute run and a checkpoint
 autopsy. Figure: `figures/weight_decay_investigation.png`.
+
+---
+
+## Entry 8 — The real run, and the comparison this folder was built for (2026-11-28)
+
+Same configuration as the dead run, with the one change entry 7 measured into place:
+decoupled weight decay at the paper's own 0.3.
+
+```
+epoch   1/30  train_loss 2.2214  test_err 0.7405  param_norm 44.95  clipped 78/78
+epoch   8/30  train_loss 1.6366  test_err 0.6116  param_norm 36.21  clipped 76/78
+epoch  15/30  train_loss 1.4462  test_err 0.5735  param_norm 32.88  clipped 78/78
+epoch  20/30  train_loss 1.3000  test_err 0.5593  param_norm 32.07  clipped 78/78
+epoch  30/30  train_loss 1.1132  test_err 0.5434  param_norm 31.56  clipped 78/78
+done in 20.9 min. final test_err 0.5434, best test_err 0.5424
+```
+
+**Final: 54.34% test error, best 54.24%, 211146 parameters, 20.9 minutes CPU.**
+
+The parameter norm now settles at 31-41 instead of walking to zero, and the gradient
+norm stays above the clip threshold for essentially the whole run (78/78 steps clipped
+in most epochs), which says Table 3's clip at global norm 1 is binding at this scale
+rather than acting as a rare safety net.
+
+### Against 09_resnet, on the identical subset
+
+| | 09_resnet (ResNet-20) | 11_vit (this) |
+|---|---|---|
+| test error | 56.13% final, 55.42% best | **54.34% final, 54.24% best** |
+| epochs | 8 | 30 |
+| parameters | ~272k | 211k |
+| augmentation | pad-4 / crop / flip | none |
+| test error at epoch 8 | 56.13% | 61.16% |
+
+Read carefully, because the headline comparison and the controlled comparison point
+in opposite directions, and only the second one is evidence about the paper:
+
+- **At equal epochs, ResNet wins and it is not close.** At epoch 8 the ViT is at
+  61.16% against ResNet's 56.13%. That is the paper's Section 1 claim reproduced:
+  without convolution's locality and translation equivariance, the transformer needs
+  more to get to the same place on a small dataset.
+- **Given 3.75x the epochs, the ViT passes it** — 54.34% against 56.13%. This is a
+  real measured number, not a claim about the architectures being equally good: the
+  ResNet was never run for 30 epochs on this subset, so what this says is that ViT
+  keeps improving past the point the ResNet run stopped, not that it beats a ResNet
+  trained equally long.
+- **The comparison is not controlled for augmentation** (entry 4, decision 5). The
+  ResNet had pad-4/crop/flip; the ViT had none, because each folder follows its own
+  paper. Augmentation generally helps the small-data regime, so this cuts against the
+  ViT rather than for it, which makes the equal-epoch gap the conservative statement
+  and the 30-epoch win the fragile one.
+
+The honest summary: at this scale the paper's inductive-bias argument shows up clearly
+in the early-epoch behaviour, and nothing here is evidence about the paper's actual
+headline, which is a statement about pre-training on 300M images.
+
+### What the model learned, from the Section 4.5 figures
+
+- **Patch projection E** (`figures/embedding_filters.png`): the spectrum is flat. Top-5
+  explained variance 0.128 / 0.111 / 0.085 / 0.069 / 0.066, i.e. no dominant
+  components and a long tail. The paper's Figure 7 left shows clean, interpretable
+  basis functions; these are visibly noisier and closer to structured noise. With 5000
+  images and 211k parameters that is the expected outcome, and it is the first place
+  where "this is a scaling paper" shows up as a picture.
+- **Position embeddings** (`figures/pos_embed_similarity.png`): each patch's similarity
+  map does have a bright point at its own grid location, so the 1-D embeddings did
+  learn *something* positional with no 2-D prior given to them. But the neighbourhood
+  halo the paper describes is weak and the row/column banding it reports is not
+  visible. Quantified: correlation between embedding cosine similarity and grid
+  distance is **-0.2482** — the right sign for the paper's claim, far from the strong
+  structure its Figure 7 centre shows.
+- **Attention** (`figures/attention_maps.png`, `figures/attention_distance.png`):
+  logged per epoch during training as mean attention distance in pixels, per layer.
+  This is the Section 4.5 / Figure 7 right measurement, and the per-layer curves are
+  in the figure rather than summarized here.
