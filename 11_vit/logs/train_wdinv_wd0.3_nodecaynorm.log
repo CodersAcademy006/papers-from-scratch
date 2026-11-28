@@ -1,0 +1,7 @@
+{"epochs": 4, "batch_size": 64, "lr": 0.003, "weight_decay": 0.3, "dropout": 0.1, "warmup_frac": 0.1, "clip": 1.0, "decoupled_wd": false, "no_decay_norm": true, "train_subset": 5000, "test_subset": 2000, "depth": 4, "width": 64, "heads": 4, "patch": 4, "pos_mode": "1d", "seed": 0, "tag": "wdinv_wd0.3_nodecaynorm", "wandb_project": "papers-from-scratch", "wandb_group": "11_vit_wd_investigation", "no_wandb": false, "max_steps": 0, "n_params": 211146, "steps_per_epoch": 78, "total_steps": 312, "warmup_steps": 31, "seq_len": 65, "paper": "arXiv:2010.11929", "machine": "Apple M5, CPU, numpy"}
+211146 parameters, sequence length 65, 78 steps/epoch, 312 total, 31 warmup
+epoch   1/4  train_loss 2.2080  train_acc 0.1947  test_loss 2.1120  test_acc 0.2150  test_err 0.7850  grad_norm 2.390  param_norm 24.677  clipped 75/78  lr 2.81e-03  24.4s
+epoch   2/4  train_loss 2.1387  train_acc 0.1927  test_loss 2.2034  test_acc 0.1760  test_err 0.8240  grad_norm 1.426  param_norm 24.877  clipped 49/78  lr 1.78e-03  46.7s
+epoch   3/4  train_loss 2.1509  train_acc 0.1829  test_loss 2.1499  test_acc 0.1915  test_err 0.8085  grad_norm 1.690  param_norm 25.191  clipped 62/78  lr 5.48e-04  68.6s
+epoch   4/4  train_loss 2.1365  train_acc 0.1879  test_loss 2.1437  test_acc 0.1970  test_err 0.8030  grad_norm 2.190  param_norm 25.239  clipped 76/78  lr 9.37e-08  26.4s
+done in 2.8 min. final test_err 0.8030, best test_err 0.7850

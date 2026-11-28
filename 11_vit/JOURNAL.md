@@ -334,3 +334,113 @@ For scale, the paper's own from-scratch ImageNet row is 300 epochs at batch 4096
 1.28M images. This run is roughly five orders of magnitude cheaper. That is the whole
 reason the comparison drawn here is against 09_resnet on an identical subset rather
 than against anything printed in the paper.
+
+---
+
+## Entry 7 — The first full run died, and the reason is Adam, not the number (2026-11-28)
+
+### What happened
+
+30 epochs at Table 3's literal from-scratch recipe: Adam, base LR 3e-3, weight decay
+0.3, dropout 0.1, cosine decay after 10% warmup, gradient clipping at global norm 1,
+batch 64, 5000-example CIFAR-10 subset.
+
+```
+epoch   1/30  train_loss 2.3956  test_acc 0.2135  grad_norm 3.801  clipped 78/78
+epoch   2/30  train_loss 2.0910  test_acc 0.2100  grad_norm 2.417  clipped 78/78
+epoch   3/30  train_loss 2.1474  test_acc 0.1636  grad_norm 1.499  clipped 64/78
+epoch   6/30  train_loss 2.2569  test_acc 0.1658  grad_norm 0.886  clipped 22/78
+epoch   7/30  train_loss 2.2944  test_acc 0.1000  grad_norm 0.307  clipped  1/78
+epoch   8/30  train_loss 2.3026  test_acc 0.1000  grad_norm 0.113  clipped  0/78
+...
+epoch  30/30  train_loss 2.3023  test_acc 0.1000  grad_norm 0.117  clipped  0/78
+done in 21.8 min. final test_err 0.9000, best test_err 0.7865
+```
+
+It learned something real in the first two epochs — 21.35% test accuracy against a
+10% chance baseline, while the warmup ramp still held the LR low — then got worse
+every epoch from 3 to 6 as the LR reached its full 3e-3, and from epoch 7 onward sat
+at **exactly** 10.00% accuracy with a loss of 2.3026. `ln(10) = 2.302585`. A loss
+equal to `ln(n_classes)` to four decimal places is not a model that is learning
+slowly, it is a model emitting a constant vector.
+
+### Root cause
+
+Loaded `checkpoints/vit_main.npz` and compared every tensor's norm against a fresh
+initialization of the same architecture and seed:
+
+| tensor | initial norm | final norm | ratio |
+|---|---|---|---|
+| `embed.E` | 7.4114 | 0.000000 | 0.0000 |
+| `embed.cls` | 0.1856 | 0.000000 | 0.0000 |
+| `embed.pos` | 1.2904 | 0.000000 | 0.0000 |
+| `block0.attn.U_qkv` | 9.7589 | 0.000000 | 0.0000 |
+| `block0.attn.U_msa` | 8.0026 | 0.000000 | 0.0000 |
+| `block0.mlp.fc1.W` | 10.1348 | 0.000000 | 0.0000 |
+| `head2.W` | 3.9390 | 0.000000 | 0.0000 |
+| `block0.ln1.gamma` | 8.0000 | 0.003739 | 0.0005 |
+| `ln_f.gamma` | 8.0000 | 0.003741 | 0.0005 |
+
+Every weight was **exactly zero**. The model was not diverging and it was not stuck in
+a bad minimum — it had been erased, and then it stayed erased, because the gradient of
+the loss with respect to a weight matrix that is identically zero, behind LayerNorm
+gains that are also ~zero, is itself ~zero. The dead state is a fixed point.
+
+The mechanism is the interaction between Adam and L2-as-gradient, which is exactly the
+thing Loshchilov & Hutter's decoupled weight decay exists to fix. With `g_total =
+g_loss + wd * p`, Adam divides the whole thing by `sqrt(v)`. Once `wd * p` dominates
+`g_loss` — which happens as soon as the loss gradient gets small — the normalized
+update is approximately `-lr * sign(p)`, i.e. a shrink of about `lr` per step
+*regardless of how small p already is*. At `lr = 3e-3` over 2340 steps that is a
+budget of ~7.0 in absolute parameter distance, against weight entries of order 0.1.
+The weights hit zero long before the schedule ends, and the "grad_norm 0.117, clipped
+0/78" rows from epoch 8 onward are the fingerprint: that residual norm is the decay
+term acting on nothing.
+
+### The diagnostic, not the guess
+
+`attempts/investigate_weight_decay.py` — five 4-epoch arms, identical seed so all five
+see identical batches, one decision changed per arm, parameter global norm logged per
+epoch alongside the loss:
+
+| arm | final train loss | final param norm | test error |
+|---|---|---|---|
+| `wd0.3_l2` (Table 3, literal) | 2.1931 | 13.98 | 80.15% |
+| `wd0.3_decoupled` | **1.7011** | 41.89 | **64.25%** |
+| `wd0.3_nodecaynorm` (L2, gains/tokens exempt) | 2.1365 | 25.24 | 80.30% |
+| `wd0.03_l2` (decay cut 10x) | 1.9768 | 14.31 | 73.35% |
+| `wd0.0` (control) | 1.6932 | 47.92 | 63.25% |
+
+Three things this settles that an assumption would have got wrong:
+
+1. **It is the coupling, not the value.** At the paper's own 0.3, the decoupled update
+   trains fine (64.25% error at 4 epochs, within a point of the no-decay control)
+   while the L2 form is already failing.
+2. **Exempting LayerNorm gains and the class/position tokens does not save it.**
+   `wd0.3_nodecaynorm` is 80.30% — no better than plain L2. This was the hypothesis I
+   expected to be the fix, since a zero gain alone explains the constant output, and
+   it is wrong: the projections die regardless, and exempting the gains just means the
+   model emits a constant through live gains instead of dead ones.
+3. **Cutting the decay 10x only delays it.** `wd0.03_l2` is still shrinking at epoch 4
+   (47.9 -> 14.3) and still clearly worse than no decay at all.
+
+### Decision
+
+Adopt **decoupled weight decay at the paper's own 0.3** for the real run, i.e. keep the
+paper's hyperparameter value and change the form of the update. The paper's text is
+genuinely ambiguous here: Section 4.1 says "Adam" and cites Kingma & Ba, while Table 3
+lists a weight-decay column, and nothing in the text says which of the two updates the
+column means. Entry 4 flagged this as an open question before any run happened; this
+is the measurement that answers it.
+
+What is *not* claimed: that the paper used decoupled decay. That would need its
+released code, not its text. What is claimed is narrower and supported by the table
+above: at this scale, with this LR and this step budget, the L2-in-gradient reading of
+Table 3 destroys the model, and the decoupled reading does not.
+
+### Instrumentation added so this cannot hide again
+
+`train.py` now logs the total parameter global norm every epoch — to the log line, to
+wandb, and onto the third panel of the training figure. The collapse was visible in
+that single number at epoch 3; without it, it took a 22-minute run and a checkpoint
+autopsy. Figure: `figures/weight_decay_investigation.png`.

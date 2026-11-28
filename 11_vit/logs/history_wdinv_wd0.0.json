@@ -1,0 +1,131 @@
+{
+  "history": {
+    "epoch": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "train_loss": [
+      2.095097816981545,
+      1.915733944217534,
+      1.7907169117769985,
+      1.6932223704827603
+    ],
+    "train_acc": [
+      0.21233974358974358,
+      0.2686298076923077,
+      0.3267227564102564,
+      0.37560096153846156
+    ],
+    "test_loss": [
+      2.051310280517666,
+      1.8464487437138657,
+      1.7669244723937676,
+      1.7279493078314452
+    ],
+    "test_acc": [
+      0.227,
+      0.312,
+      0.345,
+      0.3675
+    ],
+    "grad_norm": [
+      1.9303446802084092,
+      1.4843344150292848,
+      1.4012298155543368,
+      1.3508230818785483
+    ],
+    "param_norm": [
+      47.22082012848341,
+      47.6800350471312,
+      47.88500788413147,
+      47.91773428309957
+    ],
+    "lr": [
+      0.0028059691542532657,
+      0.0017751394228537989,
+      0.0005480050244177572,
+      9.374407870882396e-08
+    ],
+    "sec": [
+      26.175694942474365,
+      26.935601949691772,
+      25.979809045791626,
+      26.15053105354309
+    ]
+  },
+  "attention": [
+    {
+      "attn_dist/layer0": 16.124189920313405,
+      "attn_entropy/layer0": 4.012549681600738,
+      "attn_dist/layer1": 16.45658689239895,
+      "attn_entropy/layer1": 3.856570910198916,
+      "attn_dist/layer2": 16.767082855184526,
+      "attn_entropy/layer2": 4.028839494515694,
+      "attn_dist/layer3": 16.85862483932145,
+      "attn_entropy/layer3": 4.015941547011158
+    },
+    {
+      "attn_dist/layer0": 16.405841246585876,
+      "attn_entropy/layer0": 4.040466874236038,
+      "attn_dist/layer1": 16.449992773856415,
+      "attn_entropy/layer1": 3.857557340134494,
+      "attn_dist/layer2": 16.565453987700046,
+      "attn_entropy/layer2": 3.9518677458585003,
+      "attn_dist/layer3": 16.56783850697024,
+      "attn_entropy/layer3": 4.031339894842203
+    },
+    {
+      "attn_dist/layer0": 16.386424112575636,
+      "attn_entropy/layer0": 4.020235392985331,
+      "attn_dist/layer1": 16.492208223665173,
+      "attn_entropy/layer1": 3.7943547997918965,
+      "attn_dist/layer2": 16.60985367454343,
+      "attn_entropy/layer2": 3.923376546368578,
+      "attn_dist/layer3": 16.574421355668655,
+      "attn_entropy/layer3": 4.024354027431187
+    },
+    {
+      "attn_dist/layer0": 16.367503425469927,
+      "attn_entropy/layer0": 4.018722874173532,
+      "attn_dist/layer1": 16.40100076167146,
+      "attn_entropy/layer1": 3.8132858063475004,
+      "attn_dist/layer2": 16.59267600255766,
+      "attn_entropy/layer2": 3.9194122010195755,
+      "attn_dist/layer3": 16.58876571999406,
+      "attn_entropy/layer3": 4.022921061277733
+    }
+  ],
+  "config": {
+    "epochs": 4,
+    "batch_size": 64,
+    "lr": 0.003,
+    "weight_decay": 0.0,
+    "dropout": 0.1,
+    "warmup_frac": 0.1,
+    "clip": 1.0,
+    "decoupled_wd": false,
+    "no_decay_norm": false,
+    "train_subset": 5000,
+    "test_subset": 2000,
+    "depth": 4,
+    "width": 64,
+    "heads": 4,
+    "patch": 4,
+    "pos_mode": "1d",
+    "seed": 0,
+    "tag": "wdinv_wd0.0",
+    "wandb_project": "papers-from-scratch",
+    "wandb_group": "11_vit_wd_investigation",
+    "no_wandb": false,
+    "max_steps": 0,
+    "n_params": 211146,
+    "steps_per_epoch": 78,
+    "total_steps": 312,
+    "warmup_steps": 31,
+    "seq_len": 65,
+    "paper": "arXiv:2010.11929",
+    "machine": "Apple M5, CPU, numpy"
+  }
+}
