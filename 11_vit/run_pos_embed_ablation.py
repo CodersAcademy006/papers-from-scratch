@@ -23,7 +23,10 @@ JOURNAL.md.
 
 Each arm is a full `train.py` run with everything but `--pos-mode` held
 identical, including the seed, so the three models see the same batches in
-the same order. Runs are logged to the same wandb group as the main run.
+the same order. All three use `--decoupled-wd`, the correction journal
+entry 7 measured into place -- without it every arm simply reproduces that
+entry's collapse to chance and the ablation measures nothing. (The first
+launch of this script did exactly that, and is recorded in entry 9.)
 """
 import json
 import os
@@ -51,7 +54,7 @@ def run_arm(mode, extra=()):
     cmd = [sys.executable, os.path.join(HERE, "train.py"),
            "--tag", tag, "--pos-mode", mode,
            "--epochs", str(EPOCHS), "--test-subset", str(TEST_SUBSET),
-           "--wandb-group", "11_vit_pos_ablation", *extra]
+           "--wandb-group", "11_vit_pos_ablation", "--decoupled-wd", *extra]
     print("running:", " ".join(cmd), flush=True)
     subprocess.run(cmd, check=True, cwd=HERE)
     with open(os.path.join(LOGDIR, f"history_{tag}.json")) as f:
