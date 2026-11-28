@@ -1,0 +1,90 @@
+
+LayerNorm
+  LayerNorm.beta               median 1.567e-10   worst 2.965e-08   PASS
+  LayerNorm.gamma              median 3.211e-10   worst 1.641e-08   PASS
+  LayerNorm.x                  median 6.179e-10   worst 2.934e-09   PASS
+
+Linear
+  Linear.W                     median 9.847e-11   worst 1.121e-09   PASS
+  Linear.b                     median 1.019e-10   worst 1.759e-09   PASS
+  Linear.x                     median 1.085e-09   worst 1.760e-08   PASS
+
+MSA
+  MSA.U_msa                    median 9.814e-11   worst 1.377e-09   PASS
+  MSA.U_qkv                    median 3.077e-10   worst 5.712e-09   PASS
+  MSA.x                        median 4.236e-10   worst 7.231e-09   PASS
+
+MLP
+  MLP.fc1.W                    median 1.965e-10   worst 9.096e-09   PASS
+  MLP.fc1.b                    median 2.762e-10   worst 8.932e-09   PASS
+  MLP.fc2.W                    median 3.290e-10   worst 3.052e-09   PASS
+  MLP.fc2.b                    median 7.677e-11   worst 1.094e-09   PASS
+  MLP.x                        median 6.227e-10   worst 4.883e-09   PASS
+
+EncoderBlock
+  EncoderBlock.attn.U_msa      median 1.296e-09   worst 1.172e-07   PASS
+  EncoderBlock.attn.U_qkv      median 1.554e-09   worst 1.995e-08   PASS
+  EncoderBlock.ln1.beta        median 4.649e-10   worst 1.411e-06   PASS
+  EncoderBlock.ln1.gamma       median 8.410e-10   worst 7.295e-09   PASS
+  EncoderBlock.ln2.beta        median 3.715e-10   worst 3.711e-08   PASS
+  EncoderBlock.ln2.gamma       median 9.789e-10   worst 6.714e-09   PASS
+  EncoderBlock.mlp.fc1.W       median 1.116e-09   worst 6.521e-08   PASS
+  EncoderBlock.mlp.fc1.b       median 5.063e-10   worst 9.025e-08   PASS
+  EncoderBlock.mlp.fc2.W       median 2.222e-10   worst 8.204e-08   PASS
+  EncoderBlock.mlp.fc2.b       median 7.084e-11   worst 7.291e-09   PASS
+  EncoderBlock.x               median 5.916e-10   worst 2.069e-08   PASS
+
+PatchEmbed[1d]
+  PatchEmbed[1d].E             median 1.667e-10   worst 2.407e-09   PASS
+  PatchEmbed[1d].cls           median 3.148e-10   worst 3.129e-09   PASS
+  PatchEmbed[1d].pos           median 4.806e-10   worst 4.141e-09   PASS
+  PatchEmbed[1d].x             median 8.691e-10   worst 2.351e-07   PASS
+
+PatchEmbed[2d]
+  PatchEmbed[2d].E             median 1.894e-10   worst 2.001e-09   PASS
+  PatchEmbed[2d].cls           median 2.051e-10   worst 9.431e-09   PASS
+  PatchEmbed[2d].pos_cls       median 2.051e-10   worst 9.431e-09   PASS
+  PatchEmbed[2d].pos_x         median 2.216e-10   worst 2.634e-09   PASS
+  PatchEmbed[2d].pos_y         median 4.011e-10   worst 2.646e-09   PASS
+  PatchEmbed[2d].x             median 7.475e-10   worst 2.145e-08   PASS
+
+PatchEmbed[none]
+  PatchEmbed[none].E           median 1.144e-10   worst 6.213e-10   PASS
+  PatchEmbed[none].cls         median 1.303e-10   worst 4.007e-09   PASS
+  PatchEmbed[none].x           median 4.223e-10   worst 6.561e-08   PASS
+
+VisionTransformer (composed, softmax cross-entropy)
+  loss 1.994766, 7770 params in 29 tensors
+  ViT.block0.attn.U_msa        median 2.144e-09   worst 7.525e-08   PASS
+  ViT.block0.attn.U_qkv        median 1.590e-09   worst 5.430e-08   PASS
+  ViT.block0.ln1.beta          median 3.206e-10   worst 8.861e-09   PASS
+  ViT.block0.ln1.gamma         median 8.290e-10   worst 3.900e-09   PASS
+  ViT.block0.ln2.beta          median 4.624e-10   worst 3.162e-09   PASS
+  ViT.block0.ln2.gamma         median 1.296e-09   worst 1.316e-08   PASS
+  ViT.block0.mlp.fc1.W         median 3.344e-09   worst 9.419e-08   PASS
+  ViT.block0.mlp.fc1.b         median 9.782e-10   worst 2.270e-08   PASS
+  ViT.block0.mlp.fc2.W         median 1.400e-09   worst 2.658e-07   PASS
+  ViT.block0.mlp.fc2.b         median 1.960e-10   worst 1.563e-09   PASS
+  ViT.block1.attn.U_msa        median 1.191e-09   worst 7.464e-08   PASS
+  ViT.block1.attn.U_qkv        median 3.425e-09   worst 8.194e-08   PASS
+  ViT.block1.ln1.beta          median 4.806e-10   worst 4.424e-09   PASS
+  ViT.block1.ln1.gamma         median 9.209e-10   worst 1.072e-08   PASS
+  ViT.block1.ln2.beta          median 1.834e-09   worst 9.270e-09   PASS
+  ViT.block1.ln2.gamma         median 9.815e-10   worst 5.187e-08   PASS
+  ViT.block1.mlp.fc1.W         median 1.724e-09   worst 2.350e-08   PASS
+  ViT.block1.mlp.fc1.b         median 9.090e-10   worst 9.827e-08   PASS
+  ViT.block1.mlp.fc2.W         median 2.005e-09   worst 5.914e-08   PASS
+  ViT.block1.mlp.fc2.b         median 3.549e-10   worst 4.126e-09   PASS
+  ViT.embed.E                  median 1.203e-09   worst 1.005e-08   PASS
+  ViT.embed.cls                median 9.328e-11   worst 8.698e-10   PASS
+  ViT.embed.pos                median 1.401e-09   worst 4.299e-08   PASS
+  ViT.head1.W                  median 8.215e-10   worst 1.805e-07   PASS
+  ViT.head1.b                  median 8.128e-10   worst 1.569e-08   PASS
+  ViT.head2.W                  median 1.344e-09   worst 6.318e-07   PASS
+  ViT.head2.b                  median 1.973e-10   worst 1.973e-09   PASS
+  ViT.ln_f.beta                median 5.501e-10   worst 4.099e-09   PASS
+  ViT.ln_f.gamma               median 1.747e-09   worst 1.060e-08   PASS
+
+wrote /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/11_vit/figures/gradcheck_summary.png
+
+ALL GRADCHECKS PASS
