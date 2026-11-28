@@ -6,7 +6,7 @@ Hard research papers, implemented from scratch. No framework shortcuts — build
 
 To redeploy after editing `docs/index.html`: `cd docs && vercel deploy --prod --yes`. Project is already linked (`codersacademy006s-projects/papers-from-scratch`), so this is the only command needed — no new setup.
 
-Implemented so far: 10
+Implemented so far: 11
 
 ## A. Core autodiff & training infra
 - [x] 01 [Learning representations by back-propagating errors](https://www.nature.com/articles/323533a0) (Rumelhart, Hinton, Williams 1986) — `01_backprop_autograd/` ([journal](01_backprop_autograd/JOURNAL.md))
@@ -21,7 +21,7 @@ Implemented so far: 10
 - [x] 08 [VGGNet](https://arxiv.org/abs/1409.1556) (2014) — `08_vggnet/`
 - [x] 09 [ResNet](https://arxiv.org/abs/1512.03385) (2015) — `09_resnet/`
 - [x] 10 [U-Net](https://arxiv.org/abs/1505.04597) (2015) — `10_unet/`
-- [ ] 11 [Vision Transformer (ViT)](https://arxiv.org/abs/2010.11929) (2020) — `11_vit/`
+- [x] 11 [Vision Transformer (ViT)](https://arxiv.org/abs/2010.11929) (2020) — `11_vit/`
 
 ## C. Detection
 - [ ] 12 [YOLO](https://arxiv.org/abs/1506.02640) (2015) — `12_yolo/`

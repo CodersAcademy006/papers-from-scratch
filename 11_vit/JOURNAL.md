@@ -607,3 +607,50 @@ opposite metric direction.
 7. **The decoupled-vs-L2 question is answered empirically, not textually.** What the
    paper's released Flax code actually does was not checked, only what its text says
    and what each reading does at this scale.
+
+---
+
+## Figures
+
+Every script in this folder saves what it computed. All six are rendered inline here
+so the results are readable on GitHub without opening files.
+
+### Gradient check (entry 5)
+![gradcheck summary](figures/gradcheck_summary.png)
+
+### Why the first run died (entry 7)
+![weight decay investigation](figures/weight_decay_investigation.png)
+
+### Main run, 30 epochs (entry 8)
+![training curve](figures/training_curve.png)
+
+### Mean attention distance and entropy per layer, during training (Section 4.5)
+![attention distance](figures/attention_distance.png)
+
+### Class-token attention to image patches, per layer (Figure 6)
+![attention maps](figures/attention_maps.png)
+
+### Principal components of the learned patch projection E (Figure 7 left)
+![embedding filters](figures/embedding_filters.png)
+
+### Position-embedding cosine similarity on the patch grid (Figure 7 centre)
+![position embedding similarity](figures/pos_embed_similarity.png)
+
+### Positional-embedding ablation (entry 9, Table 8)
+![pos embed ablation](figures/pos_embed_ablation.png)
+
+## Weights & Biases runs
+
+Live logging, project `papers-from-scratch`, entity `srjnupadhyay-pune-university`.
+
+| run | what it is |
+|---|---|
+| [`ih8v53p0`](https://forge.coreweave.com/wandb/srjnupadhyay-pune-university/papers-from-scratch/runs/ih8v53p0) | first 30-epoch run, Table 3 literal, collapsed to chance (entry 7) |
+| [`47j5ofz1`](https://forge.coreweave.com/wandb/srjnupadhyay-pune-university/papers-from-scratch/runs/47j5ofz1) | main 30-epoch run with decoupled decay, 54.34% test error (entry 8) |
+| group `11_vit_wd_investigation` | the five weight-decay diagnostic arms (entry 7) |
+| group `11_vit_pos_ablation` | the three position-embedding arms (entry 9) |
+
+Series logged per run: `train/loss_step`, `train/loss`, `train/acc`, `train/lr`,
+`train/grad_global_norm`, `train/grad_norm_epoch_mean`, `train/clipped_frac`,
+`train/param_global_norm`, `test/loss`, `test/acc`, `test/err`, `time/epoch_sec`, and
+`attn_dist/layer{0..3}` plus `attn_entropy/layer{0..3}` — 20 series in total.
