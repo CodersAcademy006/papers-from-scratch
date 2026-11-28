@@ -236,3 +236,101 @@ the entry for that run below.
   (Section 3.2).
 - Label smoothing, used by the paper in the small-data regularization sweep of
   Section 4.3, is not implemented.
+
+---
+
+## Entry 4 — Implementation notes and the decisions the paper does not make (2026-11-28)
+
+Files, in dependency order: `layernorm.py`, `patch_embed.py`, `attention.py`,
+`mlp.py`, `vit.py` (encoder block + model + loss), `optimizer.py`, `cifar_data.py`.
+Each is self-contained to this folder, per the repo convention, even where that means
+duplicating a layer from an earlier paper.
+
+Things the paper states and that are easy to get wrong, all written from the equations
+rather than from how ViT is usually coded:
+
+- **No biases on `U_qkv` or `U_msa`.** Eq. 5 and Eq. 8 are written without them. Most
+  implementations add them (they are free parameters that cost nothing), but the
+  equations are the specification here.
+- **Softmax temperature is `1/sqrt(D_h)`, not `1/sqrt(D)`.** Eq. 6. With `D = 64` and
+  `k = 4` heads that is a factor-of-2 difference in logit scale, so it is not cosmetic.
+- **No bias on `E` either.** Eq. 1 shows a plain projection. The common
+  `Conv2d(stride=patch)` implementation of patch embedding carries a bias by default.
+- **Eq. 4 is a real layer.** `y = LN(z_L^0)` means there is a final LayerNorm on the
+  class token, outside all blocks, before the head. Backward therefore routes gradient
+  into the class-token slot of `z_L` only; every other token position receives zero
+  from the loss and is reached solely through attention in earlier blocks. This is the
+  single easiest thing here to get silently wrong, and it was gradchecked specifically.
+- **Dropout placement**, Appendix B.1: after every dense layer except the
+  qkv-projections, and directly after adding position to patch embeddings. So: two in
+  the MLP, one after `U_msa`, one on `z_0`, none on the attention matrix.
+
+Decisions the paper leaves open, resolved here and recorded as judgment calls rather
+than passed off as paper values:
+
+1. **Initialization.** The paper gives none in text (it lives in the released Flax
+   code). Chose Glorot/Xavier uniform for every projection matrix and `N(0, 0.02)` for
+   the class token and position embeddings, the usual choice for embedding tables.
+2. **GELU form.** numpy ships no vectorized `erf`, scipy is not a dependency of this
+   repo, and `math.erf` through `np.frompyfunc` is a Python-level loop over roughly a
+   million activations per batch. Used Hendrycks & Gimpel's own tanh approximation and
+   differentiated it exactly, so the forward/backward pair is self-consistent under
+   gradcheck. Deviation from the exact erf form is at most ~1e-3 absolute.
+3. **Weight-decay form.** Table 3 says weight decay 0.3 and Section 4.1 says Adam,
+   citing Kingma & Ba — not Loshchilov & Hutter. L2-into-the-gradient is therefore the
+   literal reading and is the default; the decoupled AdamW update is implemented behind
+   `--decoupled-wd` so the difference can be measured instead of argued about.
+4. **Class-token position in the 2-D ablation arm.** Appendix D.4 describes X and Y
+   embeddings of size `D/2` concatenated per patch, but a class token has no grid
+   coordinate. Gave it its own free `D`-vector.
+5. **No augmentation.** 09_resnet used pad-4/crop/flip because ResNet's Section 4.2
+   prescribes it. The ViT paper prescribes no augmentation for from-scratch training;
+   it regularizes with weight decay, dropout and label smoothing (Section 4.3). Each
+   folder follows its own paper, so the ViT-vs-ResNet comparison below is *not*
+   controlled for augmentation, and that is stated wherever the comparison is drawn
+   rather than hidden.
+
+## Entry 5 — Gradient check: passed on the first run (2026-11-28)
+
+`test_gradcheck.py` checks LayerNorm, Linear, multihead self-attention, the GELU MLP,
+a full encoder block, all three PatchEmbedding variants, and the composed model under
+real softmax cross-entropy, by central difference on 25 randomly sampled entries per
+parameter tensor (checking all 211146 parameters numerically would need 422292 forward
+passes).
+
+Gate is the median relative error, per the rule 10_unet entry 5 established after the
+false failure there. Result: **every tensor passed on the first run**, medians from
+1e-11 to 3.4e-9, and the worst single sampled entry anywhere in the suite was 1.4e-6 —
+below even the ungated 1e-4 reference line. No bug to report. The derivations that
+were most at risk (the row-wise softmax Jacobian, the head-split concatenation back
+into one `U_qkv` gradient, the X/Y sum reductions for the 2-D position embedding, and
+the class-token-only gradient from Eq. 4) were right as written.
+
+Worth stating plainly because this repo's journals have reported real bugs in most
+earlier papers: this time there was not one. The reason is probably that every
+component here is a matmul, a softmax or a normalization — all operations whose
+adjoints were already derived and gradchecked in folders 01-10 — with no new numerical
+machinery of the kind 10_unet's weight maps or 09_resnet's option-A shortcuts
+introduced.
+
+Artifacts: `figures/gradcheck_summary.png`, `logs/gradcheck.log`.
+
+## Entry 6 — Cost measurement before committing to a run (2026-11-28)
+
+Per the discipline established across 06-09, the per-step cost was measured before
+sizing the real run rather than assumed. `python train.py --no-wandb --max-steps 20`
+under `/usr/bin/time -l`:
+
+- **0.253 s/step** at batch 64, sequence length 65, L=4, D=64, 4 heads, 211146 params.
+- **2.52 GB peak memory footprint.**
+
+78 steps/epoch on the 5000-example subset is therefore about 20 s of training per
+epoch, plus a full 10000-image test evaluation and one attention-statistics pass, for
+roughly 35 s/epoch end to end. 30 epochs lands near 17 minutes, which is the budget
+chosen. Memory is a non-issue at this scale, which matters on a 16GB machine that has
+been pushed into a force-shutdown by a different project this month.
+
+For scale, the paper's own from-scratch ImageNet row is 300 epochs at batch 4096 on
+1.28M images. This run is roughly five orders of magnitude cheaper. That is the whole
+reason the comparison drawn here is against 09_resnet on an identical subset rather
+than against anything printed in the paper.

@@ -1,0 +1,3 @@
+{"epochs": 30, "batch_size": 64, "lr": 0.003, "weight_decay": 0.3, "dropout": 0.1, "warmup_frac": 0.1, "clip": 1.0, "decoupled_wd": false, "train_subset": 5000, "test_subset": 10000, "depth": 4, "width": 64, "heads": 4, "patch": 4, "pos_mode": "1d", "seed": 0, "tag": "timing", "wandb_project": "papers-from-scratch", "wandb_group": "11_vit", "no_wandb": true, "max_steps": 20, "n_params": 211146, "steps_per_epoch": 78, "total_steps": 2340, "warmup_steps": 234, "seq_len": 65, "paper": "arXiv:2010.11929", "machine": "Apple M5, CPU, numpy"}
+211146 parameters, sequence length 65, 78 steps/epoch, 2340 total, 234 warmup
+stopping early at 20 steps (0.253s/step)
