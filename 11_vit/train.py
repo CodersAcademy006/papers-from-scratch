@@ -65,6 +65,10 @@ def parse_args():
                    help="paper: gradient clipping at global norm 1")
     p.add_argument("--decoupled-wd", action="store_true",
                    help="AdamW-style decoupled decay instead of L2-in-gradient")
+    p.add_argument("--no-decay-norm", action="store_true",
+                   help="exclude LayerNorm gains/biases, all biases and the "
+                        "class/position tokens from weight decay. The paper "
+                        "states no exclusion list, so this is off by default")
     p.add_argument("--train-subset", type=int, default=5000,
                    help="same subset 08_vggnet and 09_resnet used")
     p.add_argument("--test-subset", type=int, default=10000)
@@ -136,8 +140,13 @@ def main():
                               p_drop=args.dropout, pos_mode=args.pos_mode,
                               seed=args.seed)
     params = model.params()
+    # Parameters excluded from weight decay when --no-decay-norm is set. The
+    # paper gives no exclusion list (JOURNAL.md entry 7), so the default is
+    # the literal reading: decay everything.
+    no_decay = ("gamma", "beta", ".b", "cls", "pos", "pos_x", "pos_y") \
+        if args.no_decay_norm else ()
     opt = Adam(params, lr=args.lr, weight_decay=args.weight_decay,
-               decoupled=args.decoupled_wd)
+               decoupled=args.decoupled_wd, no_decay_keys=no_decay)
 
     steps_per_epoch = len(X_train) // args.batch_size
     total_steps = steps_per_epoch * args.epochs
@@ -168,7 +177,7 @@ def main():
              f"{warmup_steps} warmup")
 
     hist = {k: [] for k in ("epoch", "train_loss", "train_acc", "test_loss",
-                            "test_acc", "grad_norm", "lr", "sec")}
+                            "test_acc", "grad_norm", "param_norm", "lr", "sec")}
     attn_hist = []
     step = 0
     t_start = time.time()
@@ -210,6 +219,9 @@ def main():
                 return
 
         test_loss, test_acc = evaluate(model, X_test, y_test)
+        # Total parameter norm: the quantity that exposed the entry-7 collapse,
+        # and the cheapest possible guard against it recurring unnoticed.
+        pnorm = float(np.sqrt(sum(float(np.sum(p * p)) for p in params.values())))
         stats = attention_stats(model, X_test[:128], model.embed.grid, args.patch)
         attn_hist.append(stats)
         dt = time.time() - t0
@@ -220,6 +232,7 @@ def main():
         hist["test_loss"].append(test_loss)
         hist["test_acc"].append(test_acc)
         hist["grad_norm"].append(gn_sum / steps_per_epoch)
+        hist["param_norm"].append(pnorm)
         hist["lr"].append(lr)
         hist["sec"].append(dt)
 
@@ -229,6 +242,7 @@ def main():
                  f"test_loss {test_loss:.4f}  test_acc {test_acc:.4f}  "
                  f"test_err {1 - test_acc:.4f}  "
                  f"grad_norm {gn_sum / steps_per_epoch:.3f}  "
+                 f"param_norm {pnorm:.3f}  "
                  f"clipped {clipped}/{steps_per_epoch}  lr {lr:.2e}  {dt:.1f}s")
 
         if run is not None:
@@ -240,6 +254,7 @@ def main():
                      "test/err": 1 - test_acc,
                      "train/grad_norm_epoch_mean": gn_sum / steps_per_epoch,
                      "train/clipped_frac": clipped / steps_per_epoch,
+                     "train/param_global_norm": pnorm,
                      "time/epoch_sec": dt,
                      **stats}, step=step)
 
@@ -290,7 +305,13 @@ def save_training_figure(hist, args):
                 label=f"clip threshold {args.clip:g}")
     ax2.set_xlabel("epoch"); ax2.set_ylabel("global gradient norm")
     ax2.set_title("gradient norm vs. Table 3's clip at 1")
-    ax2.legend(fontsize=7); ax2.grid(alpha=0.25)
+    ax2b = ax2.twinx()
+    ax2b.plot(ep, hist["param_norm"], color="#6A1B9A", ls="-.",
+              label="parameter global norm")
+    ax2b.set_ylabel("parameter global norm")
+    h1, l1 = ax2.get_legend_handles_labels()
+    h2, l2 = ax2b.get_legend_handles_labels()
+    ax2.legend(h1 + h2, l1 + l2, fontsize=7); ax2.grid(alpha=0.25)
 
     fig.suptitle(f"11 ViT on CIFAR-10 ({args.train_subset} train examples, "
                  f"L={args.depth}, D={args.width}, {args.heads} heads, "
