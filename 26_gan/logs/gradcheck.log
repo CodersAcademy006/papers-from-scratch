@@ -1,0 +1,20 @@
+D loss -> D params     1.Maxout.W             median 3.98e-10  max 5.76e-09
+D loss -> D params     1.Maxout.b             median 1.31e-10  max 1.63e-06
+D loss -> D params     3.Maxout.W             median 1.54e-11  max 6.40e-09
+D loss -> D params     3.Maxout.b             median 1.88e-10  max 3.31e-08
+D loss -> D params     5.Linear.W             median 7.32e-11  max 2.80e-10
+D loss -> D params     5.Linear.b             median 6.36e-12  max 6.36e-12
+G loss[nonsat] -> G    0.Linear.W             median 6.41e-09  max 2.86e-07
+G loss[nonsat] -> G    0.Linear.b             median 2.02e-09  max 1.81e-08
+G loss[nonsat] -> G    2.Linear.W             median 3.00e-10  max 1.24e-06
+G loss[nonsat] -> G    2.Linear.b             median 1.38e-09  max 8.96e-09
+G loss[nonsat] -> G    4.Linear.W             median 3.72e-09  max 2.16e-06
+G loss[nonsat] -> G    4.Linear.b             median 8.01e-10  max 8.79e-09
+G loss[minimax] -> G   0.Linear.W             median 9.85e-09  max 8.87e-07
+G loss[minimax] -> G   0.Linear.b             median 2.48e-09  max 5.15e-07
+G loss[minimax] -> G   2.Linear.W             median 7.97e-09  max 5.54e-07
+G loss[minimax] -> G   2.Linear.b             median 2.68e-09  max 4.55e-08
+G loss[minimax] -> G   4.Linear.W             median 3.09e-09  max 6.88e-05
+G loss[minimax] -> G   4.Linear.b             median 1.46e-09  max 7.75e-07
+ALL GRADCHECKS PASSED
+saved figures/gradcheck_summary.png
