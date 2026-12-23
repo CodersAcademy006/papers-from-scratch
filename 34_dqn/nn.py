@@ -8,6 +8,7 @@ class Conv:
         s.k, s.st = k, stride
         s.W = (rng.standard_normal((cout, cin, k, k)) * np.sqrt(2.0 / (cin * k * k))).astype(dt)
         s.b = np.zeros(cout, dt)
+        s.dW, s.db = np.zeros_like(s.W), np.zeros_like(s.b)
         s.need_dx = True
 
     def forward(s, x):
@@ -42,6 +43,7 @@ class Dense:
     def __init__(s, nin, nout, rng, dt):
         s.W = (rng.standard_normal((nin, nout)) * np.sqrt(2.0 / nin)).astype(dt)
         s.b = np.zeros(nout, dt)
+        s.dW, s.db = np.zeros_like(s.W), np.zeros_like(s.b)
 
     def forward(s, x):
         s.x = x
@@ -124,7 +126,7 @@ def td_loss(net, s, a, y):
 class RMSProp:
     def __init__(s, net, lr, rho=0.95, eps=1e-2):
         s.net, s.lr, s.rho, s.eps = net, lr, rho, eps
-        s.v = {n: np.zeros_like(p) for n, p, _ in net.param_list()}
+        s.v = {f"L{i}.{k}": np.zeros_like(v) for i, l in enumerate(net.layers) for k, v in l.params.items()}
 
     def step(s):
         gn = 0.0
