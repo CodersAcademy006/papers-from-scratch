@@ -15,3 +15,9 @@
 ## Agents (worktrees, branches pushed by them): paper/24-word2vec, paper/25-bpe, paper/26-gan, paper/28-vae. Each leaves HANDOFF.md in its folder. README not ticked for any.
 
 ## Not committed on purpose: PROPOSED_150_PAPERS.md (agent hunt, only 5 of 150 ids verified).
+
+## Agent hand-back: 26_gan (branch paper/26-gan, issue #21, see 26_gan/HANDOFF.md on that branch)
+- Done: maxout layers, D and G-through-D backward, minimax + non-saturating losses, train.py, Parzen/NN/diversity metrics, gradchecks green, JOURNAL entries 1-6.
+- Measured: lr 0.1 diverged in 67 iters, lr 0.05 D wins, lr 0.01/0.005 balanced. Parzen baselines: blurred reals 236 nats > real train images 145 (metric unreliable).
+- RUNNING on Kaggle, no results yet: srijan1upadhyay/gan26-a-nonsat-lr01, gan26-b-minimax-lr01, gan26-c-nonsat-k2, gan26-d-nonsat-lr02 (offline wandb, needs wandb sync).
+- Next: fetch kernel outputs, run `python figures.py <tag>`, finish JOURNAL, merge branch after review.
