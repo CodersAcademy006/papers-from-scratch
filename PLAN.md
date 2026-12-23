@@ -21,3 +21,10 @@
 - Measured: lr 0.1 diverged in 67 iters, lr 0.05 D wins, lr 0.01/0.005 balanced. Parzen baselines: blurred reals 236 nats > real train images 145 (metric unreliable).
 - RUNNING on Kaggle, no results yet: srijan1upadhyay/gan26-a-nonsat-lr01, gan26-b-minimax-lr01, gan26-c-nonsat-k2, gan26-d-nonsat-lr02 (offline wandb, needs wandb sync).
 - Next: fetch kernel outputs, run `python figures.py <tag>`, finish JOURNAL, merge branch after review.
+
+## Agent hand-back: 25_bpe (branch paper/25-bpe, issue #20, see 25_bpe_tokenizer/HANDOFF.md on that branch)
+- Done: bpe.py (Algorithm 1 verbatim + heap/inverted-index learner + encode/decode), 11/11 tests on real Europarl de-en, merges and held-out segmentation identical to subword-nmt 0.3.8 on 5k lines / 300 merges, JOURNAL entries 1-5, Kaggle dataset srijan1upadhyay/bpe25-europarl-code.
+- Deviations: tie-break max (freq, pair) not first-max (changes Fig.1 toy merges; verbatim rule kept in naive fn), regex tokenizer instead of Moses.
+- Blocked: Kaggle refused push, "Maximum batch CPU session count of 5 reached". No full run, figures, online wandb or results yet.
+- Next: when a CPU slot frees, push kernel srijan1upadhyay/bpe25-run.
+- NOTE: Kaggle account srijan1upadhyay has a 5 concurrent CPU session cap, 5 already busy (yolo + 4 gan). Use another account or wait.
