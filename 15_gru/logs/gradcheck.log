@@ -1,0 +1,25 @@
+Es    median 8.86e-10 max 6.97e-08 OK
+Et    median 1.19e-11 max 3.67e-08 OK
+V     median 5.77e-09 max 3.28e-07 OK
+V0    median 1.28e-08 max 5.90e-07 OK
+Wr    median 7.55e-08 max 1.08e-06 OK
+Ur    median 2.10e-07 max 2.21e-06 OK
+Wdr   median 1.12e-07 max 2.10e-06 OK
+Udr   median 1.01e-07 max 8.41e-06 OK
+Cr    median 5.88e-08 max 7.81e-07 OK
+Wz    median 3.16e-08 max 2.93e-06 OK
+Uz    median 8.60e-08 max 2.36e-06 OK
+Wdz   median 1.90e-08 max 1.79e-06 OK
+Udz   median 4.44e-08 max 8.74e-06 OK
+Cz    median 3.15e-08 max 7.54e-07 OK
+Wh    median 4.70e-09 max 8.86e-08 OK
+Uh    median 4.13e-08 max 7.92e-06 OK
+Wdh   median 4.37e-09 max 2.16e-07 OK
+Udh   median 1.52e-08 max 5.23e-07 OK
+Ch    median 1.20e-08 max 2.66e-07 OK
+Oh    median 8.54e-09 max 1.03e-06 OK
+Oy    median 4.95e-09 max 1.21e-07 OK
+Oc    median 1.16e-08 max 4.33e-07 OK
+Gr    median 1.23e-09 max 1.21e-07 OK
+Gl    median 2.41e-09 max 1.60e-07 OK
+loss 2.626235028854774 ALL OK

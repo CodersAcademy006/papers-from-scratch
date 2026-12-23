@@ -7,3 +7,4 @@ __pycache__/
 wandb/
 */data
 */checkpoints/
+15_gru/logs/*.npz

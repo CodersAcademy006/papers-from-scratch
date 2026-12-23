@@ -1,0 +1,306 @@
+{
+ "hist": [
+  {
+   "epoch": 1,
+   "train_loss": 5.155997276306152,
+   "val_bleu": 0.0,
+   "secs": 20.467634201049805,
+   "mean_hyp_len": 6.146,
+   "wnorm": 82.06759908948537
+  },
+  {
+   "epoch": 2,
+   "train_loss": 4.09804630279541,
+   "val_bleu": 2.6125411763458244,
+   "secs": 21.902486085891724,
+   "mean_hyp_len": 6.422,
+   "wnorm": 83.53925794012956
+  },
+  {
+   "epoch": 3,
+   "train_loss": 3.7478678226470947,
+   "val_bleu": 3.8771758114865422,
+   "secs": 21.33331608772278,
+   "mean_hyp_len": 6.742,
+   "wnorm": 85.05208078179217
+  },
+  {
+   "epoch": 4,
+   "train_loss": 3.5142662525177,
+   "val_bleu": 3.8940156889690978,
+   "secs": 24.21372628211975,
+   "mean_hyp_len": 6.546,
+   "wnorm": 86.66618339208206
+  },
+  {
+   "epoch": 5,
+   "train_loss": 3.337341070175171,
+   "val_bleu": 4.729860151457359,
+   "secs": 24.81644105911255,
+   "mean_hyp_len": 6.806,
+   "wnorm": 88.38593350860475
+  },
+  {
+   "epoch": 6,
+   "train_loss": 3.191896438598633,
+   "val_bleu": 5.423710879043887,
+   "secs": 29.058851957321167,
+   "mean_hyp_len": 6.914,
+   "wnorm": 90.23170044737603
+  },
+  {
+   "epoch": 7,
+   "train_loss": 3.0688443183898926,
+   "val_bleu": 6.505782086058412,
+   "secs": 25.1285240650177,
+   "mean_hyp_len": 7.59,
+   "wnorm": 92.15414650871658
+  },
+  {
+   "epoch": 8,
+   "train_loss": 2.9643373489379883,
+   "val_bleu": 6.785285859930668,
+   "secs": 23.843251943588257,
+   "mean_hyp_len": 6.826,
+   "wnorm": 94.21407015740802
+  },
+  {
+   "epoch": 9,
+   "train_loss": 2.869302749633789,
+   "val_bleu": 6.21985229003258,
+   "secs": 20.968250036239624,
+   "mean_hyp_len": 7.236,
+   "wnorm": 96.37854646522742
+  },
+  {
+   "epoch": 10,
+   "train_loss": 2.782177686691284,
+   "val_bleu": 7.961870310380697,
+   "secs": 20.07408905029297,
+   "mean_hyp_len": 7.08,
+   "wnorm": 98.67685681208386
+  },
+  {
+   "epoch": 11,
+   "train_loss": 2.7032222747802734,
+   "val_bleu": 8.571558256144176,
+   "secs": 20.139650106430054,
+   "mean_hyp_len": 7.316,
+   "wnorm": 101.05456640164758
+  },
+  {
+   "epoch": 12,
+   "train_loss": 2.6289663314819336,
+   "val_bleu": 8.805233346082549,
+   "secs": 18.308635711669922,
+   "mean_hyp_len": 7.404,
+   "wnorm": 103.55629979176786
+  },
+  {
+   "epoch": 13,
+   "train_loss": 2.5551416873931885,
+   "val_bleu": 9.246678868928145,
+   "secs": 18.178220987319946,
+   "mean_hyp_len": 7.44,
+   "wnorm": 106.155449658449
+  },
+  {
+   "epoch": 14,
+   "train_loss": 2.487088441848755,
+   "val_bleu": 9.813634389557988,
+   "secs": 22.988456964492798,
+   "mean_hyp_len": 7.64,
+   "wnorm": 108.83137221465601
+  },
+  {
+   "epoch": 15,
+   "train_loss": 2.4212849140167236,
+   "val_bleu": 9.543960201307117,
+   "secs": 22.028047800064087,
+   "mean_hyp_len": 7.358,
+   "wnorm": 111.60290322304569
+  },
+  {
+   "epoch": 16,
+   "train_loss": 2.3578858375549316,
+   "val_bleu": 9.355251702845488,
+   "secs": 21.29024624824524,
+   "mean_hyp_len": 7.322,
+   "wnorm": 114.43592980899837
+  },
+  {
+   "epoch": 17,
+   "train_loss": 2.299605131149292,
+   "val_bleu": 8.746200731014255,
+   "secs": 27.582226991653442,
+   "mean_hyp_len": 7.614,
+   "wnorm": 117.37331934366514
+  },
+  {
+   "epoch": 18,
+   "train_loss": 2.240978479385376,
+   "val_bleu": 10.550917987096971,
+   "secs": 33.82178211212158,
+   "mean_hyp_len": 7.772,
+   "wnorm": 120.38101944970394
+  },
+  {
+   "epoch": 19,
+   "train_loss": 2.1808700561523438,
+   "val_bleu": 10.834914451817644,
+   "secs": 32.78304100036621,
+   "mean_hyp_len": 7.538,
+   "wnorm": 123.45400601666395
+  },
+  {
+   "epoch": 20,
+   "train_loss": 2.125230550765991,
+   "val_bleu": 9.87038435207064,
+   "secs": 19.894454956054688,
+   "mean_hyp_len": 7.562,
+   "wnorm": 126.5673378704988
+  },
+  {
+   "epoch": 21,
+   "train_loss": 2.0693538188934326,
+   "val_bleu": 10.573034751423952,
+   "secs": 23.077349185943604,
+   "mean_hyp_len": 7.502,
+   "wnorm": 129.755554433134
+  },
+  {
+   "epoch": 22,
+   "train_loss": 2.019573450088501,
+   "val_bleu": 11.08848328775855,
+   "secs": 19.688013076782227,
+   "mean_hyp_len": 7.258,
+   "wnorm": 133.0095890575187
+  },
+  {
+   "epoch": 23,
+   "train_loss": 1.963896632194519,
+   "val_bleu": 9.881856505746645,
+   "secs": 20.194993257522583,
+   "mean_hyp_len": 7.556,
+   "wnorm": 136.30411769275352
+  },
+  {
+   "epoch": 24,
+   "train_loss": 1.9097849130630493,
+   "val_bleu": 10.722742765592605,
+   "secs": 20.1036639213562,
+   "mean_hyp_len": 7.154,
+   "wnorm": 139.64046327757222
+  },
+  {
+   "epoch": 25,
+   "train_loss": 1.8582106828689575,
+   "val_bleu": 11.076112891561719,
+   "secs": 20.468388080596924,
+   "mean_hyp_len": 7.496,
+   "wnorm": 143.04215670126763
+  }
+ ],
+ "examples": [
+  {
+   "src": "danke noch einmal der portugiesischen ratspr\u00e4sidentschaft !",
+   "ref": "thank you again , portuguese presidency .",
+   "hyp": "thank you , commissioner schreyer ' <unk> ."
+  },
+  {
+   "src": "sch\u00f6rling ( verts / ale ) , schriftlich .",
+   "ref": "sch\u00f6rling ( verts / ale ) , in writing .",
+   "hyp": "<unk> ( gue / ngl ) ."
+  },
+  {
+   "src": "wie sollen so viele unter einen hut gebracht werden ?",
+   "ref": "how can so many countries be persuaded to agree ?",
+   "hyp": "how many should we be <unk> for this ?"
+  },
+  {
+   "src": "wo sind die regierungen ?",
+   "ref": "where are the governments ?",
+   "hyp": "where are the consequences ?"
+  },
+  {
+   "src": "( der pr\u00e4sident entzieht der rednerin das wort . )",
+   "ref": "( president cut the speaker off )",
+   "hyp": "( the president cut the speaker off )"
+  },
+  {
+   "src": "herr vidal - quadras roca : 215 stimmen .",
+   "ref": "mr vidal - quadras roca : 215 votes .",
+   "hyp": "mr <unk> : <unk> votes ."
+  },
+  {
+   "src": "vergessen sie , was ich bisher gesagt habe .",
+   "ref": "forget what i have said so far .",
+   "hyp": "they are all i am referring to this ."
+  },
+  {
+   "src": "dem stimme ich voll zu .",
+   "ref": "i fully agree .",
+   "hyp": "i agree with ."
+  },
+  {
+   "src": "was f\u00fcr eine paradoxe situation !",
+   "ref": "this is a true paradox .",
+   "hyp": "what complete action is :"
+  },
+  {
+   "src": "aber wir m\u00fcssen auch raum f\u00fcr man\u00f6ver haben .",
+   "ref": "however , we must also have room for manoeuvre .",
+   "hyp": "but we must have a <unk> of <unk> ."
+  },
+  {
+   "src": "gesundheit von mensch und tier hat priorit\u00e4t .",
+   "ref": "priority is given to human and animal health .",
+   "hyp": "<unk> health and the environment is growing and <unk> ."
+  },
+  {
+   "src": "noch evidenter ist die \u00f6konomische argumentation .",
+   "ref": "the economic argument is even more persuasive .",
+   "hyp": "the <unk> is <unk> <unk> ."
+  },
+  {
+   "src": "das hei\u00dft , da\u00df die garantien nicht ausreichen .",
+   "ref": "that means the guarantees are not complete .",
+   "hyp": "this does not mean the <unk> of the <unk> ."
+  },
+  {
+   "src": "dieser ansatz ist bei dieser frage grundlegend .",
+   "ref": "it is absolutely vital to tackle it this way .",
+   "hyp": "this is an issue i have to tackle this ."
+  },
+  {
+   "src": "diese probleme haben verschiedene ursachen .",
+   "ref": "these problems have several causes .",
+   "hyp": "these are the problems all these problems ."
+  },
+  {
+   "src": "dies gab insgesamt anlass zur sorge .",
+   "ref": "taken together , these factors gave cause for concern .",
+   "hyp": "there is a number for this ."
+  },
+  {
+   "src": "der gipfel von feira , mein letztes beispiel .",
+   "ref": "the feira summit is my last example .",
+   "hyp": "the final point of <unk> i <unk> to this ."
+  },
+  {
+   "src": "anfang oktober hat meine delegation murmansk besucht .",
+   "ref": "at the beginning of october my delegation visited murmansk .",
+   "hyp": "mrs <unk> <unk> <unk> ."
+  },
+  {
+   "src": "vielen dank , herr kommissar liikanen .",
+   "ref": "thank you very much , commissioner liikanen .",
+   "hyp": "thank you , commissioner liikanen ."
+  },
+  {
+   "src": "zu den \u00fcberschwemmungen in europa .",
+   "ref": "on the floods in europe .",
+   "hyp": "to the middle europe ."
+  }
+ ]
+}
