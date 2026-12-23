@@ -56,7 +56,7 @@ Implemented so far: 11
 - [ ] 33 [A Neural Algorithm of Artistic Style](https://arxiv.org/abs/1508.06576) (2015) — `33_neural_style_transfer/`
 
 ## H. Reinforcement learning
-- [ ] 34 [Playing Atari with Deep Reinforcement Learning (DQN)](https://arxiv.org/abs/1312.5602) (2013) — `34_dqn/`
+- [x] 34 [Playing Atari with Deep Reinforcement Learning (DQN)](https://arxiv.org/abs/1312.5602) (2013) — `34_dqn/` ([journal](34_dqn/JOURNAL.md))
 - [ ] 35 [Asynchronous Methods for Deep RL (A3C)](https://arxiv.org/abs/1602.01783) (2016) — `35_a3c/`
 - [ ] 36 [Proximal Policy Optimization](https://arxiv.org/abs/1707.06347) (2017) — `36_ppo/`
 - [ ] 37 [Mastering Chess and Shogi by Self-Play (AlphaZero)](https://arxiv.org/abs/1712.01815) (2017) — `37_alphazero/`
