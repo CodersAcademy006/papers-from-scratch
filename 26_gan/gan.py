@@ -17,6 +17,7 @@ Loss gradients are derived here by hand, with logit l and s = sigmoid(l):
       L_G =  mean softplus(-l_fake)       dL_G/dl_fake = -(1 - s_fake)/m
 """
 import numpy as np
+import layers
 from layers import Linear, Maxout, ReLU, Sigmoid, Dropout, Sequential
 
 
@@ -47,7 +48,7 @@ def build_D(rng, in_dim=784, units=(240, 240), k=5, keep_in=0.8, keep_hid=0.5):
 
 
 def sample_z(rng, m, zdim=100):
-    return rng.uniform(-1.0, 1.0, (m, zdim))
+    return rng.uniform(-1.0, 1.0, (m, zdim)).astype(layers.DTYPE)
 
 
 def d_loss_and_grads(D, x_real, x_fake):

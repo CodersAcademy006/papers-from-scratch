@@ -1,0 +1,9 @@
+args {"tag": "smoke", "epochs": 2, "k": 1, "loss": "nonsat", "batch": 100, "lr_d": 0.1, "lr_g": 0.1, "mom0": 0.5, "mom1": 0.7, "lr_decay": 1.0, "g_hidden": 1200, "d_units": 240, "zdim": 100, "keep_in": 0.8, "keep_hid": 0.5, "seed": 0, "deadline_min": 4.0, "max_iters": 30, "eval_n": 500, "final_n": 1000, "no_final": false, "no_wandb": false, "wandb_offline": false, "group": "26_gan_smoke"}
+classifier test acc 0.9807 (own numpy MLP, real labels)
+params G 2503984 D 1231441
+wandb: https://forge.coreweave.com/wandb/srjnupadhyay-pune-university/papers-from-scratch/runs/bj1owmn1
+ep   1 it     30   7.9s | lossD 7.696 lossG 19.269 D(x) 0.61 D(G) 0.37/0.18 gnD 16.435 gnG 9.416 | parzen -252.2+-4.2 s=0.356 | nn_ratio 1.46 pair 0.07 cls_ent -0.00 classes 1
+ep   2 it     60   9.3s | lossD 3833215554710813527769088.000 lossG 12743960205443060901871616.000 D(x) 0.78 D(G) 0.18/0.16 gnD 10804325443740526592.000 gnG 431878933.516 | parzen -363.4+-2.6 s=0.405 | nn_ratio 2.07 pair 0.02 cls_ent -0.00 classes 1
+FINAL Parzen n=1000: {'sigma': 0.40527910328547845, 'val_ll': -368.3162118720179, 'test_ll': -365.65929873756204, 'test_se': 1.8282967117173123, 'at_grid_edge': False} (1s)
+FINAL mem {'nn_sample_mean': 8.788395731925965, 'nn_test_mean': 4.310048165977001, 'nn_ratio': 2.039048148301566, 'frac_below_real_p1': 0.0} cls {'class_entropy': -0.0, 'max_prob': 0.8455268097969113, 'n_classes_hit': 1}
+done in 79s, stopped=None

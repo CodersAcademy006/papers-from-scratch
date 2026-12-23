@@ -7,11 +7,13 @@ Batch convention: x is (m, features). Losses are means over the batch, so the
 """
 import numpy as np
 
+DTYPE = np.float64  # train.py sets float32 for speed; gradcheck stays float64
+
 
 class Linear:
     def __init__(self, n_in, n_out, rng, std=None):
         std = np.sqrt(2.0 / n_in) if std is None else std
-        self.p = {"W": rng.normal(0.0, std, (n_in, n_out)), "b": np.zeros(n_out)}
+        self.p = {"W": rng.normal(0.0, std, (n_in, n_out)).astype(DTYPE), "b": np.zeros(n_out, DTYPE)}
         self.g = {k: np.zeros_like(v) for k, v in self.p.items()}
 
     def forward(self, x):
@@ -31,8 +33,8 @@ class Maxout:
 
     def __init__(self, n_in, n_units, k, rng):
         self.n_units, self.k = n_units, k
-        self.p = {"W": rng.normal(0.0, np.sqrt(2.0 / n_in), (n_in, n_units * k)),
-                  "b": np.zeros(n_units * k)}
+        self.p = {"W": rng.normal(0.0, np.sqrt(2.0 / n_in), (n_in, n_units * k)).astype(DTYPE),
+                  "b": np.zeros(n_units * k, DTYPE)}
         self.g = {kk: np.zeros_like(v) for kk, v in self.p.items()}
 
     def forward(self, x):
@@ -66,7 +68,7 @@ class Sigmoid:
     p, g = {}, {}
 
     def forward(self, x):
-        self.y = 1.0 / (1.0 + np.exp(-x))
+        self.y = 0.5 * (1.0 + np.tanh(0.5 * x))  # overflow-free
         return self.y
 
     def backward(self, dy):
@@ -87,7 +89,7 @@ class Dropout:
             self.mask = None
             return x
         if not (self.freeze and self.mask is not None):
-            self.mask = (self.rng.random(x.shape) < self.keep) / self.keep
+            self.mask = ((self.rng.random(x.shape) < self.keep) / self.keep).astype(x.dtype)
         return x * self.mask
 
     def backward(self, dy):
