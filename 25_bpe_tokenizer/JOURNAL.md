@@ -117,3 +117,39 @@ subword-nmt default 2) -- the paper has neither. `min_freq=1` everywhere.
 2. Everything else passed on first run: fast learner == naive Algorithm 1 on 3000
    real words x 150 merges for both languages and both eow modes; shuffled dict order
    gives identical merges; subword-nmt comparison (entry 6) matched on the first run.
+
+## Entry 6 — Full run (Kaggle CPU, 12-23, bpe25-run v1)
+
+Whole pipeline took 182 s of compute; every stage passed on the first launch (smoke, 11/11 tests, both
+full subword-nmt compares, full experiments). Raw log: `logs/kaggle_stdout.log`, numbers: `logs/results.json`,
+wandb runs (8, four smoke + four full, ~50 keys each in `eval`) synced to project papers-from-scratch.
+
+**Matches subword-nmt at scale.** 200k lines, 10k merges, fused eow: de and en both give 10000 identical merges,
+0 segmentation disagreements on the held-out unique words (de 13,994 words, en 8,811). Mine took 38.8 s vs
+33.6 s (de) and 8.3 s vs 13.4 s (en), so the heap learner is not slower than the reference. On the
+3000-word / 200-merge bench the naive Algorithm 1 takes 1.93 s and the incremental one 0.254 s (7.6x).
+
+**Europarl, 200k lines each side.** de: 5.33M tokens, 104k types; en: 5.69M tokens, 39k types.
+
+| merges | de tokens/word | de word-OOV | en tokens/word | en word-OOV |
+|---|---|---|---|---|
+| 500 | 2.43 | 30.2% | 2.00 | 23.9% |
+| 2000 | 1.71 | 18.2% | 1.42 | 11.4% |
+| 8000 | 1.26 | 8.1% | 1.10 | 2.8% |
+| 20000 | 1.11 | 4.1% | 1.03 | 0.9% |
+
+"word-OOV" is the share of held-out words that are single-symbol-unknown to the word-level vocab of the same
+size. German needs about 2.5x the merges English needs for the same OOV, which is the compounding story from
+the paper (Einfuhrsteuern -> `Einfuhr ste uern`). Only 1.1e-5 of held-out characters are unknown to BPE at
+all, so open vocabulary holds. 1.3% of German held-out words are unseen in training and a single word
+costs about 3-9 pieces depending on k.
+
+**Joint vs separate (k = 20000).** Of 7003 words that occur in both languages, the same word gets the same
+segmentation in 25.5% of cases with separate models and 100% with the joint model, which is the paper's
+reason for joint BPE (consistent names and cognates). The joint union vocab is 19,814 vs 35,746 for the
+two separate ones. The price: German tokens/word is higher (1.17 vs 1.11 at k = 20000) because
+merges are shared with English, and the singleton-symbol fraction goes up (5.4% vs 1.2% in de).
+
+**Not done / what could improve.** No translation model, so the paper's BLEU and rare-word F1 are not
+reproduced, only segmentation-level claims. Europarl is not WMT15, so absolute numbers differ. Ties use
+max (freq, pair), not first-in-dict-order (entry 4). No min-frequency pruning, no byte-level variant.
