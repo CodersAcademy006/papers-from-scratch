@@ -1,0 +1,67 @@
+args {"tag": "gan26-d-nonsat-lr02", "epochs": 60, "k": 1, "loss": "nonsat", "batch": 100, "lr_d": 0.02, "lr_g": 0.02, "mom0": 0.5, "mom1": 0.7, "lr_decay": 0.97, "g_hidden": 1200, "d_units": 240, "zdim": 100, "keep_in": 0.8, "keep_hid": 0.5, "seed": 0, "deadline_min": 200.0, "max_iters": 0, "eval_n": 2000, "final_n": 10000, "no_final": false, "no_wandb": false, "wandb_offline": true, "group": "26_gan"}
+classifier test acc 0.9784 (own numpy MLP, real labels)
+params G 2503984 D 1231441
+wandb: OFFLINE /kaggle/working/src/wandb/offline-run-20261223_160945-2d0ckixn/files
+ep   1 it    500  43.9s | lossD 0.369 lossG 6.040 D(x) 0.90 D(G) 0.10/0.05 gnD 3.227 gnG 6.651 | parzen -309.1+-1.4 s=0.356 | nn_ratio 1.95 pair 0.07 cls_ent 0.26 classes 2
+ep   2 it   1000  43.5s | lossD 0.340 lossG 5.697 D(x) 0.92 D(G) 0.11/0.02 gnD 3.778 gnG 7.849 | parzen -248.1+-1.7 s=0.312 | nn_ratio 1.67 pair 0.11 cls_ent -0.00 classes 1
+ep   3 it   1500  43.2s | lossD 0.307 lossG 5.213 D(x) 0.92 D(G) 0.09/0.03 gnD 3.290 gnG 6.705 | parzen -215.4+-1.6 s=0.312 | nn_ratio 1.73 pair 0.12 cls_ent -0.00 classes 1
+ep   4 it   2000  43.5s | lossD 0.244 lossG 5.375 D(x) 0.94 D(G) 0.07/0.03 gnD 2.912 gnG 6.233 | parzen -299.2+-1.7 s=0.356 | nn_ratio 1.68 pair 0.07 cls_ent -0.00 classes 1
+ep   5 it   2500  43.5s | lossD 0.238 lossG 5.543 D(x) 0.94 D(G) 0.07/0.03 gnD 2.815 gnG 6.184 | parzen -281.5+-1.5 s=0.356 | nn_ratio 1.64 pair 0.10 cls_ent -0.00 classes 1
+ep   6 it   3000  43.6s | lossD 0.202 lossG 5.904 D(x) 0.95 D(G) 0.06/0.02 gnD 2.626 gnG 6.230 | parzen -341.0+-1.3 s=0.356 | nn_ratio 2.03 pair 0.10 cls_ent 0.03 classes 2
+ep   7 it   3500  43.5s | lossD 0.204 lossG 5.912 D(x) 0.95 D(G) 0.06/0.02 gnD 2.579 gnG 6.112 | parzen -336.0+-1.9 s=0.356 | nn_ratio 1.81 pair 0.08 cls_ent -0.00 classes 1
+ep   8 it   4000  43.5s | lossD 0.223 lossG 5.365 D(x) 0.94 D(G) 0.06/0.03 gnD 2.587 gnG 5.973 | parzen -318.0+-1.7 s=0.356 | nn_ratio 1.75 pair 0.10 cls_ent -0.00 classes 1
+ep   9 it   4500  43.5s | lossD 0.204 lossG 5.874 D(x) 0.95 D(G) 0.06/0.02 gnD 2.458 gnG 6.122 | parzen -300.1+-1.9 s=0.356 | nn_ratio 1.67 pair 0.10 cls_ent 0.07 classes 2
+ep  10 it   5000  43.7s | lossD 0.166 lossG 6.194 D(x) 0.95 D(G) 0.05/0.02 gnD 2.186 gnG 5.919 | parzen -317.6+-1.2 s=0.356 | nn_ratio 1.82 pair 0.14 cls_ent -0.00 classes 1
+ep  11 it   5500  43.6s | lossD 0.160 lossG 6.275 D(x) 0.96 D(G) 0.04/0.02 gnD 2.080 gnG 5.630 | parzen -390.7+-1.1 s=0.405 | nn_ratio 2.04 pair 0.07 cls_ent -0.00 classes 1
+ep  12 it   6000  43.5s | lossD 0.171 lossG 6.493 D(x) 0.96 D(G) 0.05/0.02 gnD 2.337 gnG 6.434 | parzen -371.0+-0.8 s=0.405 | nn_ratio 2.11 pair 0.13 cls_ent -0.00 classes 1
+ep  13 it   6500  43.4s | lossD 0.156 lossG 6.095 D(x) 0.96 D(G) 0.05/0.02 gnD 2.064 gnG 5.779 | parzen -262.7+-2.4 s=0.356 | nn_ratio 1.41 pair 0.07 cls_ent 0.00 classes 1
+ep  14 it   7000  43.7s | lossD 0.164 lossG 6.567 D(x) 0.95 D(G) 0.05/0.02 gnD 2.274 gnG 6.318 | parzen -365.2+-1.2 s=0.405 | nn_ratio 1.90 pair 0.12 cls_ent -0.00 classes 1
+ep  15 it   7500  43.8s | lossD 0.145 lossG 6.867 D(x) 0.96 D(G) 0.04/0.02 gnD 2.092 gnG 6.122 | parzen -286.5+-2.0 s=0.356 | nn_ratio 1.57 pair 0.14 cls_ent -0.00 classes 1
+ep  16 it   8000  43.4s | lossD 0.121 lossG 6.764 D(x) 0.97 D(G) 0.03/0.02 gnD 1.843 gnG 5.461 | parzen -318.0+-1.9 s=0.356 | nn_ratio 1.76 pair 0.10 cls_ent 0.01 classes 1
+ep  17 it   8500  43.7s | lossD 0.105 lossG 7.903 D(x) 0.97 D(G) 0.03/0.01 gnD 1.798 gnG 5.552 | parzen -579.8+-0.7 s=0.526 | nn_ratio 2.54 pair 0.04 cls_ent -0.00 classes 1
+ep  18 it   9000  44.1s | lossD 0.111 lossG 7.263 D(x) 0.97 D(G) 0.03/0.02 gnD 1.842 gnG 5.734 | parzen -301.2+-1.9 s=0.356 | nn_ratio 1.66 pair 0.09 cls_ent -0.00 classes 1
+ep  19 it   9500  44.2s | lossD 0.133 lossG 7.150 D(x) 0.97 D(G) 0.04/0.02 gnD 2.022 gnG 6.090 | parzen -219.9+-2.9 s=0.312 | nn_ratio 1.30 pair 0.18 cls_ent 0.55 classes 4
+ep  20 it  10000  44.3s | lossD 0.114 lossG 6.640 D(x) 0.97 D(G) 0.03/0.02 gnD 1.680 gnG 5.134 | parzen -266.1+-2.3 s=0.356 | nn_ratio 1.45 pair 0.12 cls_ent -0.00 classes 1
+ep  21 it  10500  44.1s | lossD 0.117 lossG 7.017 D(x) 0.97 D(G) 0.03/0.02 gnD 1.819 gnG 5.412 | parzen -314.2+-1.4 s=0.356 | nn_ratio 1.79 pair 0.19 cls_ent 0.00 classes 1
+ep  22 it  11000  43.7s | lossD 0.144 lossG 6.402 D(x) 0.96 D(G) 0.04/0.02 gnD 2.048 gnG 5.880 | parzen -240.3+-2.5 s=0.312 | nn_ratio 1.47 pair 0.20 cls_ent 0.32 classes 3
+ep  23 it  11500  44.4s | lossD 0.105 lossG 7.362 D(x) 0.97 D(G) 0.03/0.02 gnD 1.715 gnG 5.208 | parzen -269.1+-2.3 s=0.356 | nn_ratio 1.55 pair 0.15 cls_ent 0.13 classes 2
+ep  24 it  12000  44.5s | lossD 0.082 lossG 7.445 D(x) 0.98 D(G) 0.02/0.02 gnD 1.509 gnG 4.723 | parzen -240.4+-2.8 s=0.312 | nn_ratio 1.49 pair 0.16 cls_ent 0.03 classes 3
+ep  25 it  12500  44.4s | lossD 0.073 lossG 7.437 D(x) 0.98 D(G) 0.02/0.01 gnD 1.343 gnG 4.706 | parzen -349.9+-1.5 s=0.356 | nn_ratio 2.05 pair 0.23 cls_ent 0.28 classes 2
+ep  26 it  13000  44.3s | lossD 0.156 lossG 6.495 D(x) 0.96 D(G) 0.04/0.02 gnD 2.095 gnG 5.861 | parzen -203.9+-2.5 s=0.312 | nn_ratio 1.28 pair 0.33 cls_ent 0.34 classes 3
+ep  27 it  13500  43.7s | lossD 0.218 lossG 4.974 D(x) 0.94 D(G) 0.06/0.04 gnD 2.262 gnG 5.140 | parzen -201.1+-2.6 s=0.312 | nn_ratio 1.41 pair 0.38 cls_ent 0.41 classes 3
+ep  28 it  14000  43.7s | lossD 0.336 lossG 4.094 D(x) 0.91 D(G) 0.10/0.07 gnD 2.633 gnG 4.853 | parzen -143.2+-3.0 s=0.274 | nn_ratio 1.47 pair 0.59 cls_ent 0.34 classes 4
+ep  29 it  14500  43.7s | lossD 0.353 lossG 3.656 D(x) 0.90 D(G) 0.11/0.09 gnD 2.395 gnG 4.079 | parzen -117.4+-2.9 s=0.274 | nn_ratio 1.40 pair 0.71 cls_ent 0.90 classes 10
+ep  30 it  15000  43.5s | lossD 0.371 lossG 3.602 D(x) 0.89 D(G) 0.11/0.09 gnD 2.433 gnG 4.000 | parzen -137.0+-2.6 s=0.274 | nn_ratio 1.45 pair 0.67 cls_ent 0.75 classes 7
+ep  31 it  15500  43.7s | lossD 0.425 lossG 3.297 D(x) 0.88 D(G) 0.13/0.11 gnD 2.495 gnG 3.640 | parzen -90.9+-2.8 s=0.274 | nn_ratio 1.34 pair 0.75 cls_ent 0.85 classes 10
+ep  32 it  16000  43.9s | lossD 0.414 lossG 3.307 D(x) 0.88 D(G) 0.13/0.11 gnD 2.432 gnG 3.602 | parzen -106.4+-2.2 s=0.274 | nn_ratio 1.46 pair 0.76 cls_ent 0.76 classes 9
+ep  33 it  16500  44.1s | lossD 0.452 lossG 3.211 D(x) 0.87 D(G) 0.14/0.12 gnD 2.480 gnG 3.512 | parzen -65.6+-2.6 s=0.274 | nn_ratio 1.36 pair 0.80 cls_ent 0.81 classes 9
+ep  34 it  17000  43.7s | lossD 0.442 lossG 3.157 D(x) 0.87 D(G) 0.13/0.12 gnD 2.397 gnG 3.357 | parzen -79.0+-2.5 s=0.274 | nn_ratio 1.43 pair 0.87 cls_ent 0.88 classes 9
+ep  35 it  17500  43.6s | lossD 0.460 lossG 3.018 D(x) 0.86 D(G) 0.14/0.13 gnD 2.412 gnG 3.140 | parzen -78.0+-2.8 s=0.274 | nn_ratio 1.35 pair 0.79 cls_ent 0.80 classes 9
+ep  36 it  18000  43.8s | lossD 0.463 lossG 3.047 D(x) 0.86 D(G) 0.14/0.13 gnD 2.400 gnG 3.208 | parzen -54.6+-2.8 s=0.274 | nn_ratio 1.31 pair 0.83 cls_ent 0.85 classes 9
+ep  37 it  18500  43.6s | lossD 0.464 lossG 3.078 D(x) 0.86 D(G) 0.14/0.13 gnD 2.442 gnG 3.141 | parzen -60.6+-2.5 s=0.274 | nn_ratio 1.39 pair 0.88 cls_ent 0.93 classes 10
+ep  38 it  19000  43.8s | lossD 0.482 lossG 2.957 D(x) 0.86 D(G) 0.15/0.14 gnD 2.443 gnG 3.003 | parzen -69.2+-3.0 s=0.274 | nn_ratio 1.29 pair 0.77 cls_ent 0.88 classes 10
+ep  39 it  19500  43.5s | lossD 0.496 lossG 2.933 D(x) 0.85 D(G) 0.15/0.14 gnD 2.397 gnG 2.956 | parzen -50.3+-3.0 s=0.274 | nn_ratio 1.22 pair 0.84 cls_ent 0.92 classes 10
+ep  40 it  20000  43.7s | lossD 0.487 lossG 2.932 D(x) 0.85 D(G) 0.15/0.14 gnD 2.385 gnG 2.861 | parzen -39.6+-3.9 s=0.240 | nn_ratio 1.24 pair 0.82 cls_ent 0.87 classes 10
+ep  41 it  20500  44.2s | lossD 0.481 lossG 2.920 D(x) 0.85 D(G) 0.15/0.14 gnD 2.379 gnG 2.824 | parzen -28.4+-3.7 s=0.240 | nn_ratio 1.22 pair 0.81 cls_ent 0.84 classes 9
+ep  42 it  21000  43.7s | lossD 0.487 lossG 2.950 D(x) 0.85 D(G) 0.15/0.14 gnD 2.386 gnG 2.870 | parzen -34.5+-3.7 s=0.240 | nn_ratio 1.25 pair 0.83 cls_ent 0.87 classes 9
+ep  43 it  21500  43.7s | lossD 0.507 lossG 2.861 D(x) 0.85 D(G) 0.15/0.15 gnD 2.405 gnG 2.772 | parzen -29.4+-3.6 s=0.240 | nn_ratio 1.29 pair 0.87 cls_ent 0.91 classes 10
+ep  44 it  22000  43.5s | lossD 0.528 lossG 2.775 D(x) 0.84 D(G) 0.16/0.15 gnD 2.490 gnG 2.873 | parzen -27.5+-3.3 s=0.240 | nn_ratio 1.31 pair 0.87 cls_ent 0.93 classes 10
+ep  45 it  22500  43.9s | lossD 0.558 lossG 2.671 D(x) 0.83 D(G) 0.17/0.16 gnD 2.474 gnG 2.746 | parzen -33.8+-3.6 s=0.240 | nn_ratio 1.33 pair 0.86 cls_ent 0.93 classes 10
+ep  46 it  23000  44.0s | lossD 0.555 lossG 2.650 D(x) 0.83 D(G) 0.17/0.17 gnD 2.473 gnG 2.682 | parzen -4.2+-3.5 s=0.240 | nn_ratio 1.27 pair 0.86 cls_ent 0.92 classes 10
+ep  47 it  23500  44.5s | lossD 0.527 lossG 2.669 D(x) 0.84 D(G) 0.16/0.16 gnD 2.406 gnG 2.625 | parzen -21.6+-3.6 s=0.240 | nn_ratio 1.28 pair 0.84 cls_ent 0.84 classes 9
+ep  48 it  24000  43.8s | lossD 0.524 lossG 2.823 D(x) 0.84 D(G) 0.16/0.15 gnD 2.481 gnG 2.903 | parzen -11.3+-3.4 s=0.240 | nn_ratio 1.27 pair 0.86 cls_ent 0.91 classes 10
+ep  49 it  24500  44.1s | lossD 0.540 lossG 2.730 D(x) 0.84 D(G) 0.16/0.16 gnD 2.499 gnG 2.844 | parzen -19.2+-3.5 s=0.240 | nn_ratio 1.32 pair 0.85 cls_ent 0.91 classes 9
+ep  50 it  25000  43.7s | lossD 0.539 lossG 2.730 D(x) 0.84 D(G) 0.16/0.16 gnD 2.462 gnG 2.818 | parzen -14.7+-3.5 s=0.240 | nn_ratio 1.26 pair 0.86 cls_ent 0.88 classes 10
+ep  51 it  25500  43.3s | lossD 0.552 lossG 2.674 D(x) 0.83 D(G) 0.17/0.16 gnD 2.486 gnG 2.786 | parzen -16.1+-3.6 s=0.240 | nn_ratio 1.28 pair 0.86 cls_ent 0.91 classes 9
+ep  52 it  26000  44.2s | lossD 0.570 lossG 2.636 D(x) 0.83 D(G) 0.17/0.17 gnD 2.498 gnG 2.767 | parzen -11.9+-3.6 s=0.240 | nn_ratio 1.30 pair 0.88 cls_ent 0.92 classes 9
+ep  53 it  26500  43.8s | lossD 0.554 lossG 2.620 D(x) 0.83 D(G) 0.17/0.17 gnD 2.438 gnG 2.569 | parzen -0.5+-3.5 s=0.240 | nn_ratio 1.23 pair 0.87 cls_ent 0.89 classes 10
+ep  54 it  27000  43.9s | lossD 0.532 lossG 2.673 D(x) 0.84 D(G) 0.16/0.16 gnD 2.440 gnG 2.667 | parzen -8.1+-3.6 s=0.240 | nn_ratio 1.25 pair 0.86 cls_ent 0.93 classes 10
+ep  55 it  27500  43.3s | lossD 0.588 lossG 2.510 D(x) 0.82 D(G) 0.18/0.18 gnD 2.506 gnG 2.547 | parzen 2.6+-3.4 s=0.240 | nn_ratio 1.25 pair 0.89 cls_ent 0.93 classes 10
+ep  56 it  28000  43.7s | lossD 0.541 lossG 2.668 D(x) 0.83 D(G) 0.17/0.16 gnD 2.482 gnG 2.721 | parzen -3.0+-3.6 s=0.240 | nn_ratio 1.24 pair 0.88 cls_ent 0.90 classes 10
+ep  57 it  28500  43.5s | lossD 0.553 lossG 2.671 D(x) 0.83 D(G) 0.17/0.16 gnD 2.520 gnG 2.707 | parzen -0.7+-3.7 s=0.240 | nn_ratio 1.22 pair 0.84 cls_ent 0.91 classes 9
+ep  58 it  29000  43.4s | lossD 0.571 lossG 2.579 D(x) 0.82 D(G) 0.18/0.17 gnD 2.500 gnG 2.640 | parzen 12.9+-3.7 s=0.240 | nn_ratio 1.21 pair 0.87 cls_ent 0.91 classes 9
+ep  59 it  29500  43.6s | lossD 0.602 lossG 2.415 D(x) 0.81 D(G) 0.19/0.18 gnD 2.484 gnG 2.527 | parzen -1.6+-3.7 s=0.240 | nn_ratio 1.27 pair 0.87 cls_ent 0.91 classes 10
+ep  60 it  30000  43.8s | lossD 0.590 lossG 2.462 D(x) 0.82 D(G) 0.18/0.18 gnD 2.503 gnG 2.555 | parzen -4.7+-3.7 s=0.240 | nn_ratio 1.22 pair 0.84 cls_ent 0.91 classes 9
+FINAL Parzen n=10000: {'sigma': 0.2401917905760825, 'val_ll': 14.096500572544691, 'test_ll': 14.407057639925505, 'test_se': 1.592026404136486, 'at_grid_edge': False} (54s)
+FINAL mem {'nn_sample_mean': 5.186042866587639, 'nn_test_mean': 4.3100473703145985, 'nn_ratio': 1.2032449810891752, 'frac_below_real_p1': 0.0} cls {'class_entropy': 0.9170416895750589, 'max_prob': 0.8823456764221191, 'n_classes_hit': 9}
+done in 2691s, stopped=None

@@ -1,0 +1,44 @@
+{
+ "real train images (a memoriser)": {
+  "sigma": 0.1849098872716555,
+  "val_ll": 152.65733427824702,
+  "test_ll": 144.62449640006693,
+  "test_se": 4.675560391143045,
+  "at_grid_edge": false
+ },
+ "real train, shifted 3px": {
+  "sigma": 0.27375191926646913,
+  "val_ll": -101.92087544916308,
+  "test_ll": -85.2006204193031,
+  "test_se": 2.1964254858809915,
+  "at_grid_edge": false
+ },
+ "real train, blurred (3x3 mean)": {
+  "sigma": 0.1849098872716555,
+  "val_ll": 238.38557288168195,
+  "test_ll": 236.15131507080838,
+  "test_se": 3.345757557659563,
+  "at_grid_edge": false
+ },
+ "mean image + gaussian noise": {
+  "sigma": 0.31200114342932805,
+  "val_ll": -219.5436410402448,
+  "test_ll": -211.28511844838872,
+  "test_se": 1.225944676868534,
+  "at_grid_edge": false
+ },
+ "pixel-shuffled real (same pixel stats, no structure)": {
+  "sigma": 0.355594633864295,
+  "val_ll": -305.0756323087975,
+  "test_ll": -282.81834149962543,
+  "test_se": 2.2828638654712976,
+  "at_grid_edge": false
+ },
+ "uniform noise": {
+  "sigma": 0.5264440692573498,
+  "val_ll": -619.2118213452326,
+  "test_ll": -619.6499849690148,
+  "test_se": 0.16587675558499776,
+  "at_grid_edge": false
+ }
+}

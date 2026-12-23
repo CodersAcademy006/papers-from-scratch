@@ -1,0 +1,7 @@
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5b133da3d4d456ff/26_gan/layers.py:69: RuntimeWarning: overflow encountered in exp
+  self.y = 1.0 / (1.0 + np.exp(-x))
+lr 0.1: ran 67 iters, final lossD 1.5e+04, max gnD 5.21e+03
+lr 0.05: ran 285 iters, final lossD 0.00291, max gnD 29.1
+lr 0.02: ran 359 iters, final lossD 0.188, max gnD 34.6
+lr 0.01: ran 354 iters, final lossD 0.84, max gnD 33.2
+lr 0.005: ran 272 iters, final lossD 0.751, max gnD 27.2
