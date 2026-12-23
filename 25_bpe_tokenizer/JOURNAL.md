@@ -138,8 +138,7 @@ wandb runs (8, four smoke + four full, ~50 keys each in `eval`) synced to projec
 | 8000 | 1.26 | 8.1% | 1.10 | 2.8% |
 | 20000 | 1.11 | 4.1% | 1.03 | 0.9% |
 
-"word-OOV" is the share of held-out words that are single-symbol-unknown to the word-level vocab of the same
-size. German needs about 2.5x the merges English needs for the same OOV, which is the compounding story from
+"word-OOV" is the share of held-out word tokens missing from a word-level vocab of the V most frequent training words (V = nominal BPE vocab size). German needs about 2.5x the merges English needs for the same OOV, which is the compounding story from
 the paper (Einfuhrsteuern -> `Einfuhr ste uern`). Only 1.1e-5 of held-out characters are unknown to BPE at
 all, so open vocabulary holds. 1.3% of German held-out words are unseen in training and a single word
 costs about 3-9 pieces depending on k.
