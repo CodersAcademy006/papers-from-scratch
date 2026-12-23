@@ -16,9 +16,8 @@ Branch: paper/26-gan. Issue: #21 (open, do not close).
 - wandb synced: a (2d7qrfux), b (mv08se13).
 
 ## Remaining
-- wandb sync for c and d full runs: `kaggle kernels output` for c/d was still downloading (very slow, ~50 min per kernel, many sample PNGs) at hand-off. Re-run `kaggle kernels output srijan1upadhyay/gan26-c-nonsat-k2 -p kaggle/out_c` (same d) if offline-run-*-toozifqi (c) / *-2d0ckixn (d) lack a big .wandb, then `.venv/bin/wandb sync` those two dirs.
-- Per-epoch samples dirs figures/samples_<tag>/ are NOT committed (b is 13 MB); sheets are.
-- Then open the PR (paper otherwise complete: full run, figures, journal). Worktree note: paper/26-gan was checked out in another worktree, so work was done on a detached HEAD and pushed with `git push origin HEAD:paper/26-gan`.
+- wandb for a-d all synced (12-24). PR opened from paper/26-gan. Per-epoch samples dirs not committed (sheets are).
+- Note: branch was pushed from a detached HEAD (`git push origin HEAD:paper/26-gan`) because another worktree holds the branch.
 
 ## Open questions
 - Net widths, lr, init and dropout rates are my choices (paper text gives none); not checked against authors' code.
