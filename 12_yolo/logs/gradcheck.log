@@ -1,0 +1,20 @@
+loss alone: median 0.00e+00 max 1.22e-07 (n=300, loss=179.427, parts={'xy': 30.299, 'wh': 11.479, 'conf_obj': 2.463, 'conf_noobj': 60.796, 'cls': 74.391})
+c0.W     median 3.33e-07 max 2.92e-06
+c0.b     median 1.11e-07 max 2.93e-06
+c2.W     median 1.32e-06 max 1.13e-05
+c2.b     median 1.14e-07 max 5.85e-07
+c4.W     median 1.33e-06 max 1.54e-04
+c4.b     median 1.76e-07 max 1.06e-05
+c5.W     median 9.75e-07 max 1.19e-05
+c5.b     median 2.68e-07 max 1.00e-06
+c6.W     median 2.47e-06 max 2.13e-05
+c6.b     median 1.47e-07 max 2.91e-04
+c8.W     median 2.05e-06 max 1.17e-04
+c8.b     median 3.89e-07 max 4.09e-06
+c10.W    median 2.89e-06 max 5.13e-05
+c10.b    median 6.28e-07 max 2.82e-05
+fc1.W    median 4.89e-06 max 4.85e-02
+fc1.b    median 1.42e-06 max 2.65e-05
+fc2.W    median 0.00e+00 max 0.00e+00
+fc2.b    median 0.00e+00 max 4.61e-07
+PASS
