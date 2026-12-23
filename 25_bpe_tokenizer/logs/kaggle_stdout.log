@@ -1,0 +1,380 @@
+
+=== /usr/bin/python3 -m pip install -q subword-nmt wandb
+
+=== /usr/bin/python3 run_experiments.py --smoke
+smoke=True lines=3000 held=500 merges sep=150 joint=200 out=/tmp/tmpr18a_w5i
+{"de": {"train_tokens": 78242, "train_types": 9826, "held_tokens": 13273, "n_chars": 93}, "en": {"train_tokens": 86052, "train_types": 6579, "held_tokens": 13987, "n_chars": 93}, "joint": {"train_tokens": 164294, "train_types": 15785, "held_tokens": null, "n_chars": 97}}
+bench {'words': 300, 'merges': 60, 'naive_s': 0.05, 'fast_s': 0.019, 'speedup': 2.9}
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/out/wandb/offline-run-20261223_182538-xd2m7kio
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING URL not available in offline run
+wandb learn_de: mode=offline url=None
+learn de: 150/150 merges in 1.1s
+wandb: 
+wandb: Run history:
+wandb:       learn/elapsed_s ▁▁▁▂▃▃▃▄▄▄▄▄▅▅▅▅▅▅▅▅▆▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇████
+wandb:       learn/heap_size ▁▁▂▂▂▂▂▂▂▃▃▄▄▅▅▆▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇▇████████
+wandb: learn/log10_pair_freq ██▇▆▆▆▅▅▄▄▄▃▃▃▃▃▃▃▃▂▂▂▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁
+wandb:     learn/merge_index ▁▁▁▁▁▂▂▂▂▂▂▂▃▃▃▃▃▃▄▄▅▅▅▅▅▅▅▆▆▆▆▇▇▇▇▇▇███
+wandb:    learn/merges_per_s ▁▂▂▂▂▂▃▃▃▃▃▃▄▄▄▄▅▅▅▅▅▆▆▆▆▆▆▇▇▇▇▇▇▇▇█████
+wandb:  learn/new_symbol_len ▃▂▁▁▁▄▃▁▃▁▁▄▂▁▁▁▁▂▁▄▄▂▂▂▃▄▄▅▂▁▂▁▂▁▂█▄▁▂▂
+wandb:       learn/pair_freq █▅▄▃▃▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:   learn/pair_left_len ▁▁▁▁█▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁█▁▁▁█▁▁▁█▁▁▁▁▁▁▁▁
+wandb:  learn/pair_right_len ▇▁▅▅█▇▁▅█▁▅▁▇▇▁▁▂▇▇▁▁▇▁█▁▂▁▅▇▂▂▂▇▁▁█▁▁▁▅
+wandb:      learn/vocab_size ▁▁▁▂▂▂▂▂▂▂▂▂▃▃▃▃▃▃▃▄▄▄▄▄▄▅▅▅▅▆▆▆▆▇▇▇▇▇▇█
+wandb:                    +1 ...
+wandb: 
+wandb: Run summary:
+wandb:       learn/elapsed_s 0.9729
+wandb:       learn/heap_size 55814
+wandb: learn/log10_pair_freq 2.58092
+wandb:     learn/merge_index 150
+wandb:     learn/merges_done 150
+wandb:    learn/merges_per_s 154.17787
+wandb:  learn/new_symbol_len 4
+wandb:       learn/pair_freq 381
+wandb:   learn/pair_left_len 2
+wandb:  learn/pair_right_len 2
+wandb:                    +3 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/out/wandb/offline-run-20261223_182538-xd2m7kio
+wandb: Find logs at: /kaggle/working/out/wandb/offline-run-20261223_182538-xd2m7kio/logs
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/out/wandb/offline-run-20261223_182541-l4uj6vjh
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING URL not available in offline run
+wandb learn_en: mode=offline url=None
+learn en: 150/150 merges in 0.5s
+wandb: 
+wandb: Run history:
+wandb:       learn/elapsed_s ▁▁▂▂▂▃▄▄▄▄▄▅▅▅▅▅▅▅▅▅▆▆▆▆▆▆▆▆▇▇▇▇▇▇▇█████
+wandb:       learn/heap_size ▁▁▁▂▂▃▃▃▃▃▄▄▄▅▅▅▅▅▅▅▆▆▆▆▆▆▆▆▆▆▇▇████████
+wandb: learn/log10_pair_freq █▆▆▆▆▅▅▅▅▅▄▄▄▄▄▃▃▃▃▃▂▂▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁
+wandb:     learn/merge_index ▁▁▁▁▁▂▂▂▂▂▂▂▃▃▃▃▃▃▃▄▄▄▄▅▅▅▅▅▆▆▆▇▇▇▇▇████
+wandb:    learn/merges_per_s ▁▁▂▂▂▃▃▃▄▄▄▄▄▅▅▅▆▆▆▆▆▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇▇███
+wandb:  learn/new_symbol_len ▃▁▃▁▁▁▄▅▃▂▁▁▁▃▁▃▄▁▃▂▁▁▃▃▅▁▁▅▂▃▅▁█▂▅▂▃▃▂▁
+wandb:       learn/pair_freq █▅▅▃▃▃▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:   learn/pair_left_len ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▂▁▁▁▁▁▂▁▅▁▁▂▂▂▁▁█▂▂
+wandb:  learn/pair_right_len ▄▁▁▁▁▅▁▅▄▁▁▄▁▁▄▁▁▁▄▅▁▆▁▅▁▆▁▄▂▁▄▁▁█▂▁▁▂▅▂
+wandb:      learn/vocab_size ▁▁▁▁▂▂▂▂▂▂▃▃▃▃▃▄▄▄▄▄▄▅▅▅▅▅▆▆▆▆▇▇▇▇▇█████
+wandb:                    +1 ...
+wandb: 
+wandb: Run summary:
+wandb:       learn/elapsed_s 0.45948
+wandb:       learn/heap_size 28941
+wandb: learn/log10_pair_freq 2.57287
+wandb:     learn/merge_index 150
+wandb:     learn/merges_done 150
+wandb:    learn/merges_per_s 326.45562
+wandb:  learn/new_symbol_len 2
+wandb:       learn/pair_freq 374
+wandb:   learn/pair_left_len 1
+wandb:  learn/pair_right_len 1
+wandb:                    +3 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/out/wandb/offline-run-20261223_182541-l4uj6vjh
+wandb: Find logs at: /kaggle/working/out/wandb/offline-run-20261223_182541-l4uj6vjh/logs
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/out/wandb/offline-run-20261223_182543-my61el3h
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING URL not available in offline run
+wandb learn_joint: mode=offline url=None
+learn joint: 200/200 merges in 1.5s
+wandb: 
+wandb: Run history:
+wandb:       learn/elapsed_s ▁▁▂▃▃▄▄▄▄▄▄▄▅▅▅▅▅▅▅▅▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇▇████
+wandb:       learn/heap_size ▁▁▂▂▂▂▃▃▃▃▃▄▄▄▄▄▄▅▅▅▅▆▆▆▆▆▇▇▇▇▇▇▇▇▇█████
+wandb: learn/log10_pair_freq █▆▅▅▄▄▄▄▄▃▃▃▃▂▂▂▂▂▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:     learn/merge_index ▁▁▁▁▁▂▂▂▂▂▂▃▃▃▃▃▄▅▅▅▅▅▅▅▅▆▆▆▆▆▆▇▇▇▇▇▇▇██
+wandb:    learn/merges_per_s ▂▁▁▂▂▂▂▂▂▂▃▃▃▃▄▄▄▄▄▄▅▅▅▆▆▆▆▇▇▇▇▇▇▇▇▇▇▇██
+wandb:  learn/new_symbol_len ▄▁▄▁▁▄▅▁▁▁▄▅▆▁▅▁▂▄▂▅▁▁▆▁▁▅▁▅▅▂▆▄▁▁▁█▆▂▆▁
+wandb:       learn/pair_freq █▄▄▃▃▂▂▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:   learn/pair_left_len ▁▁▁▁▁▁▁▁▁▁▁█▁▁▁▁▁█▁▁▁▁▁▁▁▁▁▁▁▁█▁▁██▁▁█▁▁
+wandb:  learn/pair_right_len ▁▁▅▆▁▆▁▅▆▇▁▁▆▅▁▇▇▁▂▁▁▂▁▁▇▅▅▆▆▁▆▁▇█▁▁▆▆█▁
+wandb:      learn/vocab_size ▁▁▁▁▁▂▂▂▂▃▃▃▄▄▄▄▅▅▅▅▅▅▅▅▆▆▆▆▇▇▇▇▇▇▇▇████
+wandb:                    +1 ...
+wandb: 
+wandb: Run summary:
+wandb:       learn/elapsed_s 1.35579
+wandb:       learn/heap_size 76077
+wandb: learn/log10_pair_freq 2.7185
+wandb:     learn/merge_index 200
+wandb:     learn/merges_done 200
+wandb:    learn/merges_per_s 147.51559
+wandb:  learn/new_symbol_len 2
+wandb:       learn/pair_freq 523
+wandb:   learn/pair_left_len 1
+wandb:  learn/pair_right_len 1
+wandb:                    +3 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/out/wandb/offline-run-20261223_182543-my61el3h
+wandb: Find logs at: /kaggle/working/out/wandb/offline-run-20261223_182543-my61el3h/logs
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/out/wandb/offline-run-20261223_182545-ebqinwey
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING URL not available in offline run
+wandb eval: mode=offline url=None
+de_sep {20: 4.763, 50: 4.026, 100: 3.547, 150: 3.252}
+en_sep {20: 4.16, 50: 3.472, 100: 2.978, 150: 2.697}
+de_joint {20: 4.921, 50: 4.241, 100: 3.702, 150: 3.451}
+en_joint {20: 4.28, 50: 3.62, 100: 3.159, 150: 2.889}
+joint-vs-separate {"shared_words": 344, "k": 150, "same_segmentation_separate": 0.22674418604651161, "same_segmentation_joint": 1.0, "vocab_union_separate": 352, "vocab_union_joint": 245, "vocab_each_separate": {"de": 241, "en": 240}, "vocab_each_joint": {"de": 237, "en": 232}, "shared_symbols_separate": 129}
+wandb: 
+wandb: Run history:
+wandb:                        bench/fast_s ▁
+wandb:                       bench/naive_s ▁
+wandb:                       bench/speedup ▁
+wandb:     eval/de_joint/bpe_unk_char_rate ▁▁▁▁
+wandb:      eval/de_joint/chars_per_symbol ▁▄▆█
+wandb:              eval/de_joint/enc_secs ▁▃▇█
+wandb:          eval/de_joint/held_symbols █▅▂▁
+wandb:    eval/de_joint/single_symbol_frac ▁▄▆█
+wandb: eval/de_joint/singleton_symbol_frac ▁█
+wandb:       eval/de_joint/tokens_per_word █▅▂▁
+wandb:                                 +46 ...
+wandb: 
+wandb: Run summary:
+wandb:                        bench/fast_s 0.019
+wandb:                       bench/naive_s 0.05
+wandb:                       bench/speedup 2.9
+wandb:     eval/de_joint/bpe_unk_char_rate 0
+wandb:      eval/de_joint/chars_per_symbol 1.86885
+wandb:              eval/de_joint/enc_secs 0.05049
+wandb:          eval/de_joint/held_symbols 45802
+wandb:    eval/de_joint/single_symbol_frac 0.29187
+wandb: eval/de_joint/singleton_symbol_frac 0.02954
+wandb:       eval/de_joint/tokens_per_word 3.45076
+wandb:                                 +47 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/out/wandb/offline-run-20261223_182545-ebqinwey
+wandb: Find logs at: /kaggle/working/out/wandb/offline-run-20261223_182545-ebqinwey/logs
+done in 15s
+
+=== /usr/bin/python3 compare_subword_nmt.py de 3000 200
+  0%|          | 0/200 [00:00<?, ?it/s]  6%|▌         | 11/200 [00:00<00:01, 105.64it/s] 20%|█▉        | 39/200 [00:00<00:00, 196.03it/s] 45%|████▌     | 90/200 [00:00<00:00, 331.99it/s] 80%|███████▉  | 159/200 [00:00<00:00, 464.78it/s]100%|██████████| 200/200 [00:00<00:00, 415.34it/s]
+{
+ "lang": "de",
+ "lines": 3000,
+ "merges_requested": 200,
+ "mine": 200,
+ "ref": 200,
+ "first_diff": null,
+ "secs_mine": 0.9,
+ "secs_ref": 0.6,
+ "heldout_unique_words": 13994,
+ "seg_disagreements": 0,
+ "examples": []
+}
+
+=== /usr/bin/python3 test_bpe.py
+PASS test_determinism_and_dict_order_independence (1.3s)
+PASS test_edge_cases (0.0s)
+PASS test_encode_equals_sequential_merge_vocab (3.0s)
+PASS test_fast_equals_naive_real_words (6.7s)
+PASS test_figure1_toy_matches_paper_order (0.0s)
+PASS test_frequent_words_become_single_symbols (2.2s)
+PASS test_fused_roundtrip (4.2s)
+PASS test_merge_freqs_nonincreasing_except_ties_and_new_pairs (0.2s)
+PASS test_prefix_of_merges_is_a_smaller_model (0.4s)
+PASS test_roundtrip_heldout_real_text (9.0s)
+PASS test_unseen_words_segment_into_known_pieces (5.8s)
+11/11 passed
+
+=== /usr/bin/python3 compare_subword_nmt.py de 200000 10000
+  0%|          | 0/10000 [00:00<?, ?it/s]  0%|          | 1/10000 [00:00<46:03,  3.62it/s]  0%|          | 2/10000 [00:00<47:51,  3.48it/s]  0%|          | 3/10000 [00:00<44:52,  3.71it/s]  0%|          | 4/10000 [00:00<37:37,  4.43it/s]  0%|          | 5/10000 [00:01<34:46,  4.79it/s]  0%|          | 7/10000 [00:01<27:18,  6.10it/s]  0%|          | 10/10000 [00:01<18:07,  9.18it/s]  0%|          | 13/10000 [00:01<13:40, 12.17it/s]  0%|          | 15/10000 [00:01<16:01, 10.39it/s]  0%|          | 17/10000 [00:02<14:22, 11.58it/s]  0%|          | 19/10000 [00:02<12:43, 13.08it/s]  0%|          | 21/10000 [00:02<11:41, 14.22it/s]  0%|          | 26/10000 [00:02<07:24, 22.42it/s]  0%|          | 29/10000 [00:02<08:12, 20.26it/s]  0%|          | 33/10000 [00:02<07:45, 21.39it/s]  0%|          | 37/10000 [00:02<06:48, 24.41it/s]  0%|          | 40/10000 [00:03<07:32, 22.00it/s]  0%|          | 43/10000 [00:03<07:13, 22.96it/s]  0%|          | 48/10000 [00:03<05:59, 27.70it/s]  1%|          | 53/10000 [00:03<05:18, 31.19it/s]  1%|          | 57/10000 [00:03<05:17, 31.35it/s]  1%|          | 63/10000 [00:03<04:29, 36.83it/s]  1%|          | 68/10000 [00:03<04:11, 39.54it/s]  1%|          | 73/10000 [00:03<04:26, 37.31it/s]  1%|          | 82/10000 [00:04<03:17, 50.09it/s]  1%|          | 88/10000 [00:04<03:16, 50.34it/s]  1%|          | 97/10000 [00:04<02:49, 58.55it/s]  1%|          | 104/10000 [00:04<03:25, 48.14it/s]  1%|          | 112/10000 [00:04<02:59, 54.96it/s]  1%|          | 122/10000 [00:04<02:31, 65.33it/s]  1%|▏         | 135/10000 [00:04<02:11, 75.18it/s]  1%|▏         | 143/10000 [00:04<02:12, 74.54it/s]  2%|▏         | 151/10000 [00:05<02:15, 72.77it/s]  2%|▏         | 162/10000 [00:05<01:59, 82.39it/s]  2%|▏         | 178/10000 [00:05<01:38, 99.85it/s]  2%|▏         | 190/10000 [00:05<01:34, 103.35it/s]  2%|▏         | 201/10000 [00:05<01:38, 99.12it/s]   2%|▏         | 219/10000 [00:05<01:21, 120.46it/s]  2%|▏         | 232/10000 [00:05<01:28, 110.63it/s]  2%|▏         | 249/10000 [00:05<01:20, 120.41it/s]  3%|▎         | 265/10000 [00:05<01:14, 130.76it/s]  3%|▎         | 279/10000 [00:06<01:14, 130.34it/s]  3%|▎         | 293/10000 [00:06<01:15, 128.68it/s]  3%|▎         | 307/10000 [00:06<01:27, 111.38it/s]  3%|▎         | 328/10000 [00:06<01:11, 135.64it/s]  3%|▎         | 343/10000 [00:06<01:13, 132.24it/s]  4%|▎         | 363/10000 [00:06<01:04, 149.40it/s]  4%|▍         | 379/10000 [00:06<01:05, 146.49it/s]  4%|▍         | 395/10000 [00:06<01:12, 132.42it/s]  4%|▍         | 413/10000 [00:07<01:06, 143.15it/s]  4%|▍         | 435/10000 [00:07<00:58, 162.38it/s]  5%|▍         | 455/10000 [00:07<00:55, 172.02it/s]  5%|▍         | 474/10000 [00:07<00:54, 176.07it/s]  5%|▍         | 492/10000 [00:07<00:58, 163.45it/s]  5%|▌         | 509/10000 [00:07<00:57, 164.27it/s]  5%|▌         | 532/10000 [00:07<00:52, 181.65it/s]  6%|▌         | 551/10000 [00:07<00:53, 176.24it/s]  6%|▌         | 569/10000 [00:07<00:54, 174.63it/s]  6%|▌         | 587/10000 [00:07<00:53, 175.85it/s]  6%|▌         | 605/10000 [00:08<00:53, 176.67it/s]  6%|▋         | 629/10000 [00:08<00:48, 193.37it/s]  6%|▋         | 649/10000 [00:08<00:48, 190.95it/s]  7%|▋         | 669/10000 [00:08<00:49, 188.88it/s]  7%|▋         | 688/10000 [00:08<00:50, 183.38it/s]  7%|▋         | 709/10000 [00:08<00:49, 189.37it/s]  7%|▋         | 738/10000 [00:08<00:42, 216.84it/s]  8%|▊         | 760/10000 [00:08<00:42, 215.78it/s]  8%|▊         | 784/10000 [00:08<00:41, 221.08it/s]  8%|▊         | 807/10000 [00:09<00:43, 211.68it/s]  8%|▊         | 837/10000 [00:09<00:39, 234.95it/s]  9%|▊         | 861/10000 [00:09<00:41, 219.87it/s]  9%|▉         | 884/10000 [00:09<00:42, 212.47it/s]  9%|▉         | 908/10000 [00:09<00:41, 218.85it/s]  9%|▉         | 938/10000 [00:09<00:37, 239.83it/s] 10%|▉         | 963/10000 [00:09<00:41, 219.95it/s] 10%|▉         | 986/10000 [00:09<00:41, 215.44it/s] 10%|█         | 1008/10000 [00:09<00:42, 211.05it/s] 10%|█         | 1041/10000 [00:10<00:36, 242.20it/s] 11%|█         | 1066/10000 [00:10<00:37, 235.84it/s] 11%|█         | 1090/10000 [00:10<00:38, 230.96it/s] 11%|█         | 1114/10000 [00:10<00:38, 232.19it/s] 11%|█▏        | 1144/10000 [00:10<00:35, 250.92it/s] 12%|█▏        | 1170/10000 [00:10<00:35, 245.58it/s] 12%|█▏        | 1195/10000 [00:10<00:38, 228.45it/s] 12%|█▏        | 1224/10000 [00:10<00:35, 244.89it/s] 13%|█▎        | 1264/10000 [00:10<00:30, 286.52it/s] 13%|█▎        | 1294/10000 [00:11<00:31, 277.04it/s] 13%|█▎        | 1328/10000 [00:11<00:29, 293.08it/s] 14%|█▎        | 1358/10000 [00:11<00:29, 291.92it/s] 14%|█▍        | 1388/10000 [00:11<00:31, 274.32it/s] 14%|█▍        | 1420/10000 [00:11<00:29, 286.66it/s] 15%|█▍        | 1454/10000 [00:11<00:28, 298.64it/s] 15%|█▍        | 1485/10000 [00:11<00:30, 280.22it/s] 15%|█▌        | 1517/10000 [00:11<00:29, 289.99it/s] 16%|█▌        | 1561/10000 [00:11<00:25, 330.76it/s] 16%|█▌        | 1598/10000 [00:12<00:24, 341.81it/s] 16%|█▋        | 1633/10000 [00:12<00:24, 338.13it/s] 17%|█▋        | 1670/10000 [00:12<00:29, 278.75it/s] 17%|█▋        | 1700/10000 [00:12<00:30, 275.32it/s] 17%|█▋        | 1740/10000 [00:12<00:26, 306.38it/s] 18%|█▊        | 1777/10000 [00:12<00:25, 321.99it/s] 18%|█▊        | 1825/10000 [00:12<00:22, 365.09it/s] 19%|█▊        | 1874/10000 [00:12<00:20, 397.76it/s] 19%|█▉        | 1915/10000 [00:12<00:21, 380.22it/s] 20%|█▉        | 1959/10000 [00:13<00:20, 394.55it/s] 20%|██        | 2000/10000 [00:13<00:21, 375.57it/s] 20%|██        | 2046/10000 [00:13<00:19, 398.08it/s] 21%|██        | 2087/10000 [00:13<00:21, 361.10it/s] 21%|██▏       | 2134/10000 [00:13<00:20, 389.18it/s] 22%|██▏       | 2174/10000 [00:13<00:19, 391.70it/s] 22%|██▏       | 2214/10000 [00:13<00:20, 384.07it/s] 23%|██▎       | 2269/10000 [00:13<00:18, 429.06it/s] 23%|██▎       | 2313/10000 [00:13<00:20, 382.46it/s] 24%|██▎       | 2371/10000 [00:14<00:17, 434.58it/s] 24%|██▍       | 2417/10000 [00:14<00:17, 433.19it/s] 25%|██▍       | 2470/10000 [00:14<00:16, 458.48it/s] 25%|██▌       | 2517/10000 [00:14<00:17, 432.85it/s] 26%|██▌       | 2575/10000 [00:14<00:15, 472.10it/s] 26%|██▌       | 2624/10000 [00:14<00:15, 465.29it/s] 27%|██▋       | 2685/10000 [00:14<00:14, 504.63it/s] 27%|██▋       | 2739/10000 [00:14<00:14, 514.14it/s] 28%|██▊       | 2791/10000 [00:14<00:14, 503.55it/s] 29%|██▊       | 2853/10000 [00:15<00:13, 535.63it/s] 29%|██▉       | 2907/10000 [00:15<00:13, 527.65it/s] 30%|██▉       | 2987/10000 [00:15<00:11, 604.20it/s] 30%|███       | 3048/10000 [00:15<00:11, 599.87it/s] 31%|███       | 3123/10000 [00:15<00:10, 642.94it/s] 32%|███▏      | 3201/10000 [00:15<00:09, 683.20it/s] 33%|███▎      | 3289/10000 [00:15<00:09, 738.18it/s] 34%|███▎      | 3364/10000 [00:15<00:09, 734.66it/s] 34%|███▍      | 3445/10000 [00:15<00:08, 755.94it/s] 35%|███▌      | 3544/10000 [00:15<00:07, 823.76it/s] 36%|███▋      | 3637/10000 [00:16<00:07, 854.52it/s] 37%|███▋      | 3742/10000 [00:16<00:06, 910.98it/s] 38%|███▊      | 3845/10000 [00:16<00:06, 944.72it/s] 40%|███▉      | 3957/10000 [00:16<00:06, 995.69it/s] 41%|████      | 4071/10000 [00:16<00:05, 1038.52it/s] 42%|████▏     | 4208/10000 [00:16<00:05, 1136.34it/s] 43%|████▎     | 4340/10000 [00:16<00:04, 1189.55it/s] 45%|████▍     | 4472/10000 [00:16<00:04, 1227.62it/s] 46%|████▋     | 4631/10000 [00:16<00:04, 1335.39it/s] 48%|████▊     | 4774/10000 [00:17<00:08, 588.41it/s]  49%|████▉     | 4876/10000 [00:17<00:11, 433.10it/s] 50%|████▉     | 4955/10000 [00:18<00:13, 370.39it/s] 50%|█████     | 5017/10000 [00:18<00:14, 337.08it/s] 51%|█████     | 5068/10000 [00:18<00:15, 319.34it/s] 51%|█████     | 5112/10000 [00:18<00:16, 305.08it/s] 52%|█████▏    | 5150/10000 [00:18<00:16, 296.79it/s] 52%|█████▏    | 5185/10000 [00:19<00:17, 281.53it/s] 52%|█████▏    | 5217/10000 [00:19<00:17, 274.44it/s] 52%|█████▏    | 5247/10000 [00:19<00:17, 276.15it/s] 53%|█████▎    | 5276/10000 [00:19<00:17, 269.55it/s] 53%|█████▎    | 5304/10000 [00:19<00:18, 257.93it/s] 53%|█████▎    | 5335/10000 [00:19<00:17, 269.37it/s] 54%|█████▎    | 5365/10000 [00:19<00:16, 276.09it/s] 54%|█████▍    | 5394/10000 [00:19<00:17, 268.99it/s] 54%|█████▍    | 5423/10000 [00:19<00:16, 272.75it/s] 55%|█████▍    | 5452/10000 [00:20<00:16, 277.45it/s] 55%|█████▍    | 5480/10000 [00:20<00:16, 276.07it/s] 55%|█████▌    | 5508/10000 [00:20<00:17, 259.10it/s] 55%|█████▌    | 5539/10000 [00:20<00:16, 270.72it/s] 56%|█████▌    | 5569/10000 [00:20<00:15, 278.60it/s] 56%|█████▌    | 5598/10000 [00:20<00:15, 275.34it/s] 56%|█████▋    | 5630/10000 [00:20<00:15, 287.05it/s] 57%|█████▋    | 5661/10000 [00:20<00:14, 293.50it/s] 57%|█████▋    | 5691/10000 [00:20<00:14, 292.10it/s] 57%|█████▋    | 5721/10000 [00:20<00:14, 293.20it/s] 58%|█████▊    | 5754/10000 [00:21<00:14, 301.89it/s] 58%|█████▊    | 5786/10000 [00:21<00:13, 306.63it/s] 58%|█████▊    | 5818/10000 [00:21<00:13, 308.33it/s] 59%|█████▊    | 5852/10000 [00:21<00:13, 315.99it/s] 59%|█████▉    | 5884/10000 [00:21<00:13, 313.69it/s] 59%|█████▉    | 5916/10000 [00:21<00:13, 304.86it/s] 60%|█████▉    | 5951/10000 [00:21<00:12, 315.68it/s] 60%|█████▉    | 5983/10000 [00:21<00:12, 312.22it/s] 60%|██████    | 6015/10000 [00:21<00:12, 313.91it/s] 61%|██████    | 6051/10000 [00:22<00:12, 326.07it/s] 61%|██████    | 6084/10000 [00:22<00:12, 322.14it/s] 61%|██████    | 6117/10000 [00:22<00:12, 323.08it/s] 62%|██████▏   | 6155/10000 [00:22<00:11, 337.79it/s] 62%|██████▏   | 6189/10000 [00:22<00:11, 336.45it/s] 62%|██████▏   | 6223/10000 [00:22<00:11, 334.73it/s] 63%|██████▎   | 6258/10000 [00:22<00:11, 337.73it/s] 63%|██████▎   | 6292/10000 [00:22<00:11, 333.46it/s] 63%|██████▎   | 6327/10000 [00:22<00:10, 337.37it/s] 64%|██████▎   | 6363/10000 [00:22<00:10, 342.97it/s] 64%|██████▍   | 6398/10000 [00:23<00:10, 335.22it/s] 64%|██████▍   | 6439/10000 [00:23<00:10, 354.85it/s] 65%|██████▍   | 6476/10000 [00:23<00:09, 358.60it/s] 65%|██████▌   | 6512/10000 [00:23<00:10, 348.74it/s] 66%|██████▌   | 6558/10000 [00:23<00:09, 379.31it/s] 66%|██████▌   | 6597/10000 [00:23<00:09, 372.95it/s] 66%|██████▋   | 6635/10000 [00:23<00:08, 374.46it/s] 67%|██████▋   | 6673/10000 [00:23<00:09, 366.03it/s] 67%|██████▋   | 6710/10000 [00:23<00:10, 319.25it/s] 68%|██████▊   | 6751/10000 [00:24<00:09, 341.50it/s] 68%|██████▊   | 6788/10000 [00:24<00:09, 348.63it/s] 68%|██████▊   | 6828/10000 [00:24<00:08, 361.17it/s] 69%|██████▊   | 6870/10000 [00:24<00:08, 376.54it/s] 69%|██████▉   | 6909/10000 [00:24<00:08, 365.98it/s] 70%|██████▉   | 6952/10000 [00:24<00:07, 381.11it/s] 70%|██████▉   | 6991/10000 [00:24<00:08, 375.73it/s] 70%|███████   | 7031/10000 [00:24<00:07, 380.36it/s] 71%|███████   | 7072/10000 [00:24<00:07, 387.65it/s] 71%|███████   | 7114/10000 [00:24<00:07, 395.26it/s] 72%|███████▏  | 7162/10000 [00:25<00:06, 418.12it/s] 72%|███████▏  | 7204/10000 [00:25<00:06, 418.18it/s] 73%|███████▎  | 7253/10000 [00:25<00:06, 438.15it/s] 73%|███████▎  | 7297/10000 [00:25<00:06, 419.07it/s] 73%|███████▎  | 7349/10000 [00:25<00:05, 445.95it/s] 74%|███████▍  | 7394/10000 [00:25<00:06, 426.17it/s] 74%|███████▍  | 7440/10000 [00:25<00:05, 435.27it/s] 75%|███████▍  | 7484/10000 [00:25<00:05, 421.35it/s] 75%|███████▌  | 7531/10000 [00:25<00:05, 433.42it/s] 76%|███████▌  | 7577/10000 [00:26<00:05, 438.67it/s] 76%|███████▋  | 7630/10000 [00:26<00:05, 464.53it/s] 77%|███████▋  | 7691/10000 [00:26<00:04, 506.61it/s] 77%|███████▋  | 7744/10000 [00:26<00:04, 512.42it/s] 78%|███████▊  | 7800/10000 [00:26<00:04, 523.75it/s] 79%|███████▊  | 7857/10000 [00:26<00:03, 536.40it/s] 79%|███████▉  | 7911/10000 [00:26<00:04, 502.63it/s] 80%|███████▉  | 7980/10000 [00:26<00:03, 552.52it/s] 80%|████████  | 8044/10000 [00:26<00:03, 576.47it/s] 81%|████████  | 8103/10000 [00:26<00:03, 559.78it/s] 82%|████████▏ | 8175/10000 [00:27<00:03, 604.47it/s] 83%|████████▎ | 8254/10000 [00:27<00:02, 656.18it/s] 83%|████████▎ | 8326/10000 [00:27<00:02, 673.78it/s] 84%|████████▍ | 8394/10000 [00:27<00:02, 652.61it/s] 85%|████████▍ | 8472/10000 [00:27<00:02, 686.44it/s] 85%|████████▌ | 8543/10000 [00:27<00:02, 693.17it/s] 86%|████████▌ | 8624/10000 [00:27<00:01, 727.14it/s] 87%|████████▋ | 8714/10000 [00:27<00:01, 777.77it/s] 88%|████████▊ | 8810/10000 [00:27<00:01, 831.81it/s] 90%|████████▉ | 8958/10000 [00:27<00:01, 1024.48it/s] 91%|█████████▏| 9140/10000 [00:28<00:00, 1261.52it/s] 94%|█████████▎| 9350/10000 [00:28<00:00, 1511.30it/s] 96%|█████████▌| 9567/10000 [00:28<00:00, 1707.53it/s] 98%|█████████▊| 9771/10000 [00:28<00:00, 641.00it/s]  99%|█████████▉| 9900/10000 [00:29<00:00, 496.08it/s]100%|█████████▉| 9999/10000 [00:29<00:00, 431.55it/s]100%|██████████| 10000/10000 [00:29<00:00, 335.70it/s]
+{
+ "lang": "de",
+ "lines": 200000,
+ "merges_requested": 10000,
+ "mine": 10000,
+ "ref": 10000,
+ "first_diff": null,
+ "secs_mine": 38.8,
+ "secs_ref": 33.6,
+ "heldout_unique_words": 13994,
+ "seg_disagreements": 0,
+ "examples": []
+}
+
+=== /usr/bin/python3 compare_subword_nmt.py en 200000 10000
+  0%|          | 0/10000 [00:00<?, ?it/s]  0%|          | 5/10000 [00:00<03:35, 46.28it/s]  0%|          | 10/10000 [00:00<03:47, 43.82it/s]  0%|          | 21/10000 [00:00<02:26, 68.30it/s]  0%|          | 30/10000 [00:00<02:17, 72.39it/s]  0%|          | 45/10000 [00:00<01:42, 96.75it/s]  1%|          | 59/10000 [00:00<01:30, 110.08it/s]  1%|          | 83/10000 [00:00<01:07, 147.18it/s]  1%|          | 113/10000 [00:00<00:51, 191.84it/s]  2%|▏         | 151/10000 [00:00<00:39, 248.12it/s]  2%|▏         | 180/10000 [00:01<00:37, 260.61it/s]  2%|▏         | 221/10000 [00:01<00:32, 303.38it/s]  3%|▎         | 266/10000 [00:01<00:28, 345.62it/s]  3%|▎         | 301/10000 [00:01<00:28, 337.71it/s]  4%|▎         | 350/10000 [00:01<00:25, 382.28it/s]  4%|▍         | 391/10000 [00:01<00:24, 389.39it/s]  4%|▍         | 446/10000 [00:01<00:21, 436.60it/s]  5%|▍         | 495/10000 [00:01<00:21, 451.03it/s]  6%|▌         | 560/10000 [00:01<00:18, 508.85it/s]  6%|▌         | 612/10000 [00:01<00:19, 493.76it/s]  7%|▋         | 690/10000 [00:02<00:16, 576.06it/s]  8%|▊         | 759/10000 [00:02<00:15, 609.30it/s]  8%|▊         | 821/10000 [00:02<00:16, 569.77it/s]  9%|▉         | 894/10000 [00:02<00:14, 612.11it/s] 10%|▉         | 966/10000 [00:02<00:14, 641.14it/s] 10%|█         | 1040/10000 [00:02<00:13, 669.55it/s] 11%|█         | 1108/10000 [00:02<00:13, 670.39it/s] 12%|█▏        | 1190/10000 [00:02<00:12, 712.25it/s] 13%|█▎        | 1283/10000 [00:02<00:11, 774.20it/s] 14%|█▍        | 1376/10000 [00:03<00:10, 818.31it/s] 15%|█▍        | 1465/10000 [00:03<00:10, 838.12it/s] 16%|█▌        | 1553/10000 [00:03<00:09, 850.15it/s] 16%|█▋        | 1644/10000 [00:03<00:09, 865.87it/s] 17%|█▋        | 1744/10000 [00:03<00:09, 903.71it/s] 18%|█▊        | 1835/10000 [00:03<00:09, 900.45it/s] 19%|█▉        | 1938/10000 [00:03<00:08, 938.63it/s] 20%|██        | 2032/10000 [00:03<00:08, 933.99it/s] 21%|██▏       | 2126/10000 [00:03<00:09, 851.24it/s] 23%|██▎       | 2254/10000 [00:03<00:07, 970.47it/s] 24%|██▍       | 2385/10000 [00:04<00:07, 1065.47it/s] 25%|██▌       | 2523/10000 [00:04<00:06, 1155.65it/s] 27%|██▋       | 2661/10000 [00:04<00:06, 1219.84it/s] 28%|██▊       | 2819/10000 [00:04<00:05, 1325.66it/s] 30%|██▉       | 2983/10000 [00:04<00:04, 1416.33it/s] 32%|███▏      | 3171/10000 [00:04<00:04, 1552.20it/s] 34%|███▍      | 3379/10000 [00:04<00:03, 1708.38it/s] 36%|███▌      | 3606/10000 [00:04<00:03, 1875.10it/s] 39%|███▉      | 3897/10000 [00:04<00:02, 2182.43it/s] 42%|████▏     | 4246/10000 [00:05<00:03, 1684.60it/s] 44%|████▍     | 4437/10000 [00:05<00:04, 1247.16it/s] 46%|████▌     | 4592/10000 [00:05<00:05, 1071.75it/s] 47%|████▋     | 4722/10000 [00:05<00:05, 996.00it/s]  48%|████▊     | 4837/10000 [00:05<00:05, 957.12it/s] 49%|████▉     | 4942/10000 [00:06<00:05, 924.32it/s] 50%|█████     | 5040/10000 [00:06<00:05, 911.44it/s] 51%|█████▏    | 5135/10000 [00:06<00:05, 900.27it/s] 52%|█████▏    | 5228/10000 [00:06<00:05, 891.21it/s] 53%|█████▎    | 5319/10000 [00:06<00:05, 887.14it/s] 54%|█████▍    | 5414/10000 [00:06<00:05, 903.19it/s] 55%|█████▌    | 5509/10000 [00:06<00:04, 915.32it/s] 56%|█████▌    | 5602/10000 [00:06<00:04, 910.66it/s] 57%|█████▋    | 5701/10000 [00:06<00:04, 931.37it/s] 58%|█████▊    | 5805/10000 [00:07<00:04, 961.42it/s] 59%|█████▉    | 5915/10000 [00:07<00:04, 999.74it/s] 60%|██████    | 6029/10000 [00:07<00:03, 1039.30it/s] 62%|██████▏   | 6152/10000 [00:07<00:03, 1094.42it/s] 63%|██████▎   | 6279/10000 [00:07<00:03, 1145.51it/s] 64%|██████▍   | 6401/10000 [00:07<00:03, 1163.06it/s] 65%|██████▌   | 6540/10000 [00:07<00:02, 1229.70it/s] 67%|██████▋   | 6680/10000 [00:07<00:02, 1279.38it/s] 68%|██████▊   | 6822/10000 [00:07<00:02, 1321.26it/s] 70%|██████▉   | 6973/10000 [00:07<00:02, 1374.81it/s] 71%|███████▏  | 7142/10000 [00:08<00:01, 1466.93it/s] 73%|███████▎  | 7322/10000 [00:08<00:01, 1563.96it/s] 75%|███████▌  | 7525/10000 [00:08<00:01, 1701.75it/s] 78%|███████▊  | 7770/10000 [00:08<00:01, 1925.21it/s] 80%|████████  | 8011/10000 [00:08<00:00, 2070.24it/s] 82%|████████▏ | 8219/10000 [00:08<00:01, 1183.45it/s] 84%|████████▍ | 8382/10000 [00:09<00:01, 999.69it/s]  85%|████████▌ | 8517/10000 [00:09<00:01, 944.48it/s] 86%|████████▋ | 8636/10000 [00:09<00:01, 913.60it/s] 87%|████████▋ | 8744/10000 [00:09<00:01, 908.14it/s] 88%|████████▊ | 8846/10000 [00:09<00:01, 908.41it/s] 89%|████████▉ | 8945/10000 [00:09<00:01, 921.52it/s] 90%|█████████ | 9043/10000 [00:09<00:01, 917.58it/s] 91%|█████████▏| 9141/10000 [00:09<00:00, 932.23it/s] 92%|█████████▏| 9238/10000 [00:09<00:00, 929.07it/s] 93%|█████████▎| 9341/10000 [00:10<00:00, 954.33it/s] 94%|█████████▍| 9448/10000 [00:10<00:00, 985.27it/s] 96%|█████████▌| 9560/10000 [00:10<00:00, 1021.76it/s] 97%|█████████▋| 9674/10000 [00:10<00:00, 1054.12it/s] 98%|█████████▊| 9790/10000 [00:10<00:00, 1083.75it/s] 99%|█████████▉| 9914/10000 [00:10<00:00, 1127.62it/s]100%|██████████| 10000/10000 [00:10<00:00, 939.43it/s]
+{
+ "lang": "en",
+ "lines": 200000,
+ "merges_requested": 10000,
+ "mine": 10000,
+ "ref": 10000,
+ "first_diff": null,
+ "secs_mine": 8.3,
+ "secs_ref": 13.4,
+ "heldout_unique_words": 8811,
+ "seg_disagreements": 0,
+ "examples": []
+}
+
+=== /usr/bin/python3 run_experiments.py --deadline-min 180
+smoke=False lines=200000 held=10000 merges sep=20000 joint=30000 out=/kaggle/working/w/figures
+{"de": {"train_tokens": 5330641, "train_types": 104496, "held_tokens": 272654, "n_chars": 135}, "en": {"train_tokens": 5687251, "train_types": 39325, "held_tokens": 291844, "n_chars": 135}, "joint": {"train_tokens": 11017892, "train_types": 133920, "held_tokens": null, "n_chars": 142}}
+bench {'words': 3000, 'merges': 200, 'naive_s': 1.93, 'fast_s': 0.254, 'speedup': 7.6}
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/out/wandb/offline-run-20261223_182817-b5mam6cl
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING URL not available in offline run
+wandb learn_de: mode=offline url=None
+learn de: 20000/20000 merges in 44.2s
+wandb: 
+wandb: Run history:
+wandb:       learn/elapsed_s ▁▁▂▂▂▃▃▃▃▃▃▃▄▄▅▅▆▆▆▆▇▇▇▇▇▇▇▇▇▇▇▇▇███████
+wandb:       learn/heap_size ▁▁▁▃▃▃▃▃▃▄▄▅▅▆▇████████████████████████▇
+wandb: learn/log10_pair_freq ██▇▇▇▆▆▆▆▅▅▅▅▅▅▅▅▄▄▄▃▃▃▃▂▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁
+wandb:     learn/merge_index ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▃▃▃▃▃▃▄▅▅▅▅▆▆▆▇▇▇▇▇▇█
+wandb:    learn/merges_per_s ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▂▂▃▃▃▄▄▄▅▅▆▆▆▇▇█
+wandb:  learn/new_symbol_len ▂▁▁▁▃▁▃▁▁▂▂▃▂▁▃▁▄▃▁▁▅▅▄▂▆▃▂▁▂▂▆▂▃▁▃█▃▃▁▂
+wandb:       learn/pair_freq █▃▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:   learn/pair_left_len ▁▁▃▁▁▁▁▁▁▁▄▁▃▃▁▃▃▇▅▄▅▂▄▁▅▆▆▃▄▃▅▅▁▁▄▃█▃▁▃
+wandb:  learn/pair_right_len ▃▄▁▁▁▄▂▁▃▁▄▁▃▂▂▄▅▂▄▇▄▅▂▃▇▅▂▆▅▂▇█▆▅▆▅▆▄▆▄
+wandb:      learn/vocab_size ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▃▃▃▃▄▄▄▄▅▅▆▆▆▆▆▇▇▇█
+wandb:                    +1 ...
+wandb: 
+wandb: Run summary:
+wandb:       learn/elapsed_s 42.94953
+wandb:       learn/heap_size 714935
+wandb: learn/log10_pair_freq 1.47712
+wandb:     learn/merge_index 20000
+wandb:     learn/merges_done 20000
+wandb:    learn/merges_per_s 465.66283
+wandb:  learn/new_symbol_len 16
+wandb:       learn/pair_freq 30
+wandb:   learn/pair_left_len 10
+wandb:  learn/pair_right_len 6
+wandb:                    +3 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/out/wandb/offline-run-20261223_182817-b5mam6cl
+wandb: Find logs at: /kaggle/working/out/wandb/offline-run-20261223_182817-b5mam6cl/logs
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/out/wandb/offline-run-20261223_182903-wbdou51m
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING URL not available in offline run
+wandb learn_en: mode=offline url=None
+learn en: 20000/20000 merges in 8.9s
+wandb: 
+wandb: Run history:
+wandb:       learn/elapsed_s ▁▁▂▂▂▂▃▃▃▃▃▃▃▃▃▄▄▅▅▅▆▆▆▆▆▆▆▆▆▆▆▆▇▇▇▇▇███
+wandb:       learn/heap_size ▁▂▂▃▃▄▄▄▄▅▅▅▅▅▆▆▆▆▆▆▇▇██████████▇▇▇▇▇▇▇▇
+wandb: learn/log10_pair_freq ██▇▇▆▆▆▆▆▆▆▆▆▆▆▆▆▅▅▄▄▃▃▃▃▂▂▂▂▂▂▂▂▂▁▁▁▁▁▁
+wandb:     learn/merge_index ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▃▃▃▃▃▃▄▄▄▅▅▅▅▅▇▇▇▇█
+wandb:    learn/merges_per_s ▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▃▄▄▄▄▄▄▅▅▅▅▆▆▆▆▆▆▇▇▇▇███
+wandb:  learn/new_symbol_len ▂▂▃▃▁▁▅▃▅▃▁▁▃▂▃▆▃▇▆▆▄▁▆█▅▅▆▄▅▄▁▃▄▄▄▅▄▇▃▇
+wandb:       learn/pair_freq █▄▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:   learn/pair_left_len ▁▁▁▂▁▁▁▂▂▁▁▂▁▁▂▁▁▁▂▃▃▂▁▂▂▄▂▇█▄▂▁▃▆▁▂▄▆▃▅
+wandb:  learn/pair_right_len ▁▁▁▁▁▃▁▃▃▁▃▃▄▃▁▅▂▄▃▄▁▁▁█▅▄▄▄▄▅▁▃▄▁▄▅▅▃▄▄
+wandb:      learn/vocab_size ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▂▃▃▄▄▄▄▅▅▅▅▆▆▇▇█
+wandb:                    +1 ...
+wandb: 
+wandb: Run summary:
+wandb:       learn/elapsed_s 8.63163
+wandb:       learn/heap_size 132543
+wandb: learn/log10_pair_freq 1.04139
+wandb:     learn/merge_index 20000
+wandb:     learn/merges_done 20000
+wandb:    learn/merges_per_s 2317.05878
+wandb:  learn/new_symbol_len 15
+wandb:       learn/pair_freq 11
+wandb:   learn/pair_left_len 5
+wandb:  learn/pair_right_len 10
+wandb:                    +3 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/out/wandb/offline-run-20261223_182903-wbdou51m
+wandb: Find logs at: /kaggle/working/out/wandb/offline-run-20261223_182903-wbdou51m/logs
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/out/wandb/offline-run-20261223_182913-g3n25ep3
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING URL not available in offline run
+wandb learn_joint: mode=offline url=None
+learn joint: 30000/30000 merges in 57.7s
+wandb: 
+wandb: Run history:
+wandb:       learn/elapsed_s ▁▁▂▂▂▂▂▂▂▂▂▂▂▃▃▄▅▅▆▆▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇▇████
+wandb:       learn/heap_size ▁▁▂▂▃▃▃▄▄▄▄▄▄▄▅█████████████████████▇▇▇▇
+wandb: learn/log10_pair_freq ██▇▇▇▆▆▆▆▆▆▆▅▅▄▄▄▄▃▃▃▃▃▃▃▂▂▂▂▂▂▂▂▂▁▁▁▁▁▁
+wandb:     learn/merge_index ▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▃▃▃▄▄▄▄▄▄▅▅▅▅▆▆▆▇▇▇▇▇▇▇██
+wandb:    learn/merges_per_s ▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▃▃▃▄▄▄▄▄▅▅▅▅▅▅▆▇▇▇▇▇▇▇▇██
+wandb:  learn/new_symbol_len ▁▂▂▁▁▃▁▂▁▂▁▂▁▂▄▂▂▄▄▃▃▂▂▄▃▂▃▂█▂▄▃▄▂▁▄▃▅▄▂
+wandb:       learn/pair_freq █▇▇▃▃▂▂▂▂▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:   learn/pair_left_len ▁▁▁▁▂▂▁▃▁▂▂▂▁▅▁▄▂▂▅▃▄▆▁▅▂▇▃▃█▇▃▅█▂▄▄▆▃▅▂
+wandb:  learn/pair_right_len ▁▁▁▃▁▃▁▃▁▃▃▂▃▂▂▁▃▄▃▅▆▂▁▅▅▂▅▆▁▆▅▆▄▅█▄▇▂▆▂
+wandb:      learn/vocab_size ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▃▃▃▃▄▄▄▄▅▅▆▆▆▆▆▇▇████
+wandb:                    +1 ...
+wandb: 
+wandb: Run summary:
+wandb:       learn/elapsed_s 56.0928
+wandb:       learn/heap_size 790807
+wandb: learn/log10_pair_freq 1.50515
+wandb:     learn/merge_index 30000
+wandb:     learn/merges_done 30000
+wandb:    learn/merges_per_s 534.82804
+wandb:  learn/new_symbol_len 10
+wandb:       learn/pair_freq 32
+wandb:   learn/pair_left_len 6
+wandb:  learn/pair_right_len 4
+wandb:                    +3 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/out/wandb/offline-run-20261223_182913-g3n25ep3
+wandb: Find logs at: /kaggle/working/out/wandb/offline-run-20261223_182913-g3n25ep3/logs
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/out/wandb/offline-run-20261223_183011-5ckgybjs
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING URL not available in offline run
+wandb eval: mode=offline url=None
+de_sep {100: 3.541, 250: 2.881, 500: 2.427, 1000: 2.038, 2000: 1.714, 4000: 1.457, 8000: 1.262, 12000: 1.184, 16000: 1.139, 20000: 1.112}
+en_sep {100: 2.95, 250: 2.37, 500: 1.999, 1000: 1.675, 2000: 1.415, 4000: 1.219, 8000: 1.097, 12000: 1.055, 16000: 1.035, 20000: 1.025}
+de_joint {100: 3.738, 250: 3.124, 500: 2.657, 1000: 2.266, 2000: 1.92, 4000: 1.619, 8000: 1.384, 12000: 1.274, 16000: 1.209, 20000: 1.167}
+en_joint {100: 3.102, 250: 2.564, 500: 2.237, 1000: 1.899, 2000: 1.618, 4000: 1.388, 8000: 1.208, 12000: 1.136, 16000: 1.098, 20000: 1.075}
+joint-vs-separate {"shared_words": 7003, "k": 20000, "same_segmentation_separate": 0.25517635299157504, "same_segmentation_joint": 1.0, "vocab_union_separate": 35746, "vocab_union_joint": 19814, "vocab_each_separate": {"de": 19719, "en": 18791}, "vocab_each_joint": {"de": 15440, "en": 10644}, "shared_symbols_separate": 2764}
+wandb: 
+wandb: Run history:
+wandb:                        bench/fast_s ▁
+wandb:                       bench/naive_s ▁
+wandb:                       bench/speedup ▁
+wandb:     eval/de_joint/bpe_unk_char_rate ▁▁▁▁▁▁▁▁▁▁
+wandb:      eval/de_joint/chars_per_symbol ▁▂▂▃▄▅▆▇██
+wandb:              eval/de_joint/enc_secs ▁▂▄▆▆▇▇███
+wandb:          eval/de_joint/held_symbols █▆▅▄▃▂▂▁▁▁
+wandb:    eval/de_joint/single_symbol_frac ▁▂▃▄▅▆▇▇██
+wandb: eval/de_joint/singleton_symbol_frac ▁▅█▇
+wandb:       eval/de_joint/tokens_per_word █▆▅▄▃▂▂▁▁▁
+wandb:                                 +46 ...
+wandb: 
+wandb: Run summary:
+wandb:                        bench/fast_s 0.254
+wandb:                       bench/naive_s 1.93
+wandb:                       bench/speedup 7.6
+wandb:     eval/de_joint/bpe_unk_char_rate 1e-05
+wandb:      eval/de_joint/chars_per_symbol 5.56774
+wandb:              eval/de_joint/enc_secs 0.82325
+wandb:          eval/de_joint/held_symbols 318276
+wandb:    eval/de_joint/single_symbol_frac 0.89806
+wandb: eval/de_joint/singleton_symbol_frac 0.05402
+wandb:       eval/de_joint/tokens_per_word 1.16733
+wandb:                                 +47 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/out/wandb/offline-run-20261223_183011-5ckgybjs
+wandb: Find logs at: /kaggle/working/out/wandb/offline-run-20261223_183011-5ckgybjs/logs
+done in 185s

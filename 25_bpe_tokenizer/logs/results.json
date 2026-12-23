@@ -1,0 +1,1092 @@
+{
+ "info": {
+  "de": {
+   "train_tokens": 5330641,
+   "train_types": 104496,
+   "held_tokens": 272654,
+   "n_chars": 135
+  },
+  "en": {
+   "train_tokens": 5687251,
+   "train_types": 39325,
+   "held_tokens": 291844,
+   "n_chars": 135
+  },
+  "joint": {
+   "train_tokens": 11017892,
+   "train_types": 133920,
+   "held_tokens": null,
+   "n_chars": 142
+  }
+ },
+ "bench": {
+  "words": 3000,
+  "merges": 200,
+  "naive_s": 1.93,
+  "fast_s": 0.254,
+  "speedup": 7.6
+ },
+ "res": {
+  "de_sep": {
+   "100": {
+    "k": 100,
+    "vocab_nominal": 236,
+    "tokens_per_word": 3.540681596455581,
+    "chars_per_symbol": 1.835625519872465,
+    "word_level_oov": 0.4003278880926009,
+    "bpe_unk_char_rate": 1.1002956127546268e-05,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 9.036061820263308,
+    "single_symbol_frac": 0.3180331115626398,
+    "enc_secs": 0.48604393005371094,
+    "held_symbols": 965381
+   },
+   "250": {
+    "k": 250,
+    "vocab_nominal": 386,
+    "tokens_per_word": 2.880738958533526,
+    "chars_per_symbol": 2.256145242505841,
+    "word_level_oov": 0.3519882341722476,
+    "bpe_unk_char_rate": 1.1002956127546268e-05,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 7.7813394390383515,
+    "single_symbol_frac": 0.4276152192889156,
+    "enc_secs": 0.5635592937469482,
+    "held_symbols": 785445
+   },
+   "500": {
+    "k": 500,
+    "vocab_nominal": 636,
+    "tokens_per_word": 2.427083409742751,
+    "chars_per_symbol": 2.677850077219027,
+    "word_level_oov": 0.3019211161398696,
+    "bpe_unk_char_rate": 1.1002956127546268e-05,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 6.965369204350315,
+    "single_symbol_frac": 0.5091104476736084,
+    "enc_secs": 0.6222543716430664,
+    "held_symbols": 661754,
+    "train_vocab_used": 627,
+    "singleton_symbol_frac": 0.017543859649122806
+   },
+   "1000": {
+    "k": 1000,
+    "vocab_nominal": 1136,
+    "tokens_per_word": 2.037912519163482,
+    "chars_per_symbol": 3.1892269344635515,
+    "word_level_oov": 0.24492947105122242,
+    "bpe_unk_char_rate": 1.1002956127546268e-05,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 6.102175157412708,
+    "single_symbol_frac": 0.5919113601854364,
+    "enc_secs": 0.6784842014312744,
+    "held_symbols": 555645
+   },
+   "2000": {
+    "k": 2000,
+    "vocab_nominal": 2136,
+    "tokens_per_word": 1.7144476149258767,
+    "chars_per_symbol": 3.790938515480767,
+    "word_level_oov": 0.1820952562588482,
+    "bpe_unk_char_rate": 1.1002956127546268e-05,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 5.352604464796794,
+    "single_symbol_frac": 0.6802284213692079,
+    "enc_secs": 0.7242536544799805,
+    "held_symbols": 467451,
+    "train_vocab_used": 2119,
+    "singleton_symbol_frac": 0.0066068900424728644
+   },
+   "4000": {
+    "k": 4000,
+    "vocab_nominal": 4136,
+    "tokens_per_word": 1.456707035290148,
+    "chars_per_symbol": 4.461683330102196,
+    "word_level_oov": 0.1253750174213472,
+    "bpe_unk_char_rate": 1.1002956127546268e-05,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 4.657985117344018,
+    "single_symbol_frac": 0.7680576848313246,
+    "enc_secs": 0.7585208415985107,
+    "held_symbols": 397177
+   },
+   "8000": {
+    "k": 8000,
+    "vocab_nominal": 8136,
+    "tokens_per_word": 1.2618886940958138,
+    "chars_per_symbol": 5.150506163187128,
+    "word_level_oov": 0.08073235675984948,
+    "bpe_unk_char_rate": 1.1002956127546268e-05,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 3.9985689753863767,
+    "single_symbol_frac": 0.8542401725263521,
+    "enc_secs": 0.7856714725494385,
+    "held_symbols": 344059,
+    "train_vocab_used": 8066,
+    "singleton_symbol_frac": 0.0061988594098685845
+   },
+   "12000": {
+    "k": 12000,
+    "vocab_nominal": 12136,
+    "tokens_per_word": 1.1842041561832946,
+    "chars_per_symbol": 5.488382608911106,
+    "word_level_oov": 0.0601201522809128,
+    "bpe_unk_char_rate": 1.1002956127546268e-05,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 3.6299370349170004,
+    "single_symbol_frac": 0.8920059856081334,
+    "enc_secs": 0.7915925979614258,
+    "held_symbols": 322878
+   },
+   "16000": {
+    "k": 16000,
+    "vocab_nominal": 16136,
+    "tokens_per_word": 1.1393120951829059,
+    "chars_per_symbol": 5.704640127737108,
+    "word_level_oov": 0.048636733735797015,
+    "bpe_unk_char_rate": 1.1002956127546268e-05,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 3.397252432741843,
+    "single_symbol_frac": 0.9150094992187902,
+    "enc_secs": 0.8002173900604248,
+    "held_symbols": 310638
+   },
+   "20000": {
+    "k": 20000,
+    "vocab_nominal": 20136,
+    "tokens_per_word": 1.1122044789366743,
+    "chars_per_symbol": 5.843678585443549,
+    "word_level_oov": 0.040802628972984076,
+    "bpe_unk_char_rate": 1.1002956127546268e-05,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 3.2404121350887234,
+    "single_symbol_frac": 0.9297424574735745,
+    "enc_secs": 0.8060247898101807,
+    "held_symbols": 303247,
+    "train_vocab_used": 19719,
+    "singleton_symbol_frac": 0.011765302500126782
+   }
+  },
+  "en_sep": {
+   "100": {
+    "k": 100,
+    "vocab_nominal": 236,
+    "tokens_per_word": 2.9497779635695784,
+    "chars_per_symbol": 1.8488526208799188,
+    "word_level_oov": 0.34883362344266117,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 5.732935153583618,
+    "single_symbol_frac": 0.3872685407272378,
+    "enc_secs": 0.16923022270202637,
+    "held_symbols": 860875
+   },
+   "250": {
+    "k": 250,
+    "vocab_nominal": 386,
+    "tokens_per_word": 2.3695501706391084,
+    "chars_per_symbol": 2.301578074410843,
+    "word_level_oov": 0.2944107125724702,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 5.074232081911263,
+    "single_symbol_frac": 0.4888467811570565,
+    "enc_secs": 0.19691014289855957,
+    "held_symbols": 691539
+   },
+   "500": {
+    "k": 500,
+    "vocab_nominal": 636,
+    "tokens_per_word": 1.9990474363015858,
+    "chars_per_symbol": 2.7281517286299515,
+    "word_level_oov": 0.2385486766902866,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 4.700511945392491,
+    "single_symbol_frac": 0.5693898109949151,
+    "enc_secs": 0.22391629219055176,
+    "held_symbols": 583410,
+    "train_vocab_used": 627,
+    "singleton_symbol_frac": 0.017543859649122806
+   },
+   "1000": {
+    "k": 1000,
+    "vocab_nominal": 1136,
+    "tokens_per_word": 1.6748948068145997,
+    "chars_per_symbol": 3.256147608058788,
+    "word_level_oov": 0.1775537615986623,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 4.357508532423208,
+    "single_symbol_frac": 0.6716430695851208,
+    "enc_secs": 0.22992610931396484,
+    "held_symbols": 488808
+   },
+   "2000": {
+    "k": 2000,
+    "vocab_nominal": 2136,
+    "tokens_per_word": 1.4146359013719658,
+    "chars_per_symbol": 3.855200277096206,
+    "word_level_oov": 0.11396499499732735,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 3.987201365187713,
+    "single_symbol_frac": 0.7718095969079372,
+    "enc_secs": 0.245466947555542,
+    "held_symbols": 412853,
+    "train_vocab_used": 2117,
+    "singleton_symbol_frac": 0.006140765233821445
+   },
+   "4000": {
+    "k": 4000,
+    "vocab_nominal": 4136,
+    "tokens_per_word": 1.2185140006304738,
+    "chars_per_symbol": 4.475701318275893,
+    "word_level_oov": 0.0628315127259769,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 3.6339590443686007,
+    "single_symbol_frac": 0.8694508024835186,
+    "enc_secs": 0.25368213653564453,
+    "held_symbols": 355616
+   },
+   "8000": {
+    "k": 8000,
+    "vocab_nominal": 8136,
+    "tokens_per_word": 1.0968976576527185,
+    "chars_per_symbol": 4.971935787181802,
+    "word_level_oov": 0.028337056783761187,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 3.166382252559727,
+    "single_symbol_frac": 0.9382238456161511,
+    "enc_secs": 0.2636752128601074,
+    "held_symbols": 320123,
+    "train_vocab_used": 7940,
+    "singleton_symbol_frac": 0.008690176322418136
+   },
+   "12000": {
+    "k": 12000,
+    "vocab_nominal": 12136,
+    "tokens_per_word": 1.0552212826030345,
+    "chars_per_symbol": 5.1683043252370435,
+    "word_level_oov": 0.017416839133235565,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 3.00938566552901,
+    "single_symbol_frac": 0.9638094324365072,
+    "enc_secs": 0.2738823890686035,
+    "held_symbols": 307960
+   },
+   "16000": {
+    "k": 16000,
+    "vocab_nominal": 16136,
+    "tokens_per_word": 1.0351112238044984,
+    "chars_per_symbol": 5.268713731954941,
+    "word_level_oov": 0.011821384027082962,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 2.8745733788395906,
+    "single_symbol_frac": 0.9763812173627007,
+    "enc_secs": 0.2741098403930664,
+    "held_symbols": 302091
+   },
+   "20000": {
+    "k": 20000,
+    "vocab_nominal": 20136,
+    "tokens_per_word": 1.0251298638998918,
+    "chars_per_symbol": 5.320013503666713,
+    "word_level_oov": 0.008699853346308302,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 2.7866894197952217,
+    "single_symbol_frac": 0.9827167939035923,
+    "enc_secs": 0.27655816078186035,
+    "held_symbols": 299178,
+    "train_vocab_used": 18791,
+    "singleton_symbol_frac": 0.030919056995370123
+   }
+  },
+  "de_joint": {
+   "100": {
+    "k": 100,
+    "vocab_nominal": 243,
+    "tokens_per_word": 3.7378142260887426,
+    "chars_per_symbol": 1.738814479016416,
+    "word_level_oov": 0.39715903672786756,
+    "bpe_unk_char_rate": 7.335304085030845e-06,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 9.175729822552947,
+    "single_symbol_frac": 0.2468696589817131,
+    "enc_secs": 0.4624037742614746,
+    "held_symbols": 1019130
+   },
+   "250": {
+    "k": 250,
+    "vocab_nominal": 393,
+    "tokens_per_word": 3.124318733633103,
+    "chars_per_symbol": 2.0802504642792576,
+    "word_level_oov": 0.35031211718881805,
+    "bpe_unk_char_rate": 7.335304085030845e-06,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 8.058672009158558,
+    "single_symbol_frac": 0.37127641626383623,
+    "enc_secs": 0.5379359722137451,
+    "held_symbols": 851858
+   },
+   "500": {
+    "k": 500,
+    "vocab_nominal": 643,
+    "tokens_per_word": 2.657309263755529,
+    "chars_per_symbol": 2.445844593568761,
+    "word_level_oov": 0.3009271824363479,
+    "bpe_unk_char_rate": 7.335304085030845e-06,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 7.1279336004579275,
+    "single_symbol_frac": 0.45812641663060144,
+    "enc_secs": 0.6197383403778076,
+    "held_symbols": 724526,
+    "train_vocab_used": 623,
+    "singleton_symbol_frac": 0.027287319422150885
+   },
+   "1000": {
+    "k": 1000,
+    "vocab_nominal": 1143,
+    "tokens_per_word": 2.2663558942835977,
+    "chars_per_symbol": 2.8677603162812675,
+    "word_level_oov": 0.2442619583794846,
+    "bpe_unk_char_rate": 7.335304085030845e-06,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 6.384087006296508,
+    "single_symbol_frac": 0.5311236952327859,
+    "enc_secs": 0.7153162956237793,
+    "held_symbols": 617931
+   },
+   "2000": {
+    "k": 2000,
+    "vocab_nominal": 2143,
+    "tokens_per_word": 1.9204816360662231,
+    "chars_per_symbol": 3.3842372528536533,
+    "word_level_oov": 0.18185685887608471,
+    "bpe_unk_char_rate": 7.335304085030845e-06,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 5.66971951917573,
+    "single_symbol_frac": 0.6148488560593279,
+    "enc_secs": 0.7251379489898682,
+    "held_symbols": 523627,
+    "train_vocab_used": 2007,
+    "singleton_symbol_frac": 0.04384653712007972
+   },
+   "4000": {
+    "k": 4000,
+    "vocab_nominal": 4143,
+    "tokens_per_word": 1.618784246700947,
+    "chars_per_symbol": 4.014967102281996,
+    "word_level_oov": 0.12519897012330647,
+    "bpe_unk_char_rate": 7.335304085030845e-06,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 4.98712077847739,
+    "single_symbol_frac": 0.7036170384443287,
+    "enc_secs": 0.7570407390594482,
+    "held_symbols": 441368
+   },
+   "8000": {
+    "k": 8000,
+    "vocab_nominal": 8143,
+    "tokens_per_word": 1.3835373770419652,
+    "chars_per_symbol": 4.697643593910298,
+    "word_level_oov": 0.08070668319555187,
+    "bpe_unk_char_rate": 7.335304085030845e-06,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 4.296222095020035,
+    "single_symbol_frac": 0.7942227145026297,
+    "enc_secs": 0.7909891605377197,
+    "held_symbols": 377227,
+    "train_vocab_used": 6728,
+    "singleton_symbol_frac": 0.0601961950059453
+   },
+   "12000": {
+    "k": 12000,
+    "vocab_nominal": 12143,
+    "tokens_per_word": 1.2741753284382404,
+    "chars_per_symbol": 5.100840795719167,
+    "word_level_oov": 0.0600944787166152,
+    "bpe_unk_char_rate": 7.335304085030845e-06,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 3.9024041213508873,
+    "single_symbol_frac": 0.8443118384472629,
+    "enc_secs": 0.8077645301818848,
+    "held_symbols": 347409
+   },
+   "16000": {
+    "k": 16000,
+    "vocab_nominal": 16143,
+    "tokens_per_word": 1.2087370806956803,
+    "chars_per_symbol": 5.376988594125018,
+    "word_level_oov": 0.0486330660837545,
+    "bpe_unk_char_rate": 7.335304085030845e-06,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 3.6745850028620493,
+    "single_symbol_frac": 0.8769942857981178,
+    "enc_secs": 0.8162412643432617,
+    "held_symbols": 329567
+   },
+   "20000": {
+    "k": 20000,
+    "vocab_nominal": 20143,
+    "tokens_per_word": 1.1673256214836385,
+    "chars_per_symbol": 5.567739948975103,
+    "word_level_oov": 0.04079896132094156,
+    "bpe_unk_char_rate": 7.335304085030845e-06,
+    "unseen_word_rate": 0.012814776236548886,
+    "unseen_pieces_per_word": 3.458214081282198,
+    "single_symbol_frac": 0.8980576114782838,
+    "enc_secs": 0.8232486248016357,
+    "held_symbols": 318276,
+    "train_vocab_used": 15440,
+    "singleton_symbol_frac": 0.05401554404145078
+   }
+  },
+  "en_joint": {
+   "100": {
+    "k": 100,
+    "vocab_nominal": 243,
+    "tokens_per_word": 3.1015611079891996,
+    "chars_per_symbol": 1.7583740990662549,
+    "word_level_oov": 0.3456469894875344,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 5.784129692832765,
+    "single_symbol_frac": 0.33759816888474664,
+    "enc_secs": 0.1572864055633545,
+    "held_symbols": 905172
+   },
+   "250": {
+    "k": 250,
+    "vocab_nominal": 393,
+    "tokens_per_word": 2.564164416606132,
+    "chars_per_symbol": 2.126893534455111,
+    "word_level_oov": 0.29195049409958745,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 5.228668941979522,
+    "single_symbol_frac": 0.4376379161469826,
+    "enc_secs": 0.1821284294128418,
+    "held_symbols": 748336
+   },
+   "500": {
+    "k": 500,
+    "vocab_nominal": 643,
+    "tokens_per_word": 2.237109551678294,
+    "chars_per_symbol": 2.4378353375086346,
+    "word_level_oov": 0.23733912638258794,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 4.8310580204778155,
+    "single_symbol_frac": 0.508902016145612,
+    "enc_secs": 0.18958640098571777,
+    "held_symbols": 652887,
+    "train_vocab_used": 594,
+    "singleton_symbol_frac": 0.045454545454545456
+   },
+   "1000": {
+    "k": 1000,
+    "vocab_nominal": 1143,
+    "tokens_per_word": 1.8988158057044173,
+    "chars_per_symbol": 2.8721610082323092,
+    "word_level_oov": 0.17697125861761764,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 4.439419795221843,
+    "single_symbol_frac": 0.5808308548402571,
+    "enc_secs": 0.2173447608947754,
+    "held_symbols": 554158
+   },
+   "2000": {
+    "k": 2000,
+    "vocab_nominal": 2143,
+    "tokens_per_word": 1.6176518962185278,
+    "chars_per_symbol": 3.371371017280164,
+    "word_level_oov": 0.11356066939871987,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 4.07764505119454,
+    "single_symbol_frac": 0.6812715012129767,
+    "enc_secs": 0.21123886108398438,
+    "held_symbols": 472102,
+    "train_vocab_used": 1654,
+    "singleton_symbol_frac": 0.046553808948004836
+   },
+   "4000": {
+    "k": 4000,
+    "vocab_nominal": 4143,
+    "tokens_per_word": 1.3883238990693658,
+    "chars_per_symbol": 3.9282653872163564,
+    "word_level_oov": 0.06271158564164417,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 3.712457337883959,
+    "single_symbol_frac": 0.776031030276449,
+    "enc_secs": 0.263319730758667,
+    "held_symbols": 405174
+   },
+   "8000": {
+    "k": 8000,
+    "vocab_nominal": 8143,
+    "tokens_per_word": 1.2076828716711667,
+    "chars_per_symbol": 4.515841738661673,
+    "word_level_oov": 0.02832677731938981,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 3.3839590443686007,
+    "single_symbol_frac": 0.8694302435547758,
+    "enc_secs": 0.22896718978881836,
+    "held_symbols": 352455,
+    "train_vocab_used": 5047,
+    "singleton_symbol_frac": 0.03586288884485833
+   },
+   "12000": {
+    "k": 12000,
+    "vocab_nominal": 12143,
+    "tokens_per_word": 1.1361720645276243,
+    "chars_per_symbol": 4.800069363813201,
+    "word_level_oov": 0.017413412645111773,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 3.1689419795221845,
+    "single_symbol_frac": 0.9112333986650403,
+    "enc_secs": 0.30790066719055176,
+    "held_symbols": 331585
+   },
+   "16000": {
+    "k": 16000,
+    "vocab_nominal": 16143,
+    "tokens_per_word": 1.0984258713559298,
+    "chars_per_symbol": 4.965018451565809,
+    "word_level_oov": 0.01181795753895917,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 3.0563139931740615,
+    "single_symbol_frac": 0.9336803223640027,
+    "enc_secs": 0.2568480968475342,
+    "held_symbols": 320569
+   },
+   "20000": {
+    "k": 20000,
+    "vocab_nominal": 20143,
+    "tokens_per_word": 1.0754272830690368,
+    "chars_per_symbol": 5.071198029675935,
+    "word_level_oov": 0.00869642685818451,
+    "bpe_unk_char_rate": 6.852976247584326e-06,
+    "unseen_word_rate": 0.0040158440810844145,
+    "unseen_pieces_per_word": 3.0051194539249146,
+    "single_symbol_frac": 0.9485033099875276,
+    "enc_secs": 0.23516440391540527,
+    "held_symbols": 313857,
+    "train_vocab_used": 10644,
+    "singleton_symbol_frac": 0.038331454340473504
+   }
+  }
+ },
+ "joint": {
+  "shared_words": 7003,
+  "k": 20000,
+  "same_segmentation_separate": 0.25517635299157504,
+  "same_segmentation_joint": 1.0,
+  "vocab_union_separate": 35746,
+  "vocab_union_joint": 19814,
+  "vocab_each_separate": {
+   "de": 19719,
+   "en": 18791
+  },
+  "vocab_each_joint": {
+   "de": 15440,
+   "en": 10644
+  },
+  "shared_symbols_separate": 2764
+ },
+ "examples": [
+  {
+   "word": "Speiseabfällen",
+   "lang": "de",
+   "k=250": "S p ei s e ab f ä l l en</w>",
+   "k=1000": "Sp ei se ab fä ll en</w>",
+   "k=20000": "Sp ei se ab fällen</w>"
+  },
+  {
+   "word": "Einfuhrsteuern",
+   "lang": "de",
+   "k=250": "E in f u hr st eu er n</w>",
+   "k=1000": "Ein f u hr st eu ern</w>",
+   "k=20000": "Einfuhr steuern</w>"
+  },
+  {
+   "word": "Konformitätskennzeichnung",
+   "lang": "de",
+   "k=250": "K on for m it ä t s k en n z ei ch n ung</w>",
+   "k=1000": "Kon for m itä ts k enn zei chn ung</w>",
+   "k=20000": "Kon form itäts kenn zeichnung</w>"
+  },
+  {
+   "word": "Streitbeilegungsmechanismus",
+   "lang": "de",
+   "k=250": "St r eit bei le g ungs m e ch an is mu s</w>",
+   "k=1000": "St r eit bei le g ungs m e ch an is mu s</w>",
+   "k=20000": "Streitbei legungs mechanismus</w>"
+  },
+  {
+   "word": "Stahlerzeugnisse",
+   "lang": "de",
+   "k=250": "St ah l er z eu g n is se</w>",
+   "k=1000": "St ah l er zeu g nisse</w>",
+   "k=20000": "Stah ler zeu gnisse</w>"
+  },
+  {
+   "word": "fischverarbeitenden",
+   "lang": "de",
+   "k=250": "f isch ver ar b eit en den</w>",
+   "k=1000": "f isch ver ar beit enden</w>",
+   "k=20000": "fisch verarbeitenden</w>"
+  },
+  {
+   "word": "Sicherheitsnachweis",
+   "lang": "de",
+   "k=250": "S ich er h eit s na ch wei s</w>",
+   "k=1000": "Sicher heit s nach wei s</w>",
+   "k=20000": "Sicherheits nach weis</w>"
+  },
+  {
+   "word": "fischverarbeitende",
+   "lang": "de",
+   "k=250": "f isch ver ar b eit en de</w>",
+   "k=1000": "f isch ver ar beit ende</w>",
+   "k=20000": "fisch ver arbeitende</w>"
+  },
+  {
+   "word": "polybrominated",
+   "lang": "en",
+   "k=250": "po l y b ro m in at ed</w>",
+   "k=1000": "po l y b ro min ated</w>",
+   "k=20000": "poly brominated</w>"
+  },
+  {
+   "word": "conglomerate",
+   "lang": "en",
+   "k=250": "con g l om er ate</w>",
+   "k=1000": "con g l om er ate</w>",
+   "k=20000": "conglom erate</w>"
+  },
+  {
+   "word": "Transdniestria",
+   "lang": "en",
+   "k=250": "T r an s d n i e st ri a</w>",
+   "k=1000": "T r ans d n i est ri a</w>",
+   "k=20000": "Trans d ni est ri a</w>"
+  },
+  {
+   "word": "agglomerations",
+   "lang": "en",
+   "k=250": "ag g l om er a tions</w>",
+   "k=1000": "ag g l om er ations</w>",
+   "k=20000": "ag glom er ations</w>"
+  },
+  {
+   "word": "unassimilated",
+   "lang": "en",
+   "k=250": "un as si m il at ed</w>",
+   "k=1000": "un as si mil ated</w>",
+   "k=20000": "un assimil ated</w>"
+  },
+  {
+   "word": "multilaterally",
+   "lang": "en",
+   "k=250": "m ul ti l at er ally</w>",
+   "k=1000": "m ul ti l at er ally</w>",
+   "k=20000": "multi lat erally</w>"
+  }
+ ],
+ "total_secs": 182.081209897995,
+ "top_merges": {
+  "de": [
+   [
+    "n",
+    "</w>",
+    1220650
+   ],
+   [
+    "e",
+    "r",
+    972364
+   ],
+   [
+    "e",
+    "n</w>",
+    852360
+   ],
+   [
+    "c",
+    "h",
+    746591
+   ],
+   [
+    "e",
+    "</w>",
+    720652
+   ],
+   [
+    "t",
+    "</w>",
+    500621
+   ],
+   [
+    "e",
+    "i",
+    473397
+   ],
+   [
+    "u",
+    "n",
+    426934
+   ],
+   [
+    "er",
+    "</w>",
+    392202
+   ],
+   [
+    "s",
+    "</w>",
+    376389
+   ],
+   [
+    ",",
+    "</w>",
+    353239
+   ],
+   [
+    "e",
+    "n",
+    297713
+   ],
+   [
+    "d",
+    "i",
+    278789
+   ],
+   [
+    "i",
+    "ch",
+    256027
+   ],
+   [
+    "r",
+    "</w>",
+    217435
+   ],
+   [
+    "s",
+    "ch",
+    209809
+   ],
+   [
+    "d",
+    "</w>",
+    208523
+   ],
+   [
+    ".",
+    "</w>",
+    207588
+   ],
+   [
+    "d",
+    "er</w>",
+    202394
+   ],
+   [
+    "un",
+    "g",
+    200084
+   ],
+   [
+    "di",
+    "e</w>",
+    186314
+   ],
+   [
+    "s",
+    "t",
+    185276
+   ],
+   [
+    "a",
+    "n",
+    173983
+   ],
+   [
+    "a",
+    "u",
+    167305
+   ],
+   [
+    "ei",
+    "n",
+    163999
+   ]
+  ],
+  "en": [
+   [
+    "e",
+    "</w>",
+    1078115
+   ],
+   [
+    "t",
+    "h",
+    681045
+   ],
+   [
+    "s",
+    "</w>",
+    657960
+   ],
+   [
+    "t",
+    "</w>",
+    540396
+   ],
+   [
+    "n",
+    "</w>",
+    515402
+   ],
+   [
+    "d",
+    "</w>",
+    397014
+   ],
+   [
+    "th",
+    "e</w>",
+    362123
+   ],
+   [
+    "e",
+    "r",
+    320108
+   ],
+   [
+    "i",
+    "n",
+    301346
+   ],
+   [
+    "y",
+    "</w>",
+    290818
+   ],
+   [
+    ",",
+    "</w>",
+    271076
+   ],
+   [
+    "a",
+    "n",
+    270434
+   ],
+   [
+    "t",
+    "i",
+    262440
+   ],
+   [
+    "r",
+    "e",
+    261850
+   ],
+   [
+    "o",
+    "</w>",
+    255026
+   ],
+   [
+    "e",
+    "n",
+    238337
+   ],
+   [
+    "o",
+    "r",
+    237607
+   ],
+   [
+    "o",
+    "n</w>",
+    211736
+   ],
+   [
+    "a",
+    "l",
+    208376
+   ],
+   [
+    "f",
+    "</w>",
+    204190
+   ],
+   [
+    ".",
+    "</w>",
+    200344
+   ],
+   [
+    "o",
+    "n",
+    194076
+   ],
+   [
+    "a",
+    "r",
+    190977
+   ],
+   [
+    "o",
+    "f</w>",
+    182762
+   ],
+   [
+    "o",
+    "u",
+    182554
+   ]
+  ],
+  "joint": [
+   [
+    "e",
+    "</w>",
+    1798767
+   ],
+   [
+    "n",
+    "</w>",
+    1736052
+   ],
+   [
+    "e",
+    "r",
+    1292472
+   ],
+   [
+    "t",
+    "</w>",
+    1041017
+   ],
+   [
+    "s",
+    "</w>",
+    1034349
+   ],
+   [
+    "e",
+    "n</w>",
+    914858
+   ],
+   [
+    "c",
+    "h",
+    834191
+   ],
+   [
+    "t",
+    "h",
+    688933
+   ],
+   [
+    ",",
+    "</w>",
+    624315
+   ],
+   [
+    "d",
+    "</w>",
+    605537
+   ],
+   [
+    "i",
+    "n",
+    602892
+   ],
+   [
+    "e",
+    "n",
+    546343
+   ],
+   [
+    "u",
+    "n",
+    505076
+   ],
+   [
+    "er",
+    "</w>",
+    500809
+   ],
+   [
+    "a",
+    "n",
+    444417
+   ],
+   [
+    "t",
+    "i",
+    431165
+   ],
+   [
+    ".",
+    "</w>",
+    407932
+   ],
+   [
+    "o",
+    "r",
+    375815
+   ],
+   [
+    "th",
+    "e</w>",
+    362233
+   ],
+   [
+    "a",
+    "l",
+    343442
+   ],
+   [
+    "d",
+    "i",
+    332464
+   ],
+   [
+    "i",
+    "ch",
+    329209
+   ],
+   [
+    "r",
+    "e",
+    329031
+   ],
+   [
+    "o",
+    "n</w>",
+    322313
+   ],
+   [
+    "g",
+    "</w>",
+    321540
+   ]
+  ]
+ }
+}
