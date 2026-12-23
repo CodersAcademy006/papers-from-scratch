@@ -11,20 +11,14 @@ Branch: paper/26-gan. Issue: #21 (open, do not close).
 - parzen_baselines.py: blurred real images score 236 nats > real train images 145 (figures/parzen_baselines.png).
 - JOURNAL.md entries 1-6.
 
-## Half done
-- Four Kaggle CPU kernels were pushed and were RUNNING at last check (not verified finished; no results fetched):
-  srijan1upadhyay/gan26-a-nonsat-lr01, gan26-b-minimax-lr01, gan26-c-nonsat-k2, gan26-d-nonsat-lr02.
-  Dataset: srijan1upadhyay/gan26-src (copy of source files; kaggle/dataset). Each: 60 epochs, wandb OFFLINE.
-- No headline training numbers yet. Results, per-run figures, closing "what could be improved" are missing from JOURNAL.md.
+## Done 12-24
+- All 4 kernels COMPLETE, outputs pulled (kaggle/out_a..d, gitignored-by-not-adding; do not commit). logs/, figures/ (curves, eval, sheet, nn for a-d), JOURNAL entries 7-9 committed and pushed. Results: a collapse (1 class), b saturated G (noise), c k=2 works (Parzen +100.9, 10 classes), d ok (+14.4, 9 classes).
+- wandb synced: a (2d7qrfux), b (mv08se13).
 
-## Next commands (from 26_gan/)
-    kaggle kernels status srijan1upadhyay/gan26-a-nonsat-lr01      # repeat for b, c, d
-    kaggle kernels output srijan1upadhyay/gan26-a-nonsat-lr01 -p kaggle/out_a   # repeat; out_logs/out_figures/out_wandb/out_checkpoints
-    cp kaggle/out_a/out_logs/*gan26-a* logs/ ; copy out_figures/samples_<tag> into figures/ ; checkpoints/<tag>.npz into checkpoints/
-    /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.venv/bin/python figures.py gan26-a-nonsat-lr01
-    wandb sync kaggle/out_a/out_wandb/offline-run-*   (project papers-from-scratch, entity srjnupadhyay-pune-university, group 26_gan; host is a custom server, check WANDB_BASE_URL)
-Then write JOURNAL results (a vs b vs c vs d: D loss vs 2 ln2, D(G(z)), Parzen, nn_ratio, class histogram, any collapse) and the closing section.
-If a kernel failed, read its log, record the real failure in JOURNAL, fix, re-push.
+## Remaining
+- wandb sync for c and d full runs: `kaggle kernels output` for c/d was still downloading (very slow, ~50 min per kernel, many sample PNGs) at hand-off. Re-run `kaggle kernels output srijan1upadhyay/gan26-c-nonsat-k2 -p kaggle/out_c` (same d) if offline-run-*-toozifqi (c) / *-2d0ckixn (d) lack a big .wandb, then `.venv/bin/wandb sync` those two dirs.
+- Per-epoch samples dirs figures/samples_<tag>/ are NOT committed (b is 13 MB); sheets are.
+- Then open the PR (paper otherwise complete: full run, figures, journal). Worktree note: paper/26-gan was checked out in another worktree, so work was done on a detached HEAD and pushed with `git push origin HEAD:paper/26-gan`.
 
 ## Open questions
 - Net widths, lr, init and dropout rates are my choices (paper text gives none); not checked against authors' code.
