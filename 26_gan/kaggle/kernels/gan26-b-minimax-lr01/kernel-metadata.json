@@ -1,0 +1,13 @@
+{
+ "id": "srijan1upadhyay/gan26-b-minimax-lr01",
+ "title": "gan26-b-minimax-lr01",
+ "code_file": "script.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "srijan1upadhyay/gan26-src"
+ ]
+}
