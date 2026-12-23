@@ -1,0 +1,12 @@
+PASS test_determinism_and_dict_order_independence (1.3s)
+PASS test_edge_cases (0.0s)
+PASS test_encode_equals_sequential_merge_vocab (3.0s)
+PASS test_fast_equals_naive_real_words (6.7s)
+PASS test_figure1_toy_matches_paper_order (0.0s)
+PASS test_frequent_words_become_single_symbols (2.2s)
+PASS test_fused_roundtrip (4.2s)
+PASS test_merge_freqs_nonincreasing_except_ties_and_new_pairs (0.2s)
+PASS test_prefix_of_merges_is_a_smaller_model (0.4s)
+PASS test_roundtrip_heldout_real_text (9.0s)
+PASS test_unseen_words_segment_into_known_pieces (5.8s)
+11/11 passed

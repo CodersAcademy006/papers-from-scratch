@@ -1,0 +1,13 @@
+{
+ "lang": "de",
+ "lines": 5000,
+ "merges_requested": 300,
+ "mine": 300,
+ "ref": 300,
+ "first_diff": null,
+ "secs_mine": 2.5,
+ "secs_ref": 1.7,
+ "heldout_unique_words": 13994,
+ "seg_disagreements": 0,
+ "examples": []
+}
