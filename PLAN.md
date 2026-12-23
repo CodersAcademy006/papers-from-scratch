@@ -35,3 +35,10 @@
 - Not done: full Fig.2 runs (Nz 3/5/10/20/200), 2-D manifold, binarised run, Nz=3 marginal LL, JOURNAL.md.
 - Blocked: all 3 Kaggle pushes refused (5 CPU session cap on srijan1upadhyay). Dataset srijan1upadhyay/vae28-code exists. Next: `kaggle kernels push -p kA` then kB, kC from 28_vae/kaggle once slots free.
 - Deviations: wake-sleep baseline skipped, gray-valued MNIST targets plus planned binarised run, init sd 0.01, ~60 epochs not 1e8 samples.
+
+## Agent hand-back: 24_word2vec (branch paper/24-word2vec, issue #19, see 24_word2vec/HANDOFF.md on that branch)
+- Done: numpy skip-gram + CBOW, each with negative sampling or Huffman hierarchical softmax, hand backward; data/vocab/subsampling; Google analogy + WordSim353 eval; train.py (wandb, timeouts); Kaggle driver kaggle/run_kaggle.py. Gradcheck green on all 4 variants (median 2e-8 to 9e-8). Smoke runs on real text8 hit every code path.
+- Measured: local 2M-token pilot (killed at 83%) WordSim rho 0.17, analogy ~0.001, so it learns, scale is the limit.
+- Not done: Kaggle dataset + kernel, full run, JOURNAL.md.
+- Deviations: minibatch SGD (2048, summed duplicate rows) not hogwild; t=1e-4, dim 100, window 5, 5 negatives; SGD with linear lr decay.
+- Next: build the Kaggle dataset, push kaggle/run_kaggle.py as script kernel (steps in HANDOFF.md), then write JOURNAL.md. Needs a free CPU slot (cap 5).
