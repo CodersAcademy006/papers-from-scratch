@@ -116,4 +116,69 @@ caveat ("somewhat high variance and does not perform well in high dimensional sp
 estimate depends on the number of samples: the paper's setup is not fully specified, so my absolute numbers are
 not directly comparable to Table 1.
 
-(Results, figures and closing notes follow once the Kaggle runs are done.)
+
+## Entry 7 — Full runs (Kaggle CPU, 60 epochs, 30,000 iterations each, real MNIST)
+
+All four kernels finished (status COMPLETE, no divergence guard hit, no deadline hit). Final eval = Parzen on
+10,000 samples with sigma by validation CV, plus nearest-train-image ratio (`nn_ratio`: mean distance of a sample to
+its nearest train image divided by the same for a test image, ~1 is real-like) and my own numpy classifier on the
+samples. Numbers are from `logs/final_<tag>.json`.
+
+| run | loss, lr, k | D loss (last ep) | D(G(z)) last ep | Parzen test (nats) | nn_ratio | classes hit | class entropy (final) |
+|---|---|---|---|---|---|---|---|
+| a | nonsat, 0.01, k=1 | 0.001 | 0.00 | -390.0 +- 0.6 | 1.61 | 1 (99.95% one class) | 0.002 |
+| b | minimax, 0.01, k=1 | ~0 | ~0 | -458.3 +- 0.3 | 2.50 | 1 | 0.0 |
+| c | nonsat, 0.01, k=2 | 0.673 | 0.21 | **+100.9 +- 1.8** | 0.95 | 10 | 0.82 |
+| d | nonsat, 0.02 decay 0.97/ep, k=1 | 0.590 | 0.18 | +14.4 +- 1.6 | 1.20 | 9 | 0.92 |
+
+(For reference, the paper's Table 1 reports 225 +- 2 on MNIST; see Entry 6 for why the Parzen number is not
+comparable.) Reference line for the D loss is 2 ln 2 = 1.386; no run reached it. Closest was c, whose D loss was
+still rising (0.27 at epoch 1, 0.67 at epoch 60) when the run ended, with D(G(z)) rising from 0.02 toward 0.2.
+
+Figures per run: `figures/curves_<tag>.png`, `eval_<tag>.png`, `sheet_<tag>.png`, `nn_<tag>.png`, and per-epoch
+samples in `figures/samples_<tag>/`. Live wandb: project papers-from-scratch, group 26_gan.
+
+![sheet a](figures/sheet_gan26-a-nonsat-lr01.png)
+![sheet b](figures/sheet_gan26-b-minimax-lr01.png)
+![sheet c](figures/sheet_gan26-c-nonsat-k2.png)
+![sheet d](figures/sheet_gan26-d-nonsat-lr02.png)
+
+What each run shows:
+
+- **a (the paper's setup as I chose it, k=1)**: collapse. Every fixed z produces the same image (sheet: ten identical
+  columns at every epoch; the digit drifts 3/1 -> 0 -> 8), D wins (D(x) 1.0, D(G(z)) 0.0, D loss 0.001, G loss 15).
+  The classifier calls 99.95% of samples one class. Epoch-wise class entropy flickers between 1 and 4 classes
+  (epoch 43: 4) so the mode drifts, it does not cover the data.
+- **b (Algorithm 1 literal, saturating G loss)**: G never learns. D reaches 100% accuracy within 2 epochs, G loss is
+  ~0 and its gradient norm is ~1e-2 and falling; samples stay grey noise with a faint blob (sheet b). This is
+  exactly the saturation the paper warns about in Sec. 3, measured. The Parzen score of -458 is the worst of the four.
+- **c (k=2 D steps)**: the only run that learns the data distribution. The first 20 epochs look like a, then at
+  epochs ~20-30 G breaks out of the single-mode phase, class entropy goes 0.0 -> 0.8 and all 10 digits appear by
+  epoch 43; Parzen climbs from -333 to +54 at epoch 60 in the in-training 2000-sample estimate (final n=10,000 estimate
+  +100.9). Samples are recognisable digits with stroke noise (sheet c, epoch 60). nn_ratio 0.95 means samples sit
+  about as close to a train image as a test image does, which the Parzen caveat in Entry 6 says to read as "not
+  obviously memorised", not as proof of quality.
+- **d (lr 0.02 with decay, k=1)**: also escapes the single-mode phase (epoch 21 -> 31) and ends with 9 classes, but
+  samples are blurrier and the Parzen score is lower (+14).
+
+## Entry 8 — Deviations and honest limits
+
+- Net widths, lr, init, dropout, batch size and epoch count are mine, not the paper's (Entry 1); not checked
+  against the authors' code. No maxout max-norm. Whether the original k=1 setup would also have collapsed here is
+  untested; I only know my version of it did.
+- Absolute Parzen numbers are not comparable to Table 1 (sample count, sigma grid and split differ), and Entry 6
+  shows the metric ranks blurred real images above real ones. I rely on the class histogram, nn ratio and the
+  sample sheets as well.
+- One run per configuration, no repeats: the gap between a/d/c could partly be noise. Not claimed as significant.
+- The runs end while still moving (c's Parzen and D(G(z)) were still rising at epoch 60, d's too); 60 epochs
+  is not a convergence claim.
+- Kaggle run used 60 epochs (30k iterations) to fit CPU time; the paper's iteration count is not given.
+- wandb: offline on Kaggle, synced afterwards; the in-kernel smoke runs are also in the project (tiny, 2 epochs).
+
+## Entry 9 — What could be improved
+
+- Repeat a and c with a few seeds; an a-vs-c difference this large should survive, the d result less so.
+- Try the unmentioned max-norm on the maxout weights and a smaller init, then re-test lr 0.1 and k=1.
+- Longer run for c until the D loss approaches 1.386 or collapses again.
+- Add a better sample-quality measure than Parzen (e.g. classifier-based accuracy on a conditional variant)
+  if this ever needs to be compared across papers.
