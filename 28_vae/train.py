@@ -40,7 +40,7 @@ def get_args(argv=None):
     p.add_argument("--tag", default=None)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--eval-every", type=int, default=200, help="steps")
-    p.add_argument("--deadline-sec", type=float, default=540.0)
+    p.add_argument("--deadline-sec", type=float, default=4500.0)
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--no-wandb", action="store_true")
     p.add_argument("--wandb-project", default="papers-from-scratch")
