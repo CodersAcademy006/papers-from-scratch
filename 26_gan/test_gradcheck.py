@@ -16,7 +16,7 @@ EPS = 1e-6
 N_SAMPLE = 24
 MEDIAN_TOL = 1e-6
 MAX_TOL = 1e-4
-ABS_FLOOR = 1e-9
+ABS_FLOOR = 1e-6  # float64 FD noise is ~1e-11 absolute, so entries with grads below ~1e-6 cannot be judged relatively
 HERE = Path(__file__).parent
 ROWS = []  # (label, median, max)
 
