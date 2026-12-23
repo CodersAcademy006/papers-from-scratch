@@ -28,3 +28,10 @@
 - Blocked: Kaggle refused push, "Maximum batch CPU session count of 5 reached". No full run, figures, online wandb or results yet.
 - Next: when a CPU slot frees, push kernel srijan1upadhyay/bpe25-run.
 - NOTE: Kaggle account srijan1upadhyay has a 5 concurrent CPU session cap, 5 already busy (yolo + 4 gan). Use another account or wait.
+
+## Agent hand-back: 28_vae (branch paper/28-vae, issue #23, see 28_vae/HANDOFF.md on that branch)
+- Done: vae.py (Gaussian enc, Bernoulli dec, analytic KL, reparam, Adagrad, hand backward), train.py with wandb, manifold.py, marginal_ll.py (HMC), run_fig2.py all smoke-tested on real MNIST. Gradcheck green first run (median ~1e-9, KL closed form 2.8374 vs MC 2.8399).
+- Measured: Adagrad lr 0.01 best (train ELBO -153.5 after 2 epochs), 0.02 -158.3, 0.1 diverged. HMC vs importance sampling marginal LL agree within 0.06 nats on 8 test images, both above ELBO.
+- Not done: full Fig.2 runs (Nz 3/5/10/20/200), 2-D manifold, binarised run, Nz=3 marginal LL, JOURNAL.md.
+- Blocked: all 3 Kaggle pushes refused (5 CPU session cap on srijan1upadhyay). Dataset srijan1upadhyay/vae28-code exists. Next: `kaggle kernels push -p kA` then kB, kC from 28_vae/kaggle once slots free.
+- Deviations: wake-sleep baseline skipped, gray-valued MNIST targets plus planned binarised run, init sd 0.01, ~60 epochs not 1e8 samples.
