@@ -1,0 +1,82 @@
+[
+ {
+  "arch": "4-1",
+  "weights": 264,
+  "lr": 0.1,
+  "seed": 0,
+  "set_seed": 0,
+  "solved_at": null,
+  "final_test_sym": 0.9696714406065712,
+  "seen": 60416
+ },
+ {
+  "arch": "4-1",
+  "weights": 264,
+  "lr": 0.1,
+  "seed": 1,
+  "set_seed": 1,
+  "solved_at": null,
+  "final_test_sym": 0.9653614457831325,
+  "seen": 60416
+ },
+ {
+  "arch": "4-1",
+  "weights": 264,
+  "lr": 0.1,
+  "seed": 2,
+  "set_seed": 2,
+  "solved_at": null,
+  "final_test_sym": 0.8398470688190315,
+  "seen": 60416
+ },
+ {
+  "arch": "4-1",
+  "weights": 264,
+  "lr": 0.2,
+  "seed": 0,
+  "set_seed": 0,
+  "solved_at": null,
+  "final_test_sym": 0.941027801179444,
+  "seen": 60416
+ },
+ {
+  "arch": "4-1",
+  "weights": 264,
+  "lr": 0.2,
+  "seed": 1,
+  "set_seed": 1,
+  "solved_at": null,
+  "final_test_sym": 0.9627796901893287,
+  "seen": 60416
+ },
+ {
+  "arch": "4-1",
+  "weights": 264,
+  "lr": 0.2,
+  "seed": 2,
+  "set_seed": 2,
+  "solved_at": null,
+  "final_test_sym": 0.8292268479184367,
+  "seen": 60416
+ },
+ {
+  "arch": "4-1",
+  "weights": 264,
+  "lr": 0.5,
+  "seed": 0,
+  "set_seed": 0,
+  "solved_at": null,
+  "final_test_sym": 0.9734625105307498,
+  "seen": 60416
+ },
+ {
+  "arch": "4-1",
+  "weights": 264,
+  "lr": 0.5,
+  "seed": 1,
+  "set_seed": 1,
+  "solved_at": null,
+  "final_test_sym": 0.9429862306368331,
+  "seen": 60416
+ }
+]
