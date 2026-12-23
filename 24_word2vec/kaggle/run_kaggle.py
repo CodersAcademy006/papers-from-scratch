@@ -27,8 +27,14 @@ src = os.path.dirname(glob.glob("/kaggle/input/**/w2v.py", recursive=True)[0])
 for f in os.listdir(src):
     shutil.copy(os.path.join(src, f), CODE)
 os.makedirs(os.path.join(CODE, "data"), exist_ok=True)
-for f in ("text8.zip", "questions-words.txt", "wordsim353.tsv"):
+for f in ("questions-words.txt", "wordsim353.tsv"):
     shutil.copy(os.path.join(src, f), os.path.join(CODE, "data", f))
+if os.path.exists(os.path.join(src, "text8.zip")):
+    shutil.copy(os.path.join(src, "text8.zip"), os.path.join(CODE, "data", "text8.zip"))
+else:  # kaggle auto-extracts uploaded zips
+    import zipfile
+    with zipfile.ZipFile(os.path.join(CODE, "data", "text8.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+        z.write(os.path.join(src, "text8"), "text8")
 
 env = dict(os.environ, W2V_OUT=WORK, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
            MKL_NUM_THREADS="1", WANDB_MODE="offline", PYTHONUNBUFFERED="1")

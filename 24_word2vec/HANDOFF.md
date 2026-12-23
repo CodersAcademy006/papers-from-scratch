@@ -27,3 +27,9 @@ None.
 - Mac disk is nearly full (2 GB free); local emb/ (about 110 MB of smoke embeddings) and data/ (about 160 MB) are gitignored via 24_word2vec/.gitignore and data/.
 - Minibatch with summed duplicate rows (batch 2048) is a deviation from per-example hogwild SGD; unverified at full scale.
 - Subsampling t=1e-4 (paper 2 uses 1e-5 on far larger data), dim 100, window 5, 5 negatives: chosen for text8 size, not from the papers.
+
+## Update 12-23 late (Kaggle push blocked by 5-session CPU cap)
+- Dataset srijan1upadhyay/w2v-text8-code CREATED (private, status ready): code + text8 + questions-words + wordsim353. Kaggle auto-extracts text8.zip to `text8`; run_kaggle.py now re-zips it.
+- Kernel push failed: "Maximum batch CPU session count of 5 reached". Running on the account: bpe25-run, vae28-job-a/b/c, yolo-voc112-train. The second config dir (~/.kaggle_account2) resolves to the same account, so no extra slot.
+- Kernel dir (metadata id srijan1upadhyay/w2v-text8-full, script, internet on, dataset source above) is only in the session scratchpad; rebuild: kernel-metadata.json + kaggle/run_kaggle.py, then `kaggle kernels push -p <dir>`. Retry as soon as any of the 5 finishes.
+- Still no full run, no JOURNAL.md.
