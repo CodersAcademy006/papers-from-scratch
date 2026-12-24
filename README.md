@@ -75,7 +75,7 @@ Implemented so far: 11
 - [ ] 46 [WaveNet](https://arxiv.org/abs/1609.03499) (2016) — `46_wavenet/`
 - [ ] 47 [Tacotron 2](https://arxiv.org/abs/1712.05884) (2017) — `47_tacotron2/`
 - [ ] 48 [wav2vec 2.0](https://arxiv.org/abs/2006.11477) (2020) — `48_wav2vec2/`
-- [ ] 49 [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — `49_simclr/`
+- [x] 49 [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — `49_simclr/` ([journal](49_simclr/JOURNAL.md))
 - [ ] 50 [Masked Autoencoders (MAE)](https://arxiv.org/abs/2111.06377) (2021) — `50_mae/`
 
 ## Rules
