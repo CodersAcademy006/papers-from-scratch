@@ -71,3 +71,9 @@ wandb (project papers-from-scratch, group 43_gat, offline, run files under `43_g
 ## Entry 4 - Kaggle notebook (2026-12-24)
 
 Self-contained CPU notebook, 10 fresh seeds (100-109) on all 8 configs, built with `tools/make_notebook.py`, queued at `tools/kaggle/queue/43_gat/` (not launched, 200 min deadline). Every cell was executed locally against a temp dir (gradcheck, real-data smoke on Cora + Citeseer, shrunk full run, zips) before handing over. It will also complete the seeds the local run did not reach.
+
+## Entry 5 - Kaggle hang fixed (2026-12-25)
+
+Deviation first: the Kaggle notebook ran twice and did not finish. Both runs printed 16 results (seeds 100 and 101, all 8 configs) and then produced no output for 3.4 hours until the stage timeout (12600 s) raised TimeoutExpired. The stall started at the same run index (17th, main_gat seed 102) in both runs although the clock times differed (1008 s vs 1262 s), so it is not a time budget problem. Training that run alone, wandb off, takes 60 s here, so the training code is fine. The remaining suspect is wandb offline (init/finish repeated in one process); I could not reproduce it on the Mac, so this is the most likely cause, not a proven one. The doubled log lines are in the Kaggle capture of the notebook output (gradcheck prints once locally), not repeated work.
+
+Fix: `run_experiments.py` now trains every (config, seed) in a child process with a 420 s timeout, retries once with wandb off if it fails or hangs, skips runs whose json exists, and does figures plus the wandb summary in a last child. Checked: gradcheck PASS (correct 7.0e-09 vs bugs 6.2e-04 to 9.6e-01), smoke on real data exits 0 in 12 s, and the full notebook run end to end locally on a 2-seed 6-epoch grid, rc 0 on every stage, 16 result jsons. Not checked: the real Kaggle environment.

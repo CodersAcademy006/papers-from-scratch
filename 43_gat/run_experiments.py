@@ -4,7 +4,7 @@
   python run_experiments.py --smoke                         every code path, 1 seed, 3 epochs, tag smoke
   --cfgs a,b  runs only those configs (to split a run over processes); aggregate + figures: python figures.py <tag>
 Stops launching new runs once --deadline-min is used up and still writes results + figures."""
-import argparse, json, time
+import argparse, json, os, subprocess, sys, time
 from pathlib import Path
 import numpy as np
 import gat
@@ -34,14 +34,46 @@ def main():
     ap.add_argument("--seeds", type=int, default=10); ap.add_argument("--seed0", type=int, default=0)
     ap.add_argument("--epochs", type=int, default=1000); ap.add_argument("--tag", default="local")
     ap.add_argument("--cfgs", default=",".join(CONFIGS)); ap.add_argument("--deadline-min", type=float, default=1e9)
+    ap.add_argument("--child", action="store_true"); ap.add_argument("--finish-only", action="store_true"); ap.add_argument("--run-timeout", type=int, default=420)
     ap.add_argument("--smoke", action="store_true"); ap.add_argument("--no-wandb", action="store_true"); ap.add_argument("--no-figures", action="store_true")
     a = ap.parse_args()
     if a.smoke:
         a.seeds, a.epochs, a.tag = 1, 3, "smoke"
     T0 = time.time()
     (HERE / "logs").mkdir(exist_ok=True)
+    if not a.child and not a.finish_only:
+        # Kaggle hung twice at the 17th wandb.init/finish of one long process (same run index both times, training itself fine).
+        # So the parent trains each (config, seed) in its own child process with a hard timeout; a hung wandb dies with the child
+        # and the run is retried once with wandb off.
+        for seed in range(a.seed0, a.seed0 + a.seeds):
+            for cfg in a.cfgs.split(","):
+                if (time.time() - T0) / 60 > a.deadline_min:
+                    print("deadline reached, stopping before", cfg, seed, flush=True); break
+                if (HERE / "logs" / f"{a.tag}_{cfg}_s{seed}.json").exists():
+                    continue
+                for nw in ([False, True] if not a.no_wandb else [True]):
+                    cmd = [sys.executable, __file__, "--child", "--cfgs", cfg, "--seeds", "1", "--seed0", str(seed), "--epochs", str(a.epochs), "--tag", a.tag,
+                           "--no-figures"] + (["--no-wandb"] if nw else [])
+                    try:
+                        subprocess.run(cmd, timeout=a.run_timeout, check=True)
+                        break
+                    except Exception as e:
+                        print(f"child {cfg} seed {seed} no_wandb={nw} failed: {repr(e)[:120]}", flush=True)
+            else:
+                continue
+            break
+        if not a.no_figures:
+            try:
+                subprocess.run([sys.executable, __file__, "--finish-only", "--tag", a.tag] + (["--no-wandb"] if a.no_wandb else []), timeout=400)
+            except Exception as e:
+                print("finish step failed:", repr(e)[:120], flush=True)
+                import figures; figures.make(a.tag)  # figures alone, no wandb
+        print("done in %.1f min" % ((time.time() - T0) / 60), flush=True)
+        return
+    if a.finish_only:
+        a.cfgs = ""
     data = {}
-    for cfg in a.cfgs.split(","):
+    for cfg in [c for c in a.cfgs.split(",") if c]:
         ds = CONFIGS[cfg][0]
         if ds not in data:
             data[ds] = gat.load_planetoid(ds)
@@ -49,7 +81,7 @@ def main():
             print(f"{ds} X{X.shape} undirected edges {(len(g['src']) - g['n']) // 2} train/val/test {[len(v) for v in sp_.values()]}", flush=True)
     stop = False
     for seed in range(a.seed0, a.seed0 + a.seeds):
-        for cfg in a.cfgs.split(","):
+        for cfg in [c for c in a.cfgs.split(",") if c]:
             ds, mode, heads, hid = CONFIGS[cfg]
             if (time.time() - T0) / 60 > a.deadline_min:
                 print("deadline reached, stopping before", cfg, seed, flush=True); stop = True; break
@@ -86,7 +118,7 @@ def main():
                   f"val {r['val_acc']:.3f} ({r['train_s']:.1f}s)", flush=True)
         if stop:
             break
-    if not a.no_figures:
+    if not a.no_figures or a.finish_only:
         import figures  # aggregates every logs/<tag>_*.json (so split runs combine), figures + table
         results = figures.make(a.tag)
         if not a.no_wandb and results:
