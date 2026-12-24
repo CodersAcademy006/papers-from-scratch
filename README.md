@@ -68,7 +68,7 @@ Implemented so far: 11
 - [ ] 41 [Pointer Networks](https://arxiv.org/abs/1506.03134) (2015) — `41_pointer_networks/`
 - [x] 42 [Graph Convolutional Networks](https://arxiv.org/abs/1609.02907) (2016) — `42_gcn/` ([journal](42_gcn/JOURNAL.md))
 - [ ] 43 [Graph Attention Networks](https://arxiv.org/abs/1710.10903) (2017) — `43_gat/`
-- [ ] 44 [Neural Ordinary Differential Equations](https://arxiv.org/abs/1806.07366) (2018) — `44_neural_ode/`
+- [x] 44 [Neural Ordinary Differential Equations](https://arxiv.org/abs/1806.07366) (2018) — `44_neural_ode/`
 
 ## J. Multimodal / speech / representation learning
 - [ ] 45 [CLIP](https://arxiv.org/abs/2103.00020) (2021) — `45_clip/`

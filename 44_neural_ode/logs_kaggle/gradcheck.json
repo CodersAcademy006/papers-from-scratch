@@ -1,0 +1,211 @@
+{
+ "vjp dz vs central diff": {
+  "value": 4.639782276177111e-10,
+  "tol": 1e-08,
+  "pass": true
+ },
+ "vjp dtheta vs central diff": {
+  "value": 2.771333625115421e-10,
+  "tol": 1e-08,
+  "pass": true
+ },
+ "jvp (z) vs central diff": {
+  "value": 4.9506219485600773e-11,
+  "tol": 1e-08,
+  "pass": true
+ },
+ "jvp (theta) vs central diff": {
+  "value": 3.8790925335633264e-11,
+  "tol": 1e-08,
+  "pass": true
+ },
+ "<a,Jv> = <J^T a,v> identity": {
+  "value": 1.237709940894761e-16,
+  "tol": 1e-12,
+  "pass": true
+ },
+ "backprop-thru-euler dtheta vs FD (K=6)": {
+  "value": 5.942350447960599e-10,
+  "tol": 1e-08,
+  "pass": true
+ },
+ "backprop-thru-euler dz0 vs FD (K=6)": {
+  "value": 4.692348296624645e-10,
+  "tol": 1e-08,
+  "pass": true
+ },
+ "backprop-thru-rk4 dtheta vs FD (K=6)": {
+  "value": 5.347121435368659e-10,
+  "tol": 1e-08,
+  "pass": true
+ },
+ "backprop-thru-rk4 dz0 vs FD (K=6)": {
+  "value": 5.300253779772161e-10,
+  "tol": 1e-08,
+  "pass": true
+ },
+ "slope_euler": 0.9685713207241565,
+ "slope_rk4": 3.891963905664817,
+ "euler: |slope - 1| of adjoint-vs-backprop in h": {
+  "value": 0.031428679275843474,
+  "tol": 0.3,
+  "pass": true
+ },
+ "rk4: |slope - 4| of adjoint-vs-backprop in h": {
+  "value": 0.10803609433518302,
+  "tol": 1.0,
+  "pass": true
+ },
+ "rk4 K=128 adjoint dtheta vs backprop": {
+  "value": 1.8015830625554827e-10,
+  "tol": 1e-08,
+  "pass": true
+ },
+ "rk4 K=128 adjoint dz0 vs backprop": {
+  "value": 1.5820168118766563e-10,
+  "tol": 1e-08,
+  "pass": true
+ },
+ "rk4 K=128 adjoint dtheta vs central diff": {
+  "value": 1.3671053429684418e-09,
+  "tol": 1e-06,
+  "pass": true
+ },
+ "eps sweep best error (rk4 K=32, FD vs backprop)": {
+  "value": 7.826488775363502e-11,
+  "tol": 1e-08,
+  "pass": true
+ },
+ "eps_sweep": {
+  "eps": [
+   0.1,
+   0.01,
+   0.001,
+   0.0001,
+   1e-05,
+   1e-06,
+   1e-07,
+   1e-08,
+   1e-09,
+   1e-10
+  ],
+  "rel_err": [
+   0.007663752230940705,
+   7.857625009075208e-05,
+   7.859502767189191e-07,
+   7.857464092965323e-09,
+   7.826488775363502e-11,
+   4.816056191050277e-10,
+   8.117427220962955e-09,
+   6.223140953275524e-08,
+   6.528182602994767e-07,
+   6.355755299035001e-06
+  ]
+ },
+ "control: correct adjoint is accurate": {
+  "value": 2.856736995403902e-09,
+  "tol": 1e-06,
+  "pass": true
+ },
+ "control: sign flipped is detected (1e-1 / err < 1)": {
+  "value": 0.05653269783539635,
+  "tol": 1.0,
+  "pass": true
+ },
+ "control: wrong time labels detected (1e-2 / err < 1)": {
+  "value": 0.07059486262550915,
+  "tol": 1.0,
+  "pass": true
+ },
+ "controls": {
+  "correct": 2.856736995403902e-09,
+  "sign_flipped": 1.7688878088069562,
+  "wrong_time": 0.14165336722939584
+ },
+ "sweep": {
+  "euler": {
+   "K": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128
+   ],
+   "adj_vs_backprop": [
+    1.0026568903432491,
+    0.4709588994305429,
+    0.24166541444691292,
+    0.12490807365270704,
+    0.06378075698250558,
+    0.03225655976343048,
+    0.016223774094867964,
+    0.008136227859332164
+   ],
+   "adj_vs_fd": [
+    1.0026568903968602,
+    0.47095889944951413,
+    0.24166541441360775,
+    0.12490807367607805,
+    0.06378075697176189,
+    0.032256559762367056,
+    0.01622377417433337,
+    0.008136227536631837
+   ]
+  },
+  "rk4": {
+   "K": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128
+   ],
+   "adj_vs_backprop": [
+    0.03584037438533116,
+    0.0021279950060627256,
+    0.00014663736528959488,
+    1.0341064744107253e-05,
+    6.930468154615749e-07,
+    4.4893757015326886e-08,
+    2.856736995403902e-09,
+    1.8015830625554827e-10
+   ],
+   "adj_vs_fd": [
+    0.035840374400347756,
+    0.0021279949861205236,
+    0.000146637359198326,
+    1.0341063270369336e-05,
+    6.930777804971173e-07,
+    4.4848064616810265e-08,
+    2.869195045465716e-09,
+    1.3671053429684418e-09
+   ]
+  }
+ },
+ "full model resnet/euler/K=3: worst rel err over sampled params": {
+  "value": 1.1523207871874608e-07,
+  "tol": 1e-06,
+  "pass": true
+ },
+ "full model backprop/rk4/K=3: worst rel err over sampled params": {
+  "value": 1.1557926417299898e-08,
+  "tol": 1e-06,
+  "pass": true
+ },
+ "full model backprop/euler/K=4: worst rel err over sampled params": {
+  "value": 3.544554327168197e-08,
+  "tol": 1e-06,
+  "pass": true
+ },
+ "full model adjoint/rk4/K=32: worst rel err over sampled params": {
+  "value": 1.9642590494755192e-07,
+  "tol": 1e-06,
+  "pass": true
+ }
+}
