@@ -85,3 +85,28 @@ Two bias numbers: raw bias against A_ref, and action-centred bias (subtract the 
 - First draft of the batched rollouts created fresh gym envs per call (tens of thousands of `gym.make`); replaced with a reusable pool of unwrapped envs.
 - `wandb sync --sync-all` no longer exists in wandb 0.31 (found when executing the notebook cells locally); the notebook now runs `wandb sync --sync-all || wandb sync --yes`.
 - The multi-seed sweep runs per-seed training in a process pool; seed-major ordering means a deadline hit leaves complete seeds rather than half-filled grids, and jobs past the deadline are skipped.
+
+---
+
+## Entry 4 — Kaggle sweep, PARTIAL (2026-12-24)
+
+Notebook `pfs39-gae-cpu` (4 procs, 120 min deadline) hit its deadline before finishing the planned 10 seeds x 18 configs x 2 envs. What finished: **3-4 seeds per config**, and for CartPole at gamma 0.99 only lambda 0 and 0.5 (the 0.99 row is mostly missing). Raw logs `logs_kaggle/`, figures `figures_kaggle/`. The tables the figure script wrote show NaN (it picked up empty runs), so I recomputed them from the raw json: `logs_kaggle/kaggle_tables_recomputed.md`. Numbers are final return, mean of the last 5 iterations, mean +- std (n seeds).
+
+
+cartpole final return (mean of last 5 iters), mean +- std (n seeds)
+
+| gamma \ lambda | 0.0 | 0.5 | 0.9 | 0.95 | 0.99 | 1.0 |
+|---|---|---|---|---|---|---|
+| 0.96 | 300 +- 136 (4) | 432 +- 62 (4) | 486 +- 20 (4) | 499 +- 2 (4) | 490 +- 17 (4) | 365 +- 146 (4) |
+| 0.99 | 278 +- 163 (4) | 500 +- 0 (1) | - | - | - | - |
+| 0.995 | 170 +- 80 (4) | 390 +- 69 (4) | 422 +- 135 (4) | 500 +- 0 (4) | 500 +- 0 (4) | 495 +- 9 (4) |
+
+acrobot final return (mean of last 5 iters), mean +- std (n seeds)
+
+| gamma \ lambda | 0.0 | 0.5 | 0.9 | 0.95 | 0.99 | 1.0 |
+|---|---|---|---|---|---|---|
+| 0.96 | -108 +- 34 (4) | -261 +- 180 (4) | -83 +- 2 (3) | -90 +- 5 (3) | -88 +- 2 (3) | -84 +- 1 (3) |
+| 0.99 | -82 +- 2 (3) | -91 +- 4 (3) | -84 +- 1 (3) | -85 +- 1 (3) | -83 +- 1 (3) | -91 +- 7 (3) |
+| 0.995 | -86 +- 2 (3) | -85 +- 3 (3) | -83 +- 1 (3) | -84 +- 1 (3) | -87 +- 2 (3) | -84 +- 3 (3) |
+
+Reading: on CartPole lambda 0 is clearly worst (170-300) and lambda 0.9-0.99 reaches 420-500; gamma 0.96 and 0.995 agree. lambda=1 (Monte-Carlo) is worse than 0.95-0.99 at gamma 0.96 (365 vs ~495) but not at 0.995, with n=4 so I do not claim a sharp interior optimum. Acrobot is flat in lambda for gamma 0.99 and 0.995, and only lambda 0 / 0.5 at gamma 0.96 are clearly worse. Small n, so treat these as direction only.
