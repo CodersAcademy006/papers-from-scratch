@@ -47,3 +47,18 @@ eps sweep on the double path (`figures/gradcheck_summary.png`): median error fal
 - The mechanism itself is visible: the per-batch gap mean(y_DQN - y_Double) is positive throughout (about 0.03-0.05 per sample on rewards of size 1), i.e. selection by the target net does pick higher values than evaluation by the target net at the online net's argmax. It is small next to the Q scale (~90 on CartPole), consistent with the small net bias.
 - Returns: CartPole DQN reaches 500 on all 3 seeds; Double DQN on 2 of 3 (one seed ended at 343 with 100-episode eval, same-length training); on Acrobot the arms are indistinguishable (-89.7 vs -88.8). Three seeds cannot say Double DQN is worse; it certainly did not help here. The paper's gains come from Atari, where the action space, value scale and noise are larger.
 - Open: the 8-seed notebook grid will tighten these; if the bias gap is real but small it needs more probe states than 24.
+
+---
+
+## Entry 4 — Kaggle 8-seed grid (2026-12-24)
+
+`pfs38-ddqn-cpu`: 8 seeds x 2 arms x 2 envs, 100k steps each. Raw logs `logs_kaggle/`, figures `figures_kaggle/`, table `logs_kaggle/results_table.md`.
+
+| env | algo | final eval (100 eps) | final bias (max Q - true return) | mean bias, 2nd half | frac states overestimated |
+|---|---|---|---|---|---|
+| CartPole | DQN | 467.6 | +5.53 | +3.57 | 0.58 |
+| CartPole | Double DQN | 492.5 | -5.42 | -1.63 | 0.39 |
+| Acrobot | DQN | -89.7 | +9.00 | +7.07 | 0.49 |
+| Acrobot | Double DQN | -98.3 | +6.19 | +5.89 | 0.51 |
+
+Reading: with 8 seeds the paper's direction shows up in the bias: plain DQN overestimates more than Double DQN on both envs (CartPole +3.6 vs -1.6, Acrobot +7.1 vs +5.9 in the second half), and Double DQN even tips to underestimation on CartPole. Returns do not follow cleanly: Double DQN is better on CartPole (492.5 vs 467.6) and worse on Acrobot (-98.3 vs -89.7). I did not compute confidence intervals, so I do not claim the return differences are real. This supersedes the 3-seed null read in Entry 3 for the bias direction only.
