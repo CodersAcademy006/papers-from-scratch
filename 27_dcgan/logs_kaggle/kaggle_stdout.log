@@ -1,0 +1,81 @@
+RUN /usr/bin/python3 -m pip install -q wandb matplotlib
+rc 0
+['dcgan.py', 'layers.py', 'mnist_data.py', 'test_gradcheck.py', 'train.py']
+no WANDB_API_KEY secret, wandb offline: Unexpected response from the service. Response: {'errors': ['No user secrets exist for kernel id 154451249 and label WANDB_API_KEY.'], 'error': {'code': 5}, 'wasSuccessful': False}.
+RUN /usr/bin/python3 test_gradcheck.py
+D loss -> D      0.Conv.W                 median 1.34e-10 max 1.17e-09
+D loss -> D      0.Conv.W                 median 1.34e-10 max 1.17e-09
+D loss -> D      2.Conv.W                 median 2.54e-10 max 2.17e-08
+D loss -> D      3.BN.gamma               median 1.62e-10 max 9.68e-10
+D loss -> D      3.BN.beta                median 9.79e-11 max 4.41e-09
+D loss -> D      2.Conv.W                 median 2.54e-10 max 2.17e-08
+D loss -> D      3.BN.gamma               median 1.62e-10 max 9.68e-10
+D loss -> D      3.BN.beta                median 9.79e-11 max 4.41e-09
+D loss -> D      5.Conv.W                 median 2.73e-10 max 1.09e-07
+D loss -> D      6.BN.gamma               median 5.43e-11 max 5.84e-10
+D loss -> D      5.Conv.W                 median 2.73e-10 max 1.09e-07
+D loss -> D      6.BN.gamma               median 5.43e-11 max 5.84e-10
+D loss -> D      6.BN.beta                median 4.99e-11 max 3.15e-09
+D loss -> D      6.BN.beta                median 4.99e-11 max 3.15e-09
+D loss -> D      9.Linear.W               median 6.69e-11 max 3.66e-10
+D loss -> D      9.Linear.b               median 2.40e-11 max 2.40e-11
+D loss -> D      9.Linear.W               median 6.69e-11 max 3.66e-10
+D loss -> D      9.Linear.b               median 2.40e-11 max 2.40e-11
+G loss -> G      0.Linear.W               median 1.38e-09 max 2.24e-08
+G loss -> G      0.Linear.W               median 1.38e-09 max 2.24e-08
+G loss -> G      0.Linear.b               median 2.51e-10 max 6.98e-08
+G loss -> G      2.BN.gamma               median 4.22e-10 max 5.82e-09
+G loss -> G      2.BN.beta                median 1.96e-10 max 3.90e-09
+G loss -> G      0.Linear.b               median 2.51e-10 max 6.98e-08
+G loss -> G      2.BN.gamma               median 4.22e-10 max 5.82e-09
+G loss -> G      2.BN.beta                median 1.96e-10 max 3.90e-09
+G loss -> G      4.ConvT.W                median 7.47e-10 max 1.69e-07
+G loss -> G      5.BN.gamma               median 2.78e-10 max 1.55e-08
+G loss -> G      5.BN.beta                median 2.11e-10 max 4.13e-10
+G loss -> G      4.ConvT.W                median 7.47e-10 max 1.69e-07
+G loss -> G      5.BN.gamma               median 2.78e-10 max 1.55e-08
+G loss -> G      5.BN.beta                median 2.11e-10 max 4.13e-10
+G loss -> G      7.ConvT.W                median 2.69e-08 max 9.58e-07  (eps/100: median 2.69e-08 max 9.58e-07)
+G loss -> G      8.BN.gamma               median 6.92e-10 max 1.30e-09
+G loss -> G      8.BN.beta                median 1.44e-10 max 2.41e-10
+G loss -> G      7.ConvT.W                median 2.69e-08 max 9.58e-07  (eps/100: median 2.69e-08 max 9.58e-07)
+G loss -> G      8.BN.gamma               median 6.92e-10 max 1.30e-09
+G loss -> G      8.BN.beta                median 1.44e-10 max 2.41e-10
+G loss -> G      10.ConvT.W               median 2.34e-10 max 2.37e-09
+ALL GRADCHECKS PASSED
+G loss -> G      10.ConvT.W               median 2.34e-10 max 2.37e-09
+ALL GRADCHECKS PASSED
+rc 0
+RUN /usr/bin/python3 train.py --smoke --epochs 1 --c 64 --d 32 --wandb --tag smoke
+{"epoch": 1, "d_loss": 0.46657156348228457, "g_loss": 2.029465079307556, "d_real": 0.8851330419381459, "d_fake": 0.260872949163119, "g_grad_norm": 32.33727060953776, "secs": 14.604914426803589, "sample_mean": -0.006725686136633158, "sample_std": 0.022621601819992065, "sample_unique": 64}
+{"epoch": 1, "d_loss": 0.46657156348228457, "g_loss": 2.029465079307556, "d_real": 0.8851330419381459, "d_fake": 0.260872949163119, "g_grad_norm": 32.33727060953776, "secs": 14.604914426803589, "sample_mean": -0.006725686136633158, "sample_std": 0.022621601819992065, "sample_unique": 64}
+rc 0
+RUN /usr/bin/python3 train.py --epochs 12 --c 64 --d 32 --deadline 149 --wandb --tag kaggle
+{"epoch": 1, "d_loss": 0.23753708075238472, "g_loss": 3.884585040686469, "d_real": 0.9335554399344529, "d_fake": 0.07689178383388469, "g_grad_norm": 33.62030405667859, "secs": 439.365407705307, "sample_mean": -0.4660070538520813, "sample_std": 0.31244125962257385, "sample_unique": 64}
+{"epoch": 1, "d_loss": 0.23753708075238472, "g_loss": 3.884585040686469, "d_real": 0.9335554399344529, "d_fake": 0.07689178383388469, "g_grad_norm": 33.62030405667859, "secs": 439.365407705307, "sample_mean": -0.4660070538520813, "sample_std": 0.31244125962257385, "sample_unique": 64}
+{"epoch": 2, "d_loss": 0.2849944293514913, "g_loss": 3.6948748980146338, "d_real": 0.9223028296953466, "d_fake": 0.07547914422773823, "g_grad_norm": 21.807326524904493, "secs": 450.07724237442017, "sample_mean": -0.6787328720092773, "sample_std": 0.4531197249889374, "sample_unique": 64}
+{"epoch": 2, "d_loss": 0.2849944293514913, "g_loss": 3.6948748980146338, "d_real": 0.9223028296953466, "d_fake": 0.07547914422773823, "g_grad_norm": 21.807326524904493, "secs": 450.07724237442017, "sample_mean": -0.6787328720092773, "sample_std": 0.4531197249889374, "sample_unique": 64}
+{"epoch": 3, "d_loss": 0.4237197785295992, "g_loss": 3.120396088475449, "d_real": 0.8770151028525767, "d_fake": 0.1209397204438496, "g_grad_norm": 16.961353410512974, "secs": 451.73481369018555, "sample_mean": -0.7859396934509277, "sample_std": 0.4602111279964447, "sample_unique": 64}
+{"epoch": 3, "d_loss": 0.4237197785295992, "g_loss": 3.120396088475449, "d_real": 0.8770151028525767, "d_fake": 0.1209397204438496, "g_grad_norm": 16.961353410512974, "secs": 451.73481369018555, "sample_mean": -0.7859396934509277, "sample_std": 0.4602111279964447, "sample_unique": 64}
+{"epoch": 4, "d_loss": 0.4838977864282763, "g_loss": 2.512439764345574, "d_real": 0.8377546926474788, "d_fake": 0.16175523883430287, "g_grad_norm": 16.7045559640934, "secs": 445.0742390155792, "sample_mean": -0.7737793922424316, "sample_std": 0.5448232293128967, "sample_unique": 64}
+{"epoch": 4, "d_loss": 0.4838977864282763, "g_loss": 2.512439764345574, "d_real": 0.8377546926474788, "d_fake": 0.16175523883430287, "g_grad_norm": 16.7045559640934, "secs": 445.0742390155792, "sample_mean": -0.7737793922424316, "sample_std": 0.5448232293128967, "sample_unique": 64}
+{"epoch": 5, "d_loss": 0.5227784832509664, "g_loss": 2.2609415928809304, "d_real": 0.813874437318494, "d_fake": 0.1838306393461903, "g_grad_norm": 19.894601539032074, "secs": 439.2488694190979, "sample_mean": -0.7943230867385864, "sample_std": 0.5440391898155212, "sample_unique": 64}
+{"epoch": 5, "d_loss": 0.5227784832509664, "g_loss": 2.2609415928809304, "d_real": 0.813874437318494, "d_fake": 0.1838306393461903, "g_grad_norm": 19.894601539032074, "secs": 439.2488694190979, "sample_mean": -0.7943230867385864, "sample_std": 0.5440391898155212, "sample_unique": 64}
+{"epoch": 6, "d_loss": 0.5346370646650465, "g_loss": 2.2019981793048355, "d_real": 0.8032715562173826, "d_fake": 0.19392864073379937, "g_grad_norm": 22.508725464726105, "secs": 436.4083571434021, "sample_mean": -0.7879079580307007, "sample_std": 0.5582135915756226, "sample_unique": 64}
+{"epoch": 6, "d_loss": 0.5346370646650465, "g_loss": 2.2019981793048355, "d_real": 0.8032715562173826, "d_fake": 0.19392864073379937, "g_grad_norm": 22.508725464726105, "secs": 436.4083571434021, "sample_mean": -0.7879079580307007, "sample_std": 0.5582135915756226, "sample_unique": 64}
+{"epoch": 7, "d_loss": 0.4987747298601346, "g_loss": 2.25271777719514, "d_real": 0.8116479063303106, "d_fake": 0.18668469430233997, "g_grad_norm": 25.87401904611506, "secs": 437.65125012397766, "sample_mean": -0.8132810592651367, "sample_std": 0.5236623883247375, "sample_unique": 64}
+{"epoch": 7, "d_loss": 0.4987747298601346, "g_loss": 2.25271777719514, "d_real": 0.8116479063303106, "d_fake": 0.18668469430233997, "g_grad_norm": 25.87401904611506, "secs": 437.65125012397766, "sample_mean": -0.8132810592651367, "sample_std": 0.5236623883247375, "sample_unique": 64}
+{"epoch": 8, "d_loss": 0.5526568175763147, "g_loss": 2.199376354734294, "d_real": 0.7993487254915457, "d_fake": 0.2004689578883326, "g_grad_norm": 26.94572772601476, "secs": 438.024297952652, "sample_mean": -0.7937633991241455, "sample_std": 0.5537872314453125, "sample_unique": 64}
+{"epoch": 8, "d_loss": 0.5526568175763147, "g_loss": 2.199376354734294, "d_real": 0.7993487254915457, "d_fake": 0.2004689578883326, "g_grad_norm": 26.94572772601476, "secs": 438.024297952652, "sample_mean": -0.7937633991241455, "sample_std": 0.5537872314453125, "sample_unique": 64}
+{"epoch": 9, "d_loss": 0.5260801210553727, "g_loss": 2.2643539314695564, "d_real": 0.8067597041909511, "d_fake": 0.19249061095970085, "g_grad_norm": 30.383422600025806, "secs": 444.720858335495, "sample_mean": -0.7832568287849426, "sample_std": 0.5697039365768433, "sample_unique": 64}
+{"epoch": 9, "d_loss": 0.5260801210553727, "g_loss": 2.2643539314695564, "d_real": 0.8067597041909511, "d_fake": 0.19249061095970085, "g_grad_norm": 30.383422600025806, "secs": 444.720858335495, "sample_mean": -0.7832568287849426, "sample_std": 0.5697039365768433, "sample_unique": 64}
+{"epoch": 10, "d_loss": 0.5225045833513777, "g_loss": 2.3452452728922806, "d_real": 0.8133748282606785, "d_fake": 0.186090650202599, "g_grad_norm": 33.04059398925712, "secs": 439.2455370426178, "sample_mean": -0.7853678464889526, "sample_std": 0.5646563172340393, "sample_unique": 64}
+{"epoch": 10, "d_loss": 0.5225045833513777, "g_loss": 2.3452452728922806, "d_real": 0.8133748282606785, "d_fake": 0.186090650202599, "g_grad_norm": 33.04059398925712, "secs": 439.2455370426178, "sample_mean": -0.7853678464889526, "sample_std": 0.5646563172340393, "sample_unique": 64}
+{"epoch": 11, "d_loss": 0.49033172419055915, "g_loss": 2.384490701580882, "d_real": 0.8207570115167998, "d_fake": 0.17841360382098928, "g_grad_norm": 35.69976426597334, "secs": 436.06477332115173, "sample_mean": -0.7957768440246582, "sample_std": 0.554814875125885, "sample_unique": 64}
+{"epoch": 11, "d_loss": 0.49033172419055915, "g_loss": 2.384490701580882, "d_real": 0.8207570115167998, "d_fake": 0.17841360382098928, "g_grad_norm": 35.69976426597334, "secs": 436.06477332115173, "sample_mean": -0.7957768440246582, "sample_std": 0.554814875125885, "sample_unique": 64}
+{"epoch": 12, "d_loss": 0.46298594483070904, "g_loss": 2.501862400203434, "d_real": 0.8317935910298784, "d_fake": 0.1685425592586398, "g_grad_norm": 39.479399543032685, "secs": 434.84687900543213, "sample_mean": -0.7925347089767456, "sample_std": 0.5535947680473328, "sample_unique": 64}
+{"epoch": 12, "d_loss": 0.46298594483070904, "g_loss": 2.501862400203434, "d_real": 0.8317935910298784, "d_fake": 0.1685425592586398, "g_grad_norm": 39.479399543032685, "secs": 434.84687900543213, "sample_mean": -0.7925347089767456, "sample_std": 0.5535947680473328, "sample_unique": 64}
+rc 0
+RUN wandb sync --sync-all
+rc 1
+done in 88.9 min

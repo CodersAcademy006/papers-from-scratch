@@ -1,0 +1,6 @@
+{"variant": "map_mix", "steps": 6, "bs": 32, "lr": 0.001, "map_lrmul": 0.1, "zdim": 32, "n_map": 4, "seed": 0, "eval_every": 3, "deadline_sec": 1000000000.0, "tag": "map_mix_s0_smoke", "smoke": true, "no_wandb": false, "wandb_project": "papers-from-scratch", "wandb_group": "29_stylegan", "use_map": true, "mix": 0.9, "nG": 50161, "nD": 14561, "clf_test_acc": 0.9548, "paper": "arXiv:1812.04948"}
+EVAL step      0 FD 1770.138 PPL    9049.1 class-entropy 1.262/2.303 conf 0.912 |B| 0.0000 | 4s
+EVAL step      3 FD 1614.018 PPL    7664.4 class-entropy 1.330/2.303 conf 0.924 |B| 0.0013 | 5s
+EVAL step      6 FD 1460.663 PPL    6748.9 class-entropy 1.178/2.303 conf 0.947 |B| 0.0018 | 6s
+FINAL {"tag": "map_mix_s0_smoke", "variant": "map_mix", "seed": 0, "steps": 6, "fd": 1455.4478972407264, "fd_floor": 9.243158075177575, "ppl": 5823.478515625, "class_entropy": 1.317279519285306, "class_conf": 0.9418343305587769, "class_hist": [0.075, 0.615, 0.12, 0.01, 0.025, 0.0, 0.03, 0.105, 0.005, 0.015], "mixing": {"coarse": {"same_as_A": 0.4375, "same_as_B": 0.21875}, "middle": {"same_as_A": 0.34375, "same_as_B": 0.15625}, "fine": {"same_as_A": 0.375, "same_as_B": 0.1875}}, "noise_pixel_std": 0.006958547048270702, "stopped_by_deadline": false, "sec": 7.678020238876343, "fd_psi0.7": 1180.177347411033, "fd_psi0.4": 1118.841517497236}
+done 10s
