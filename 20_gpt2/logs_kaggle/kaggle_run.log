@@ -1,0 +1,451 @@
+[{"stream_name":"stderr","time":7.639887789,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":7.639932905,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":8.710701751,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.710733267,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.710739177,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.710743843,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.453301683,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.453341441,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.453348205,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.45335335,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":10.752820871,"data":"RUN /usr/bin/python3 -m pip install -q wandb matplotlib\n"}
+,{"stream_name":"stdout","time":14.128146831,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":14.15013056,"data":"['data.py', 'gpt2.py', 'pipeline.py', 'plot.py', 'test_gradcheck.py', 'train.py']\n"}
+,{"stream_name":"stdout","time":14.442997094,"data":"no WANDB_API_KEY secret, wandb offline: Connection error trying to communicate with service.\n"}
+,{"stream_name":"stdout","time":14.454820841,"data":"RUN /usr/bin/python3 test_gradcheck.py \u003e logs/gradcheck.log 2\u003e\u00261; rc=$?; cat logs/gradcheck.log; exit $rc\n"}
+,{"stream_name":"stdout","time":23.573730961,"data":"== main check, eps=1e-6, ln=pre\n"}
+,{"stream_name":"stdout","time":23.57376815,"data":"tok          median 1.95e-09 max 5.71e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573773787,"data":"pos          median 6.32e-09 max 5.24e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573778244,"data":"l0.Wq        median 1.01e-08 max 1.02e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573782108,"data":"l0.bq        median 7.99e-09 max 5.73e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573786071,"data":"l0.Wk        median 8.79e-09 max 1.06e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573789855,"data":"l0.bk        median 0.00e+00 max 0.00e+00 OK\n"}
+,{"stream_name":"stdout","time":23.573793529,"data":"l0.Wv        median 5.82e-09 max 9.31e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573796904,"data":"l0.bv        median 5.52e-09 max 9.48e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573800153,"data":"l0.Wo        median 3.16e-09 max 4.17e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573802626,"data":"l0.bo        median 2.74e-09 max 3.36e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573804944,"data":"l0.ln1.g     median 6.00e-09 max 1.30e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573807246,"data":"l0.ln1.b     median 5.30e-09 max 3.23e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573809635,"data":"l0.W1        median 1.39e-08 max 6.84e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573812001,"data":"l0.b1        median 1.45e-08 max 4.25e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573826586,"data":"l0.W2        median 1.12e-08 max 6.94e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573829511,"data":"l0.b2        median 5.24e-09 max 8.13e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573831954,"data":"l0.ln2.g     median 2.92e-09 max 5.13e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573834484,"data":"l0.ln2.b     median 2.08e-09 max 1.82e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573836817,"data":"l1.Wq        median 3.56e-08 max 5.99e-06 OK\n"}
+,{"stream_name":"stdout","time":23.573839144,"data":"l1.bq        median 6.98e-08 max 1.79e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573841526,"data":"l1.Wk        median 9.52e-08 max 3.77e-06 OK\n"}
+,{"stream_name":"stdout","time":23.573843788,"data":"l1.bk        median 0.00e+00 max 0.00e+00 OK\n"}
+,{"stream_name":"stdout","time":23.573846049,"data":"l1.Wv        median 6.47e-09 max 1.62e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573848311,"data":"l1.bv        median 2.81e-09 max 1.54e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573850653,"data":"l1.Wo        median 9.75e-09 max 1.54e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573853104,"data":"l1.bo        median 4.48e-09 max 2.40e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573855497,"data":"l1.ln1.g     median 6.38e-09 max 1.35e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573857799,"data":"l1.ln1.b     median 3.76e-09 max 9.87e-09 OK\n"}
+,{"stream_name":"stdout","time":23.57386016,"data":"l1.W1        median 3.26e-08 max 1.57e-05 OK\n"}
+,{"stream_name":"stdout","time":23.573862434,"data":"l1.b1        median 1.24e-08 max 6.59e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573864782,"data":"l1.W2        median 7.77e-09 max 8.54e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573867059,"data":"l1.b2        median 2.58e-09 max 9.29e-09 OK\n"}
+,{"stream_name":"stdout","time":23.573869519,"data":"l1.ln2.g     median 8.16e-09 max 1.15e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573871986,"data":"l1.ln2.b     median 4.02e-09 max 1.76e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573874325,"data":"lnf.g        median 1.66e-09 max 7.93e-09 OK\n"}
+,{"stream_name":"stdout","time":23.573884574,"data":"lnf.b        median 1.90e-09 max 5.67e-09 OK\n"}
+,{"stream_name":"stdout","time":23.573886895,"data":"36 tensors, worst median 9.52e-08 ALL OK\n"}
+,{"stream_name":"stdout","time":23.5738892,"data":"== main check, eps=1e-6, ln=post\n"}
+,{"stream_name":"stdout","time":23.573891538,"data":"tok          median 2.66e-09 max 3.84e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573893816000002,"data":"pos          median 4.63e-09 max 3.12e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573896324,"data":"l0.Wq        median 1.40e-07 max 3.46e-06 OK\n"}
+,{"stream_name":"stdout","time":23.573898639,"data":"l0.bq        median 3.20e-08 max 6.21e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573900932,"data":"l0.Wk        median 8.47e-08 max 2.37e-03 OK\n"}
+,{"stream_name":"stdout","time":23.573903228,"data":"l0.bk        median 0.00e+00 max 0.00e+00 OK\n"}
+,{"stream_name":"stdout","time":23.573905817,"data":"l0.Wv        median 2.69e-08 max 1.96e-04 OK\n"}
+,{"stream_name":"stdout","time":23.57390974,"data":"l0.bv        median 9.94e-09 max 7.41e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573912082,"data":"l0.Wo        median 8.25e-09 max 1.24e-06 OK\n"}
+,{"stream_name":"stdout","time":23.57391436,"data":"l0.bo        median 1.07e-08 max 1.61e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573916881,"data":"l0.ln1.g     median 1.88e-08 max 8.86e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573919357,"data":"l0.ln1.b     median 5.56e-09 max 7.35e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573924379,"data":"l0.W1        median 1.01e-08 max 1.33e-06 OK\n"}
+,{"stream_name":"stdout","time":23.573926834,"data":"l0.b1        median 2.70e-08 max 1.32e-06 OK\n"}
+,{"stream_name":"stdout","time":23.573929223,"data":"l0.W2        median 3.46e-08 max 1.91e-06 OK\n"}
+,{"stream_name":"stdout","time":23.573931492,"data":"l0.b2        median 1.55e-08 max 3.39e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573933777,"data":"l0.ln2.g     median 1.07e-08 max 3.06e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573936062,"data":"l0.ln2.b     median 6.10e-09 max 1.80e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573938572,"data":"l1.Wq        median 8.59e-08 max 1.15e-06 OK\n"}
+,{"stream_name":"stdout","time":23.573940896,"data":"l1.bq        median 9.74e-08 max 1.11e-06 OK\n"}
+,{"stream_name":"stdout","time":23.573943194,"data":"l1.Wk        median 1.56e-07 max 4.24e-06 OK\n"}
+,{"stream_name":"stdout","time":23.573945485,"data":"l1.bk        median 0.00e+00 max 0.00e+00 OK\n"}
+,{"stream_name":"stdout","time":23.573947754,"data":"l1.Wv        median 1.16e-08 max 1.05e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573950019,"data":"l1.bv        median 8.13e-09 max 4.49e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573952298000002,"data":"l1.Wo        median 9.73e-09 max 5.62e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573954567,"data":"l1.bo        median 5.92e-09 max 5.20e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573957019,"data":"l1.ln1.g     median 4.60e-09 max 4.58e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573959337,"data":"l1.ln1.b     median 5.79e-09 max 1.16e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573961642,"data":"l1.W1        median 1.73e-08 max 1.16e-07 OK\n"}
+,{"stream_name":"stdout","time":23.57396393,"data":"l1.b1        median 1.40e-08 max 2.77e-07 OK\n"}
+,{"stream_name":"stdout","time":23.573966196,"data":"l1.W2        median 7.61e-09 max 3.34e-06 OK\n"}
+,{"stream_name":"stdout","time":23.573968459,"data":"l1.b2        median 3.14e-09 max 1.83e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573970736,"data":"l1.ln2.g     median 4.46e-09 max 2.05e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573973005,"data":"l1.ln2.b     median 2.06e-09 max 1.79e-08 OK\n"}
+,{"stream_name":"stdout","time":23.573976031,"data":"lnf.g        median 0.00e+00 max 0.00e+00 OK\n"}
+,{"stream_name":"stdout","time":23.57397938,"data":"lnf.b        median 0.00e+00 max 0.00e+00 OK\n"}
+,{"stream_name":"stdout","time":23.573982598,"data":"36 tensors, worst median 1.56e-07 ALL OK\n"}
+,{"stream_name":"stdout","time":23.573984988,"data":"== noise vs bug: error at several eps (truncation ~eps^2 falls, roundoff ~1/eps rises, a real bug stays flat)\n"}
+,{"stream_name":"stdout","time":23.573990661,"data":"eps 1e-03: worst median 3.61e-07, median of medians 3.11e-08\n"}
+,{"stream_name":"stdout","time":23.573993071,"data":"eps 1e-05: worst median 1.31e-08, median of medians 5.36e-10\n"}
+,{"stream_name":"stdout","time":23.573995857,"data":"eps 1e-07: worst median 7.08e-07, median of medians 6.28e-08\n"}
+,{"stream_name":"stdout","time":23.573999193,"data":"== negative control BUG=scale: worst median 3.69e-01 caught\n"}
+,{"stream_name":"stdout","time":23.57400273,"data":"== negative control BUG=gelu: worst median 2.00e-01 caught\n"}
+,{"stream_name":"stdout","time":23.5740051,"data":"== negative control BUG=tie: worst median 7.56e-01 caught\n"}
+,{"stream_name":"stdout","time":23.574007547,"data":"== negative control BUG=skip (residual gradient dropped), ln=pre: worst median 1.00e+00 caught\n"}
+,{"stream_name":"stdout","time":23.574012556,"data":"== negative control BUG=skip (residual gradient dropped), ln=post: worst median 1.00e+00 caught\n"}
+,{"stream_name":"stdout","time":23.574015115,"data":"== causal mask, no future leakage\n"}
+,{"stream_name":"stdout","time":23.574017927,"data":"max |logit change| at positions \u003c t when token t changes: 0.0e+00 (must be 0.0); positions \u003e= t change by at least 9.8e-01 (sanity, must be \u003e 0)\n"}
+,{"stream_name":"stdout","time":23.574021098,"data":"max |d loss_i / d embedding of token at j\u003ei| : 0.0e+00 (must be 0.0); same for j\u003c=i: 4.0e-01 (sanity, must be \u003e 0)\n"}
+,{"stream_name":"stdout","time":23.574023742,"data":"== negative control BUG=nomask: past change 8.9e-01, future-token grad 1.8e-01 caught\n"}
+,{"stream_name":"stdout","time":23.574026413,"data":"== byte-level BPE round trip on unicode text: OK (2.53 bytes/token)\n"}
+,{"stream_name":"stdout","time":23.574028809,"data":"RESULT PASS\n"}
+,{"stream_name":"stdout","time":23.600470252,"data":"== main check, eps=1e-6, ln=pre\n"}
+,{"stream_name":"stdout","time":23.6005064,"data":"tok          median 1.95e-09 max 5.71e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600512005,"data":"pos          median 6.32e-09 max 5.24e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600515633,"data":"l0.Wq        median 1.01e-08 max 1.02e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600518842,"data":"l0.bq        median 7.99e-09 max 5.73e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600522465,"data":"l0.Wk        median 8.79e-09 max 1.06e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600525924,"data":"l0.bk        median 0.00e+00 max 0.00e+00 OK\n"}
+,{"stream_name":"stdout","time":23.600529719,"data":"l0.Wv        median 5.82e-09 max 9.31e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600533115,"data":"l0.bv        median 5.52e-09 max 9.48e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600536831,"data":"l0.Wo        median 3.16e-09 max 4.17e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600540716,"data":"l0.bo        median 2.74e-09 max 3.36e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600544335,"data":"l0.ln1.g     median 6.00e-09 max 1.30e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600547884,"data":"l0.ln1.b     median 5.30e-09 max 3.23e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600551499,"data":"l0.W1        median 1.39e-08 max 6.84e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600554988,"data":"l0.b1        median 1.45e-08 max 4.25e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600558561,"data":"l0.W2        median 1.12e-08 max 6.94e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600562286,"data":"l0.b2        median 5.24e-09 max 8.13e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600565785,"data":"l0.ln2.g     median 2.92e-09 max 5.13e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600569902,"data":"l0.ln2.b     median 2.08e-09 max 1.82e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600573921,"data":"l1.Wq        median 3.56e-08 max 5.99e-06 OK\n"}
+,{"stream_name":"stdout","time":23.600577741,"data":"l1.bq        median 6.98e-08 max 1.79e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600581482,"data":"l1.Wk        median 9.52e-08 max 3.77e-06 OK\n"}
+,{"stream_name":"stdout","time":23.600585183,"data":"l1.bk        median 0.00e+00 max 0.00e+00 OK\n"}
+,{"stream_name":"stdout","time":23.600588628,"data":"l1.Wv        median 6.47e-09 max 1.62e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600591934,"data":"l1.bv        median 2.81e-09 max 1.54e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600595851,"data":"l1.Wo        median 9.75e-09 max 1.54e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600598769,"data":"l1.bo        median 4.48e-09 max 2.40e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600613196,"data":"l1.ln1.g     median 6.38e-09 max 1.35e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600615763,"data":"l1.ln1.b     median 3.76e-09 max 9.87e-09 OK\n"}
+,{"stream_name":"stdout","time":23.600618093,"data":"l1.W1        median 3.26e-08 max 1.57e-05 OK\n"}
+,{"stream_name":"stdout","time":23.600620452,"data":"l1.b1        median 1.24e-08 max 6.59e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600622874,"data":"l1.W2        median 7.77e-09 max 8.54e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600625219,"data":"l1.b2        median 2.58e-09 max 9.29e-09 OK\n"}
+,{"stream_name":"stdout","time":23.600627503,"data":"l1.ln2.g     median 8.16e-09 max 1.15e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600629977,"data":"l1.ln2.b     median 4.02e-09 max 1.76e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600632366,"data":"lnf.g        median 1.66e-09 max 7.93e-09 OK\n"}
+,{"stream_name":"stdout","time":23.600634689,"data":"lnf.b        median 1.90e-09 max 5.67e-09 OK\n"}
+,{"stream_name":"stdout","time":23.600637092,"data":"36 tensors, worst median 9.52e-08 ALL OK\n"}
+,{"stream_name":"stdout","time":23.600639445,"data":"== main check, eps=1e-6, ln=post\n"}
+,{"stream_name":"stdout","time":23.600641768,"data":"tok          median 2.66e-09 max 3.84e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600644065,"data":"pos          median 4.63e-09 max 3.12e-07 OK\n"}
+,{"stream_name":"stdout","time":23.60064633,"data":"l0.Wq        median 1.40e-07 max 3.46e-06 OK\n"}
+,{"stream_name":"stdout","time":23.600648805,"data":"l0.bq        median 3.20e-08 max 6.21e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600651123,"data":"l0.Wk        median 8.47e-08 max 2.37e-03 OK\n"}
+,{"stream_name":"stdout","time":23.600653441,"data":"l0.bk        median 0.00e+00 max 0.00e+00 OK\n"}
+,{"stream_name":"stdout","time":23.600655795,"data":"l0.Wv        median 2.69e-08 max 1.96e-04 OK\n"}
+,{"stream_name":"stdout","time":23.60066038,"data":"l0.bv        median 9.94e-09 max 7.41e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600662746,"data":"l0.Wo        median 8.25e-09 max 1.24e-06 OK\n"}
+,{"stream_name":"stdout","time":23.600665028999998,"data":"l0.bo        median 1.07e-08 max 1.61e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600667313,"data":"l0.ln1.g     median 1.88e-08 max 8.86e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600670262,"data":"l0.ln1.b     median 5.56e-09 max 7.35e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600673738,"data":"l0.W1        median 1.01e-08 max 1.33e-06 OK\n"}
+,{"stream_name":"stdout","time":23.600677336,"data":"l0.b1        median 2.70e-08 max 1.32e-06 OK\n"}
+,{"stream_name":"stdout","time":23.600680798,"data":"l0.W2        median 3.46e-08 max 1.91e-06 OK\n"}
+,{"stream_name":"stdout","time":23.600684357,"data":"l0.b2        median 1.55e-08 max 3.39e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600687614,"data":"l0.ln2.g     median 1.07e-08 max 3.06e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600691199,"data":"l0.ln2.b     median 6.10e-09 max 1.80e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600694414,"data":"l1.Wq        median 8.59e-08 max 1.15e-06 OK\n"}
+,{"stream_name":"stdout","time":23.600698437,"data":"l1.bq        median 9.74e-08 max 1.11e-06 OK\n"}
+,{"stream_name":"stdout","time":23.60070207,"data":"l1.Wk        median 1.56e-07 max 4.24e-06 OK\n"}
+,{"stream_name":"stdout","time":23.60070613,"data":"l1.bk        median 0.00e+00 max 0.00e+00 OK\n"}
+,{"stream_name":"stdout","time":23.600709856,"data":"l1.Wv        median 1.16e-08 max 1.05e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600713501,"data":"l1.bv        median 8.13e-09 max 4.49e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600721337,"data":"l1.Wo        median 9.73e-09 max 5.62e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600725335,"data":"l1.bo        median 5.92e-09 max 5.20e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600728975,"data":"l1.ln1.g     median 4.60e-09 max 4.58e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600732827,"data":"l1.ln1.b     median 5.79e-09 max 1.16e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600736658,"data":"l1.W1        median 1.73e-08 max 1.16e-07 OK\n"}
+,{"stream_name":"stdout","time":23.600740597,"data":"l1.b1        median 1.40e-08 max 2.77e-07 OK\n"}
+,{"stream_name":"stdout","time":23.6007444,"data":"l1.W2        median 7.61e-09 max 3.34e-06 OK\n"}
+,{"stream_name":"stdout","time":23.600748225,"data":"l1.b2        median 3.14e-09 max 1.83e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600751753,"data":"l1.ln2.g     median 4.46e-09 max 2.05e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600755413,"data":"l1.ln2.b     median 2.06e-09 max 1.79e-08 OK\n"}
+,{"stream_name":"stdout","time":23.600759151,"data":"lnf.g        median 0.00e+00 max 0.00e+00 OK\n"}
+,{"stream_name":"stdout","time":23.60076318,"data":"lnf.b        median 0.00e+00 max 0.00e+00 OK\n"}
+,{"stream_name":"stdout","time":23.600767043,"data":"36 tensors, worst median 1.56e-07 ALL OK\n"}
+,{"stream_name":"stdout","time":23.600770836,"data":"== noise vs bug: error at several eps (truncation ~eps^2 falls, roundoff ~1/eps rises, a real bug stays flat)\n"}
+,{"stream_name":"stdout","time":23.600774811,"data":"eps 1e-03: worst median 3.61e-07, median of medians 3.11e-08\n"}
+,{"stream_name":"stdout","time":23.600778566,"data":"eps 1e-05: worst median 1.31e-08, median of medians 5.36e-10\n"}
+,{"stream_name":"stdout","time":23.600782318,"data":"eps 1e-07: worst median 7.08e-07, median of medians 6.28e-08\n"}
+,{"stream_name":"stdout","time":23.600786009,"data":"== negative control BUG=scale: worst median 3.69e-01 caught\n"}
+,{"stream_name":"stdout","time":23.600789643,"data":"== negative control BUG=gelu: worst median 2.00e-01 caught\n"}
+,{"stream_name":"stdout","time":23.600793609,"data":"== negative control BUG=tie: worst median 7.56e-01 caught\n"}
+,{"stream_name":"stdout","time":23.600797452,"data":"== negative control BUG=skip (residual gradient dropped), ln=pre: worst median 1.00e+00 caught\n"}
+,{"stream_name":"stdout","time":23.600801401,"data":"== negative control BUG=skip (residual gradient dropped), ln=post: worst median 1.00e+00 caught\n"}
+,{"stream_name":"stdout","time":23.600805571,"data":"== causal mask, no future leakage\n"}
+,{"stream_name":"stdout","time":23.600810128,"data":"max |logit change| at positions \u003c t when token t changes: 0.0e+00 (must be 0.0); positions \u003e= t change by at least 9.8e-01 (sanity, must be \u003e 0)\n"}
+,{"stream_name":"stdout","time":23.600815104,"data":"max |d loss_i / d embedding of token at j\u003ei| : 0.0e+00 (must be 0.0); same for j\u003c=i: 4.0e-01 (sanity, must be \u003e 0)\n"}
+,{"stream_name":"stdout","time":23.600818801,"data":"== negative control BUG=nomask: past change 8.9e-01, future-token grad 1.8e-01 caught\n"}
+,{"stream_name":"stdout","time":23.600822355,"data":"== byte-level BPE round trip on unicode text: OK (2.53 bytes/token)\n"}
+,{"stream_name":"stdout","time":23.600826138,"data":"RESULT PASS\n"}
+,{"stream_name":"stdout","time":23.600829386,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":23.611833878,"data":"RUN /usr/bin/python3 pipeline.py smoke\n"}
+,{"stream_name":"stdout","time":42.839171648,"data":"{\n"}
+,{"stream_name":"stdout","time":42.839210877,"data":" \"V\": 1024,\n"}
+,{"stream_name":"stdout","time":42.839230166,"data":" \"train_tokens\": 4240471,\n"}
+,{"stream_name":"stdout","time":42.839234965,"data":" \"train_bytes\": 10914845,\n"}
+,{"stream_name":"stdout","time":42.839239011,"data":" \"bytes_per_token_train\": 2.5739699670154566,\n"}
+,{"stream_name":"stdout","time":42.839243156,"data":" \"bytes_per_token_val\": 2.57657803718115,\n"}
+,{"stream_name":"stdout","time":42.839247634,"data":" \"unigram_val_nll\": 5.9986910417840065,\n"}
+,{"stream_name":"stdout","time":42.839251826,"data":" \"unigram_val_ppl\": 402.90106751989765,\n"}
+,{"stream_name":"stdout","time":42.839255871,"data":" \"unigram_val_bpb\": 3.3588277525158396,\n"}
+,{"stream_name":"stdout","time":42.839259944,"data":" \"bigram_alpha\": 100,\n"}
+,{"stream_name":"stdout","time":42.839263999,"data":" \"bigram_val_nll\": 4.174282360383614,\n"}
+,{"stream_name":"stdout","time":42.839268163,"data":" \"bigram_val_ppl\": 64.9931812394012,\n"}
+,{"stream_name":"stdout","time":42.839272123,"data":" \"bigram_val_bpb\": 2.3372924761806146,\n"}
+,{"stream_name":"stdout","time":42.839276446,"data":" \"uniform_val_ppl\": 1024.0,\n"}
+,{"stream_name":"stdout","time":42.839281189,"data":" \"bigram_alpha_scores\": {\n"}
+,{"stream_name":"stdout","time":42.839285458,"data":"  \"0.1\": 4.392580947871663,\n"}
+,{"stream_name":"stdout","time":42.839290001,"data":"  \"0.3\": 4.369747234906328,\n"}
+,{"stream_name":"stdout","time":42.839294096,"data":"  \"1\": 4.344813640576742,\n"}
+,{"stream_name":"stdout","time":42.839298431,"data":"  \"3\": 4.322312582956823,\n"}
+,{"stream_name":"stdout","time":42.83930248,"data":"  \"10\": 4.298507123117568,\n"}
+,{"stream_name":"stdout","time":42.839306569,"data":"  \"30\": 4.279054314550218,\n"}
+,{"stream_name":"stdout","time":42.839310733,"data":"  \"100\": 4.264964599685265,\n"}
+,{"stream_name":"stdout","time":42.839315206,"data":"  \"300\": 4.269669356554117,\n"}
+,{"stream_name":"stdout","time":42.839319344,"data":"  \"1000\": 4.321722583722975\n"}
+,{"stream_name":"stdout","time":42.839323563,"data":" },\n"}
+,{"stream_name":"stdout","time":42.839327473,"data":" \"val_tokens\": 444096,\n"}
+,{"stream_name":"stdout","time":42.839331859,"data":" \"val_bytes\": 1144248\n"}
+,{"stream_name":"stdout","time":42.839335843,"data":"}\n"}
+,{"stream_name":"stdout","time":43.040694785,"data":"{\n"}
+,{"stream_name":"stdout","time":43.040728504,"data":" \"V\": 1024,\n"}
+,{"stream_name":"stdout","time":43.040734174,"data":" \"train_tokens\": 4240471,\n"}
+,{"stream_name":"stdout","time":43.040737798,"data":" \"train_bytes\": 10914845,\n"}
+,{"stream_name":"stdout","time":43.040741559,"data":" \"bytes_per_token_train\": 2.5739699670154566,\n"}
+,{"stream_name":"stdout","time":43.040745462,"data":" \"bytes_per_token_val\": 2.57657803718115,\n"}
+,{"stream_name":"stdout","time":43.040749267,"data":" \"unigram_val_nll\": 5.9986910417840065,\n"}
+,{"stream_name":"stdout","time":43.04075294,"data":" \"unigram_val_ppl\": 402.90106751989765,\n"}
+,{"stream_name":"stdout","time":43.040756995,"data":" \"unigram_val_bpb\": 3.3588277525158396,\n"}
+,{"stream_name":"stdout","time":43.040760766,"data":" \"bigram_alpha\": 100,\n"}
+,{"stream_name":"stdout","time":43.040764453,"data":" \"bigram_val_nll\": 4.174282360383614,\n"}
+,{"stream_name":"stdout","time":43.040768149,"data":" \"bigram_val_ppl\": 64.9931812394012,\n"}
+,{"stream_name":"stdout","time":43.040771811,"data":" \"bigram_val_bpb\": 2.3372924761806146,\n"}
+,{"stream_name":"stdout","time":43.040775632,"data":" \"uniform_val_ppl\": 1024.0,\n"}
+,{"stream_name":"stdout","time":43.040779356,"data":" \"bigram_alpha_scores\": {\n"}
+,{"stream_name":"stdout","time":43.040798412,"data":"  \"0.1\": 4.392580947871663,\n"}
+,{"stream_name":"stdout","time":43.040802556,"data":"  \"0.3\": 4.369747234906328,\n"}
+,{"stream_name":"stdout","time":43.040806429,"data":"  \"1\": 4.344813640576742,\n"}
+,{"stream_name":"stdout","time":43.040809841,"data":"  \"3\": 4.322312582956823,\n"}
+,{"stream_name":"stdout","time":43.040813375,"data":"  \"10\": 4.298507123117568,\n"}
+,{"stream_name":"stdout","time":43.040817029,"data":"  \"30\": 4.279054314550218,\n"}
+,{"stream_name":"stdout","time":43.040820733,"data":"  \"100\": 4.264964599685265,\n"}
+,{"stream_name":"stdout","time":43.040824245,"data":"  \"300\": 4.269669356554117,\n"}
+,{"stream_name":"stdout","time":43.04082861,"data":"  \"1000\": 4.321722583722975\n"}
+,{"stream_name":"stdout","time":43.040832784,"data":" },\n"}
+,{"stream_name":"stdout","time":43.040836269,"data":" \"val_tokens\": 444096,\n"}
+,{"stream_name":"stdout","time":43.040839755,"data":" \"val_bytes\": 1144248\n"}
+,{"stream_name":"stdout","time":43.040843528,"data":"}\n"}
+,{"stream_name":"stdout","time":473.094190567,"data":"train rc [0, 0, 0] 7.5 min\n"}
+,{"stream_name":"stdout","time":473.094712676,"data":"--- tail main\n"}
+,{"stream_name":"stdout","time":473.094735236,"data":"wandb: \n"}
+,{"stream_name":"stdout","time":473.094740664,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stdout","time":473.094745561,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_040253-8qaxrvza\n"}
+,{"stream_name":"stdout","time":473.094749877,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_040253-8qaxrvza/logs\n"}
+,{"stream_name":"stdout","time":473.094753067,"data":"\n"}
+,{"stream_name":"stdout","time":473.094755928,"data":"--- tail postLN\n"}
+,{"stream_name":"stdout","time":473.094758891,"data":"wandb: \n"}
+,{"stream_name":"stdout","time":473.094761739,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stdout","time":473.09476471,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_040253-ynovlbym\n"}
+,{"stream_name":"stdout","time":473.09476819,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_040253-ynovlbym/logs\n"}
+,{"stream_name":"stdout","time":473.094772989,"data":"\n"}
+,{"stream_name":"stdout","time":473.094777426,"data":"--- tail noScaleInit\n"}
+,{"stream_name":"stdout","time":473.094782243,"data":"wandb: \n"}
+,{"stream_name":"stdout","time":473.094786478,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stdout","time":473.0947913,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_040253-7vcifbo8\n"}
+,{"stream_name":"stdout","time":473.094796584,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_040253-7vcifbo8/logs\n"}
+,{"stream_name":"stdout","time":473.094800974,"data":"\n"}
+,{"stream_name":"stdout","time":473.305235809,"data":"train rc [0, 0, 0] 7.5 min\n"}
+,{"stream_name":"stdout","time":473.305264192,"data":"--- tail main\n"}
+,{"stream_name":"stdout","time":473.305269568,"data":"wandb: \n"}
+,{"stream_name":"stdout","time":473.305275395,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stdout","time":473.305280784,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_040253-8qaxrvza\n"}
+,{"stream_name":"stdout","time":473.305285855,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_040253-8qaxrvza/logs\n"}
+,{"stream_name":"stdout","time":473.305290767,"data":"\n"}
+,{"stream_name":"stdout","time":473.305308343,"data":"--- tail postLN\n"}
+,{"stream_name":"stdout","time":473.305312855,"data":"wandb: \n"}
+,{"stream_name":"stdout","time":473.305316802,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stdout","time":473.305320759,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_040253-ynovlbym\n"}
+,{"stream_name":"stdout","time":473.305325218,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_040253-ynovlbym/logs\n"}
+,{"stream_name":"stdout","time":473.305329206,"data":"\n"}
+,{"stream_name":"stdout","time":473.305333011,"data":"--- tail noScaleInit\n"}
+,{"stream_name":"stdout","time":473.305336715,"data":"wandb: \n"}
+,{"stream_name":"stdout","time":473.305340216,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stdout","time":473.305344023,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_040253-7vcifbo8\n"}
+,{"stream_name":"stdout","time":473.305348482,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_040253-7vcifbo8/logs\n"}
+,{"stream_name":"stdout","time":473.30535917,"data":"\n"}
+,{"stream_name":"stdout","time":475.916238289,"data":"figures written to figures_smoke\n"}
+,{"stream_name":"stdout","time":476.118823674,"data":"figures written to figures_smoke\n"}
+,{"stream_name":"stdout","time":476.160889995,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":476.174593556,"data":"RUN /usr/bin/python3 pipeline.py full 172 5000\n"}
+,{"stream_name":"stdout","time":477.701607496,"data":"{\n"}
+,{"stream_name":"stdout","time":477.701636258,"data":" \"V\": 1024,\n"}
+,{"stream_name":"stdout","time":477.701641138,"data":" \"train_tokens\": 4240471,\n"}
+,{"stream_name":"stdout","time":477.70164594,"data":" \"train_bytes\": 10914845,\n"}
+,{"stream_name":"stdout","time":477.701650005,"data":" \"bytes_per_token_train\": 2.5739699670154566,\n"}
+,{"stream_name":"stdout","time":477.701654551,"data":" \"bytes_per_token_val\": 2.57657803718115,\n"}
+,{"stream_name":"stdout","time":477.701658969,"data":" \"unigram_val_nll\": 5.9986910417840065,\n"}
+,{"stream_name":"stdout","time":477.701663353,"data":" \"unigram_val_ppl\": 402.90106751989765,\n"}
+,{"stream_name":"stdout","time":477.701667876,"data":" \"unigram_val_bpb\": 3.3588277525158396,\n"}
+,{"stream_name":"stdout","time":477.701672023,"data":" \"bigram_alpha\": 100,\n"}
+,{"stream_name":"stdout","time":477.701675977,"data":" \"bigram_val_nll\": 4.174282360383614,\n"}
+,{"stream_name":"stdout","time":477.701680813,"data":" \"bigram_val_ppl\": 64.9931812394012,\n"}
+,{"stream_name":"stdout","time":477.701684875,"data":" \"bigram_val_bpb\": 2.3372924761806146,\n"}
+,{"stream_name":"stdout","time":477.701688894,"data":" \"uniform_val_ppl\": 1024.0,\n"}
+,{"stream_name":"stdout","time":477.701692936,"data":" \"bigram_alpha_scores\": {\n"}
+,{"stream_name":"stdout","time":477.701696799,"data":"  \"0.1\": 4.392580947871663,\n"}
+,{"stream_name":"stdout","time":477.701700978,"data":"  \"0.3\": 4.369747234906328,\n"}
+,{"stream_name":"stdout","time":477.701705155,"data":"  \"1\": 4.344813640576742,\n"}
+,{"stream_name":"stdout","time":477.701709291,"data":"  \"3\": 4.322312582956823,\n"}
+,{"stream_name":"stdout","time":477.701713434,"data":"  \"10\": 4.298507123117568,\n"}
+,{"stream_name":"stdout","time":477.701718039,"data":"  \"30\": 4.279054314550218,\n"}
+,{"stream_name":"stdout","time":477.701721996,"data":"  \"100\": 4.264964599685265,\n"}
+,{"stream_name":"stdout","time":477.701726186,"data":"  \"300\": 4.269669356554117,\n"}
+,{"stream_name":"stdout","time":477.701730138,"data":"  \"1000\": 4.321722583722975\n"}
+,{"stream_name":"stdout","time":477.701840064,"data":" },\n"}
+,{"stream_name":"stdout","time":477.70184433,"data":" \"val_tokens\": 444096,\n"}
+,{"stream_name":"stdout","time":477.701848428,"data":" \"val_bytes\": 1144248\n"}
+,{"stream_name":"stdout","time":477.70185261,"data":"}\n"}
+,{"stream_name":"stdout","time":477.907004659,"data":"{\n"}
+,{"stream_name":"stdout","time":477.907042975,"data":" \"V\": 1024,\n"}
+,{"stream_name":"stdout","time":477.907048329,"data":" \"train_tokens\": 4240471,\n"}
+,{"stream_name":"stdout","time":477.907052652,"data":" \"train_bytes\": 10914845,\n"}
+,{"stream_name":"stdout","time":477.90705675,"data":" \"bytes_per_token_train\": 2.5739699670154566,\n"}
+,{"stream_name":"stdout","time":477.907078577,"data":" \"bytes_per_token_val\": 2.57657803718115,\n"}
+,{"stream_name":"stdout","time":477.907127154,"data":" \"unigram_val_nll\": 5.9986910417840065,\n"}
+,{"stream_name":"stdout","time":477.907142393,"data":" \"unigram_val_ppl\": 402.90106751989765,\n"}
+,{"stream_name":"stdout","time":477.907146377,"data":" \"unigram_val_bpb\": 3.3588277525158396,\n"}
+,{"stream_name":"stdout","time":477.907150094,"data":" \"bigram_alpha\": 100,\n"}
+,{"stream_name":"stdout","time":477.907153747,"data":" \"bigram_val_nll\": 4.174282360383614,\n"}
+,{"stream_name":"stdout","time":477.907157486,"data":" \"bigram_val_ppl\": 64.9931812394012,\n"}
+,{"stream_name":"stdout","time":477.907160899,"data":" \"bigram_val_bpb\": 2.3372924761806146,\n"}
+,{"stream_name":"stdout","time":477.907164744,"data":" \"uniform_val_ppl\": 1024.0,\n"}
+,{"stream_name":"stdout","time":477.907168655,"data":" \"bigram_alpha_scores\": {\n"}
+,{"stream_name":"stdout","time":477.907172266,"data":"  \"0.1\": 4.392580947871663,\n"}
+,{"stream_name":"stdout","time":477.907176439,"data":"  \"0.3\": 4.369747234906328,\n"}
+,{"stream_name":"stdout","time":477.907180051,"data":"  \"1\": 4.344813640576742,\n"}
+,{"stream_name":"stdout","time":477.907183892,"data":"  \"3\": 4.322312582956823,\n"}
+,{"stream_name":"stdout","time":477.907187316,"data":"  \"10\": 4.298507123117568,\n"}
+,{"stream_name":"stdout","time":477.90719089,"data":"  \"30\": 4.279054314550218,\n"}
+,{"stream_name":"stdout","time":477.907194501,"data":"  \"100\": 4.264964599685265,\n"}
+,{"stream_name":"stdout","time":477.90719799,"data":"  \"300\": 4.269669356554117,\n"}
+,{"stream_name":"stdout","time":477.907201478,"data":"  \"1000\": 4.321722583722975\n"}
+,{"stream_name":"stdout","time":477.907205247,"data":" },\n"}
+,{"stream_name":"stdout","time":477.907208687,"data":" \"val_tokens\": 444096,\n"}
+,{"stream_name":"stdout","time":477.907212149,"data":" \"val_bytes\": 1144248\n"}
+,{"stream_name":"stdout","time":477.907215847,"data":"}\n"}
+,{"stream_name":"stdout","time":11156.28429393,"data":"train rc [-9, -9, -9] 178.0 min\n"}
+,{"stream_name":"stdout","time":11156.284477451,"data":"--- tail main\n"}
+,{"stream_name":"stdout","time":11156.284486863,"data":"step 3350 loss 3.832 ppl 46.2 lr 1.03e-04 gn 1.26 resid 0.08-\u003e0.72 724 tok/s\n"}
+,{"stream_name":"stdout","time":11156.284496933,"data":"step 3400 loss 3.840 ppl 46.5 lr 1.01e-04 gn 1.24 resid 0.08-\u003e0.71 725 tok/s\n"}
+,{"stream_name":"stdout","time":11156.284501857,"data":"step 3450 loss 3.846 ppl 46.8 lr 1.00e-04 gn 1.24 resid 0.08-\u003e0.73 725 tok/s\n"}
+,{"stream_name":"stdout","time":11156.28450634,"data":"EVAL {\"step\": 3486, \"minutes\": 164.05731214284896, \"val_loss\": 3.7239346728276415, \"val_ppl\": 41.42707583866869, \"val_bpb\": 2.0851307461118362}\n"}
+,{"stream_name":"stdout","time":11156.284512066,"data":"\n"}
+,{"stream_name":"stdout","time":11156.284516345,"data":"--- tail postLN\n"}
+,{"stream_name":"stdout","time":11156.284533335,"data":"step 3400 loss 3.779 ppl 43.8 lr 1.02e-04 gn 1.04 resid 0.07-\u003e1.87 729 tok/s\n"}
+,{"stream_name":"stdout","time":11156.284537356,"data":"step 3450 loss 3.803 ppl 44.9 lr 1.00e-04 gn 1.06 resid 0.07-\u003e1.87 729 tok/s\n"}
+,{"stream_name":"stdout","time":11156.284540663,"data":"step 3500 loss 3.811 ppl 45.2 lr 1.00e-04 gn 1.12 resid 0.07-\u003e1.87 729 tok/s\n"}
+,{"stream_name":"stdout","time":11156.284544411,"data":"EVAL {\"step\": 3500, \"minutes\": 163.95545749664308, \"val_loss\": 3.678400746793615, \"val_ppl\": 39.583040122737025, \"val_bpb\": 2.059635081577894}\n"}
+,{"stream_name":"stdout","time":11156.284548754,"data":"\n"}
+,{"stream_name":"stdout","time":11156.284551882,"data":"--- tail noScaleInit\n"}
+,{"stream_name":"stdout","time":11156.284555166,"data":"step 3350 loss 3.828 ppl 46.0 lr 1.04e-04 gn 1.28 resid 0.08-\u003e0.83 726 tok/s\n"}
+,{"stream_name":"stdout","time":11156.284559024,"data":"step 3400 loss 3.839 ppl 46.5 lr 1.01e-04 gn 1.20 resid 0.08-\u003e0.83 726 tok/s\n"}
+,{"stream_name":"stdout","time":11156.284562474,"data":"step 3450 loss 3.852 ppl 47.1 lr 1.00e-04 gn 1.19 resid 0.07-\u003e0.84 727 tok/s\n"}
+,{"stream_name":"stdout","time":11156.28456621,"data":"EVAL {\"step\": 3492, \"minutes\": 164.05463512738547, \"val_loss\": 3.723904086779856, \"val_ppl\": 41.42580876752492, \"val_bpb\": 2.085113620164621}\n"}
+,{"stream_name":"stdout","time":11156.284570269,"data":"\n"}
+,{"stream_name":"stdout","time":11156.518760638,"data":"train rc [-9, -9, -9] 178.0 min\n"}
+,{"stream_name":"stdout","time":11156.518814533,"data":"--- tail main\n"}
+,{"stream_name":"stdout","time":11156.518819344,"data":"step 3350 loss 3.832 ppl 46.2 lr 1.03e-04 gn 1.26 resid 0.08-\u003e0.72 724 tok/s\n"}
+,{"stream_name":"stdout","time":11156.518823667,"data":"step 3400 loss 3.840 ppl 46.5 lr 1.01e-04 gn 1.24 resid 0.08-\u003e0.71 725 tok/s\n"}
+,{"stream_name":"stdout","time":11156.518827551,"data":"step 3450 loss 3.846 ppl 46.8 lr 1.00e-04 gn 1.24 resid 0.08-\u003e0.73 725 tok/s\n"}
+,{"stream_name":"stdout","time":11156.518831762,"data":"EVAL {\"step\": 3486, \"minutes\": 164.05731214284896, \"val_loss\": 3.7239346728276415, \"val_ppl\": 41.42707583866869, \"val_bpb\": 2.0851307461118362}\n"}
+,{"stream_name":"stdout","time":11156.51883673,"data":"\n"}
+,{"stream_name":"stdout","time":11156.518840292,"data":"--- tail postLN\n"}
+,{"stream_name":"stdout","time":11156.518843842,"data":"step 3400 loss 3.779 ppl 43.8 lr 1.02e-04 gn 1.04 resid 0.07-\u003e1.87 729 tok/s\n"}
+,{"stream_name":"stdout","time":11156.51884772,"data":"step 3450 loss 3.803 ppl 44.9 lr 1.00e-04 gn 1.06 resid 0.07-\u003e1.87 729 tok/s\n"}
+,{"stream_name":"stdout","time":11156.518851549,"data":"step 3500 loss 3.811 ppl 45.2 lr 1.00e-04 gn 1.12 resid 0.07-\u003e1.87 729 tok/s\n"}
+,{"stream_name":"stdout","time":11156.518855496,"data":"EVAL {\"step\": 3500, \"minutes\": 163.95545749664308, \"val_loss\": 3.678400746793615, \"val_ppl\": 39.583040122737025, \"val_bpb\": 2.059635081577894}\n"}
+,{"stream_name":"stdout","time":11156.51885999,"data":"\n"}
+,{"stream_name":"stdout","time":11156.518863707,"data":"--- tail noScaleInit\n"}
+,{"stream_name":"stdout","time":11156.518867297,"data":"step 3350 loss 3.828 ppl 46.0 lr 1.04e-04 gn 1.28 resid 0.08-\u003e0.83 726 tok/s\n"}
+,{"stream_name":"stdout","time":11156.518871193,"data":"step 3400 loss 3.839 ppl 46.5 lr 1.01e-04 gn 1.20 resid 0.08-\u003e0.83 726 tok/s\n"}
+,{"stream_name":"stdout","time":11156.518875201,"data":"step 3450 loss 3.852 ppl 47.1 lr 1.00e-04 gn 1.19 resid 0.07-\u003e0.84 727 tok/s\n"}
+,{"stream_name":"stdout","time":11156.518903431,"data":"EVAL {\"step\": 3492, \"minutes\": 164.05463512738547, \"val_loss\": 3.723904086779856, \"val_ppl\": 41.42580876752492, \"val_bpb\": 2.085113620164621}\n"}
+,{"stream_name":"stdout","time":11156.518917095,"data":"\n"}
+,{"stream_name":"stderr","time":11157.041944927,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":11157.042161238,"data":"  File \"/kaggle/working/src/plot.py\", line 5, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":11157.042184059,"data":"    R = {n: json.load(open(f\"{ld}/{n}.json\")) for n in names if os.path.exists(f\"{ld}/{n}.json\")}; r0 = next(iter(R.values()))[\"result\"]; bl = r0[\"baselines\"]\n"}
+,{"stream_name":"stderr","time":11157.042189922,"data":"                                                                                                        ~~~~^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":11157.042194178,"data":"StopIteration\n"}
+,{"stream_name":"stdout","time":11157.235829841,"data":"rc 1\n"}
+,{"stream_name":"stderr","time":11157.238869916,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":11157.238908341,"data":"  File \"/kaggle/working/src/plot.py\", line 5, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":11157.238914588,"data":"    R = {n: json.load(open(f\"{ld}/{n}.json\")) for n in names if os.path.exists(f\"{ld}/{n}.json\")}; r0 = next(iter(R.values()))[\"result\"]; bl = r0[\"baselines\"]\n"}
+,{"stream_name":"stderr","time":11157.238919754,"data":"                                                                                                        ~~~~^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":11157.238923762,"data":"StopIteration\n"}
+,{"stream_name":"stderr","time":11157.238927403,"data":"\n"}
+,{"stream_name":"stderr","time":11157.238930547,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":11157.238933829,"data":"  File \"/kaggle/working/src/plot.py\", line 5, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":11157.238937461,"data":"    R = {n: json.load(open(f\"{ld}/{n}.json\")) for n in names if os.path.exists(f\"{ld}/{n}.json\")}; r0 = next(iter(R.values()))[\"result\"]; bl = r0[\"baselines\"]\n"}
+,{"stream_name":"stderr","time":11157.238941822,"data":"                                                                                                        ~~~~^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":11157.238945512,"data":"StopIteration\n"}
+,{"stream_name":"stdout","time":11157.255788961,"data":"RUN wandb sync --yes\n"}
+,{"stream_name":"stderr","time":11158.44397443,"data":"wandb: Using wandb beta sync. Turn this off with --legacy.\n"}
+,{"stream_name":"stderr","time":11158.455939045,"data":"wandb: Syncing 6 run(s):\n"}
+,{"stream_name":"stderr","time":11158.456102648,"data":"wandb:   wandb/latest-run/run-08wypmib.wandb\n"}
+,{"stream_name":"stderr","time":11158.456176987,"data":"wandb:   wandb/offline-run-20261224_040253-7vcifbo8/run-7vcifbo8.wandb\n"}
+,{"stream_name":"stderr","time":11158.457229019,"data":"wandb:   wandb/offline-run-20261224_040253-8qaxrvza/run-8qaxrvza.wandb\n"}
+,{"stream_name":"stderr","time":11158.457248245,"data":"wandb:   wandb/offline-run-20261224_040253-ynovlbym/run-ynovlbym.wandb\n"}
+,{"stream_name":"stderr","time":11158.457252847,"data":"wandb:   wandb/offline-run-20261224_041006-863k8856/run-863k8856.wandb\n"}
+,{"stream_name":"stderr","time":11158.457256492,"data":"wandb:   wandb/offline-run-20261224_041007-bwnry7ed/run-bwnry7ed.wandb\n"}
+,{"stream_name":"stderr","time":11158.460572894,"data":"wandb: ERROR Find detailed error logs at: /kaggle/working/src/wandb/debug-cli.root.log\n"}
+,{"stream_name":"stderr","time":11158.46073395,"data":"Error: No API key configured. Use `wandb login` to log in.\n"}
+,{"stream_name":"stderr","time":11158.646550966,"data":"wandb: Using wandb beta sync. Turn this off with --legacy.\n"}
+,{"stream_name":"stderr","time":11158.646597606,"data":"wandb: Syncing 6 run(s):\n"}
+,{"stream_name":"stderr","time":11158.646603656,"data":"wandb:   wandb/latest-run/run-08wypmib.wandb\n"}
+,{"stream_name":"stderr","time":11158.646607517,"data":"wandb:   wandb/offline-run-20261224_040253-7vcifbo8/run-7vcifbo8.wandb\n"}
+,{"stream_name":"stderr","time":11158.646611261,"data":"wandb:   wandb/offline-run-20261224_040253-8qaxrvza/run-8qaxrvza.wandb\n"}
+,{"stream_name":"stderr","time":11158.646615001,"data":"wandb:   wandb/offline-run-20261224_040253-ynovlbym/run-ynovlbym.wandb\n"}
+,{"stream_name":"stderr","time":11158.646618709,"data":"wandb:   wandb/offline-run-20261224_041006-863k8856/run-863k8856.wandb\n"}
+,{"stream_name":"stderr","time":11158.646622262,"data":"wandb:   wandb/offline-run-20261224_041007-bwnry7ed/run-bwnry7ed.wandb\n"}
+,{"stream_name":"stderr","time":11158.646625739,"data":"wandb: ERROR Find detailed error logs at: /kaggle/working/src/wandb/debug-cli.root.log\n"}
+,{"stream_name":"stderr","time":11158.646629653,"data":"Error: No API key configured. Use `wandb login` to log in.\n"}
+,{"stream_name":"stderr","time":11158.646633544,"data":"\n"}
+,{"stream_name":"stderr","time":11158.646637051,"data":"wandb: Using wandb beta sync. Turn this off with --legacy.\n"}
+,{"stream_name":"stderr","time":11158.646640786,"data":"wandb: Syncing 6 run(s):\n"}
+,{"stream_name":"stderr","time":11158.646644414,"data":"wandb:   wandb/latest-run/run-08wypmib.wandb\n"}
+,{"stream_name":"stderr","time":11158.646648064,"data":"wandb:   wandb/offline-run-20261224_040253-7vcifbo8/run-7vcifbo8.wandb\n"}
+,{"stream_name":"stderr","time":11158.646651906,"data":"wandb:   wandb/offline-run-20261224_040253-8qaxrvza/run-8qaxrvza.wandb\n"}
+,{"stream_name":"stderr","time":11158.646655864,"data":"wandb:   wandb/offline-run-20261224_040253-ynovlbym/run-ynovlbym.wandb\n"}
+,{"stream_name":"stderr","time":11158.646659831,"data":"wandb:   wandb/offline-run-20261224_041006-863k8856/run-863k8856.wandb\n"}
+,{"stream_name":"stderr","time":11158.646662895,"data":"wandb:   wandb/offline-run-20261224_041007-bwnry7ed/run-bwnry7ed.wandb\n"}
+,{"stream_name":"stderr","time":11158.646665283,"data":"wandb: ERROR Find detailed error logs at: /kaggle/working/src/wandb/debug-cli.root.log\n"}
+,{"stream_name":"stderr","time":11158.646667661,"data":"Error: No API key configured. Use `wandb login` to log in.\n"}
+,{"stream_name":"stdout","time":11158.674790156,"data":"rc 1\n"}
+,{"stream_name":"stdout","time":11158.829414412,"data":"done in 185.8 min\n"}
+,{"stream_name":"stderr","time":11162.345982325,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":11162.346018823,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":11162.548937876,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":11162.548971858,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":11163.446023723,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":11163.540224381,"data":"[NbConvertApp] Writing 42431 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":11166.610716674,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":11167.269780962,"data":"[NbConvertApp] Writing 319554 bytes to __results__.html\n"}
+]

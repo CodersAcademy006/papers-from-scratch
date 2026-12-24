@@ -1,0 +1,39 @@
+data {"train_paras": 14563, "val_paras": 1563, "train_tokens": 1975395, "vocab": 8000, "unk_rate": 0.0954548330840161, "train_sents": 79878}
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/nbrun/src/wandb/offline-run-20261224_012709-uqkguh0d
+wandb: View this run in the terminal with `wandb leet`
+main: 1.87M params, nsp=True, steps 40, unigram baseline val ppl 668 acc 0.078
+EVAL {"step": 20, "minutes": 1.07404176791509, "val_mlm_loss": 7.876670151524393, "val_mlm_ppl": 2635.0835059195983, "val_mlm_acc": 0.07769423558897243, "val_acc_mask": 0.07407407407407407, "val_acc_random": 0.06756756756756757, "val_acc_keep": 0.11842105263157894, "val_nsp_acc": 0.5078125}
+EVAL {"step": 40, "minutes": 2.1626688996950785, "val_mlm_loss": 7.451721194834719, "val_mlm_ppl": 1722.8259139577206, "val_mlm_acc": 0.07769423558897243, "val_acc_mask": 0.07407407407407407, "val_acc_random": 0.06756756756756757, "val_acc_keep": 0.11842105263157894, "val_nsp_acc": 0.5078125}
+RESULT {"name": "main", "nsp": true, "steps_done": 40, "steps_planned": 40, "stopped_early": false, "params": 1867330, "minutes": 2.1991729497909547, "unigram_val_ppl": 667.5305831989479, "unigram_val_acc": 0.07769423558897243, "cfg": {"d": 128, "h": 4, "L": 4, "drop": 0.1}, "args": {"name": "main", "smoke": true, "steps": 40, "deadline": 120, "out": "logs_smoke", "cache": "data", "d": 128, "heads": 4, "ff": 512, "layers": 4, "maxlen": 64, "vocab": 8000, "bs": 64, "lr": 0.0007, "warmup": 10, "wd": 0.01, "drop": 0.1, "no_nsp": false, "seed": 0, "wandb": true, "eval_every": 20, "val_n": 128}, "data": {"train_paras": 14563, "val_paras": 1563, "train_tokens": 1975395, "vocab": 8000, "unk_rate": 0.0954548330840161, "train_sents": 79878}, "final_minutes": 2.1626688996950785, "final_val_mlm_loss": 7.451721194834719, "final_val_mlm_ppl": 1722.8259139577206, "final_val_mlm_acc": 0.07769423558897243, "final_val_acc_mask": 0.07407407407407407, "final_val_acc_random": 0.06756756756756757, "final_val_acc_keep": 0.11842105263157894, "final_val_nsp_acc": 0.5078125}
+wandb: 
+wandb: Run history:
+wandb: attn_entropy_last ▂▁▅█
+wandb:          cls_norm ▁▇██
+wandb:  gelu_active_frac █▅▅▁
+wandb:         grad_norm ██▅▁
+wandb:         logit_std ▁▄▇█
+wandb:              loss █▅▂▁
+wandb:                lr █▆▃▁
+wandb:    masked_per_seq ▁▁▃█
+wandb:           minutes ▁█
+wandb:           mlm_acc ▁█▇▇
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:    attn_entropy_last 3.90561
+wandb:             cls_norm 11.37949
+wandb:        final_minutes 2.16267
+wandb:   final_val_acc_keep 0.11842
+wandb:   final_val_acc_mask 0.07407
+wandb: final_val_acc_random 0.06757
+wandb:    final_val_mlm_acc 0.07769
+wandb:   final_val_mlm_loss 7.45172
+wandb:    final_val_mlm_ppl 1722.82591
+wandb:    final_val_nsp_acc 0.50781
+wandb:                  +34 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/nbrun/src/wandb/offline-run-20261224_012709-uqkguh0d
+wandb: Find logs at: ./wandb/offline-run-20261224_012709-uqkguh0d/logs

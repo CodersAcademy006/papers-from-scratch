@@ -1,0 +1,10 @@
+GAE recursion vs direct sum vs k-step mixture, 18 (gamma,lam) pairs, 300 steps with random episode ends: worst abs diff 3.20e-14
+lam=0 equals delta: 0.00e+00 ; lam=1 equals discounted return minus V: 1.24e-14
+loss 0.077417; n tensors 12
+eps 1e-02: worst tensor median rel err 6.21e-05, worst single coordinate 4.38e-03
+eps 1e-03: worst tensor median rel err 5.62e-07, worst single coordinate 4.40e-05
+eps 1e-04: worst tensor median rel err 4.88e-09, worst single coordinate 4.42e-07
+eps 1e-05: worst tensor median rel err 1.80e-10, worst single coordinate 1.85e-08
+eps 1e-06: worst tensor median rel err 1.73e-09, worst single coordinate 5.98e-07
+eps 1e-07: worst tensor median rel err 2.15e-08, worst single coordinate 2.89e-06
+PASS
