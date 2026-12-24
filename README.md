@@ -34,7 +34,7 @@ Implemented so far: 11
 - [ ] 17 [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473) (Bahdanau attention, 2014) — `17_bahdanau_attention/`
 
 ## E. Transformer / LLM core
-- [ ] 18 [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017) — `18_transformer/`
+- [x] 18 [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017) — `18_transformer/` ([journal](18_transformer/JOURNAL.md))
 - [ ] 19 [BERT](https://arxiv.org/abs/1810.04805) (2018) — `19_bert/`
 - [ ] 20 [Language Models are Unsupervised Multitask Learners](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (GPT-2, 2019) — `20_gpt2/`
 - [ ] 21 [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165) (GPT-3, 2020) — `21_gpt3/`
