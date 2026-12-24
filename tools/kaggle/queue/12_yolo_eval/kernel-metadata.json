@@ -1,0 +1,1 @@
+{"id": "srijan1upadhyay/pfs12-yolo-eval-cpu", "title": "pfs12 yolo eval cpu", "code_file": "pfs12-yolo-eval-cpu.ipynb", "language": "python", "kernel_type": "notebook", "is_private": "true", "enable_gpu": "false", "enable_internet": "true", "dataset_sources": ["srijan1upadhyay/pfs12-yolo-ckpt"], "competition_sources": [], "kernel_sources": []}
