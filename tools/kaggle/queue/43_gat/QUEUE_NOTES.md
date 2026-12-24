@@ -28,3 +28,7 @@ Files: out.zip (logs/), figs.zip (figures/), wandb_offline.zip (only when wandb 
     copy figures/kaggle_*.png into 43_gat/figures/
 Then add a JOURNAL entry: Kaggle mean +- std over seeds 100-109 next to the local numbers, and `wandb sync` the unzipped wandb dir if offline.
 Do not commit kaggle_out/ itself, the smoke_* files, or the zips.
+
+## v2 fix (2026-12-25)
+Two earlier Kaggle runs (pfs43-gat-cpu, pfs43-gat-cpu2) both stalled after 16 runs (seeds 100-101) and died on the stage TimeoutExpired at ~12600 s. Likely cause: one long process doing wandb.init/finish 17 times offline; the 17th hung (not reproduced locally; training itself is fine, seed 102 trains in 60 s alone). run_experiments.py now trains each (config, seed) in its own child process with a 420 s timeout, retries once with wandb off, and runs figures + wandb summary in a final child (400 s). Notebook also sets BLAS threads and WANDB_CONSOLE=off globally. Doubled log lines are a Kaggle log-capture artifact.
+Same kernel id; push as a new version.
