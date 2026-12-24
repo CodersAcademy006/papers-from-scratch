@@ -58,3 +58,26 @@ Smoke: `run_grid.py --smoke` ran all 9 arms (30 steps, wandb offline, every code
 
 Notebook dry run: whole notebook executed end to end on a tiny grid (gradcheck and pip stages stubbed out) with exit 0. Bugs found on the way, all in my own scripts: `figures.py` crashed when one head had no runs (used a stale loop variable) and the TSP table row was malformed; `wandb sync --sync-all` is removed in wandb 0.32 so the notebook uses `wandb sync --yes`.
 Results from the Kaggle run (3 tasks x 3 heads x 2 seeds) get added as Entry 4 after the lead pulls them.
+
+## Entry 4 - Kaggle run, results (2026-12-24)
+
+Entry 3 above (hull only, local) is superseded for numbers. Deviations first: 2 seeds per cell (seeds 0 and 1), greedy decoding with no beam search, the scale and optimiser deviations of entry 1 (128 hidden units, Adam, 4 to 11 minutes per run), tasks generated from the paper's own spec. All 24 runs finished their step budget with no deadline cut. Logs `logs_kaggle/` (per-run json, `kaggle_summary.md`), figures `figures_kaggle/`. Gradcheck passed in the notebook (correct code dips below 1e-7, all injected bugs stay above 1e-4).
+
+Exact-match % (token accuracy in brackets), mean of 2 seeds, `*` = longer than training:
+
+| task | head | in range (largest n) | first length beyond training | longest tested |
+|---|---|---|---|---|
+| hull (train n 5..15) | Ptr-Net | 77.2 (n=15) | 65.8 (n=20*) | 26.2 (n=50*) |
+| | LSTM+attention, fixed vocab | 76.0 (n=15) | 2.2 (n=20*) | 0.0 (n=50*) |
+| | LSTM seq2seq, fixed vocab | 5.5 (n=15) | 0.0 | 0.0 |
+| sort (train n 5..12) | Ptr-Net | 79.8 (n=12) | 48.3 (n=16*) | 0.0 (n=32*, token acc 57.8) |
+| | LSTM+attention, fixed vocab | 57.5 (n=12) | 0.0 | 0.0 |
+| | LSTM seq2seq, fixed vocab | 0.2 (n=12) | 0.0 | 0.0 |
+| tsp (train n 5..8) | Ptr-Net | 48.0 (n=8) | 30.5 (n=9*) | 17.2 (n=10*) |
+| | LSTM+attention, fixed vocab | 6.8 (n=8) | 0.0 | 0.0 |
+| | LSTM seq2seq, fixed vocab | 4.2 (n=8) | 0.0 | 0.0 |
+
+What it shows: the pointer head is the only one that keeps working past the training length, on all three tasks. The fixed-vocabulary heads cannot emit ids above the training maximum, so they drop to 0 to 2 percent exact match immediately beyond it, which is the mechanism the paper argues. On TSP the Ptr-Net's valid tours are within 0.2 to 3.5 percent of the optimal length (ratio 1.002 at n=5 up to 1.035 at n=10) for the tours it gets valid; the baselines' length ratios are only computed on valid tours and are nan at n=9 and 10 because none are valid.
+The plain seq2seq baseline is much worse than attention even inside the training range (hull n=15: 5.5 vs 76.0), so part of the Ptr-Net advantage over seq2seq is attention, not pointing. The attention baseline is the fair comparison for the pointing claim.
+
+What it does not show: absolute accuracy at the paper's scale (smaller model, far fewer steps, greedy decoding), anything about n=500 hull, or variance beyond 2 seeds. Hull and TSP tour validity under greedy decoding is not enforced, so invalid outputs count as errors. The paper's Delaunay task is not built.
