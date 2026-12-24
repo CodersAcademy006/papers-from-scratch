@@ -38,3 +38,16 @@ Files: `bert.py` (model + manual backward), `data.py` (WikiText-2 download, voca
 ## Entry 3 - Full run (PENDING)
 
 Full run is queued as a Kaggle CPU notebook (`tools/kaggle/queue/19_bert/`, kernel `srijan1upadhyay/pfs19-bert-cpu`): the main model (MLM + NSP) and a no-NSP ablation side by side, 3000 steps each, bounded by a 210 minute deadline. Not run when this entry was written. Results, curves (`figures/training_curves.png`), attention maps and the comparison with the unigram baseline get added here once the output is pulled. Known risk: lr 7e-4 and 3000 steps are an untuned guess; if validation MLM accuracy is still at the unigram level after 1000 steps, re-run with `--lr` changed (`pipeline.py` passes extra arguments through).
+
+---
+
+## Entry 4 — Kaggle full run results (2026-12-24)
+
+Run `pfs19-bert-cpu` on the official Kaggle CPU account: main (MLM + NSP) and no-NSP ablation in parallel, 3000 steps each, about 153 minutes. Raw logs `logs/main.json`, `logs/noNSP.json`; figures `figures/training_curves.png`, `attention_main.png`, `attention_noNSP.png`.
+
+| | val MLM ppl | val MLM acc | masked-token acc (80% [MASK] case) | val NSP acc |
+|---|---|---|---|---|
+| main (MLM+NSP) | 178.0 | 25.0% | 20.6% | 64.0% |
+| no NSP | 166.6 | 26.1% | 21.6% | 47.1% (chance) |
+
+Reading: both models learned well past the unigram level (7.8% MLM accuracy), so the pipeline and the manual backward are doing real work. NSP is learned (64% vs 47% for the model that never trains it), but at this scale it does not help MLM: the no-NSP model is about 1 point better, which matches later findings that NSP adds little. One seed, 3000 steps, 8k word-level vocab, WikiText-2, so I do not read the 1-point gap as a result. The lr (7e-4, untuned) did not stall, so the planned lr 3e-4 rerun was not needed. The wandb sync step on Kaggle failed, so the committed json is the source of truth.
