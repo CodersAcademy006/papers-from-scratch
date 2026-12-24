@@ -1,0 +1,211 @@
+{
+ "hist": [
+  {
+   "epoch": 18,
+   "train_loss": 2.2407162189483643,
+   "val_loss": 2.7864506244659424,
+   "val_bleu": 11.700529508007795,
+   "secs": 78.77496218681335,
+   "mean_hyp_len": 7.366,
+   "wnorm": 117.65961565571256,
+   "att_entropy": 1.4205740724549942,
+   "att_peak": 0.47097794432514284,
+   "grad_norm_mean": 1.7415111053146632,
+   "clip_frac": 0.0
+  },
+  {
+   "epoch": 19,
+   "train_loss": 2.1651999950408936,
+   "val_loss": 2.777066946029663,
+   "val_bleu": 11.802046355622586,
+   "secs": 68.99544501304626,
+   "mean_hyp_len": 7.164,
+   "wnorm": 120.69246817842446,
+   "att_entropy": 1.4116707230953471,
+   "att_peak": 0.4797472006713093,
+   "grad_norm_mean": 1.7883996847233519,
+   "clip_frac": 0.0
+  },
+  {
+   "epoch": 20,
+   "train_loss": 2.1003189086914062,
+   "val_loss": 2.7868165969848633,
+   "val_bleu": 10.822721685378506,
+   "secs": 55.40940475463867,
+   "mean_hyp_len": 7.39,
+   "wnorm": 123.8096526048151,
+   "att_entropy": 1.3296080935782775,
+   "att_peak": 0.5133486665456494,
+   "grad_norm_mean": 1.8522885706751944,
+   "clip_frac": 0.0
+  },
+  {
+   "epoch": 21,
+   "train_loss": 2.0384128093719482,
+   "val_loss": 2.793574571609497,
+   "val_bleu": 11.276936768922818,
+   "secs": 51.01711082458496,
+   "mean_hyp_len": 7.57,
+   "wnorm": 126.98453169210217,
+   "att_entropy": 1.3257922778523474,
+   "att_peak": 0.5146270900670328,
+   "grad_norm_mean": 1.9136911509441554,
+   "clip_frac": 0.0
+  },
+  {
+   "epoch": 22,
+   "train_loss": 1.9766371250152588,
+   "val_loss": 2.826362133026123,
+   "val_bleu": 12.273959331650216,
+   "secs": 52.11593198776245,
+   "mean_hyp_len": 7.054,
+   "wnorm": 130.24943767872858,
+   "att_entropy": 1.3060187019739224,
+   "att_peak": 0.5225302728113169,
+   "grad_norm_mean": 1.9736919257066574,
+   "clip_frac": 0.0
+  },
+  {
+   "epoch": 23,
+   "train_loss": 1.917909860610962,
+   "val_loss": 2.829120635986328,
+   "val_bleu": 12.36423944828379,
+   "secs": 52.31657385826111,
+   "mean_hyp_len": 7.662,
+   "wnorm": 133.5750169614438,
+   "att_entropy": 1.2938412179095609,
+   "att_peak": 0.5270202565053407,
+   "grad_norm_mean": 2.0318988615086067,
+   "clip_frac": 0.0
+  },
+  {
+   "epoch": 24,
+   "train_loss": 1.8555933237075806,
+   "val_loss": 2.867612838745117,
+   "val_bleu": 12.22450119440633,
+   "secs": 55.668275117874146,
+   "mean_hyp_len": 8.056,
+   "wnorm": 136.98663398530894,
+   "att_entropy": 1.2997417069610386,
+   "att_peak": 0.5241839734007384,
+   "grad_norm_mean": 2.0875480322580526,
+   "clip_frac": 0.0
+  },
+  {
+   "epoch": 25,
+   "train_loss": 1.7992548942565918,
+   "val_loss": 2.8885622024536133,
+   "val_bleu": 12.015283673080521,
+   "secs": 53.11486101150513,
+   "mean_hyp_len": 7.634,
+   "wnorm": 140.45488321432614,
+   "att_entropy": 1.2395432816569336,
+   "att_peak": 0.5469702381258909,
+   "grad_norm_mean": 2.146575561196503,
+   "clip_frac": 0.0
+  }
+ ],
+ "examples": [
+  {
+   "src": "danke noch einmal der portugiesischen ratspr\u00e4sidentschaft !",
+   "ref": "thank you again , portuguese presidency .",
+   "hyp": "thank you for the member presidency <unk> support ."
+  },
+  {
+   "src": "sch\u00f6rling ( verts / ale ) , schriftlich .",
+   "ref": "sch\u00f6rling ( verts / ale ) , in writing .",
+   "hyp": "<unk> ( applause / gue / ngl ) ."
+  },
+  {
+   "src": "wie sollen so viele unter einen hut gebracht werden ?",
+   "ref": "how can so many countries be persuaded to agree ?",
+   "hyp": "how are you like to have been <unk> ?"
+  },
+  {
+   "src": "wo sind die regierungen ?",
+   "ref": "where are the governments ?",
+   "hyp": "where did the role of the government ?"
+  },
+  {
+   "src": "( der pr\u00e4sident entzieht der rednerin das wort . )",
+   "ref": "( president cut the speaker off )",
+   "hyp": "( the president cut the speaker off )"
+  },
+  {
+   "src": "herr vidal - quadras roca : 215 stimmen .",
+   "ref": "mr vidal - quadras roca : 215 votes .",
+   "hyp": "mr <unk> <unk> <unk> <unk> : <unk> votes ."
+  },
+  {
+   "src": "vergessen sie , was ich bisher gesagt habe .",
+   "ref": "forget what i have said so far .",
+   "hyp": "thank you , mr often , so far ."
+  },
+  {
+   "src": "dem stimme ich voll zu .",
+   "ref": "i fully agree .",
+   "hyp": "i fully agree with this ."
+  },
+  {
+   "src": "was f\u00fcr eine paradoxe situation !",
+   "ref": "this is a true paradox .",
+   "hyp": "what a paradox for <unk> !"
+  },
+  {
+   "src": "aber wir m\u00fcssen auch raum f\u00fcr man\u00f6ver haben .",
+   "ref": "however , we must also have room for manoeuvre .",
+   "hyp": "but we must also want up up for africa ."
+  },
+  {
+   "src": "gesundheit von mensch und tier hat priorit\u00e4t .",
+   "ref": "priority is given to human and animal health .",
+   "hyp": "they are <unk> and <unk> ."
+  },
+  {
+   "src": "noch evidenter ist die \u00f6konomische argumentation .",
+   "ref": "the economic argument is even more persuasive .",
+   "hyp": "in particular , we are <unk> <unk> ."
+  },
+  {
+   "src": "das hei\u00dft , da\u00df die garantien nicht ausreichen .",
+   "ref": "that means the guarantees are not complete .",
+   "hyp": "that is not the case for the <unk> ."
+  },
+  {
+   "src": "dieser ansatz ist bei dieser frage grundlegend .",
+   "ref": "it is absolutely vital to tackle it this way .",
+   "hyp": "this approach is in particular this matter ."
+  },
+  {
+   "src": "diese probleme haben verschiedene ursachen .",
+   "ref": "these problems have several causes .",
+   "hyp": "these problems have three reasons ."
+  },
+  {
+   "src": "dies gab insgesamt anlass zur sorge .",
+   "ref": "taken together , these factors gave cause for concern .",
+   "hyp": "the last concerns are also to vote ."
+  },
+  {
+   "src": "der gipfel von feira , mein letztes beispiel .",
+   "ref": "the feira summit is my last example .",
+   "hyp": "the summit still the president <unk> last last ."
+  },
+  {
+   "src": "anfang oktober hat meine delegation murmansk besucht .",
+   "ref": "at the beginning of october my delegation visited murmansk .",
+   "hyp": "last country has <unk> my mistakes in plenary country ."
+  },
+  {
+   "src": "vielen dank , herr kommissar liikanen .",
+   "ref": "thank you very much , commissioner liikanen .",
+   "hyp": "thank you commissioner liikanen ."
+  },
+  {
+   "src": "zu den \u00fcberschwemmungen in europa .",
+   "ref": "on the floods in europe .",
+   "hyp": "on the restructuring in europe ."
+  }
+ ],
+ "best_val_bleu": 12.36423944828379
+}

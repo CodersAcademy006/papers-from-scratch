@@ -1,0 +1,23 @@
+{
+ "main": {
+  "last_step": 3450,
+  "final_val_ppl": 41.42707583866869,
+  "final_val_bpb": 2.0851307461118362,
+  "final_eval_step": 3486,
+  "n_evals": 14
+ },
+ "postLN": {
+  "last_step": 3500,
+  "final_val_ppl": 39.583040122737025,
+  "final_val_bpb": 2.059635081577894,
+  "final_eval_step": 3500,
+  "n_evals": 14
+ },
+ "noScaleInit": {
+  "last_step": 3450,
+  "final_val_ppl": 41.42580876752492,
+  "final_val_bpb": 2.085113620164621,
+  "final_eval_step": 3492,
+  "n_evals": 14
+ }
+}
