@@ -1,0 +1,158 @@
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_120615-n0cguz02
+wandb: View this run in the terminal with `wandb leet`
+tag joint_s0 mode joint iters 300 batch 8 lr 0.01 train budget 117.3 min
+[joint] it 0/1200 loss 3.817 rpn_cls 0.686 rpn_reg 0.009 head_cls 3.041 head_reg 0.082 head_acc 0.000 gn 6.99 0.66s
+[joint] it 10/1200 loss 2.087 rpn_cls 0.468 rpn_reg 0.036 head_cls 1.334 head_reg 0.248 head_acc 0.787 gn 4.43 0.51s
+[joint] it 20/1200 loss 1.325 rpn_cls 0.201 rpn_reg 0.006 head_cls 1.003 head_reg 0.115 head_acc 0.866 gn 3.99 0.49s
+[joint] it 30/1200 loss 1.456 rpn_cls 0.148 rpn_reg 0.007 head_cls 1.064 head_reg 0.237 head_acc 0.839 gn 1.62 0.50s
+[joint] it 40/1200 loss 1.572 rpn_cls 0.207 rpn_reg 0.016 head_cls 1.014 head_reg 0.335 head_acc 0.821 gn 2.14 0.51s
+[joint] it 50/1200 loss 1.478 rpn_cls 0.170 rpn_reg 0.013 head_cls 0.988 head_reg 0.308 head_acc 0.813 gn 1.99 0.50s
+[joint] it 60/1200 loss 1.247 rpn_cls 0.229 rpn_reg 0.025 head_cls 0.808 head_reg 0.185 head_acc 0.850 gn 1.44 0.51s
+[joint] it 70/1200 loss 1.476 rpn_cls 0.143 rpn_reg 0.004 head_cls 0.962 head_reg 0.367 head_acc 0.805 gn 1.56 0.50s
+[joint] it 80/1200 loss 1.595 rpn_cls 0.342 rpn_reg 0.038 head_cls 0.993 head_reg 0.221 head_acc 0.809 gn 1.69 0.52s
+[joint] it 90/1200 loss 1.507 rpn_cls 0.124 rpn_reg 0.010 head_cls 1.053 head_reg 0.322 head_acc 0.809 gn 1.26 0.53s
+[joint] it 100/1200 loss 1.617 rpn_cls 0.142 rpn_reg 0.004 head_cls 1.019 head_reg 0.452 head_acc 0.778 gn 1.28 0.51s
+[joint] it 110/1200 loss 1.513 rpn_cls 0.170 rpn_reg 0.006 head_cls 1.005 head_reg 0.332 head_acc 0.794 gn 1.13 0.53s
+[joint] it 120/1200 loss 1.872 rpn_cls 0.215 rpn_reg 0.020 head_cls 1.205 head_reg 0.432 head_acc 0.741 gn 0.71 0.52s
+[joint] it 130/1200 loss 1.408 rpn_cls 0.204 rpn_reg 0.051 head_cls 0.877 head_reg 0.276 head_acc 0.815 gn 1.52 0.63s
+[joint] it 140/1200 loss 0.819 rpn_cls 0.185 rpn_reg 0.008 head_cls 0.567 head_reg 0.059 head_acc 0.887 gn 1.20 0.53s
+[joint] it 150/1200 loss 1.581 rpn_cls 0.076 rpn_reg 0.003 head_cls 1.069 head_reg 0.432 head_acc 0.789 gn 1.27 0.51s
+[joint] it 160/1200 loss 1.660 rpn_cls 0.228 rpn_reg 0.020 head_cls 1.043 head_reg 0.370 head_acc 0.772 gn 0.83 0.50s
+[joint] it 170/1200 loss 1.383 rpn_cls 0.144 rpn_reg 0.012 head_cls 0.864 head_reg 0.363 head_acc 0.796 gn 1.09 0.50s
+[joint] it 180/1200 loss 1.163 rpn_cls 0.232 rpn_reg 0.020 head_cls 0.743 head_reg 0.167 head_acc 0.840 gn 1.85 0.49s
+[joint] it 190/1200 loss 1.144 rpn_cls 0.128 rpn_reg 0.004 head_cls 0.777 head_reg 0.236 head_acc 0.848 gn 1.90 0.47s
+[joint] it 200/1200 loss 1.466 rpn_cls 0.098 rpn_reg 0.005 head_cls 0.946 head_reg 0.417 head_acc 0.796 gn 1.89 0.48s
+[joint] it 210/1200 loss 1.328 rpn_cls 0.259 rpn_reg 0.038 head_cls 0.793 head_reg 0.238 head_acc 0.820 gn 1.33 0.49s
+[joint] it 220/1200 loss 0.923 rpn_cls 0.114 rpn_reg 0.007 head_cls 0.629 head_reg 0.173 head_acc 0.875 gn 1.59 0.50s
+[joint] it 230/1200 loss 1.257 rpn_cls 0.243 rpn_reg 0.024 head_cls 0.792 head_reg 0.198 head_acc 0.816 gn 1.11 0.50s
+[joint] it 240/1200 loss 1.389 rpn_cls 0.254 rpn_reg 0.028 head_cls 0.806 head_reg 0.300 head_acc 0.824 gn 1.64 0.48s
+[joint] it 250/1200 loss 1.157 rpn_cls 0.133 rpn_reg 0.003 head_cls 0.796 head_reg 0.225 head_acc 0.854 gn 3.26 0.49s
+[joint] it 260/1200 loss 1.522 rpn_cls 0.194 rpn_reg 0.022 head_cls 0.981 head_reg 0.324 head_acc 0.777 gn 1.40 0.49s
+[joint] it 270/1200 loss 1.681 rpn_cls 0.153 rpn_reg 0.007 head_cls 1.086 head_reg 0.435 head_acc 0.765 gn 2.68 0.52s
+[joint] it 280/1200 loss 1.372 rpn_cls 0.249 rpn_reg 0.045 head_cls 0.813 head_reg 0.265 head_acc 0.832 gn 0.84 0.49s
+[joint] it 290/1200 loss 1.125 rpn_cls 0.198 rpn_reg 0.040 head_cls 0.694 head_reg 0.192 head_acc 0.863 gn 1.22 0.53s
+[joint] it 300/1200 loss 1.225 rpn_cls 0.433 rpn_reg 0.043 head_cls 0.663 head_reg 0.087 head_acc 0.853 gn 2.04 0.47s
+[joint] it 310/1200 loss 1.030 rpn_cls 0.252 rpn_reg 0.035 head_cls 0.629 head_reg 0.115 head_acc 0.854 gn 1.70 0.55s
+[joint] it 320/1200 loss 1.487 rpn_cls 0.167 rpn_reg 0.021 head_cls 0.977 head_reg 0.322 head_acc 0.795 gn 2.30 0.51s
+[joint] it 330/1200 loss 1.370 rpn_cls 0.117 rpn_reg 0.007 head_cls 0.905 head_reg 0.341 head_acc 0.805 gn 2.50 0.55s
+[joint] it 340/1200 loss 1.523 rpn_cls 0.111 rpn_reg 0.004 head_cls 1.018 head_reg 0.390 head_acc 0.790 gn 1.35 0.49s
+[joint] it 350/1200 loss 1.397 rpn_cls 0.149 rpn_reg 0.004 head_cls 0.864 head_reg 0.381 head_acc 0.824 gn 0.88 0.51s
+[joint] it 360/1200 loss 1.242 rpn_cls 0.130 rpn_reg 0.006 head_cls 0.861 head_reg 0.246 head_acc 0.824 gn 1.95 0.54s
+[joint] it 370/1200 loss 1.270 rpn_cls 0.113 rpn_reg 0.005 head_cls 0.801 head_reg 0.351 head_acc 0.830 gn 1.51 0.50s
+[joint] it 380/1200 loss 1.107 rpn_cls 0.155 rpn_reg 0.008 head_cls 0.752 head_reg 0.192 head_acc 0.859 gn 3.00 0.49s
+[joint] it 390/1200 loss 1.372 rpn_cls 0.126 rpn_reg 0.004 head_cls 0.944 head_reg 0.299 head_acc 0.812 gn 1.17 0.49s
+[joint] it 400/1200 loss 1.504 rpn_cls 0.167 rpn_reg 0.010 head_cls 0.925 head_reg 0.401 head_acc 0.796 gn 0.97 0.50s
+[joint] it 410/1200 loss 1.020 rpn_cls 0.175 rpn_reg 0.017 head_cls 0.644 head_reg 0.183 head_acc 0.852 gn 1.39 0.51s
+[joint] it 420/1200 loss 1.537 rpn_cls 0.167 rpn_reg 0.024 head_cls 0.974 head_reg 0.372 head_acc 0.788 gn 1.58 0.49s
+[joint] it 430/1200 loss 1.177 rpn_cls 0.108 rpn_reg 0.003 head_cls 0.798 head_reg 0.268 head_acc 0.836 gn 1.54 0.49s
+[joint] it 440/1200 loss 1.124 rpn_cls 0.184 rpn_reg 0.014 head_cls 0.676 head_reg 0.250 head_acc 0.836 gn 1.44 0.50s
+[joint] it 450/1200 loss 0.889 rpn_cls 0.173 rpn_reg 0.011 head_cls 0.589 head_reg 0.116 head_acc 0.883 gn 0.96 0.49s
+[joint] it 460/1200 loss 1.296 rpn_cls 0.123 rpn_reg 0.006 head_cls 0.895 head_reg 0.272 head_acc 0.802 gn 2.54 0.50s
+[joint] it 470/1200 loss 1.163 rpn_cls 0.230 rpn_reg 0.024 head_cls 0.720 head_reg 0.190 head_acc 0.859 gn 1.88 0.49s
+[joint] it 480/1200 loss 1.529 rpn_cls 0.215 rpn_reg 0.020 head_cls 0.985 head_reg 0.308 head_acc 0.795 gn 1.42 0.52s
+[joint] it 490/1200 loss 1.240 rpn_cls 0.161 rpn_reg 0.005 head_cls 0.784 head_reg 0.290 head_acc 0.838 gn 1.12 0.51s
+[joint] it 500/1200 loss 1.560 rpn_cls 0.112 rpn_reg 0.003 head_cls 1.038 head_reg 0.407 head_acc 0.746 gn 1.48 0.51s
+[joint] it 510/1200 loss 1.277 rpn_cls 0.257 rpn_reg 0.021 head_cls 0.801 head_reg 0.198 head_acc 0.823 gn 0.98 0.49s
+[joint] it 520/1200 loss 1.006 rpn_cls 0.191 rpn_reg 0.015 head_cls 0.661 head_reg 0.139 head_acc 0.840 gn 1.35 0.49s
+[joint] it 530/1200 loss 1.306 rpn_cls 0.199 rpn_reg 0.012 head_cls 0.912 head_reg 0.183 head_acc 0.816 gn 1.61 0.48s
+[joint] it 540/1200 loss 1.346 rpn_cls 0.316 rpn_reg 0.037 head_cls 0.859 head_reg 0.134 head_acc 0.800 gn 1.45 0.51s
+[joint] it 550/1200 loss 1.274 rpn_cls 0.168 rpn_reg 0.023 head_cls 0.849 head_reg 0.234 head_acc 0.828 gn 2.56 0.51s
+[joint] it 560/1200 loss 1.438 rpn_cls 0.169 rpn_reg 0.015 head_cls 0.861 head_reg 0.393 head_acc 0.792 gn 1.72 0.50s
+[joint] it 570/1200 loss 1.219 rpn_cls 0.157 rpn_reg 0.006 head_cls 0.787 head_reg 0.270 head_acc 0.810 gn 1.15 0.50s
+[joint] it 580/1200 loss 1.260 rpn_cls 0.157 rpn_reg 0.009 head_cls 0.847 head_reg 0.246 head_acc 0.805 gn 1.02 0.51s
+[joint] it 590/1200 loss 1.403 rpn_cls 0.210 rpn_reg 0.018 head_cls 0.915 head_reg 0.260 head_acc 0.772 gn 1.01 0.50s
+[joint] it 600/1200 loss 0.888 rpn_cls 0.218 rpn_reg 0.033 head_cls 0.552 head_reg 0.085 head_acc 0.898 gn 1.34 0.49s
+[joint] it 610/1200 loss 1.117 rpn_cls 0.114 rpn_reg 0.006 head_cls 0.700 head_reg 0.297 head_acc 0.821 gn 1.27 0.50s
+[joint] it 620/1200 loss 1.227 rpn_cls 0.230 rpn_reg 0.026 head_cls 0.763 head_reg 0.208 head_acc 0.807 gn 1.02 0.52s
+[joint] it 630/1200 loss 1.031 rpn_cls 0.229 rpn_reg 0.039 head_cls 0.587 head_reg 0.175 head_acc 0.857 gn 0.86 0.49s
+[joint] it 640/1200 loss 1.012 rpn_cls 0.136 rpn_reg 0.006 head_cls 0.670 head_reg 0.200 head_acc 0.840 gn 1.27 0.49s
+[joint] it 650/1200 loss 1.140 rpn_cls 0.164 rpn_reg 0.010 head_cls 0.752 head_reg 0.213 head_acc 0.825 gn 0.98 0.50s
+[joint] it 660/1200 loss 1.111 rpn_cls 0.179 rpn_reg 0.007 head_cls 0.726 head_reg 0.199 head_acc 0.828 gn 1.03 0.49s
+[joint] it 670/1200 loss 1.120 rpn_cls 0.241 rpn_reg 0.020 head_cls 0.723 head_reg 0.137 head_acc 0.836 gn 1.39 0.50s
+[joint] it 680/1200 loss 1.361 rpn_cls 0.105 rpn_reg 0.017 head_cls 0.937 head_reg 0.303 head_acc 0.805 gn 1.39 0.50s
+[joint] it 690/1200 loss 1.111 rpn_cls 0.164 rpn_reg 0.007 head_cls 0.691 head_reg 0.250 head_acc 0.834 gn 0.98 0.48s
+[joint] it 700/1200 loss 1.103 rpn_cls 0.215 rpn_reg 0.013 head_cls 0.710 head_reg 0.165 head_acc 0.844 gn 1.23 0.51s
+[joint] it 710/1200 loss 1.528 rpn_cls 0.162 rpn_reg 0.011 head_cls 1.034 head_reg 0.321 head_acc 0.781 gn 2.81 0.51s
+[joint] it 720/1200 loss 0.859 rpn_cls 0.110 rpn_reg 0.005 head_cls 0.574 head_reg 0.171 head_acc 0.861 gn 1.08 0.50s
+[joint] it 730/1200 loss 1.602 rpn_cls 0.233 rpn_reg 0.012 head_cls 0.964 head_reg 0.393 head_acc 0.784 gn 1.50 0.50s
+[joint] it 740/1200 loss 1.129 rpn_cls 0.148 rpn_reg 0.004 head_cls 0.718 head_reg 0.259 head_acc 0.841 gn 1.03 0.51s
+[joint] it 750/1200 loss 1.411 rpn_cls 0.220 rpn_reg 0.022 head_cls 0.860 head_reg 0.309 head_acc 0.810 gn 1.35 0.49s
+[joint] it 760/1200 loss 1.213 rpn_cls 0.148 rpn_reg 0.010 head_cls 0.815 head_reg 0.240 head_acc 0.826 gn 1.63 0.49s
+[joint] it 770/1200 loss 1.253 rpn_cls 0.166 rpn_reg 0.021 head_cls 0.837 head_reg 0.230 head_acc 0.844 gn 1.47 0.50s
+[joint] it 780/1200 loss 1.315 rpn_cls 0.132 rpn_reg 0.007 head_cls 0.884 head_reg 0.293 head_acc 0.805 gn 1.44 0.49s
+[joint] it 790/1200 loss 0.911 rpn_cls 0.197 rpn_reg 0.017 head_cls 0.572 head_reg 0.125 head_acc 0.871 gn 1.36 0.49s
+[joint] it 800/1200 loss 1.134 rpn_cls 0.227 rpn_reg 0.015 head_cls 0.717 head_reg 0.175 head_acc 0.824 gn 0.93 0.49s
+[joint] it 810/1200 loss 1.309 rpn_cls 0.120 rpn_reg 0.003 head_cls 0.846 head_reg 0.340 head_acc 0.781 gn 1.29 0.50s
+[joint] it 820/1200 loss 1.513 rpn_cls 0.201 rpn_reg 0.012 head_cls 0.969 head_reg 0.331 head_acc 0.777 gn 2.25 0.51s
+[joint] it 830/1200 loss 0.991 rpn_cls 0.131 rpn_reg 0.021 head_cls 0.643 head_reg 0.197 head_acc 0.838 gn 1.34 0.49s
+[joint] it 840/1200 loss 1.047 rpn_cls 0.125 rpn_reg 0.005 head_cls 0.720 head_reg 0.196 head_acc 0.849 gn 1.83 0.48s
+[joint] it 850/1200 loss 1.021 rpn_cls 0.159 rpn_reg 0.010 head_cls 0.664 head_reg 0.188 head_acc 0.843 gn 1.65 0.50s
+[joint] it 860/1200 loss 0.879 rpn_cls 0.106 rpn_reg 0.004 head_cls 0.581 head_reg 0.188 head_acc 0.863 gn 1.37 0.49s
+[joint] it 870/1200 loss 1.218 rpn_cls 0.175 rpn_reg 0.012 head_cls 0.799 head_reg 0.231 head_acc 0.824 gn 1.67 0.48s
+[joint] it 880/1200 loss 0.552 rpn_cls 0.119 rpn_reg 0.008 head_cls 0.376 head_reg 0.049 head_acc 0.914 gn 1.64 0.52s
+[joint] it 890/1200 loss 1.322 rpn_cls 0.102 rpn_reg 0.003 head_cls 0.919 head_reg 0.297 head_acc 0.788 gn 2.40 0.50s
+[joint] it 900/1200 loss 1.551 rpn_cls 0.201 rpn_reg 0.018 head_cls 1.020 head_reg 0.312 head_acc 0.781 gn 1.51 0.51s
+[joint] it 910/1200 loss 1.609 rpn_cls 0.177 rpn_reg 0.009 head_cls 1.093 head_reg 0.330 head_acc 0.798 gn 2.76 0.50s
+[joint] it 920/1200 loss 1.276 rpn_cls 0.213 rpn_reg 0.009 head_cls 0.816 head_reg 0.238 head_acc 0.835 gn 1.58 0.50s
+[joint] it 930/1200 loss 1.330 rpn_cls 0.162 rpn_reg 0.006 head_cls 0.804 head_reg 0.357 head_acc 0.816 gn 1.22 0.51s
+[joint] it 940/1200 loss 1.448 rpn_cls 0.126 rpn_reg 0.006 head_cls 0.980 head_reg 0.337 head_acc 0.780 gn 1.44 0.50s
+[joint] it 950/1200 loss 1.195 rpn_cls 0.146 rpn_reg 0.006 head_cls 0.759 head_reg 0.284 head_acc 0.824 gn 1.39 0.48s
+[joint] it 960/1200 loss 1.259 rpn_cls 0.214 rpn_reg 0.011 head_cls 0.805 head_reg 0.229 head_acc 0.824 gn 1.60 0.48s
+[joint] it 970/1200 loss 1.172 rpn_cls 0.129 rpn_reg 0.007 head_cls 0.797 head_reg 0.239 head_acc 0.828 gn 1.20 0.49s
+[joint] it 980/1200 loss 1.066 rpn_cls 0.239 rpn_reg 0.024 head_cls 0.702 head_reg 0.100 head_acc 0.836 gn 1.34 0.51s
+[joint] it 990/1200 loss 1.396 rpn_cls 0.179 rpn_reg 0.008 head_cls 0.836 head_reg 0.374 head_acc 0.797 gn 1.59 0.48s
+[joint] it 1000/1200 loss 1.434 rpn_cls 0.155 rpn_reg 0.009 head_cls 0.908 head_reg 0.362 head_acc 0.778 gn 2.38 0.49s
+[joint] it 1010/1200 loss 1.487 rpn_cls 0.242 rpn_reg 0.012 head_cls 0.896 head_reg 0.337 head_acc 0.801 gn 1.68 0.51s
+[joint] it 1020/1200 loss 1.031 rpn_cls 0.196 rpn_reg 0.019 head_cls 0.600 head_reg 0.216 head_acc 0.874 gn 1.63 0.48s
+[joint] it 1030/1200 loss 1.298 rpn_cls 0.176 rpn_reg 0.011 head_cls 0.838 head_reg 0.272 head_acc 0.807 gn 1.79 0.50s
+[joint] it 1040/1200 loss 0.926 rpn_cls 0.126 rpn_reg 0.005 head_cls 0.628 head_reg 0.166 head_acc 0.857 gn 1.38 0.50s
+[joint] it 1050/1200 loss 1.158 rpn_cls 0.199 rpn_reg 0.051 head_cls 0.657 head_reg 0.251 head_acc 0.830 gn 1.39 0.52s
+[joint] it 1060/1200 loss 1.102 rpn_cls 0.193 rpn_reg 0.009 head_cls 0.661 head_reg 0.239 head_acc 0.843 gn 1.57 0.48s
+[joint] it 1070/1200 loss 1.178 rpn_cls 0.188 rpn_reg 0.014 head_cls 0.731 head_reg 0.246 head_acc 0.788 gn 1.34 0.49s
+[joint] it 1080/1200 loss 1.132 rpn_cls 0.158 rpn_reg 0.017 head_cls 0.723 head_reg 0.234 head_acc 0.840 gn 1.95 0.49s
+[joint] it 1090/1200 loss 1.006 rpn_cls 0.144 rpn_reg 0.009 head_cls 0.642 head_reg 0.210 head_acc 0.846 gn 1.49 0.48s
+[joint] it 1100/1200 loss 1.494 rpn_cls 0.137 rpn_reg 0.009 head_cls 0.984 head_reg 0.364 head_acc 0.781 gn 1.97 0.48s
+[joint] it 1110/1200 loss 1.273 rpn_cls 0.209 rpn_reg 0.021 head_cls 0.738 head_reg 0.305 head_acc 0.812 gn 1.52 0.49s
+[joint] it 1120/1200 loss 1.109 rpn_cls 0.191 rpn_reg 0.019 head_cls 0.684 head_reg 0.214 head_acc 0.828 gn 1.12 0.50s
+[joint] it 1130/1200 loss 1.005 rpn_cls 0.173 rpn_reg 0.016 head_cls 0.632 head_reg 0.185 head_acc 0.855 gn 1.09 0.48s
+[joint] it 1140/1200 loss 1.100 rpn_cls 0.172 rpn_reg 0.021 head_cls 0.657 head_reg 0.250 head_acc 0.844 gn 0.94 0.48s
+[joint] it 1150/1200 loss 1.473 rpn_cls 0.180 rpn_reg 0.009 head_cls 0.973 head_reg 0.311 head_acc 0.794 gn 2.24 0.47s
+[joint] it 1160/1200 loss 0.820 rpn_cls 0.160 rpn_reg 0.008 head_cls 0.555 head_reg 0.096 head_acc 0.906 gn 1.43 0.49s
+[joint] it 1170/1200 loss 1.174 rpn_cls 0.159 rpn_reg 0.007 head_cls 0.739 head_reg 0.270 head_acc 0.840 gn 1.25 0.49s
+[joint] it 1180/1200 loss 1.118 rpn_cls 0.115 rpn_reg 0.003 head_cls 0.757 head_reg 0.243 head_acc 0.839 gn 1.31 0.49s
+[joint] it 1190/1200 loss 0.949 rpn_cls 0.268 rpn_reg 0.033 head_cls 0.515 head_reg 0.133 head_acc 0.867 gn 1.63 0.48s
+[joint] it 1199/1200 loss 1.108 rpn_cls 0.169 rpn_reg 0.014 head_cls 0.697 head_reg 0.229 head_acc 0.809 gn 1.36 0.49s
+EVAL final_unified: mAP 0.0292 recall@64 0.337 (random anchors 0.273) rpn 19.6 ms/img head 18.6 ms/img
+wandb: 
+wandb: Run history:
+wandb:                          elapsed ▁▁▁▁▁▁▁▂▂▃▃▃▃▃▄▄▄▄▅▅▅▅▅▆▆▆▆▆▆▆▆▇▇▇▇▇████
+wandb:           eval/final_unified/mAP ▁
+wandb: eval/final_unified/mean_best_iou ▁
+wandb:      eval/final_unified/recall64 ▁
+wandb:                        grad_norm ▂▁▁▇▂▄▇▃▃▅▂▃█▃▇▂▃▂▃▃▃▂▃▂▂▅▃▃▂▄▃▂▂▃▃▄▃▃▂▃
+wandb:                         head_acc ▄▃▄▂▃▅▃▅▃▄▅▅█▃▃█▁▄▃▃▇▅█▆▄▅▆▄▁▃▄▅▅▂▇▄▁▆▆▆
+wandb:                         head_cls ▇▅█▆█▅▆▅▄▃▅▆▄▅▅▃▄▄▅▆▃▄▆▅▇▄▅▂▁▃▄▅▃▄▅▃▄▅▃▁
+wandb:                        head_loss █▂▃▂▂▁▂▂▃▂▂▂▂▃▁▂▃▂▁▂▂▁▂▃▂▂▁▃▁▂▁▂▁▁▂▂▁▂▁▂
+wandb:                         head_reg ▄▅█▄█▅▁▃▃▅▅▆▄▆▆▆▅▆▃▅▅▇▄▅▄▄▃▂▄▅▄▆▆▃▅▆▄▂▅▄
+wandb:                        img_per_s ▅▆▆▅▃▅▅█▇▆█▅▃█▆▁▅▇▄▇▇▁▅▆▄▅▅▅▅▅▆▇▇▆▄▇█▇▆▇
+wandb:                              +14 ...
+wandb: 
+wandb: Run summary:
+wandb:                          elapsed 606.5811
+wandb:           eval/final_unified/mAP 0.0292
+wandb: eval/final_unified/mean_best_iou 0.46251
+wandb:      eval/final_unified/recall64 0.33727
+wandb:                        final_mAP 0.0292
+wandb:                        grad_norm 1.36149
+wandb:                         head_acc 0.80859
+wandb:                         head_cls 0.69708
+wandb:                        head_loss 0.92566
+wandb:                         head_reg 0.22859
+wandb:                              +15 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_120615-n0cguz02
+wandb: Find logs at: ./wandb/offline-run-20261224_120615-n0cguz02/logs
+DONE joint_s0 10.4 min

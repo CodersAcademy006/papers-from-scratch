@@ -76,3 +76,20 @@ Pending the Kaggle run (`tools/kaggle/queue/13_faster_rcnn`). To fill in: altern
 
 ## What could be improved
 Pre-trained trunk (needs ImageNet weights, none from scratch at this scale), full 600 px images, more than one seed, a lambda sweep, anchor-scale ablation (paper Table 1), proposals vs Selective Search comparison (Fig. 2 / Table 2).
+
+## Entry 6 - Kaggle run, results (2026-12-24)
+
+Entry 5 above is the superseded placeholder. Result first: the detector barely detects. mAP at IOU 0.5 on 500 validation images is 0.55 percent after the paper's 4-step alternating training and 2.9 percent for joint training. This is a failed reproduction of detection quality, not a working one.
+
+Deviations: one seed, a tiny trunk trained from scratch (no ImageNet weights), small images instead of 600 px, batch 8, learning rate 0.01 with a drop to 0.001. Alternating training ran 300 iterations per stage (4 stages, 8.0 min), joint training 1,200 iterations (10.4 min); neither hit the deadline (driver exit status 0 for both runs and the figures). Because joint got more total updates than any single alternating stage, the alternating vs joint comparison is not equal-compute. Logs `logs_kaggle/`, figures `figures_kaggle/`. Gradcheck passed in the notebook. Checkpoints (24 MB) were not committed.
+
+| model | mAP@0.5 (500 val images) | mean best IOU of proposals |
+|---|---|---|
+| alternating, after stage 1 (RPN proposals, head from scratch) | 0.0016 | 0.455 |
+| alternating, stage 2 detector on stage 1 proposals | 0.0029 | 0.455 |
+| alternating, final unified net | 0.0055 | 0.457 |
+| joint, final | 0.0292 | 0.463 |
+
+What it shows: the RPN learns something (RPN accuracy 0.95 on its training batches, best proposal IOU about 0.46 on average) and the head accuracy on foreground/background samples reaches 0.77 to 0.81, but the class decisions on the full detection task are close to chance at this training length. Alternating training improves mAP at each step (0.0016 to 0.0029 to 0.0055), consistent with the paper's story that each step refines the shared features, but the absolute numbers are too small to say that confidently. The mAP is 5x higher for joint training, which also got 4x the iterations, so this gap is mostly iterations, not method. Timing: the RPN costs about 20 ms per image and the head 19 ms (paper: proposals about 10 ms of 198 ms), so the RPN is not a small fraction of the time at this scale.
+
+What it does not show: Faster R-CNN's claimed detection quality (paper: tens of mAP points with a pretrained VGG trunk), the alternating vs joint question under equal compute, or anything about variance. Fixing it would need a longer or larger run on Kaggle.
