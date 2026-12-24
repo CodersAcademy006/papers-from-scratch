@@ -1,0 +1,65 @@
+{
+ "args": {
+  "tag": "kaggle",
+  "smoke": false,
+  "n_train": 50000,
+  "n_test": 10000,
+  "epochs": 6,
+  "bs": 128,
+  "lr": 0.001,
+  "seed": 0,
+  "D": 64,
+  "depth": 3,
+  "heads": 4,
+  "dD": 48,
+  "ddepth": 2,
+  "probe_n": 20000,
+  "probe_steps": 300,
+  "quick_n": 2000,
+  "log_every": 20,
+  "configs": "all",
+  "deadline_min": 144.0,
+  "no_wandb": false,
+  "wandb_project": "papers-from-scratch",
+  "wandb_group": "50_mae",
+  "deadline_t": 1798097669.4132288
+ },
+ "random_init": {
+  "train_acc": 0.38945,
+  "test_acc": 0.3814,
+  "feat_std": 0.7446490686283509,
+  "eff_rank": 5.652588373788425
+ },
+ "runs": [
+  {
+   "name": "mr25_norm",
+   "ratio": 0.25,
+   "norm": true,
+   "final": {
+    "train_acc": 0.4672,
+    "test_acc": 0.4558,
+    "feat_std": 0.3857275791657478,
+    "eff_rank": 8.670330685964991
+   },
+   "val_loss": 0.37907260581068114,
+   "train_loss": 0.3765228271131509,
+   "epochs_done": 6,
+   "truncated": false
+  },
+  {
+   "name": "mr50_norm",
+   "ratio": 0.5,
+   "norm": true,
+   "final": {
+    "train_acc": 0.44595,
+    "test_acc": 0.4408,
+    "feat_std": 0.5351582399869536,
+    "eff_rank": 6.700825685122898
+   },
+   "val_loss": 0.6944428145119674,
+   "train_loss": 0.6983844601791708,
+   "epochs_done": 2,
+   "truncated": true
+  }
+ ]
+}

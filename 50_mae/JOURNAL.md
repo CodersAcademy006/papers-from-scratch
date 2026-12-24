@@ -78,3 +78,22 @@ final (5): lin_probe_test_acc, lin_probe_train_acc, eff_rank, val_loss, reconstr
 ## Entry 6 - Kaggle notebook
 
 `tools/kaggle/queue/50_mae/` (see QUEUE_NOTES.md there). Stages with timeouts and a 150 min deadline: pip, write files, gradcheck, real-data smoke, full run, wandb sync, zip. Smoke and gradcheck were executed locally from the notebook cells on real CIFAR-10 (downloaded through the notebook's own code path), full stage shrunk to one config.
+
+## Entry 5 - Kaggle run (2026-12-24)
+
+Kaggle CPU `pfs50-mae-cpu`, 155.3 min. Real CIFAR-10 (50k train, 10k test), small ViT encoder (D 64, depth 3) plus shallow decoder, linear probe on frozen encoder features. Raw results `logs_kaggle/kaggle_results.json`, table `logs_kaggle/kaggle_summary.md`, curves and reconstructions `figures_kaggle/`.
+
+**Deviation first: only 2 of the 4 planned mask ratios ran, and one was cut short.** The run's deadline skipped `mr90_norm` and `mr75_raw` and never started `mr75_norm`. `mr25_norm` finished its 6 epochs. `mr50_norm` was cut after 2 epochs, so its numbers are NOT comparable to the 6-epoch run. The paper's headline result (high mask ratio, 75%, works best) is therefore **not tested here**.
+
+| run | mask | target | epochs | val loss | probe test acc | gain vs random-init encoder |
+|---|---|---|---|---|---|---|
+| mr25_norm | 25% | normalised | 6 | 0.379 | 0.4558 | +0.074 |
+| mr50_norm (cut) | 50% | normalised | 2 | 0.694 | 0.4408 | +0.059 |
+| random-init encoder | - | - | 0 | - | 0.3814 | 0 |
+
+What it says:
+- Pretraining by reconstruction gives a better probe than a random encoder (0.456 / 0.441 vs 0.381), single seed each. That is the only claim supported.
+- 25% vs 50% cannot be ranked: epochs differ (6 vs 2) and val losses are on different masked sets. The 0.015 gap in probe accuracy is within what one seed can move.
+- Absolute probe accuracy is low (0.46 vs 0.38 random) because the model is tiny and trained for a handful of epochs.
+- wandb sync failed on Kaggle (no key); the offline logs are not committed.
+- Follow-up if wanted: rerun `mr75_norm`, `mr90_norm`, `mr75_raw` (norm vs raw pixel target) locally or on Kaggle for the paper's central comparison.
