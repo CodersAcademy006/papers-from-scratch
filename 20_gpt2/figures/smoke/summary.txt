@@ -1,0 +1,4 @@
+baselines (same tokens, val): uniform ppl 1024, unigram ppl 402.9 bpb 3.359, bigram ppl 65.0 bpb 2.337
+main_smoke: ln=pre scale_init=True steps 40/40 diverged_at None full val ppl 396.14 bpb 3.349
+postLN_smoke: ln=post scale_init=True steps 40/40 diverged_at None full val ppl 420.47 bpb 3.383
+noScaleInit_smoke: ln=pre scale_init=False steps 40/40 diverged_at None full val ppl 417.17 bpb 3.378
