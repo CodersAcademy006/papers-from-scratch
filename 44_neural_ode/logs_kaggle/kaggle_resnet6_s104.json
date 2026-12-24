@@ -1,0 +1,104 @@
+{
+ "name": "kaggle-resnet6-s104",
+ "config": "resnet6",
+ "mode": "resnet",
+ "solver": "euler",
+ "K": 6,
+ "seed": 104,
+ "epochs": 30,
+ "bs": 128,
+ "lr": 0.002,
+ "n_train": 60000,
+ "n_params": 63562,
+ "n_ode_params": 50304,
+ "final_test_acc": 0.9745,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.3205516002388961,
+   "train_acc": 0.9005074786324786,
+   "test_loss": 0.19182167141340478,
+   "test_acc": 0.9398,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 7.821026086807251
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.15719061138708243,
+   "train_acc": 0.9520232371794872,
+   "test_loss": 0.13506742814054795,
+   "test_acc": 0.9584,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 7.684733629226685
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.12253867424293931,
+   "train_acc": 0.9624065170940171,
+   "test_loss": 0.13492049002884515,
+   "test_acc": 0.9604,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 7.772446632385254
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.10534738890280987,
+   "train_acc": 0.9673143696581197,
+   "test_loss": 0.11383543445381683,
+   "test_acc": 0.9647,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 7.818146228790283
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.09563089872006394,
+   "train_acc": 0.9698684561965812,
+   "test_loss": 0.12071886685308895,
+   "test_acc": 0.9629,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 7.833777666091919
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.08437381268119452,
+   "train_acc": 0.9732572115384616,
+   "test_loss": 0.1151768331873144,
+   "test_acc": 0.9678,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 7.69972562789917
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.0724957515775725,
+   "train_acc": 0.9765958867521367,
+   "test_loss": 0.10952408806786518,
+   "test_acc": 0.9684,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 7.671262979507446
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.06354936981521743,
+   "train_acc": 0.9798177083333334,
+   "test_loss": 0.08901787560776252,
+   "test_acc": 0.9742,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 7.750929594039917
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.049730570299875695,
+   "train_acc": 0.9837740384615384,
+   "test_loss": 0.0864099218843287,
+   "test_acc": 0.9745,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 1.2766144275665283
+  }
+ ],
+ "train_time_s": 58.94582200050354,
+ "wall_s": 63.4153470993042,
+ "stopped_early": true,
+ "stored_floats_per_batch": 57344,
+ "fwd_nfe": 6,
+ "bwd_evals": 6
+}

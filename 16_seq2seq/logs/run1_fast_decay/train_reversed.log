@@ -1,0 +1,68 @@
+wandb: [wandb.login()] Loaded credentials for https://api.forge.coreweave.com from /Users/srijanupadhyay/.netrc.
+wandb: Currently logged in as: srjnupadhyay (srjnupadhyay-pune-university) to https://api.forge.coreweave.com. Use `wandb login --relogin` to force relogin
+wandb: setting up run pjqbgdkb
+wandb: Tracking run with wandb version 0.31.2
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/16_seq2seq/wandb/run-20261224_001126-pjqbgdkb
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run seq2seq-reversed
+wandb: ⭐️ View project at https://forge.coreweave.com/wandb/srjnupadhyay-pune-university/papers-from-scratch
+wandb: 🚀 View run at https://forge.coreweave.com/wandb/srjnupadhyay-pune-university/papers-from-scratch/runs/pjqbgdkb
+{"epoch": 1, "train_loss": 5.539322853088379, "val_bleu": 0.0, "secs": 25.31593608856201, "mean_hyp_len": 8.198, "wnorm": 92.00997738017328}
+{"epoch": 2, "train_loss": 4.931463241577148, "val_bleu": 0.0, "secs": 25.76887321472168, "mean_hyp_len": 5.554, "wnorm": 92.56661452705289}
+{"epoch": 3, "train_loss": 4.74393367767334, "val_bleu": 0.0, "secs": 35.049318075180054, "mean_hyp_len": 7.084, "wnorm": 92.99245496107467}
+{"epoch": 4, "train_loss": 4.609603404998779, "val_bleu": 0.0, "secs": 52.35497498512268, "mean_hyp_len": 6.552, "wnorm": 93.66857922684106}
+{"epoch": 5, "train_loss": 4.484023094177246, "val_bleu": 0.0, "secs": 35.940927028656006, "mean_hyp_len": 6.082, "wnorm": 94.2411354004317}
+{"epoch": 6, "train_loss": 4.39818811416626, "val_bleu": 0.0, "secs": 32.30558204650879, "mean_hyp_len": 6.882, "wnorm": 94.53558357835423}
+{"epoch": 7, "train_loss": 4.349367618560791, "val_bleu": 0.0, "secs": 33.04440402984619, "mean_hyp_len": 7.238, "wnorm": 94.6989782646835}
+{"epoch": 8, "train_loss": 4.304797172546387, "val_bleu": 0.0, "secs": 32.126349210739136, "mean_hyp_len": 7.148, "wnorm": 94.79589505221205}
+{"epoch": 9, "train_loss": 4.280423164367676, "val_bleu": 0.0, "secs": 32.02507305145264, "mean_hyp_len": 6.872, "wnorm": 94.84298290464086}
+{"epoch": 10, "train_loss": 4.268906116485596, "val_bleu": 0.0, "secs": 32.913787841796875, "mean_hyp_len": 7.506, "wnorm": 94.86750114468863}
+{"epoch": 11, "train_loss": 4.263003826141357, "val_bleu": 0.0, "secs": 37.06104588508606, "mean_hyp_len": 7.408, "wnorm": 94.87965753554604}
+{"epoch": 12, "train_loss": 4.260302543640137, "val_bleu": 0.0, "secs": 67.34248781204224, "mean_hyp_len": 7.398, "wnorm": 94.88556532904518}
+{"epoch": 13, "train_loss": 4.258299350738525, "val_bleu": 0.0, "secs": 62.05461668968201, "mean_hyp_len": 7.38, "wnorm": 94.88860142128506}
+{"epoch": 14, "train_loss": 4.257498741149902, "val_bleu": 0.0, "secs": 40.92581605911255, "mean_hyp_len": 7.358, "wnorm": 94.89012457673086}
+{"epoch": 15, "train_loss": 4.2579569816589355, "val_bleu": 0.0, "secs": 42.46707487106323, "mean_hyp_len": 7.35, "wnorm": 94.89088614528531}
+{"epoch": 16, "train_loss": 4.2570953369140625, "val_bleu": 0.0, "secs": 33.67023205757141, "mean_hyp_len": 7.35, "wnorm": 94.89125149019272}
+{"epoch": 17, "train_loss": 4.257534980773926, "val_bleu": 0.0, "secs": 34.69824576377869, "mean_hyp_len": 7.35, "wnorm": 94.89142129791027}
+{"epoch": 18, "train_loss": 4.258122444152832, "val_bleu": 0.0, "secs": 33.12631607055664, "mean_hyp_len": 7.35, "wnorm": 94.89150877449468}
+{"epoch": 19, "train_loss": 4.2570295333862305, "val_bleu": 0.0, "secs": 33.96640110015869, "mean_hyp_len": 7.35, "wnorm": 94.89155508559494}
+{"epoch": 20, "train_loss": 4.257009506225586, "val_bleu": 0.0, "secs": 31.75231122970581, "mean_hyp_len": 7.35, "wnorm": 94.89158081397422}
+{"epoch": 21, "train_loss": 4.257289886474609, "val_bleu": 0.0, "secs": 31.792113780975342, "mean_hyp_len": 7.35, "wnorm": 94.89160139667261}
+{"epoch": 22, "train_loss": 4.257191181182861, "val_bleu": 0.0, "secs": 30.850820779800415, "mean_hyp_len": 7.35, "wnorm": 94.89161168802013}
+{"epoch": 23, "train_loss": 4.25690221786499, "val_bleu": 0.0, "secs": 31.262775182724, "mean_hyp_len": 7.35, "wnorm": 94.89161168802013}
+{"epoch": 24, "train_loss": 4.25714111328125, "val_bleu": 0.0, "secs": 31.092808961868286, "mean_hyp_len": 7.35, "wnorm": 94.89161168802013}
+{"epoch": 25, "train_loss": 4.257186412811279, "val_bleu": 0.0, "secs": 31.189023971557617, "mean_hyp_len": 7.35, "wnorm": 94.89161168802013}
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading history steps 492-499, summary, console lines 24-24
+wandb: 
+wandb: Run history:
+wandb:   clip_scale ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:        epoch ▁▁▂▂▂▂▃▃▃▄▄▄▅▅▅▅▆▆▆▇▇▇▇██
+wandb:    grad_norm ▂▁▇▃▃▃▄▂▃▄▃▄▃▅▄▄▄▇▅▄▆▆██▄▇▄▄▇▆▄▆▅▅▇▅▄▄█▆
+wandb:         loss █▆██▇▅▂▆▃▂▄▃▃▃▄▄▃▅▁▃▃▂▂▃▂▁▅▂▃▃▂▁▃▃▅▃▂▃▃▅
+wandb:           lr ███████▄▄▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb: mean_hyp_len █▁▅▄▂▅▅▅▄▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆
+wandb:          ppl █▅▃▂▃▂▂▂▂▁▁▂▂▁▂▁▂▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▁▁▁▁▁▁▁▁
+wandb:         secs ▁▁▃▆▃▂▂▂▂▂▃█▇▄▄▂▃▂▂▂▂▂▂▂▂
+wandb: tokens_per_s ███▆▆▃▂▄▄▅▆▅▅▅▅▆▆▆▆▅▁▁▄▄▄▅▅▅▅▅▅▅▆▅▅▆▆▆▆▆
+wandb:   train_loss █▅▄▃▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:           +2 ...
+wandb: 
+wandb: Run summary:
+wandb:   clip_scale 1
+wandb:        epoch 25
+wandb:    grad_norm 0.51712
+wandb:         loss 4.31275
+wandb:           lr 0.0
+wandb: mean_hyp_len 7.35
+wandb:          ppl 74.64576
+wandb:         secs 31.18902
+wandb: tokens_per_s 6985.0752
+wandb:   train_loss 4.25719
+wandb:           +2 ...
+wandb: 
+wandb: 🚀 View run seq2seq-reversed at: https://forge.coreweave.com/wandb/srjnupadhyay-pune-university/papers-from-scratch/runs/pjqbgdkb
+wandb: ⭐️ View project at: https://forge.coreweave.com/wandb/srjnupadhyay-pune-university/papers-from-scratch
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261224_001126-pjqbgdkb/logs

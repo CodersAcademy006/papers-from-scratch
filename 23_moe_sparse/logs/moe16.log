@@ -1,0 +1,44 @@
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5384e7445c58d89f/23_moe_sparse/wandb/offline-run-20261224_011113-4bxfh2y6
+wandb: View this run in the terminal with `wandb leet`
+{'epoch': 1, 'train_ce': 4.94870270420529, 'val_ppl': 76.98877908279565, 'val_imp_cv': 0.9543788226982987, 'val_load_cv': 0.9516860020268089, 'secs': 97.0014750957489, 'steps': 390}
+{'epoch': 2, 'train_ce': 4.254756517643756, 'val_ppl': 53.50125494837292, 'val_imp_cv': 0.46410688403815503, 'val_load_cv': 0.4582603462715515, 'secs': 151.29590678215027, 'steps': 780}
+{'epoch': 3, 'train_ce': 3.955001884087178, 'val_ppl': 43.1234265514128, 'val_imp_cv': 0.35231135151757076, 'val_load_cv': 0.3287964465253152, 'secs': 185.6355791091919, 'steps': 1170}
+{'epoch': 4, 'train_ce': 3.758692098069401, 'val_ppl': 37.97432301660047, 'val_imp_cv': 0.24706303970703067, 'val_load_cv': 0.2070705740886544, 'secs': 150.22725296020508, 'steps': 1560}
+{'epoch': 5, 'train_ce': 3.616244047612856, 'val_ppl': 35.26462825714819, 'val_imp_cv': 0.2223133567827288, 'val_load_cv': 0.18224650562867942, 'secs': 75.7061939239502, 'steps': 1950}
+{'epoch': 6, 'train_ce': 3.503484471534419, 'val_ppl': 33.47907981466813, 'val_imp_cv': 0.21174826285432616, 'val_load_cv': 0.17640765907986536, 'secs': 106.83374404907227, 'steps': 2340}
+{'epoch': 7, 'train_ce': 3.410520727358041, 'val_ppl': 32.83727156298723, 'val_imp_cv': 0.18907958440577777, 'val_load_cv': 0.14806933766549335, 'secs': 80.1053740978241, 'steps': 2730}
+{'epoch': 8, 'train_ce': 3.331006860392432, 'val_ppl': 31.896682851455683, 'val_imp_cv': 0.19859835959864436, 'val_load_cv': 0.16009162368826155, 'secs': 71.80747675895691, 'steps': 3120}
+{'epoch': 9, 'train_ce': 3.2436467823319255, 'val_ppl': 31.897471414950672, 'val_imp_cv': 0.18978131481880667, 'val_load_cv': 0.15931036966886628, 'secs': 41.43692207336426, 'steps': 3348}
+wandb: 
+wandb: Run history:
+wandb:               epoch ▁▂▃▄▅▅▆▇█
+wandb:   gate/experts_used ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:  gate/importance_cv ▂▃▄█▃▃▄▄▄▂▆▄▅▃▂▆▅▆▃▁▃▂▄▄▃▄▆▅▅▄▂▁▄█▅▂▃▁▂▁
+wandb: gate/load_cv_smooth ▃▄▃▁▁▄▃▂▂▅▃▅▆▃▂▄▃▆▅▅▆▃▄▆█▇▅▅█▄▃▅▆▄▆██▅▇█
+wandb:       gate/max_util ▁▃▆▁▃▂▇▄▃▃▂▃▂▂█▄▂▄▂▃▄▆▅▁▄▃▂▃▅▅▄▃▂▇▄▄▅▃▅▄
+wandb:        gate/wg_norm ▁▁▁▁▁▂▂▂▂▂▂▃▃▃▄▄▅▅▅▅▅▅▅▅▆▆▆▇▇▇▇▇▇▇██████
+wandb:        gate/wn_norm ▁▁▁▁▁▂▂▂▂▂▂▂▂▃▃▃▃▄▄▄▄▅▅▅▅▆▆▆▆▆▆▇▇▇▇▇▇▇██
+wandb:            train/ce ██▇▆▆▅▅▄▃▄▃▃▃▄▃▃▃▃▃▄▃▃▂▃▃▂▂▂▂▃▂▂▂▂▁▁▁▁▂▂
+wandb:    train/clip_scale ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:         train/epoch ▁▁▁▁▁▂▂▂▃▃▃▄▄▄▄▄▄▄▄▅▅▅▅▅▅▅▅▅▅▆▇▇▇▇▇▇▇▇██
+wandb:                 +13 ...
+wandb: 
+wandb: Run summary:
+wandb:               epoch 9
+wandb:   gate/experts_used 16
+wandb:  gate/importance_cv 0.1387
+wandb: gate/load_cv_smooth 0.09467
+wandb:       gate/max_util 0.0763
+wandb:        gate/wg_norm 5.75225
+wandb:        gate/wn_norm 6.378
+wandb:  test/importance_cv 0.20068
+wandb:   test/load_cv_hard 0.16484
+wandb:            test/ppl 33.86555
+wandb:                 +17 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5384e7445c58d89f/23_moe_sparse/wandb/offline-run-20261224_011113-4bxfh2y6
+wandb: Find logs at: ./wandb/offline-run-20261224_011113-4bxfh2y6/logs
+moe16: val ppl 31.90 test ppl 33.87 imp_cv 0.201 load_cv 0.165 params 634656 mins 16.2

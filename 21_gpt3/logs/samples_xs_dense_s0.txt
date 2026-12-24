@@ -1,0 +1,15 @@
+--- sample 0 (temp 1.0, top-k 40)
+PROMPT: erside of the claw of H. americanus is orange or red , while that of H. gammarus is creamy white or very pale red . 
+ = =
+CONTINUATION:  = The stued by tillion in the fartes in this straft sarorccing in his layesed a wodt .. Woxil care capees in antalcitorposon @-@ digate dreyy , the chan to the Welkicial is to a world Crasting to simonbers in the bestgerbl
+
+--- sample 1 (temp 1.0, top-k 40)
+PROMPT:  McCarty had another notable performance in a 67 – 7 blowout against the South Delta Sun Devils , running for 200 yards and three
+CONTINUATION:  shame of " Fre , with the lack 's is es Miening a line bods simton Bal the battalter in Aperation in the Ling by the Trophy Actace in 183 , the the factive , Ben . Dünises , the Tunan " , which heavartereaaxttesk . 
+ Ha , but m
+
+--- sample 2 (temp 0.7, top-k 40)
+PROMPT: erhaps the most enduring legacy of the Mongol invasions was the emergence of Tai @-@ Shan states in mainland Southeast Asia . The Ta
+CONTINUATION:  Paruues air @-@ Peving the Mecon to nasing on the late in the Man Collaming grebing the life . 
+ Canexoan Cenvent , the pola Barhhing the wercoppy Somlories . The six in Can , the Says . The generalking and " In his state .
+

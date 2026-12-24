@@ -1,0 +1,17 @@
+--- sample 0 (temp 1.0, top-k 40)
+PROMPT: erside of the claw of H. americanus is orange or red , while that of H. gammarus is creamy white or very pale red . 
+ = =
+CONTINUATION:  = Dueengins omiling = = = 
+ The Book 's clasking a test in 1875 , and titive . They tervice like Todo Calandonali , and the German and Holarg , and Cliergominus of the National Chains , which genue destroadymanded to the gruse ,
+
+--- sample 1 (temp 1.0, top-k 40)
+PROMPT:  McCarty had another notable performance in a 67 – 7 blowout against the South Delta Sun Devils , running for 200 yards and three
+CONTINUATION:  years and best for the Hull @-@ National Southaulation . These , Hillion was the badued from Marliam and Valis Huls , which was released on the first of North Lastren , to the wrown Pl and May to the song . First of the Martain was away former and Edda . 
+ = = = 
+ Austoister =
+
+--- sample 2 (temp 0.7, top-k 40)
+PROMPT: erhaps the most enduring legacy of the Mongol invasions was the emergence of Tai @-@ Shan states in mainland Southeast Asia . The Ta
+CONTINUATION: ul of the hists were used by the Sarbleashabels and Grigal Clas , Frangan Massae , the government of the Plascently of the Bradi . 
+ The Bratusckaiqui was seated in the Etilium in 19510s and the Susicians . Williamographic of
+

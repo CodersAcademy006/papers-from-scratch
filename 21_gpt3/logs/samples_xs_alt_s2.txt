@@ -1,0 +1,18 @@
+--- sample 0 (temp 1.0, top-k 40)
+PROMPT: erside of the claw of H. americanus is orange or red , while that of H. gammarus is creamy white or very pale red . 
+ = =
+CONTINUATION:  = Pollon Ma Polontypor . The first grouperioasce and base to pottaxal , and ust tatory of Del . San , which was loatyhoty are landed for a batork that the ele for dinidence with the sasies in the Gurerer , cy 's in the stexbo
+
+--- sample 1 (temp 1.0, top-k 40)
+PROMPT:  McCarty had another notable performance in a 67 – 7 blowout against the South Delta Sun Devils , running for 200 yards and three
+CONTINUATION:  kle . The Nan in Dating Marts were ivations , Tuna to stillepp , the pamping . 
+ He was been reld that that low 's were a pusch , his effosical fams a south naroralaling . This requented a ball was ginated that head lofe the car . " was the nient were re
+
+--- sample 2 (temp 0.7, top-k 40)
+PROMPT: erhaps the most enduring legacy of the Mongol invasions was the emergence of Tai @-@ Shan states in mainland Southeast Asia . The Ta
+CONTINUATION:  's and the la 's that a cleges to the Purcacical socent and the lilling Conan Magieenged by the broly the mon of Satin . 
+ = = = = = = = = = = = = = 
+ = = = = = = = = = = = = = = = = = = = = = = = = = = = = 
+ 
+ Colv
+

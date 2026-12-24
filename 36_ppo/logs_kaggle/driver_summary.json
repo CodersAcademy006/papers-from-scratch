@@ -1,0 +1,218 @@
+{
+ "cartpole-noclip-s0": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-clip0.2-s0": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-kl-s0": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-clip0.2-s1": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-noclip-s1": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-noclip-s2": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-kl-s1": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-clip0.2-s2": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-kl-s2": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-clip0.2-s3": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-noclip-s3": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-kl-s3": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-noclip-s4": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-kl-s4": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-clip0.2-s4": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "pendulum-clip0.2-s0": {
+  "rc": 0,
+  "min": 6.4
+ },
+ "pendulum-kl-s0": {
+  "rc": 0,
+  "min": 6.5
+ },
+ "pendulum-clip0.2-s1": {
+  "rc": 0,
+  "min": 6.4
+ },
+ "pendulum-noclip-s0": {
+  "rc": 0,
+  "min": 6.5
+ },
+ "pendulum-noclip-s1": {
+  "rc": 0,
+  "min": 6.6
+ },
+ "pendulum-kl-s1": {
+  "rc": 0,
+  "min": 6.5
+ },
+ "pendulum-clip0.2-s2": {
+  "rc": 0,
+  "min": 6.5
+ },
+ "pendulum-noclip-s2": {
+  "rc": 0,
+  "min": 6.6
+ },
+ "pendulum-kl-s2": {
+  "rc": 0,
+  "min": 6.4
+ },
+ "pendulum-clip0.2-s3": {
+  "rc": 0,
+  "min": 6.4
+ },
+ "pendulum-kl-s3": {
+  "rc": 0,
+  "min": 6.4
+ },
+ "pendulum-noclip-s3": {
+  "rc": 0,
+  "min": 6.6
+ },
+ "cartpole-clip0.1-s0": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "pendulum-clip0.2-s4": {
+  "rc": 0,
+  "min": 6.4
+ },
+ "cartpole-clip0.3-s0": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-klfixed-s0": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "pendulum-noclip-s4": {
+  "rc": 0,
+  "min": 6.6
+ },
+ "pendulum-kl-s4": {
+  "rc": 0,
+  "min": 6.5
+ },
+ "cartpole-clip0.1-s1": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-clip0.3-s1": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-klfixed-s1": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-clip0.1-s2": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-clip0.3-s2": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-klfixed-s2": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-clip0.1-s3": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-clip0.3-s3": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-klfixed-s3": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-clip0.1-s4": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-clip0.3-s4": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "cartpole-klfixed-s4": {
+  "rc": 0,
+  "min": 3.1
+ },
+ "pendulum-clip0.3-s0": {
+  "rc": 0,
+  "min": 6.4
+ },
+ "pendulum-clip0.1-s0": {
+  "rc": 0,
+  "min": 6.5
+ },
+ "pendulum-clip0.1-s1": {
+  "rc": 0,
+  "min": 6.4
+ },
+ "pendulum-klfixed-s0": {
+  "rc": 0,
+  "min": 6.5
+ },
+ "pendulum-clip0.3-s1": {
+  "rc": 0,
+  "min": 6.5
+ },
+ "pendulum-klfixed-s1": {
+  "rc": 0,
+  "min": 6.5
+ },
+ "pendulum-clip0.1-s2": {
+  "rc": 0,
+  "min": 6.5
+ },
+ "pendulum-clip0.3-s2": {
+  "rc": 0,
+  "min": 6.5
+ },
+ "pendulum-klfixed-s2": {
+  "rc": 0,
+  "min": 4.4
+ }
+}

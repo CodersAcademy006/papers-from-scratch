@@ -1,0 +1,16 @@
+--- sample 0 (temp 1.0, top-k 40)
+PROMPT: erside of the claw of H. americanus is orange or red , while that of H. gammarus is creamy white or very pale red . 
+ = =
+CONTINUATION:  = The Dron Ca Murs . 
+ = = = = On Wan Woiisaa of Craves and the ] hy , timluation in Filances in Gon , a cenhicy is milites , in the plate sived with regle for Ganglation in the Grovitinla was prolicaybh
+
+--- sample 1 (temp 1.0, top-k 40)
+PROMPT:  McCarty had another notable performance in a 67 – 7 blowout against the South Delta Sun Devils , running for 200 yards and three
+CONTINUATION:  he paruers . The Bin , The Glaya and guer and ould as cunlopler that in the cacked from silic and maric . Alcor . It a nuned to his cargcuant was a dal of Tinadon . Bmcat of Pele Muran , ancaanrrara . Couas that f
+
+--- sample 2 (temp 0.7, top-k 40)
+PROMPT: erhaps the most enduring legacy of the Mongol invasions was the emergence of Tai @-@ Shan states in mainland Southeast Asia . The Ta
+CONTINUATION:  " Marfora " Jays . 
+ = = = = = = = = 
+ = = = = = = = = = = = Cay , a lined Duoer in the bran to the frogs . The the Benercleihecided semerneric . The the Mel of the flor of the walal dohan . The Oeting den
+

@@ -1,0 +1,14 @@
+--- sample 0 (temp 1.0, top-k 40)
+PROMPT: erside of the claw of H. americanus is orange or red , while that of H. gammarus is creamy white or very pale red . 
+ = =
+CONTINUATION:  = Miders as ackle sentpated to first nand @-@ wy of afen sign and and preak of the baicluam , Felenfis , Wer . Tremiettly to duronhonmygidiniso and Ae and Jand . Agly and the Grouy , the trapen the Haerah
+
+--- sample 1 (temp 1.0, top-k 40)
+PROMPT:  McCarty had another notable performance in a 67 – 7 blowout against the South Delta Sun Devils , running for 200 yards and three
+CONTINUATION:  he to cid " caying coling with the an ifleled as tacle . Doi , the back of the caper @-@ del and nuns as the 190 , and hes Bil of dilly , the a the Nortmored to " . Oneres and the a feman of the Num and to Jebans , me soness . It in
+
+--- sample 2 (temp 0.7, top-k 40)
+PROMPT: erhaps the most enduring legacy of the Mongol invasions was the emergence of Tai @-@ Shan states in mainland Southeast Asia . The Ta
+CONTINUATION:  and and bin . = = 
+ Heus the Sams was was a late , and pome . The Pams and gightss and the hilly , , and a ciniting the fomloote of the woes , the the the Grering in the bander of the Muran . Me , Agued mands , was miders as to hit
+

@@ -1,0 +1,42 @@
+CIFAR-10 (50000, 32, 32, 3) (10000, 32, 32, 3)
+[random s0] done 0 steps in 0.1 min: probe h 0.3500
+  [base] 1/150 loss 5.460 ema 5.460 pos 0.88 neg 0.84 top1 0.06 0.39s/step
+  [base] 25/150 loss 4.891 ema 5.326 pos 0.59 neg 0.08 top1 0.08 0.39s/step
+  [base] 50/150 loss 4.667 ema 5.128 pos 0.61 neg 0.01 top1 0.11 0.40s/step
+  [base] 75/150 loss 4.674 ema 4.960 pos 0.61 neg 0.01 top1 0.16 0.38s/step
+  [base] mid probe {'acc_h': 0.375, 'train_acc_h': 0.5845, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.371, 'train_acc_z': 0.472, 'h_feat_std': 0.3488174080848694, 'step': 75}
+  [base] 100/150 loss 4.550 ema 4.836 pos 0.65 neg -0.00 top1 0.17 0.45s/step
+  [base] 125/150 loss 4.614 ema 4.745 pos 0.62 neg -0.00 top1 0.12 0.38s/step
+  [base] 150/150 loss 4.671 ema 4.681 pos 0.58 neg 0.00 top1 0.15 0.47s/step
+[base s0] done 150 steps in 1.2 min: probe h 0.4254 z 0.3958
+  [tau0.1] 1/150 loss 5.284 ema 5.284 pos 0.88 neg 0.84 top1 0.06 0.49s/step
+  [tau0.1] 25/150 loss 4.520 ema 5.089 pos 0.80 neg 0.55 top1 0.13 0.51s/step
+  [tau0.1] 50/150 loss 3.701 ema 4.748 pos 0.77 neg 0.39 top1 0.18 0.69s/step
+  [tau0.1] 75/150 loss 3.937 ema 4.427 pos 0.70 neg 0.31 top1 0.20 0.63s/step
+  [tau0.1] mid probe {'acc_h': 0.3595, 'train_acc_h': 0.571, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.3805, 'train_acc_z': 0.472, 'h_feat_std': 0.2742130160331726, 'step': 75}
+  [tau0.1] 100/150 loss 3.496 ema 4.151 pos 0.71 neg 0.25 top1 0.25 0.52s/step
+  [tau0.1] 125/150 loss 3.816 ema 3.922 pos 0.66 neg 0.21 top1 0.20 0.61s/step
+  [tau0.1] time cap hit at step 128
+[tau0.1 s0] done 128 steps in 1.6 min: probe h 0.4140 z 0.4078
+  [tau1.0] 1/150 loss 5.498 ema 5.498 pos 0.88 neg 0.84 top1 0.06 0.46s/step
+  [tau1.0] 25/150 loss 5.143 ema 5.412 pos 0.57 neg 0.04 top1 0.07 0.38s/step
+  [tau1.0] 50/150 loss 5.027 ema 5.294 pos 0.63 neg 0.00 top1 0.05 0.52s/step
+  [tau1.0] 75/150 loss 5.043 ema 5.201 pos 0.62 neg 0.00 top1 0.12 0.52s/step
+  [tau1.0] mid probe {'acc_h': 0.3715, 'train_acc_h': 0.559, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.362, 'train_acc_z': 0.448, 'h_feat_std': 0.3755079507827759, 'step': 75}
+  [tau1.0] 100/150 loss 4.968 ema 5.131 pos 0.69 neg -0.00 top1 0.18 0.69s/step
+  [tau1.0] 125/150 loss 5.011 ema 5.085 pos 0.64 neg 0.00 top1 0.11 0.66s/step
+  [tau1.0] time cap hit at step 144
+[tau1.0 s0] done 144 steps in 1.7 min: probe h 0.4176 z 0.3772
+  [nohead] 1/150 loss 5.371 ema 5.371 pos 0.82 neg 0.72 top1 0.11 0.73s/step
+  [nohead] 25/150 loss 5.061 ema 5.304 pos 0.77 neg 0.46 top1 0.05 0.69s/step
+  [nohead] 50/150 loss 5.032 ema 5.211 pos 0.74 neg 0.41 top1 0.10 0.64s/step
+  [nohead] 75/150 loss 4.978 ema 5.134 pos 0.75 neg 0.39 top1 0.13 0.54s/step
+  [nohead] mid probe {'acc_h': 0.36, 'train_acc_h': 0.5025, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.5153311491012573, 'step': 75}
+  [nohead] 100/150 loss 4.966 ema 5.078 pos 0.74 neg 0.38 top1 0.14 0.53s/step
+  [nohead] time cap hit at step 117
+[nohead s0] done 117 steps in 1.5 min: probe h 0.3964
+  [aug_crop] 1/150 loss 5.353 ema 5.353 pos 0.95 neg 0.85 top1 0.40 0.61s/step
+  [aug_crop] 25/150 loss 4.235 ema 5.056 pos 0.86 neg 0.02 top1 0.48 0.64s/step
+  [aug_crop] 50/150 loss 3.998 ema 4.673 pos 0.92 neg -0.00 top1 0.71 0.72s/step
+  [aug_crop] 75/150 loss 4.024 ema 4.412 pos 0.88 neg -0.00 top1 0.70 0.61s/step
+  [aug_crop] mid probe {'acc_h': 0.3595, 'train_acc_h': 0.529, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.303, 'train_acc_z': 0.4015, 'h_feat_std': 0.448446124792099, 'step': 75}

@@ -1,0 +1,1756 @@
+[{"stream_name":"stderr","time":8.045666775,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":8.045720713,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":9.182111472,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.182145704,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.182151319,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.182155596,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.943500994,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.943532015,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.943537529,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.943541819,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":11.255211522,"data":"RUN /usr/bin/python3 -m pip install -q wandb matplotlib\n"}
+,{"stream_name":"stdout","time":14.579065675,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":14.605495776,"data":"['connect4.py', 'figures.py', 'mcts.py', 'nn.py', 'players.py', 'run_experiments.py', 'run_tests.py', 'test_connect4.py', 'test_gradcheck.py', 'test_mcts.py']\n"}
+,{"stream_name":"stdout","time":14.790269342,"data":"no WANDB_API_KEY secret, wandb offline: Connection error trying to communicate with service.\n"}
+,{"stream_name":"stdout","time":14.804173558,"data":"RUN /usr/bin/python3 run_tests.py\n"}
+,{"stream_name":"stdout","time":15.005358055,"data":"PASS test_backup_signs\n"}
+,{"stream_name":"stdout","time":15.074908983,"data":"PASS test_forced_win_and_block\n"}
+,{"stream_name":"stdout","time":15.078902764,"data":"PASS test_noise_and_temperature\n"}
+,{"stream_name":"stdout","time":15.20662066,"data":"PASS test_backup_signs\n"}
+,{"stream_name":"stdout","time":15.206657393,"data":"PASS test_forced_win_and_block\n"}
+,{"stream_name":"stdout","time":15.206662087,"data":"PASS test_noise_and_temperature\n"}
+,{"stream_name":"stdout","time":59.875695664,"data":"perft(7) bitboard 823536 \u003c 7^7 = 823543 (1s); ply 7 is the first ply where a (vertical) win exists\n"}
+,{"stream_name":"stdout","time":59.875748679,"data":"perft(8) on 4x4: bitboard 57756 naive 57756\n"}
+,{"stream_name":"stdout","time":59.87575596,"data":"perft(7) on 4x5: bitboard 76300 naive 76300\n"}
+,{"stream_name":"stdout","time":59.875761197,"data":"perft(7) on 5x4: bitboard 16296 naive 16296\n"}
+,{"stream_name":"stdout","time":59.875765934,"data":"3000 random playouts, 63667 plies, value and legal moves identical at every ply\n"}
+,{"stream_name":"stdout","time":59.875770765,"data":"solver 4x4: bitboard 0 naive 0 (15.7s)  (1 = first player wins, 0 draw, -1 second wins)\n"}
+,{"stream_name":"stdout","time":59.875775235,"data":"solver 3x5: bitboard 0 naive 0 (18.5s)  (1 = first player wins, 0 draw, -1 second wins)\n"}
+,{"stream_name":"stdout","time":59.87577994,"data":"solver 5x3: bitboard 0 naive 0 (3.1s)  (1 = first player wins, 0 draw, -1 second wins)\n"}
+,{"stream_name":"stdout","time":59.875799614,"data":"planes + mirror ok\n"}
+,{"stream_name":"stdout","time":59.875804166,"data":"PASS test_connect4\n"}
+,{"stream_name":"stdout","time":60.080130466,"data":"perft(7) bitboard 823536 \u003c 7^7 = 823543 (1s); ply 7 is the first ply where a (vertical) win exists\n"}
+,{"stream_name":"stdout","time":60.080161787,"data":"perft(8) on 4x4: bitboard 57756 naive 57756\n"}
+,{"stream_name":"stdout","time":60.080211429,"data":"perft(7) on 4x5: bitboard 76300 naive 76300\n"}
+,{"stream_name":"stdout","time":60.080215746,"data":"perft(7) on 5x4: bitboard 16296 naive 16296\n"}
+,{"stream_name":"stdout","time":60.080240916,"data":"3000 random playouts, 63667 plies, value and legal moves identical at every ply\n"}
+,{"stream_name":"stdout","time":60.080246076,"data":"solver 4x4: bitboard 0 naive 0 (15.7s)  (1 = first player wins, 0 draw, -1 second wins)\n"}
+,{"stream_name":"stdout","time":60.080250411,"data":"solver 3x5: bitboard 0 naive 0 (18.5s)  (1 = first player wins, 0 draw, -1 second wins)\n"}
+,{"stream_name":"stdout","time":60.08025443,"data":"solver 5x3: bitboard 0 naive 0 (3.1s)  (1 = first player wins, 0 draw, -1 second wins)\n"}
+,{"stream_name":"stdout","time":60.080257981,"data":"planes + mirror ok\n"}
+,{"stream_name":"stdout","time":60.080261428,"data":"PASS test_connect4\n"}
+,{"stream_name":"stdout","time":64.916963662,"data":"max rel err per tensor (best of eps 1e-4/1e-5/1e-6): {'W0': '8.2e-08', 'b0': '4.6e-10', 'A0': '4.6e-09', 'a0': '5.8e-09', 'B0': '1.4e-09', 'c0': '1.7e-10', 'A1': '5.7e-09', 'a1': '5.6e-09', 'B1': '3.9e-08', 'c1': '4.9e-10', 'Wp': '1.3e-09', 'bp': '1.5e-09', 'Wv1': '5.3e-09', 'bv1': '6.0e-10', 'Wv2': '4.3e-08', 'bv2': '1.5e-10'}\n"}
+,{"stream_name":"stdout","time":64.917006813,"data":"eps sweep, max rel err over tensors [correct]: 1.0e+00 7.9e-01 1.1e-02 1.5e-07 4.8e-06 4.8e-06 1.0e-04 4.2e-04 1.8e-02 3.2e-01\n"}
+,{"stream_name":"stdout","time":64.91701282,"data":"eps sweep, max rel err over tensors [no_skip_grad]: 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00\n"}
+,{"stream_name":"stdout","time":64.917017445,"data":"eps sweep, max rel err over tensors [no_tanh_grad]: 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00\n"}
+,{"stream_name":"stdout","time":64.91702182,"data":"negative controls (deliberately wrong backward) max rel err at eps 1e-5: {'no_skip_grad': '1.0e+00', 'no_tanh_grad': '1.0e+00'}\n"}
+,{"stream_name":"stdout","time":64.91702561,"data":"PASS test_gradcheck\n"}
+,{"stream_name":"stdout","time":65.086183447,"data":"max rel err per tensor (best of eps 1e-4/1e-5/1e-6): {'W0': '8.2e-08', 'b0': '4.6e-10', 'A0': '4.6e-09', 'a0': '5.8e-09', 'B0': '1.4e-09', 'c0': '1.7e-10', 'A1': '5.7e-09', 'a1': '5.6e-09', 'B1': '3.9e-08', 'c1': '4.9e-10', 'Wp': '1.3e-09', 'bp': '1.5e-09', 'Wv1': '5.3e-09', 'bv1': '6.0e-10', 'Wv2': '4.3e-08', 'bv2': '1.5e-10'}\n"}
+,{"stream_name":"stdout","time":65.086240421,"data":"eps sweep, max rel err over tensors [correct]: 1.0e+00 7.9e-01 1.1e-02 1.5e-07 4.8e-06 4.8e-06 1.0e-04 4.2e-04 1.8e-02 3.2e-01\n"}
+,{"stream_name":"stdout","time":65.086249851,"data":"eps sweep, max rel err over tensors [no_skip_grad]: 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00\n"}
+,{"stream_name":"stdout","time":65.086254432,"data":"eps sweep, max rel err over tensors [no_tanh_grad]: 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00\n"}
+,{"stream_name":"stdout","time":65.086259265,"data":"negative controls (deliberately wrong backward) max rel err at eps 1e-5: {'no_skip_grad': '1.0e+00', 'no_tanh_grad': '1.0e+00'}\n"}
+,{"stream_name":"stdout","time":65.086263571,"data":"PASS test_gradcheck\n"}
+,{"stream_name":"stdout","time":65.086285147,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":65.098708371,"data":"RUN /usr/bin/python3 run_experiments.py --smoke\n"}
+,{"stream_name":"stdout","time":65.361314806,"data":"anchor rollout vs random: W/D/L (2, 0, 0)\n"}
+,{"stream_name":"stdout","time":65.373725557,"data":"anchor minimax4 vs random: W/D/L (2, 0, 0)\n"}
+,{"stream_name":"stdout","time":65.420994228,"data":"anchor minimax4 vs rollout: W/D/L (2, 0, 0)\n"}
+,{"stream_name":"stdout","time":65.563829413,"data":"anchor rollout vs random: W/D/L (2, 0, 0)\n"}
+,{"stream_name":"stdout","time":65.563858212,"data":"anchor minimax4 vs random: W/D/L (2, 0, 0)\n"}
+,{"stream_name":"stdout","time":65.563863113,"data":"anchor minimax4 vs rollout: W/D/L (2, 0, 0)\n"}
+,{"stream_name":"stderr","time":68.617428375,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":68.630875777,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":68.630910642,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":68.630917299,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081801-sac072yi\n"}
+,{"stream_name":"stderr","time":68.630922648,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":68.820421449,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":68.820455511,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":68.820461432,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":68.820466266,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081801-sac072yi\n"}
+,{"stream_name":"stderr","time":68.820470172,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":68.820472954,"data":"\n"}
+,{"stream_name":"stderr","time":68.820475413,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":68.820478143,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":68.820480559,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":68.820483292,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081801-sac072yi\n"}
+,{"stream_name":"stderr","time":68.82048571199999,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":71.003340425,"data":"[sims50 s0] it   1 g    2 buf    132 Lv 0.320 Lp 1.940 (no eval) (0s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":71.205890904,"data":"[sims50 s0] it   1 g    2 buf    132 Lv 0.320 Lp 1.940 (no eval) (0s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":71.528348752,"data":"[sims50 s0] it   2 g    4 buf    188 Lv 0.474 Lp 1.940 wr rand 1.00 roll 0.50 mm4 0.00 elo 225 (0s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":71.731280176,"data":"[sims50 s0] it   2 g    4 buf    188 Lv 0.474 Lp 1.940 wr rand 1.00 roll 0.50 mm4 0.00 elo 225 (0s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":72.231403288,"data":"[sims50 s0] it   3 g    6 buf    228 Lv 0.555 Lp 1.934 wr rand 1.00 roll 0.50 mm4 0.00 elo 225 (0s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stderr","time":72.244233403,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":72.244258535,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":72.244263056,"data":"wandb:    avg_plies █▂▁\n"}
+,{"stream_name":"stderr","time":72.244268044,"data":"wandb:       buffer ▁▅█\n"}
+,{"stream_name":"stderr","time":72.244272058,"data":"wandb:    draw_frac █▁▁\n"}
+,{"stream_name":"stderr","time":72.24427599,"data":"wandb:  elapsed_min ▁▆█\n"}
+,{"stream_name":"stderr","time":72.244279885,"data":"wandb:          elo ▁▁\n"}
+,{"stream_name":"stderr","time":72.244283819,"data":"wandb: elo_minimax4 ▁▁\n"}
+,{"stream_name":"stderr","time":72.2442876,"data":"wandb:  elo_rollout ▁▁\n"}
+,{"stream_name":"stderr","time":72.244291437,"data":"wandb:        games ▁▅█\n"}
+,{"stream_name":"stderr","time":72.24429519,"data":"wandb:    grad_norm ▁▁█\n"}
+,{"stream_name":"stderr","time":72.244299263,"data":"wandb:         iter ▁▅█\n"}
+,{"stream_name":"stderr","time":72.244303091,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":72.244306998,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":72.244310707,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":72.24431454,"data":"wandb:    avg_plies 10\n"}
+,{"stream_name":"stderr","time":72.244318289,"data":"wandb:       buffer 228\n"}
+,{"stream_name":"stderr","time":72.244322075,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":72.244326052,"data":"wandb:  elapsed_min 0.04753\n"}
+,{"stream_name":"stderr","time":72.244329984,"data":"wandb:          elo 224.8903\n"}
+,{"stream_name":"stderr","time":72.244333849,"data":"wandb: elo_minimax4 449.78059\n"}
+,{"stream_name":"stderr","time":72.244337502,"data":"wandb:  elo_rollout 224.8903\n"}
+,{"stream_name":"stderr","time":72.244341063,"data":"wandb:        games 6\n"}
+,{"stream_name":"stderr","time":72.244344635,"data":"wandb:    grad_norm 1.80355\n"}
+,{"stream_name":"stderr","time":72.24434816,"data":"wandb:         iter 3\n"}
+,{"stream_name":"stderr","time":72.244351705,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":72.244355237,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":72.244594705,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":72.244602754,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081801-sac072yi\n"}
+,{"stream_name":"stderr","time":72.244606649,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081801-sac072yi/logs\n"}
+,{"stream_name":"stderr","time":72.371823081,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":72.371981115,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":72.371997018,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081806-sbr8ee5y\n"}
+,{"stream_name":"stderr","time":72.372001206,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":72.43446039,"data":"[sims50 s0] it   3 g    6 buf    228 Lv 0.555 Lp 1.934 wr rand 1.00 roll 0.50 mm4 0.00 elo 225 (0s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stderr","time":72.446548149,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":72.446579394,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":72.446597391,"data":"wandb:    avg_plies █▂▁\n"}
+,{"stream_name":"stderr","time":72.446602364,"data":"wandb:       buffer ▁▅█\n"}
+,{"stream_name":"stderr","time":72.446606013,"data":"wandb:    draw_frac █▁▁\n"}
+,{"stream_name":"stderr","time":72.446610022,"data":"wandb:  elapsed_min ▁▆█\n"}
+,{"stream_name":"stderr","time":72.44661332,"data":"wandb:          elo ▁▁\n"}
+,{"stream_name":"stderr","time":72.446616701,"data":"wandb: elo_minimax4 ▁▁\n"}
+,{"stream_name":"stderr","time":72.446620179,"data":"wandb:  elo_rollout ▁▁\n"}
+,{"stream_name":"stderr","time":72.446623779,"data":"wandb:        games ▁▅█\n"}
+,{"stream_name":"stderr","time":72.446627271,"data":"wandb:    grad_norm ▁▁█\n"}
+,{"stream_name":"stderr","time":72.446630777,"data":"wandb:         iter ▁▅█\n"}
+,{"stream_name":"stderr","time":72.446634069,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":72.446637661,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":72.446641148,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":72.4466446,"data":"wandb:    avg_plies 10\n"}
+,{"stream_name":"stderr","time":72.446647988,"data":"wandb:       buffer 228\n"}
+,{"stream_name":"stderr","time":72.446651335,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":72.446654556,"data":"wandb:  elapsed_min 0.04753\n"}
+,{"stream_name":"stderr","time":72.446657738,"data":"wandb:          elo 224.8903\n"}
+,{"stream_name":"stderr","time":72.446661309,"data":"wandb: elo_minimax4 449.78059\n"}
+,{"stream_name":"stderr","time":72.446665084,"data":"wandb:  elo_rollout 224.8903\n"}
+,{"stream_name":"stderr","time":72.446668823,"data":"wandb:        games 6\n"}
+,{"stream_name":"stderr","time":72.4466723,"data":"wandb:    grad_norm 1.80355\n"}
+,{"stream_name":"stderr","time":72.446675763,"data":"wandb:         iter 3\n"}
+,{"stream_name":"stderr","time":72.446679429,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":72.446682878,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":72.446686274,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":72.446690039,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081801-sac072yi\n"}
+,{"stream_name":"stderr","time":72.446694443,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081801-sac072yi/logs\n"}
+,{"stream_name":"stderr","time":72.446698305,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":72.446702337,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":72.446706569,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081806-sbr8ee5y\n"}
+,{"stream_name":"stderr","time":72.446710261,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":72.446714103,"data":"\n"}
+,{"stream_name":"stderr","time":72.446717284,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":72.446720705,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":72.446724498,"data":"wandb:    avg_plies █▂▁\n"}
+,{"stream_name":"stderr","time":72.446728011,"data":"wandb:       buffer ▁▅█\n"}
+,{"stream_name":"stderr","time":72.446731475,"data":"wandb:    draw_frac █▁▁\n"}
+,{"stream_name":"stderr","time":72.446735132,"data":"wandb:  elapsed_min ▁▆█\n"}
+,{"stream_name":"stderr","time":72.446738919,"data":"wandb:          elo ▁▁\n"}
+,{"stream_name":"stderr","time":72.44674914,"data":"wandb: elo_minimax4 ▁▁\n"}
+,{"stream_name":"stderr","time":72.44675283,"data":"wandb:  elo_rollout ▁▁\n"}
+,{"stream_name":"stderr","time":72.446756475,"data":"wandb:        games ▁▅█\n"}
+,{"stream_name":"stderr","time":72.446760571,"data":"wandb:    grad_norm ▁▁█\n"}
+,{"stream_name":"stderr","time":72.446764089,"data":"wandb:         iter ▁▅█\n"}
+,{"stream_name":"stderr","time":72.446767609,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":72.44677133,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":72.446774941,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":72.446778519,"data":"wandb:    avg_plies 10\n"}
+,{"stream_name":"stderr","time":72.446782531,"data":"wandb:       buffer 228\n"}
+,{"stream_name":"stderr","time":72.446786114,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":72.446790185,"data":"wandb:  elapsed_min 0.04753\n"}
+,{"stream_name":"stderr","time":72.446793786,"data":"wandb:          elo 224.8903\n"}
+,{"stream_name":"stderr","time":72.446797431,"data":"wandb: elo_minimax4 449.78059\n"}
+,{"stream_name":"stderr","time":72.446801083,"data":"wandb:  elo_rollout 224.8903\n"}
+,{"stream_name":"stderr","time":72.446804651,"data":"wandb:        games 6\n"}
+,{"stream_name":"stderr","time":72.44680806,"data":"wandb:    grad_norm 1.80355\n"}
+,{"stream_name":"stderr","time":72.446811586,"data":"wandb:         iter 3\n"}
+,{"stream_name":"stderr","time":72.446815036,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":72.446818699,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":72.446821968,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":72.446826454,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081801-sac072yi\n"}
+,{"stream_name":"stderr","time":72.446832926,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081801-sac072yi/logs\n"}
+,{"stream_name":"stderr","time":72.446837037,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":72.446840942,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":72.446845092,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081806-sbr8ee5y\n"}
+,{"stream_name":"stderr","time":72.446848983,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":73.260040453,"data":"[sims25 s0] it   1 g    2 buf     66 Lv 0.945 Lp 1.943 (no eval) (0s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":73.462096452,"data":"[sims25 s0] it   1 g    2 buf     66 Lv 0.945 Lp 1.943 (no eval) (0s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":73.753682866,"data":"[sims25 s0] it   2 g    4 buf    164 Lv 0.881 Lp 1.936 wr rand 0.50 roll 0.00 mm4 0.00 elo 0 (0s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":73.956081633,"data":"[sims25 s0] it   2 g    4 buf    164 Lv 0.881 Lp 1.936 wr rand 0.50 roll 0.00 mm4 0.00 elo 0 (0s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":74.176638462,"data":"[sims25 s0] it   3 g    6 buf    222 Lv 0.773 Lp 1.938 wr rand 0.50 roll 0.50 mm4 0.00 elo 69 (0s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stderr","time":74.188965253,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":74.188992317,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":74.189021781,"data":"wandb:    avg_plies ▂█▁\n"}
+,{"stream_name":"stderr","time":74.189052199,"data":"wandb:       buffer ▁▅█\n"}
+,{"stream_name":"stderr","time":74.189056772,"data":"wandb:    draw_frac ▁▁▁\n"}
+,{"stream_name":"stderr","time":74.189061051,"data":"wandb:  elapsed_min ▁▅█\n"}
+,{"stream_name":"stderr","time":74.189064712,"data":"wandb:          elo ▁█\n"}
+,{"stream_name":"stderr","time":74.189068246,"data":"wandb: elo_minimax4 █▁\n"}
+,{"stream_name":"stderr","time":74.189071898,"data":"wandb:  elo_rollout █▁\n"}
+,{"stream_name":"stderr","time":74.18907561,"data":"wandb:        games ▁▅█\n"}
+,{"stream_name":"stderr","time":74.189079386,"data":"wandb:    grad_norm ▁▆█\n"}
+,{"stream_name":"stderr","time":74.189100433,"data":"wandb:         iter ▁▅█\n"}
+,{"stream_name":"stderr","time":74.189104355,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":74.189107931,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":74.189111458,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":74.189114952,"data":"wandb:    avg_plies 14.5\n"}
+,{"stream_name":"stderr","time":74.189118548,"data":"wandb:       buffer 222\n"}
+,{"stream_name":"stderr","time":74.189122068,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":74.189126026,"data":"wandb:  elapsed_min 0.0177\n"}
+,{"stream_name":"stderr","time":74.189129651,"data":"wandb:          elo 68.76025\n"}
+,{"stream_name":"stderr","time":74.189133247,"data":"wandb: elo_minimax4 353.19642\n"}
+,{"stream_name":"stderr","time":74.18913686,"data":"wandb:  elo_rollout 134.75044\n"}
+,{"stream_name":"stderr","time":74.189140407,"data":"wandb:        games 6\n"}
+,{"stream_name":"stderr","time":74.189143915,"data":"wandb:    grad_norm 2.00491\n"}
+,{"stream_name":"stderr","time":74.189147421,"data":"wandb:         iter 3\n"}
+,{"stream_name":"stderr","time":74.189150946,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":74.189154743,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":74.189158272,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":74.189162001,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081806-sbr8ee5y\n"}
+,{"stream_name":"stderr","time":74.189178513,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081806-sbr8ee5y/logs\n"}
+,{"stream_name":"stderr","time":74.317406373,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":74.317865585,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":74.317881169,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081808-a7m864dg\n"}
+,{"stream_name":"stderr","time":74.317885745,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":74.379440704,"data":"[sims25 s0] it   3 g    6 buf    222 Lv 0.773 Lp 1.938 wr rand 0.50 roll 0.50 mm4 0.00 elo 69 (0s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stderr","time":74.394326924,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":74.39436034,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":74.394365774,"data":"wandb:    avg_plies ▂█▁\n"}
+,{"stream_name":"stderr","time":74.3943706,"data":"wandb:       buffer ▁▅█\n"}
+,{"stream_name":"stderr","time":74.394374442,"data":"wandb:    draw_frac ▁▁▁\n"}
+,{"stream_name":"stderr","time":74.394378228,"data":"wandb:  elapsed_min ▁▅█\n"}
+,{"stream_name":"stderr","time":74.394399638,"data":"wandb:          elo ▁█\n"}
+,{"stream_name":"stderr","time":74.394404338,"data":"wandb: elo_minimax4 █▁\n"}
+,{"stream_name":"stderr","time":74.39440826,"data":"wandb:  elo_rollout █▁\n"}
+,{"stream_name":"stderr","time":74.394411886,"data":"wandb:        games ▁▅█\n"}
+,{"stream_name":"stderr","time":74.394415612,"data":"wandb:    grad_norm ▁▆█\n"}
+,{"stream_name":"stderr","time":74.394419534,"data":"wandb:         iter ▁▅█\n"}
+,{"stream_name":"stderr","time":74.394423252,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":74.394426911,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":74.394430696,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":74.394434781,"data":"wandb:    avg_plies 14.5\n"}
+,{"stream_name":"stderr","time":74.394437361,"data":"wandb:       buffer 222\n"}
+,{"stream_name":"stderr","time":74.394439629,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":74.39444189,"data":"wandb:  elapsed_min 0.0177\n"}
+,{"stream_name":"stderr","time":74.394444331,"data":"wandb:          elo 68.76025\n"}
+,{"stream_name":"stderr","time":74.394446624,"data":"wandb: elo_minimax4 353.19642\n"}
+,{"stream_name":"stderr","time":74.394448914,"data":"wandb:  elo_rollout 134.75044\n"}
+,{"stream_name":"stderr","time":74.394451265,"data":"wandb:        games 6\n"}
+,{"stream_name":"stderr","time":74.394453499,"data":"wandb:    grad_norm 2.00491\n"}
+,{"stream_name":"stderr","time":74.394455755,"data":"wandb:         iter 3\n"}
+,{"stream_name":"stderr","time":74.394458011,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":74.394460261,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":74.394462762,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":74.394465265,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081806-sbr8ee5y\n"}
+,{"stream_name":"stderr","time":74.394467695,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081806-sbr8ee5y/logs\n"}
+,{"stream_name":"stderr","time":74.394470786,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":74.394474301,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":74.39447871,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081808-a7m864dg\n"}
+,{"stream_name":"stderr","time":74.394482642,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":74.394486235,"data":"\n"}
+,{"stream_name":"stderr","time":74.394490169,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":74.394493798,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":74.394498211,"data":"wandb:    avg_plies ▂█▁\n"}
+,{"stream_name":"stderr","time":74.39450283,"data":"wandb:       buffer ▁▅█\n"}
+,{"stream_name":"stderr","time":74.39450655,"data":"wandb:    draw_frac ▁▁▁\n"}
+,{"stream_name":"stderr","time":74.394510122,"data":"wandb:  elapsed_min ▁▅█\n"}
+,{"stream_name":"stderr","time":74.394513737,"data":"wandb:          elo ▁█\n"}
+,{"stream_name":"stderr","time":74.394583663,"data":"wandb: elo_minimax4 █▁\n"}
+,{"stream_name":"stderr","time":74.39458797,"data":"wandb:  elo_rollout █▁\n"}
+,{"stream_name":"stderr","time":74.39459184,"data":"wandb:        games ▁▅█\n"}
+,{"stream_name":"stderr","time":74.394595366,"data":"wandb:    grad_norm ▁▆█\n"}
+,{"stream_name":"stderr","time":74.394605559,"data":"wandb:         iter ▁▅█\n"}
+,{"stream_name":"stderr","time":74.394609337,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":74.394613009,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":74.394616508,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":74.3946283,"data":"wandb:    avg_plies 14.5\n"}
+,{"stream_name":"stderr","time":74.394632209,"data":"wandb:       buffer 222\n"}
+,{"stream_name":"stderr","time":74.394635923,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":74.394645543,"data":"wandb:  elapsed_min 0.0177\n"}
+,{"stream_name":"stderr","time":74.394649249,"data":"wandb:          elo 68.76025\n"}
+,{"stream_name":"stderr","time":74.394653083,"data":"wandb: elo_minimax4 353.19642\n"}
+,{"stream_name":"stderr","time":74.39465669,"data":"wandb:  elo_rollout 134.75044\n"}
+,{"stream_name":"stderr","time":74.394659615,"data":"wandb:        games 6\n"}
+,{"stream_name":"stderr","time":74.39466319900001,"data":"wandb:    grad_norm 2.00491\n"}
+,{"stream_name":"stderr","time":74.394666769,"data":"wandb:         iter 3\n"}
+,{"stream_name":"stderr","time":74.394670453,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":74.394673809,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":74.394677468,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":74.394681857,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081806-sbr8ee5y\n"}
+,{"stream_name":"stderr","time":74.394688048,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081806-sbr8ee5y/logs\n"}
+,{"stream_name":"stderr","time":74.39469205,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":74.394695763,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":74.394699735,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081808-a7m864dg\n"}
+,{"stream_name":"stderr","time":74.39470371,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":75.997400861,"data":"[sims100 s0] it   1 g    2 buf    122 Lv 0.935 Lp 1.947 (no eval) (1s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":76.200349639,"data":"[sims100 s0] it   1 g    2 buf    122 Lv 0.935 Lp 1.947 (no eval) (1s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":77.69634486,"data":"[sims100 s0] it   2 g    4 buf    202 Lv 0.868 Lp 1.942 wr rand 1.00 roll 1.00 mm4 0.00 elo 303 (1s sp 0s tr 1s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":77.896798015,"data":"[sims100 s0] it   2 g    4 buf    202 Lv 0.868 Lp 1.942 wr rand 1.00 roll 1.00 mm4 0.00 elo 303 (1s sp 0s tr 1s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":79.250237316,"data":"[sims100 s0] it   3 g    6 buf    230 Lv 0.674 Lp 1.933 wr rand 1.00 roll 1.00 mm4 0.00 elo 303 (0s sp 0s tr 1s ev, 0.1m)\n"}
+,{"stream_name":"stderr","time":79.261472245,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":79.261493959,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":79.261558053,"data":"wandb:    avg_plies █▅▁\n"}
+,{"stream_name":"stderr","time":79.261563788,"data":"wandb:       buffer ▁▆█\n"}
+,{"stream_name":"stderr","time":79.261567055,"data":"wandb:    draw_frac ▁▁▁\n"}
+,{"stream_name":"stderr","time":79.26157035,"data":"wandb:  elapsed_min ▁▅█\n"}
+,{"stream_name":"stderr","time":79.261574045,"data":"wandb:          elo ▁▁\n"}
+,{"stream_name":"stderr","time":79.261612701,"data":"wandb: elo_minimax4 ▁▁\n"}
+,{"stream_name":"stderr","time":79.26161748,"data":"wandb:  elo_rollout ▁▁\n"}
+,{"stream_name":"stderr","time":79.261620679,"data":"wandb:        games ▁▅█\n"}
+,{"stream_name":"stderr","time":79.261623996,"data":"wandb:    grad_norm ▅▁█\n"}
+,{"stream_name":"stderr","time":79.261627911,"data":"wandb:         iter ▁▅█\n"}
+,{"stream_name":"stderr","time":79.261631667,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":79.261635141,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":79.261638133,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":79.261641347,"data":"wandb:    avg_plies 7\n"}
+,{"stream_name":"stderr","time":79.26164443,"data":"wandb:       buffer 230\n"}
+,{"stream_name":"stderr","time":79.261647556,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":79.261650609,"data":"wandb:  elapsed_min 0.06994\n"}
+,{"stream_name":"stderr","time":79.261653863,"data":"wandb:          elo 303.0633\n"}
+,{"stream_name":"stderr","time":79.261657169,"data":"wandb: elo_minimax4 462.08861\n"}
+,{"stream_name":"stderr","time":79.261660605,"data":"wandb:  elo_rollout 159.02531\n"}
+,{"stream_name":"stderr","time":79.261663886,"data":"wandb:        games 6\n"}
+,{"stream_name":"stderr","time":79.261667154,"data":"wandb:    grad_norm 1.75014\n"}
+,{"stream_name":"stderr","time":79.261775737,"data":"wandb:         iter 3\n"}
+,{"stream_name":"stderr","time":79.261781824,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":79.261785485,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":79.261788808,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":79.261792931,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081808-a7m864dg\n"}
+,{"stream_name":"stderr","time":79.261796586,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081808-a7m864dg/logs\n"}
+,{"stream_name":"stderr","time":79.389276747,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":79.389792189,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":79.389807223,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081813-qurkg9tz\n"}
+,{"stream_name":"stderr","time":79.389811725,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":79.453189964,"data":"[sims100 s0] it   3 g    6 buf    230 Lv 0.674 Lp 1.933 wr rand 1.00 roll 1.00 mm4 0.00 elo 303 (0s sp 0s tr 1s ev, 0.1m)\n"}
+,{"stream_name":"stderr","time":79.464906179,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":79.46493767,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":79.464942815,"data":"wandb:    avg_plies █▅▁\n"}
+,{"stream_name":"stderr","time":79.464947257,"data":"wandb:       buffer ▁▆█\n"}
+,{"stream_name":"stderr","time":79.464950833,"data":"wandb:    draw_frac ▁▁▁\n"}
+,{"stream_name":"stderr","time":79.46495487,"data":"wandb:  elapsed_min ▁▅█\n"}
+,{"stream_name":"stderr","time":79.464958612,"data":"wandb:          elo ▁▁\n"}
+,{"stream_name":"stderr","time":79.464962419,"data":"wandb: elo_minimax4 ▁▁\n"}
+,{"stream_name":"stderr","time":79.464965954,"data":"wandb:  elo_rollout ▁▁\n"}
+,{"stream_name":"stderr","time":79.464969885,"data":"wandb:        games ▁▅█\n"}
+,{"stream_name":"stderr","time":79.464991625,"data":"wandb:    grad_norm ▅▁█\n"}
+,{"stream_name":"stderr","time":79.464995853,"data":"wandb:         iter ▁▅█\n"}
+,{"stream_name":"stderr","time":79.464999451,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":79.465003444,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":79.465007361,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":79.4650101,"data":"wandb:    avg_plies 7\n"}
+,{"stream_name":"stderr","time":79.465012354,"data":"wandb:       buffer 230\n"}
+,{"stream_name":"stderr","time":79.465014564,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":79.465016758,"data":"wandb:  elapsed_min 0.06994\n"}
+,{"stream_name":"stderr","time":79.465019097,"data":"wandb:          elo 303.0633\n"}
+,{"stream_name":"stderr","time":79.465021752,"data":"wandb: elo_minimax4 462.08861\n"}
+,{"stream_name":"stderr","time":79.465024199,"data":"wandb:  elo_rollout 159.02531\n"}
+,{"stream_name":"stderr","time":79.465026466,"data":"wandb:        games 6\n"}
+,{"stream_name":"stderr","time":79.46502883,"data":"wandb:    grad_norm 1.75014\n"}
+,{"stream_name":"stderr","time":79.465031551,"data":"wandb:         iter 3\n"}
+,{"stream_name":"stderr","time":79.465033808,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":79.465036049,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":79.465038371,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":79.465040862,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081808-a7m864dg\n"}
+,{"stream_name":"stderr","time":79.465044048,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081808-a7m864dg/logs\n"}
+,{"stream_name":"stderr","time":79.465047869,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":79.465051687,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":79.465056302,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081813-qurkg9tz\n"}
+,{"stream_name":"stderr","time":79.465060321,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":79.465064123,"data":"\n"}
+,{"stream_name":"stderr","time":79.465067802,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":79.465071207,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":79.465075201,"data":"wandb:    avg_plies █▅▁\n"}
+,{"stream_name":"stderr","time":79.465078935,"data":"wandb:       buffer ▁▆█\n"}
+,{"stream_name":"stderr","time":79.465082598,"data":"wandb:    draw_frac ▁▁▁\n"}
+,{"stream_name":"stderr","time":79.465086231,"data":"wandb:  elapsed_min ▁▅█\n"}
+,{"stream_name":"stderr","time":79.465089893,"data":"wandb:          elo ▁▁\n"}
+,{"stream_name":"stderr","time":79.465093514,"data":"wandb: elo_minimax4 ▁▁\n"}
+,{"stream_name":"stderr","time":79.465097104,"data":"wandb:  elo_rollout ▁▁\n"}
+,{"stream_name":"stderr","time":79.465100676,"data":"wandb:        games ▁▅█\n"}
+,{"stream_name":"stderr","time":79.4651046,"data":"wandb:    grad_norm ▅▁█\n"}
+,{"stream_name":"stderr","time":79.465108245,"data":"wandb:         iter ▁▅█\n"}
+,{"stream_name":"stderr","time":79.46511195,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":79.46511559,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":79.465118939,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":79.465125622,"data":"wandb:    avg_plies 7\n"}
+,{"stream_name":"stderr","time":79.46512821,"data":"wandb:       buffer 230\n"}
+,{"stream_name":"stderr","time":79.465130482,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":79.465132962,"data":"wandb:  elapsed_min 0.06994\n"}
+,{"stream_name":"stderr","time":79.465135296,"data":"wandb:          elo 303.0633\n"}
+,{"stream_name":"stderr","time":79.465138348,"data":"wandb: elo_minimax4 462.08861\n"}
+,{"stream_name":"stderr","time":79.465141942,"data":"wandb:  elo_rollout 159.02531\n"}
+,{"stream_name":"stderr","time":79.465145438,"data":"wandb:        games 6\n"}
+,{"stream_name":"stderr","time":79.465149005,"data":"wandb:    grad_norm 1.75014\n"}
+,{"stream_name":"stderr","time":79.465152516,"data":"wandb:         iter 3\n"}
+,{"stream_name":"stderr","time":79.465156056,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":79.465160172,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":79.46516387,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":79.465167599,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081808-a7m864dg\n"}
+,{"stream_name":"stderr","time":79.465172808,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081808-a7m864dg/logs\n"}
+,{"stream_name":"stderr","time":79.465176686,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":79.465180361,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":79.465184415,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081813-qurkg9tz\n"}
+,{"stream_name":"stderr","time":79.465188282,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":80.494126066,"data":"[sims50_nonoise s0] it   1 g    2 buf    102 Lv 0.168 Lp 1.902 (no eval) (0s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":80.696990466,"data":"[sims50_nonoise s0] it   1 g    2 buf    102 Lv 0.168 Lp 1.902 (no eval) (0s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":81.465361764,"data":"[sims50_nonoise s0] it   2 g    4 buf    228 Lv 0.607 Lp 1.917 wr rand 1.00 roll 0.50 mm4 0.00 elo 225 (1s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":81.668497242,"data":"[sims50_nonoise s0] it   2 g    4 buf    228 Lv 0.607 Lp 1.917 wr rand 1.00 roll 0.50 mm4 0.00 elo 225 (1s sp 0s tr 0s ev, 0.0m)\n"}
+,{"stream_name":"stdout","time":82.351347165,"data":"[sims50_nonoise s0] it   3 g    6 buf    264 Lv 0.538 Lp 1.912 wr rand 1.00 roll 0.00 mm4 0.00 elo 159 (0s sp 0s tr 1s ev, 0.0m)\n"}
+,{"stream_name":"stderr","time":82.362416461,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":82.362440648,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":82.362445039,"data":"wandb:    avg_plies ▆█▁\n"}
+,{"stream_name":"stderr","time":82.36244962,"data":"wandb:       buffer ▁▆█\n"}
+,{"stream_name":"stderr","time":82.362453109,"data":"wandb:    draw_frac █▁▁\n"}
+,{"stream_name":"stderr","time":82.362456572,"data":"wandb:  elapsed_min ▁▅█\n"}
+,{"stream_name":"stderr","time":82.362459765,"data":"wandb:          elo █▁\n"}
+,{"stream_name":"stderr","time":82.362463018,"data":"wandb: elo_minimax4 ▁█\n"}
+,{"stream_name":"stderr","time":82.362466244,"data":"wandb:  elo_rollout ▁█\n"}
+,{"stream_name":"stderr","time":82.362469498,"data":"wandb:        games ▁▅█\n"}
+,{"stream_name":"stderr","time":82.362472947,"data":"wandb:    grad_norm ▁█▅\n"}
+,{"stream_name":"stderr","time":82.362486761,"data":"wandb:         iter ▁▅█\n"}
+,{"stream_name":"stderr","time":82.362490378,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":82.36249381,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":82.362497051,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":82.362500632,"data":"wandb:    avg_plies 9\n"}
+,{"stream_name":"stderr","time":82.362503888,"data":"wandb:       buffer 264\n"}
+,{"stream_name":"stderr","time":82.362507197,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":82.362510601,"data":"wandb:  elapsed_min 0.03724\n"}
+,{"stream_name":"stderr","time":82.36251416100001,"data":"wandb:          elo 159.02531\n"}
+,{"stream_name":"stderr","time":82.362517807,"data":"wandb: elo_minimax4 462.08861\n"}
+,{"stream_name":"stderr","time":82.362521539,"data":"wandb:  elo_rollout 303.0633\n"}
+,{"stream_name":"stderr","time":82.36252506,"data":"wandb:        games 6\n"}
+,{"stream_name":"stderr","time":82.362528476,"data":"wandb:    grad_norm 1.23364\n"}
+,{"stream_name":"stderr","time":82.362531836,"data":"wandb:         iter 3\n"}
+,{"stream_name":"stderr","time":82.362539898,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":82.362543528,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":82.36254705,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":82.362550565,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081813-qurkg9tz\n"}
+,{"stream_name":"stderr","time":82.362554593,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081813-qurkg9tz/logs\n"}
+,{"stream_name":"stdout","time":82.553759598,"data":"[sims50_nonoise s0] it   3 g    6 buf    264 Lv 0.538 Lp 1.912 wr rand 1.00 roll 0.00 mm4 0.00 elo 159 (0s sp 0s tr 1s ev, 0.0m)\n"}
+,{"stream_name":"stderr","time":82.564891579,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":82.564924678,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":82.56492901,"data":"wandb:    avg_plies ▆█▁\n"}
+,{"stream_name":"stderr","time":82.564933571,"data":"wandb:       buffer ▁▆█\n"}
+,{"stream_name":"stderr","time":82.564937164,"data":"wandb:    draw_frac █▁▁\n"}
+,{"stream_name":"stderr","time":82.564940764,"data":"wandb:  elapsed_min ▁▅█\n"}
+,{"stream_name":"stderr","time":82.564944329,"data":"wandb:          elo █▁\n"}
+,{"stream_name":"stderr","time":82.564947958,"data":"wandb: elo_minimax4 ▁█\n"}
+,{"stream_name":"stderr","time":82.564951522,"data":"wandb:  elo_rollout ▁█\n"}
+,{"stream_name":"stderr","time":82.564955467,"data":"wandb:        games ▁▅█\n"}
+,{"stream_name":"stderr","time":82.564959003,"data":"wandb:    grad_norm ▁█▅\n"}
+,{"stream_name":"stderr","time":82.564962592,"data":"wandb:         iter ▁▅█\n"}
+,{"stream_name":"stderr","time":82.564966237,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":82.564969746,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":82.564973436,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":82.564977275,"data":"wandb:    avg_plies 9\n"}
+,{"stream_name":"stderr","time":82.564980967,"data":"wandb:       buffer 264\n"}
+,{"stream_name":"stderr","time":82.56498505,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":82.564989092,"data":"wandb:  elapsed_min 0.03724\n"}
+,{"stream_name":"stderr","time":82.564992421,"data":"wandb:          elo 159.02531\n"}
+,{"stream_name":"stderr","time":82.564995928,"data":"wandb: elo_minimax4 462.08861\n"}
+,{"stream_name":"stderr","time":82.565011044,"data":"wandb:  elo_rollout 303.0633\n"}
+,{"stream_name":"stderr","time":82.56501457,"data":"wandb:        games 6\n"}
+,{"stream_name":"stderr","time":82.565017696,"data":"wandb:    grad_norm 1.23364\n"}
+,{"stream_name":"stderr","time":82.565020776,"data":"wandb:         iter 3\n"}
+,{"stream_name":"stderr","time":82.565024087,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":82.565027397,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":82.565030582,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":82.565034062,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081813-qurkg9tz\n"}
+,{"stream_name":"stderr","time":82.565037243,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081813-qurkg9tz/logs\n"}
+,{"stream_name":"stderr","time":82.565040749,"data":"\n"}
+,{"stream_name":"stderr","time":82.565043639,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":82.565058368,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":82.565062021,"data":"wandb:    avg_plies ▆█▁\n"}
+,{"stream_name":"stderr","time":82.565065673,"data":"wandb:       buffer ▁▆█\n"}
+,{"stream_name":"stderr","time":82.565069301,"data":"wandb:    draw_frac █▁▁\n"}
+,{"stream_name":"stderr","time":82.565072576,"data":"wandb:  elapsed_min ▁▅█\n"}
+,{"stream_name":"stderr","time":82.56507586,"data":"wandb:          elo █▁\n"}
+,{"stream_name":"stderr","time":82.565079065,"data":"wandb: elo_minimax4 ▁█\n"}
+,{"stream_name":"stderr","time":82.565082205,"data":"wandb:  elo_rollout ▁█\n"}
+,{"stream_name":"stderr","time":82.565085594,"data":"wandb:        games ▁▅█\n"}
+,{"stream_name":"stderr","time":82.565088893,"data":"wandb:    grad_norm ▁█▅\n"}
+,{"stream_name":"stderr","time":82.565092166,"data":"wandb:         iter ▁▅█\n"}
+,{"stream_name":"stderr","time":82.565095556,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":82.565099,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":82.565102188,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":82.565105529,"data":"wandb:    avg_plies 9\n"}
+,{"stream_name":"stderr","time":82.565108686,"data":"wandb:       buffer 264\n"}
+,{"stream_name":"stderr","time":82.565112258,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":82.56511554,"data":"wandb:  elapsed_min 0.03724\n"}
+,{"stream_name":"stderr","time":82.565119206,"data":"wandb:          elo 159.02531\n"}
+,{"stream_name":"stderr","time":82.565122579,"data":"wandb: elo_minimax4 462.08861\n"}
+,{"stream_name":"stderr","time":82.565126075,"data":"wandb:  elo_rollout 303.0633\n"}
+,{"stream_name":"stderr","time":82.565129112,"data":"wandb:        games 6\n"}
+,{"stream_name":"stderr","time":82.565132539,"data":"wandb:    grad_norm 1.23364\n"}
+,{"stream_name":"stderr","time":82.565135691,"data":"wandb:         iter 3\n"}
+,{"stream_name":"stderr","time":82.565139267,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":82.565143318,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":82.565146576,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":82.565150493,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081813-qurkg9tz\n"}
+,{"stream_name":"stderr","time":82.565153833,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081813-qurkg9tz/logs\n"}
+,{"stream_name":"stdout","time":84.594518841,"data":"| config | seeds | iters | vs random | vs rollout | vs minimax4 | Elo | minutes |\n"}
+,{"stream_name":"stdout","time":84.594560452,"data":"|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":84.594565816,"data":"| sims25 | 1 | 3 | 0.50 | 0.25 | 0.00 | 34 | 0.0 |\n"}
+,{"stream_name":"stdout","time":84.594569743,"data":"| sims50 | 1 | 3 | 1.00 | 0.50 | 0.00 | 225 | 0.0 |\n"}
+,{"stream_name":"stdout","time":84.594573502,"data":"| sims100 | 1 | 3 | 1.00 | 1.00 | 0.00 | 303 | 0.1 |\n"}
+,{"stream_name":"stdout","time":84.594577293,"data":"| sims50_nonoise | 1 | 3 | 1.00 | 0.25 | 0.00 | 192 | 0.0 |\n"}
+,{"stream_name":"stdout","time":84.594581114,"data":"done in 0.3 min\n"}
+,{"stream_name":"stdout","time":84.797286316,"data":"| config | seeds | iters | vs random | vs rollout | vs minimax4 | Elo | minutes |\n"}
+,{"stream_name":"stdout","time":84.797323714,"data":"|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":84.797329382,"data":"| sims25 | 1 | 3 | 0.50 | 0.25 | 0.00 | 34 | 0.0 |\n"}
+,{"stream_name":"stdout","time":84.797333744,"data":"| sims50 | 1 | 3 | 1.00 | 0.50 | 0.00 | 225 | 0.0 |\n"}
+,{"stream_name":"stdout","time":84.797337664,"data":"| sims100 | 1 | 3 | 1.00 | 1.00 | 0.00 | 303 | 0.1 |\n"}
+,{"stream_name":"stdout","time":84.797341431,"data":"| sims50_nonoise | 1 | 3 | 1.00 | 0.25 | 0.00 | 192 | 0.0 |\n"}
+,{"stream_name":"stdout","time":84.797345366,"data":"done in 0.3 min\n"}
+,{"stream_name":"stdout","time":85.032506327,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":85.046324021,"data":"RUN OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 /usr/bin/python3 run_experiments.py --tag kaggle --seeds 2 --seed0 100 --jobs 4 --iters 20 --games 20 --steps 120 --eval-games 16 --eval-every 2 --anchor-games 30 --job-min 45 --deadline-min 108\n"}
+,{"stream_name":"stdout","time":86.759841733,"data":"anchor rollout vs random: W/D/L (27, 0, 3)\n"}
+,{"stream_name":"stdout","time":86.962403443,"data":"anchor rollout vs random: W/D/L (27, 0, 3)\n"}
+,{"stream_name":"stdout","time":86.997082324,"data":"anchor minimax4 vs random: W/D/L (30, 0, 0)\n"}
+,{"stream_name":"stdout","time":87.199644165,"data":"anchor minimax4 vs random: W/D/L (30, 0, 0)\n"}
+,{"stream_name":"stdout","time":88.34339067,"data":"anchor minimax4 vs rollout: W/D/L (30, 0, 0)\n"}
+,{"stream_name":"stdout","time":88.546150541,"data":"anchor minimax4 vs rollout: W/D/L (30, 0, 0)\n"}
+,{"stream_name":"stderr","time":89.839413701,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":89.840707282,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":89.843057359,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":89.848393135,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":89.855645575,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":89.855936372,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":89.855949559,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081823-u0vi9i4s\n"}
+,{"stream_name":"stderr","time":89.855953838,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":89.857851103,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":89.858202616,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":89.858215261,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081823-8utu9pw4\n"}
+,{"stream_name":"stderr","time":89.858273088,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":89.864402146,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":89.864427582,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":89.86443326,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081823-mmvqtgub\n"}
+,{"stream_name":"stderr","time":89.864436926,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":89.865082674,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":89.86535691,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":89.865374051,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081823-c7ny4ti0\n"}
+,{"stream_name":"stderr","time":89.865378461,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":90.045320043,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":90.045374928,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":90.045380446,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":90.045387944,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":90.045392245,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":90.045396446,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":90.045401528,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081823-u0vi9i4s\n"}
+,{"stream_name":"stderr","time":90.045405551,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":90.045409298,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":90.045413918,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":90.045418343,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081823-8utu9pw4\n"}
+,{"stream_name":"stderr","time":90.045422437,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":90.045426485,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":90.045430668,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":90.045452966,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081823-mmvqtgub\n"}
+,{"stream_name":"stderr","time":90.045457018,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":90.04546068,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":90.045464352,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":90.045468506,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081823-c7ny4ti0\n"}
+,{"stream_name":"stderr","time":90.04547201,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":90.04547564,"data":"\n"}
+,{"stream_name":"stderr","time":90.045479585,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":90.045483255,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":90.04548887,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":90.045492584,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":90.045496438,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":90.045500207,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":90.045504161,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081823-u0vi9i4s\n"}
+,{"stream_name":"stderr","time":90.04550932,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":90.04551348,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":90.045517182,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":90.045521523,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081823-8utu9pw4\n"}
+,{"stream_name":"stderr","time":90.045525698,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":90.04552968,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":90.045533642,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":90.045537653,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081823-mmvqtgub\n"}
+,{"stream_name":"stderr","time":90.045541504,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":90.045545569,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":90.045549318,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":90.04555357,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_081823-c7ny4ti0\n"}
+,{"stream_name":"stderr","time":90.045557595,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":95.482532403,"data":"[sims25 s100] it   1 g   20 buf    692 Lv 0.396 Lp 1.928 (no eval) (3s sp 1s tr 0s ev, 0.1m)\n"}
+,{"stream_name":"stdout","time":95.687294695,"data":"[sims25 s100] it   1 g   20 buf    692 Lv 0.396 Lp 1.928 (no eval) (3s sp 1s tr 0s ev, 0.1m)\n"}
+,{"stream_name":"stdout","time":100.33812669,"data":"[sims50 s100] it   1 g   20 buf    950 Lv 0.299 Lp 1.906 (no eval) (8s sp 1s tr 0s ev, 0.1m)\n"}
+,{"stream_name":"stdout","time":100.541753978,"data":"[sims50 s100] it   1 g   20 buf    950 Lv 0.299 Lp 1.906 (no eval) (8s sp 1s tr 0s ev, 0.1m)\n"}
+,{"stream_name":"stdout","time":102.288033836,"data":"[sims50_nonoise s100] it   1 g   20 buf   1234 Lv 0.261 Lp 1.867 (no eval) (10s sp 1s tr 0s ev, 0.2m)\n"}
+,{"stream_name":"stdout","time":102.491972175,"data":"[sims50_nonoise s100] it   1 g   20 buf   1234 Lv 0.261 Lp 1.867 (no eval) (10s sp 1s tr 0s ev, 0.2m)\n"}
+,{"stream_name":"stdout","time":105.226598135,"data":"[sims25 s100] it   2 g   40 buf   1492 Lv 0.383 Lp 1.900 wr rand 1.00 roll 0.31 mm4 0.41 elo 458 (3s sp 1s tr 5s ev, 0.2m)\n"}
+,{"stream_name":"stdout","time":105.429877227,"data":"[sims25 s100] it   2 g   40 buf   1492 Lv 0.383 Lp 1.900 wr rand 1.00 roll 0.31 mm4 0.41 elo 458 (3s sp 1s tr 5s ev, 0.2m)\n"}
+,{"stream_name":"stdout","time":108.394599659,"data":"[sims100 s100] it   1 g   20 buf    990 Lv 0.322 Lp 1.908 (no eval) (16s sp 1s tr 0s ev, 0.3m)\n"}
+,{"stream_name":"stdout","time":108.597889659,"data":"[sims100 s100] it   1 g   20 buf    990 Lv 0.322 Lp 1.908 (no eval) (16s sp 1s tr 0s ev, 0.3m)\n"}
+,{"stream_name":"stdout","time":108.996100474,"data":"[sims25 s100] it   3 g   60 buf   2186 Lv 0.339 Lp 1.856 (no eval) (3s sp 1s tr 0s ev, 0.3m)\n"}
+,{"stream_name":"stdout","time":109.199338832,"data":"[sims25 s100] it   3 g   60 buf   2186 Lv 0.339 Lp 1.856 (no eval) (3s sp 1s tr 0s ev, 0.3m)\n"}
+,{"stream_name":"stdout","time":118.687574182,"data":"[sims25 s100] it   4 g   80 buf   2724 Lv 0.354 Lp 1.813 wr rand 1.00 roll 0.62 mm4 0.22 elo 523 (2s sp 1s tr 6s ev, 0.5m)\n"}
+,{"stream_name":"stdout","time":118.713075673,"data":"[sims50_nonoise s100] it   2 g   40 buf   1772 Lv 0.236 Lp 1.804 wr rand 1.00 roll 0.81 mm4 0.06 elo 577 (4s sp 1s tr 11s ev, 0.5m)\n"}
+,{"stream_name":"stdout","time":118.904897475,"data":"[sims25 s100] it   4 g   80 buf   2724 Lv 0.354 Lp 1.813 wr rand 1.00 roll 0.62 mm4 0.22 elo 523 (2s sp 1s tr 6s ev, 0.5m)\n"}
+,{"stream_name":"stdout","time":118.904925913,"data":"[sims50_nonoise s100] it   2 g   40 buf   1772 Lv 0.236 Lp 1.804 wr rand 1.00 roll 0.81 mm4 0.06 elo 577 (4s sp 1s tr 11s ev, 0.5m)\n"}
+,{"stream_name":"stdout","time":119.371086726,"data":"[sims50 s100] it   2 g   40 buf   1814 Lv 0.322 Lp 1.873 wr rand 0.88 roll 0.19 mm4 0.00 elo 233 (7s sp 1s tr 11s ev, 0.5m)\n"}
+,{"stream_name":"stdout","time":119.575766117,"data":"[sims50 s100] it   2 g   40 buf   1814 Lv 0.322 Lp 1.873 wr rand 0.88 roll 0.19 mm4 0.00 elo 233 (7s sp 1s tr 11s ev, 0.5m)\n"}
+,{"stream_name":"stdout","time":122.254866012,"data":"[sims25 s100] it   5 g  100 buf   3348 Lv 0.346 Lp 1.774 (no eval) (2s sp 1s tr 0s ev, 0.5m)\n"}
+,{"stream_name":"stdout","time":122.457722886,"data":"[sims25 s100] it   5 g  100 buf   3348 Lv 0.346 Lp 1.774 (no eval) (2s sp 1s tr 0s ev, 0.5m)\n"}
+,{"stream_name":"stdout","time":124.79370094,"data":"[sims50 s100] it   3 g   60 buf   2358 Lv 0.305 Lp 1.842 (no eval) (4s sp 1s tr 0s ev, 0.6m)\n"}
+,{"stream_name":"stdout","time":124.997712043,"data":"[sims50 s100] it   3 g   60 buf   2358 Lv 0.305 Lp 1.842 (no eval) (4s sp 1s tr 0s ev, 0.6m)\n"}
+,{"stream_name":"stdout","time":125.233348069,"data":"[sims50_nonoise s100] it   3 g   60 buf   2458 Lv 0.308 Lp 1.739 (no eval) (5s sp 1s tr 0s ev, 0.6m)\n"}
+,{"stream_name":"stdout","time":125.436307647,"data":"[sims50_nonoise s100] it   3 g   60 buf   2458 Lv 0.308 Lp 1.739 (no eval) (5s sp 1s tr 0s ev, 0.6m)\n"}
+,{"stream_name":"stdout","time":132.854035757,"data":"[sims25 s100] it   6 g  120 buf   3968 Lv 0.333 Lp 1.744 wr rand 1.00 roll 0.66 mm4 0.22 elo 536 (2s sp 1s tr 7s ev, 0.7m)\n"}
+,{"stream_name":"stdout","time":133.057839251,"data":"[sims25 s100] it   6 g  120 buf   3968 Lv 0.333 Lp 1.744 wr rand 1.00 roll 0.66 mm4 0.22 elo 536 (2s sp 1s tr 7s ev, 0.7m)\n"}
+,{"stream_name":"stdout","time":136.365431826,"data":"[sims25 s100] it   7 g  140 buf   4592 Lv 0.349 Lp 1.703 (no eval) (2s sp 1s tr 0s ev, 0.8m)\n"}
+,{"stream_name":"stdout","time":136.567367672,"data":"[sims25 s100] it   7 g  140 buf   4592 Lv 0.349 Lp 1.703 (no eval) (2s sp 1s tr 0s ev, 0.8m)\n"}
+,{"stream_name":"stdout","time":139.183668839,"data":"[sims100 s100] it   2 g   40 buf   1598 Lv 0.199 Lp 1.876 wr rand 1.00 roll 0.94 mm4 0.19 elo 708 (10s sp 1s tr 20s ev, 0.8m)\n"}
+,{"stream_name":"stdout","time":139.387023948,"data":"[sims100 s100] it   2 g   40 buf   1598 Lv 0.199 Lp 1.876 wr rand 1.00 roll 0.94 mm4 0.19 elo 708 (10s sp 1s tr 20s ev, 0.8m)\n"}
+,{"stream_name":"stdout","time":140.092395309,"data":"[sims50_nonoise s100] it   4 g   80 buf   3160 Lv 0.341 Lp 1.662 wr rand 0.94 roll 1.00 mm4 0.00 elo 622 (6s sp 1s tr 8s ev, 0.8m)\n"}
+,{"stream_name":"stdout","time":140.295200423,"data":"[sims50_nonoise s100] it   4 g   80 buf   3160 Lv 0.341 Lp 1.662 wr rand 0.94 roll 1.00 mm4 0.00 elo 622 (6s sp 1s tr 8s ev, 0.8m)\n"}
+,{"stream_name":"stdout","time":140.963354167,"data":"[sims50 s100] it   4 g   80 buf   3014 Lv 0.282 Lp 1.812 wr rand 0.88 roll 0.56 mm4 0.00 elo 342 (5s sp 1s tr 10s ev, 0.8m)\n"}
+,{"stream_name":"stdout","time":141.166180139,"data":"[sims50 s100] it   4 g   80 buf   3014 Lv 0.282 Lp 1.812 wr rand 0.88 roll 0.56 mm4 0.00 elo 342 (5s sp 1s tr 10s ev, 0.8m)\n"}
+,{"stream_name":"stdout","time":146.347071304,"data":"[sims50_nonoise s100] it   5 g  100 buf   3822 Lv 0.318 Lp 1.631 (no eval) (5s sp 1s tr 0s ev, 0.9m)\n"}
+,{"stream_name":"stdout","time":146.550066395,"data":"[sims50_nonoise s100] it   5 g  100 buf   3822 Lv 0.318 Lp 1.631 (no eval) (5s sp 1s tr 0s ev, 0.9m)\n"}
+,{"stream_name":"stdout","time":147.642199181,"data":"[sims50 s100] it   5 g  100 buf   3706 Lv 0.330 Lp 1.777 (no eval) (6s sp 1s tr 0s ev, 0.9m)\n"}
+,{"stream_name":"stdout","time":147.846147862,"data":"[sims50 s100] it   5 g  100 buf   3706 Lv 0.330 Lp 1.777 (no eval) (6s sp 1s tr 0s ev, 0.9m)\n"}
+,{"stream_name":"stdout","time":148.670390091,"data":"[sims100 s100] it   3 g   60 buf   2116 Lv 0.217 Lp 1.819 (no eval) (8s sp 1s tr 0s ev, 1.0m)\n"}
+,{"stream_name":"stdout","time":148.758664713,"data":"[sims25 s100] it   8 g  160 buf   5192 Lv 0.369 Lp 1.685 wr rand 0.81 roll 0.75 mm4 0.34 elo 443 (2s sp 1s tr 9s ev, 1.0m)\n"}
+,{"stream_name":"stdout","time":148.873799553,"data":"[sims100 s100] it   3 g   60 buf   2116 Lv 0.217 Lp 1.819 (no eval) (8s sp 1s tr 0s ev, 1.0m)\n"}
+,{"stream_name":"stdout","time":148.87383754,"data":"[sims25 s100] it   8 g  160 buf   5192 Lv 0.369 Lp 1.685 wr rand 0.81 roll 0.75 mm4 0.34 elo 443 (2s sp 1s tr 9s ev, 1.0m)\n"}
+,{"stream_name":"stdout","time":152.556263199,"data":"[sims25 s100] it   9 g  180 buf   5844 Lv 0.319 Lp 1.656 (no eval) (3s sp 1s tr 0s ev, 1.0m)\n"}
+,{"stream_name":"stdout","time":152.774777036,"data":"[sims25 s100] it   9 g  180 buf   5844 Lv 0.319 Lp 1.656 (no eval) (3s sp 1s tr 0s ev, 1.0m)\n"}
+,{"stream_name":"stdout","time":160.514592643,"data":"[sims50_nonoise s100] it   6 g  120 buf   4528 Lv 0.332 Lp 1.608 wr rand 0.94 roll 0.94 mm4 0.00 elo 569 (6s sp 1s tr 8s ev, 1.2m)\n"}
+,{"stream_name":"stdout","time":160.720132139,"data":"[sims50_nonoise s100] it   6 g  120 buf   4528 Lv 0.332 Lp 1.608 wr rand 0.94 roll 0.94 mm4 0.00 elo 569 (6s sp 1s tr 8s ev, 1.2m)\n"}
+,{"stream_name":"stdout","time":163.615145367,"data":"[sims25 s100] it  10 g  200 buf   6482 Lv 0.321 Lp 1.613 wr rand 0.94 roll 0.75 mm4 0.31 elo 541 (2s sp 1s tr 8s ev, 1.2m)\n"}
+,{"stream_name":"stdout","time":163.818376806,"data":"[sims25 s100] it  10 g  200 buf   6482 Lv 0.321 Lp 1.613 wr rand 0.94 roll 0.75 mm4 0.31 elo 541 (2s sp 1s tr 8s ev, 1.2m)\n"}
+,{"stream_name":"stdout","time":166.599499842,"data":"[sims50 s100] it   6 g  120 buf   4368 Lv 0.311 Lp 1.747 wr rand 1.00 roll 0.78 mm4 0.03 elo 551 (5s sp 1s tr 13s ev, 1.3m)\n"}
+,{"stream_name":"stdout","time":166.802570909,"data":"[sims50 s100] it   6 g  120 buf   4368 Lv 0.311 Lp 1.747 wr rand 1.00 roll 0.78 mm4 0.03 elo 551 (5s sp 1s tr 13s ev, 1.3m)\n"}
+,{"stream_name":"stdout","time":167.27521098,"data":"[sims25 s100] it  11 g  220 buf   7136 Lv 0.346 Lp 1.593 (no eval) (3s sp 1s tr 0s ev, 1.3m)\n"}
+,{"stream_name":"stdout","time":167.478482477,"data":"[sims25 s100] it  11 g  220 buf   7136 Lv 0.346 Lp 1.593 (no eval) (3s sp 1s tr 0s ev, 1.3m)\n"}
+,{"stream_name":"stdout","time":168.368034327,"data":"[sims50_nonoise s100] it   7 g  140 buf   5370 Lv 0.356 Lp 1.566 (no eval) (7s sp 1s tr 0s ev, 1.3m)\n"}
+,{"stream_name":"stdout","time":168.572050416,"data":"[sims50_nonoise s100] it   7 g  140 buf   5370 Lv 0.356 Lp 1.566 (no eval) (7s sp 1s tr 0s ev, 1.3m)\n"}
+,{"stream_name":"stdout","time":172.782556526,"data":"[sims50 s100] it   7 g  140 buf   4994 Lv 0.283 Lp 1.724 (no eval) (5s sp 1s tr 0s ev, 1.4m)\n"}
+,{"stream_name":"stdout","time":172.985778459,"data":"[sims50 s100] it   7 g  140 buf   4994 Lv 0.283 Lp 1.724 (no eval) (5s sp 1s tr 0s ev, 1.4m)\n"}
+,{"stream_name":"stdout","time":177.648996403,"data":"[sims25 s100] it  12 g  240 buf   7774 Lv 0.347 Lp 1.567 wr rand 0.94 roll 0.84 mm4 0.47 elo 633 (2s sp 1s tr 7s ev, 1.4m)\n"}
+,{"stream_name":"stdout","time":177.852768333,"data":"[sims25 s100] it  12 g  240 buf   7774 Lv 0.347 Lp 1.567 wr rand 0.94 roll 0.84 mm4 0.47 elo 633 (2s sp 1s tr 7s ev, 1.4m)\n"}
+,{"stream_name":"stdout","time":180.762756639,"data":"[sims25 s100] it  13 g  260 buf   8310 Lv 0.363 Lp 1.549 (no eval) (2s sp 1s tr 0s ev, 1.5m)\n"}
+,{"stream_name":"stdout","time":180.965934997,"data":"[sims25 s100] it  13 g  260 buf   8310 Lv 0.363 Lp 1.549 (no eval) (2s sp 1s tr 0s ev, 1.5m)\n"}
+,{"stream_name":"stdout","time":181.535151572,"data":"[sims100 s100] it   4 g   80 buf   2674 Lv 0.282 Lp 1.756 wr rand 1.00 roll 1.00 mm4 0.19 elo 784 (10s sp 1s tr 22s ev, 1.5m)\n"}
+,{"stream_name":"stdout","time":181.740130767,"data":"[sims100 s100] it   4 g   80 buf   2674 Lv 0.282 Lp 1.756 wr rand 1.00 roll 1.00 mm4 0.19 elo 784 (10s sp 1s tr 22s ev, 1.5m)\n"}
+,{"stream_name":"stdout","time":184.806488392,"data":"[sims50 s100] it   8 g  160 buf   5546 Lv 0.325 Lp 1.710 wr rand 1.00 roll 1.00 mm4 0.00 elo 729 (4s sp 1s tr 7s ev, 1.6m)\n"}
+,{"stream_name":"stdout","time":184.942440778,"data":"[sims50_nonoise s100] it   8 g  160 buf   6180 Lv 0.359 Lp 1.547 wr rand 1.00 roll 1.00 mm4 0.03 elo 738 (6s sp 1s tr 9s ev, 1.6m)\n"}
+,{"stream_name":"stdout","time":185.040680193,"data":"[sims50 s100] it   8 g  160 buf   5546 Lv 0.325 Lp 1.710 wr rand 1.00 roll 1.00 mm4 0.00 elo 729 (4s sp 1s tr 7s ev, 1.6m)\n"}
+,{"stream_name":"stdout","time":185.04070817,"data":"[sims50_nonoise s100] it   8 g  160 buf   6180 Lv 0.359 Lp 1.547 wr rand 1.00 roll 1.00 mm4 0.03 elo 738 (6s sp 1s tr 9s ev, 1.6m)\n"}
+,{"stream_name":"stdout","time":190.924203003,"data":"[sims25 s100] it  14 g  280 buf   8946 Lv 0.353 Lp 1.536 wr rand 0.94 roll 1.00 mm4 0.12 elo 657 (3s sp 1s tr 7s ev, 1.7m)\n"}
+,{"stream_name":"stdout","time":191.127963279,"data":"[sims25 s100] it  14 g  280 buf   8946 Lv 0.353 Lp 1.536 wr rand 0.94 roll 1.00 mm4 0.12 elo 657 (3s sp 1s tr 7s ev, 1.7m)\n"}
+,{"stream_name":"stdout","time":191.187637549,"data":"[sims50_nonoise s100] it   9 g  180 buf   6832 Lv 0.375 Lp 1.537 (no eval) (5s sp 1s tr 0s ev, 1.7m)\n"}
+,{"stream_name":"stdout","time":191.393137276,"data":"[sims50_nonoise s100] it   9 g  180 buf   6832 Lv 0.375 Lp 1.537 (no eval) (5s sp 1s tr 0s ev, 1.7m)\n"}
+,{"stream_name":"stdout","time":191.851658876,"data":"[sims50 s100] it   9 g  180 buf   6284 Lv 0.318 Lp 1.682 (no eval) (6s sp 1s tr 0s ev, 1.7m)\n"}
+,{"stream_name":"stdout","time":192.054248567,"data":"[sims50 s100] it   9 g  180 buf   6284 Lv 0.318 Lp 1.682 (no eval) (6s sp 1s tr 0s ev, 1.7m)\n"}
+,{"stream_name":"stdout","time":194.570464093,"data":"[sims25 s100] it  15 g  300 buf   9572 Lv 0.325 Lp 1.512 (no eval) (3s sp 1s tr 0s ev, 1.7m)\n"}
+,{"stream_name":"stdout","time":194.770262541,"data":"[sims25 s100] it  15 g  300 buf   9572 Lv 0.325 Lp 1.512 (no eval) (3s sp 1s tr 0s ev, 1.7m)\n"}
+,{"stream_name":"stdout","time":195.154810711,"data":"[sims100 s100] it   5 g  100 buf   3400 Lv 0.324 Lp 1.687 (no eval) (13s sp 1s tr 0s ev, 1.7m)\n"}
+,{"stream_name":"stdout","time":195.358119592,"data":"[sims100 s100] it   5 g  100 buf   3400 Lv 0.324 Lp 1.687 (no eval) (13s sp 1s tr 0s ev, 1.7m)\n"}
+,{"stream_name":"stdout","time":205.644907241,"data":"[sims50 s100] it  10 g  200 buf   6936 Lv 0.337 Lp 1.667 wr rand 1.00 roll 0.88 mm4 0.00 elo 603 (5s sp 1s tr 7s ev, 1.9m)\n"}
+,{"stream_name":"stdout","time":205.847998003,"data":"[sims50 s100] it  10 g  200 buf   6936 Lv 0.337 Lp 1.667 wr rand 1.00 roll 0.88 mm4 0.00 elo 603 (5s sp 1s tr 7s ev, 1.9m)\n"}
+,{"stream_name":"stdout","time":206.702657522,"data":"[sims50_nonoise s100] it  10 g  200 buf   7512 Lv 0.364 Lp 1.515 wr rand 1.00 roll 0.94 mm4 0.25 elo 726 (5s sp 1s tr 9s ev, 1.9m)\n"}
+,{"stream_name":"stdout","time":206.831431164,"data":"[sims25 s100] it  16 g  320 buf  10296 Lv 0.344 Lp 1.510 wr rand 0.97 roll 0.53 mm4 0.12 elo 435 (3s sp 1s tr 8s ev, 1.9m)\n"}
+,{"stream_name":"stdout","time":206.906291388,"data":"[sims50_nonoise s100] it  10 g  200 buf   7512 Lv 0.364 Lp 1.515 wr rand 1.00 roll 0.94 mm4 0.25 elo 726 (5s sp 1s tr 9s ev, 1.9m)\n"}
+,{"stream_name":"stdout","time":206.90632911,"data":"[sims25 s100] it  16 g  320 buf  10296 Lv 0.344 Lp 1.510 wr rand 0.97 roll 0.53 mm4 0.12 elo 435 (3s sp 1s tr 8s ev, 1.9m)\n"}
+,{"stream_name":"stdout","time":210.51346508,"data":"[sims25 s100] it  17 g  340 buf  10948 Lv 0.345 Lp 1.507 (no eval) (3s sp 1s tr 0s ev, 2.0m)\n"}
+,{"stream_name":"stdout","time":210.718095599,"data":"[sims25 s100] it  17 g  340 buf  10948 Lv 0.345 Lp 1.507 (no eval) (3s sp 1s tr 0s ev, 2.0m)\n"}
+,{"stream_name":"stdout","time":212.482463186,"data":"[sims50 s100] it  11 g  220 buf   7632 Lv 0.331 Lp 1.656 (no eval) (6s sp 1s tr 0s ev, 2.0m)\n"}
+,{"stream_name":"stdout","time":212.685258639,"data":"[sims50 s100] it  11 g  220 buf   7632 Lv 0.331 Lp 1.656 (no eval) (6s sp 1s tr 0s ev, 2.0m)\n"}
+,{"stream_name":"stdout","time":213.659769396,"data":"[sims50_nonoise s100] it  11 g  220 buf   8246 Lv 0.343 Lp 1.497 (no eval) (6s sp 1s tr 0s ev, 2.0m)\n"}
+,{"stream_name":"stdout","time":213.8631066,"data":"[sims50_nonoise s100] it  11 g  220 buf   8246 Lv 0.343 Lp 1.497 (no eval) (6s sp 1s tr 0s ev, 2.0m)\n"}
+,{"stream_name":"stdout","time":220.526392406,"data":"[sims25 s100] it  18 g  360 buf  11564 Lv 0.337 Lp 1.496 wr rand 1.00 roll 1.00 mm4 0.06 elo 747 (3s sp 1s tr 6s ev, 2.2m)\n"}
+,{"stream_name":"stdout","time":220.750351424,"data":"[sims25 s100] it  18 g  360 buf  11564 Lv 0.337 Lp 1.496 wr rand 1.00 roll 1.00 mm4 0.06 elo 747 (3s sp 1s tr 6s ev, 2.2m)\n"}
+,{"stream_name":"stdout","time":224.005027573,"data":"[sims25 s100] it  19 g  380 buf  12156 Lv 0.327 Lp 1.477 (no eval) (2s sp 1s tr 0s ev, 2.2m)\n"}
+,{"stream_name":"stdout","time":224.207739815,"data":"[sims25 s100] it  19 g  380 buf  12156 Lv 0.327 Lp 1.477 (no eval) (2s sp 1s tr 0s ev, 2.2m)\n"}
+,{"stream_name":"stdout","time":230.317177613,"data":"[sims50_nonoise s100] it  12 g  240 buf   9002 Lv 0.355 Lp 1.491 wr rand 0.94 roll 1.00 mm4 0.19 elo 674 (6s sp 1s tr 10s ev, 2.3m)\n"}
+,{"stream_name":"stdout","time":230.521080528,"data":"[sims50_nonoise s100] it  12 g  240 buf   9002 Lv 0.355 Lp 1.491 wr rand 0.94 roll 1.00 mm4 0.19 elo 674 (6s sp 1s tr 10s ev, 2.3m)\n"}
+,{"stream_name":"stdout","time":230.582401722,"data":"[sims50 s100] it  12 g  240 buf   8512 Lv 0.384 Lp 1.648 wr rand 1.00 roll 0.19 mm4 0.00 elo 324 (7s sp 1s tr 10s ev, 2.3m)\n"}
+,{"stream_name":"stdout","time":230.785851628,"data":"[sims50 s100] it  12 g  240 buf   8512 Lv 0.384 Lp 1.648 wr rand 1.00 roll 0.19 mm4 0.00 elo 324 (7s sp 1s tr 10s ev, 2.3m)\n"}
+,{"stream_name":"stdout","time":233.667528403,"data":"[sims100 s100] it   6 g  120 buf   4262 Lv 0.308 Lp 1.617 wr rand 1.00 roll 1.00 mm4 0.53 elo 898 (15s sp 1s tr 23s ev, 2.4m)\n"}
+,{"stream_name":"stdout","time":233.870471824,"data":"[sims100 s100] it   6 g  120 buf   4262 Lv 0.308 Lp 1.617 wr rand 1.00 roll 1.00 mm4 0.53 elo 898 (15s sp 1s tr 23s ev, 2.4m)\n"}
+,{"stream_name":"stdout","time":234.666951393,"data":"[sims25 s100] it  20 g  400 buf  12818 Lv 0.312 Lp 1.464 wr rand 0.94 roll 1.00 mm4 0.34 elo 720 (3s sp 1s tr 7s ev, 2.4m)\n"}
+,{"stream_name":"stderr","time":234.686993655,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":234.687016905,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":234.687023022,"data":"wandb:    avg_plies ▅█▅▁▃▃▃▃▄▄▄▄▁▄▃▆▄▃▂▄\n"}
+,{"stream_name":"stderr","time":234.687028673,"data":"wandb:       buffer ▁▁▂▂▃▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":234.687033771,"data":"wandb:    draw_frac ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁\n"}
+,{"stream_name":"stderr","time":234.687038881,"data":"wandb:  elapsed_min ▁▂▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇▇█\n"}
+,{"stream_name":"stderr","time":234.687043993,"data":"wandb:          elo ▂▃▃▁▃▅▆▁█▇\n"}
+,{"stream_name":"stderr","time":234.687048828,"data":"wandb: elo_minimax4 ▂▃▄▁▂▂▆▄█▄\n"}
+,{"stream_name":"stderr","time":234.68705408,"data":"wandb:  elo_rollout █▆▆▁▄▃▂▆▄▂\n"}
+,{"stream_name":"stderr","time":234.687058924,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":234.687064021,"data":"wandb:    grad_norm ▁▂▆▅▇▅▅█▄▄▅▅▅▄▄▆▆▆▄▄\n"}
+,{"stream_name":"stderr","time":234.687068612,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":234.687073196,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":234.687077919,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":234.687081815,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":234.687086081,"data":"wandb:    avg_plies 16.55\n"}
+,{"stream_name":"stderr","time":234.687090484,"data":"wandb:       buffer 12818\n"}
+,{"stream_name":"stderr","time":234.687094789,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":234.687099175,"data":"wandb:  elapsed_min 2.39308\n"}
+,{"stream_name":"stderr","time":234.687103628,"data":"wandb:          elo 719.62125\n"}
+,{"stream_name":"stderr","time":234.687108025,"data":"wandb: elo_minimax4 844.78617\n"}
+,{"stream_name":"stderr","time":234.687112195,"data":"wandb:  elo_rollout 286.54683\n"}
+,{"stream_name":"stderr","time":234.687562692,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":234.687600438,"data":"wandb:    grad_norm 1.46143\n"}
+,{"stream_name":"stderr","time":234.687606986,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":234.687611663,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":234.687616277,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":234.687621008,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":234.687625775,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081823-8utu9pw4\n"}
+,{"stream_name":"stderr","time":234.687630549,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081823-8utu9pw4/logs\n"}
+,{"stream_name":"stderr","time":234.839316351,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":234.839741852,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":234.839758085,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_082048-rqa8vsfb\n"}
+,{"stream_name":"stderr","time":234.839762297,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":234.870359975,"data":"[sims25 s100] it  20 g  400 buf  12818 Lv 0.312 Lp 1.464 wr rand 0.94 roll 1.00 mm4 0.34 elo 720 (3s sp 1s tr 7s ev, 2.4m)\n"}
+,{"stream_name":"stderr","time":234.891040597,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":234.891074317,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":234.891079822,"data":"wandb:    avg_plies ▅█▅▁▃▃▃▃▄▄▄▄▁▄▃▆▄▃▂▄\n"}
+,{"stream_name":"stderr","time":234.891084715,"data":"wandb:       buffer ▁▁▂▂▃▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":234.891088764,"data":"wandb:    draw_frac ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁\n"}
+,{"stream_name":"stderr","time":234.891092907,"data":"wandb:  elapsed_min ▁▂▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇▇█\n"}
+,{"stream_name":"stderr","time":234.89109699,"data":"wandb:          elo ▂▃▃▁▃▅▆▁█▇\n"}
+,{"stream_name":"stderr","time":234.891101155,"data":"wandb: elo_minimax4 ▂▃▄▁▂▂▆▄█▄\n"}
+,{"stream_name":"stderr","time":234.891105272,"data":"wandb:  elo_rollout █▆▆▁▄▃▂▆▄▂\n"}
+,{"stream_name":"stderr","time":234.891108945,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":234.891112564,"data":"wandb:    grad_norm ▁▂▆▅▇▅▅█▄▄▅▅▅▄▄▆▆▆▄▄\n"}
+,{"stream_name":"stderr","time":234.891116302,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":234.891119992,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":234.891124037,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":234.891127572,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":234.891131672,"data":"wandb:    avg_plies 16.55\n"}
+,{"stream_name":"stderr","time":234.891135213,"data":"wandb:       buffer 12818\n"}
+,{"stream_name":"stderr","time":234.891138855,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":234.89114239,"data":"wandb:  elapsed_min 2.39308\n"}
+,{"stream_name":"stderr","time":234.891145899,"data":"wandb:          elo 719.62125\n"}
+,{"stream_name":"stderr","time":234.891149389,"data":"wandb: elo_minimax4 844.78617\n"}
+,{"stream_name":"stderr","time":234.891153249,"data":"wandb:  elo_rollout 286.54683\n"}
+,{"stream_name":"stderr","time":234.891172996,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":234.891177714,"data":"wandb:    grad_norm 1.46143\n"}
+,{"stream_name":"stderr","time":234.891181313,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":234.891185016,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":234.891188444,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":234.891192006,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":234.891195307,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081823-8utu9pw4\n"}
+,{"stream_name":"stderr","time":234.891199185,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081823-8utu9pw4/logs\n"}
+,{"stream_name":"stderr","time":234.89120274,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":234.891206352,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":234.891210508,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_082048-rqa8vsfb\n"}
+,{"stream_name":"stderr","time":234.891214663,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":234.891235662,"data":"\n"}
+,{"stream_name":"stderr","time":234.891240395,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":234.891243664,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":234.891247433,"data":"wandb:    avg_plies ▅█▅▁▃▃▃▃▄▄▄▄▁▄▃▆▄▃▂▄\n"}
+,{"stream_name":"stderr","time":234.891251657,"data":"wandb:       buffer ▁▁▂▂▃▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":234.891255759,"data":"wandb:    draw_frac ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁\n"}
+,{"stream_name":"stderr","time":234.89125992,"data":"wandb:  elapsed_min ▁▂▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇▇█\n"}
+,{"stream_name":"stderr","time":234.891264035,"data":"wandb:          elo ▂▃▃▁▃▅▆▁█▇\n"}
+,{"stream_name":"stderr","time":234.891270377,"data":"wandb: elo_minimax4 ▂▃▄▁▂▂▆▄█▄\n"}
+,{"stream_name":"stderr","time":234.891274363,"data":"wandb:  elo_rollout █▆▆▁▄▃▂▆▄▂\n"}
+,{"stream_name":"stderr","time":234.891278288,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":234.891282712,"data":"wandb:    grad_norm ▁▂▆▅▇▅▅█▄▄▅▅▅▄▄▆▆▆▄▄\n"}
+,{"stream_name":"stderr","time":234.891286887,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":234.891290989,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":234.891294833,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":234.891298352,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":234.891301696,"data":"wandb:    avg_plies 16.55\n"}
+,{"stream_name":"stderr","time":234.891305014,"data":"wandb:       buffer 12818\n"}
+,{"stream_name":"stderr","time":234.891308456,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":234.891312426,"data":"wandb:  elapsed_min 2.39308\n"}
+,{"stream_name":"stderr","time":234.891316368,"data":"wandb:          elo 719.62125\n"}
+,{"stream_name":"stderr","time":234.891319809,"data":"wandb: elo_minimax4 844.78617\n"}
+,{"stream_name":"stderr","time":234.891323835,"data":"wandb:  elo_rollout 286.54683\n"}
+,{"stream_name":"stderr","time":234.891332542,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":234.891336429,"data":"wandb:    grad_norm 1.46143\n"}
+,{"stream_name":"stderr","time":234.891340375,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":234.891344493,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":234.891348469,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":234.8913521,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":234.891355724,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081823-8utu9pw4\n"}
+,{"stream_name":"stderr","time":234.891359671,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081823-8utu9pw4/logs\n"}
+,{"stream_name":"stderr","time":234.891363792,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":234.891367777,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":234.891372051,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_082048-rqa8vsfb\n"}
+,{"stream_name":"stderr","time":234.891376355,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":237.130504846,"data":"[sims50_nonoise s100] it  13 g  260 buf   9728 Lv 0.384 Lp 1.472 (no eval) (6s sp 1s tr 0s ev, 2.4m)\n"}
+,{"stream_name":"stdout","time":237.334047276,"data":"[sims50_nonoise s100] it  13 g  260 buf   9728 Lv 0.384 Lp 1.472 (no eval) (6s sp 1s tr 0s ev, 2.4m)\n"}
+,{"stream_name":"stdout","time":237.43887256,"data":"[sims50 s100] it  13 g  260 buf   9222 Lv 0.371 Lp 1.636 (no eval) (6s sp 1s tr 0s ev, 2.4m)\n"}
+,{"stream_name":"stdout","time":237.641954374,"data":"[sims50 s100] it  13 g  260 buf   9222 Lv 0.371 Lp 1.636 (no eval) (6s sp 1s tr 0s ev, 2.4m)\n"}
+,{"stream_name":"stdout","time":244.168804352,"data":"[sims50 s101] it   1 g   20 buf    920 Lv 0.288 Lp 1.928 (no eval) (7s sp 1s tr 0s ev, 0.1m)\n"}
+,{"stream_name":"stdout","time":244.371849632,"data":"[sims50 s101] it   1 g   20 buf    920 Lv 0.288 Lp 1.928 (no eval) (7s sp 1s tr 0s ev, 0.1m)\n"}
+,{"stream_name":"stdout","time":247.174736309,"data":"[sims100 s100] it   7 g  140 buf   4994 Lv 0.296 Lp 1.577 (no eval) (12s sp 1s tr 0s ev, 2.6m)\n"}
+,{"stream_name":"stdout","time":247.378017091,"data":"[sims100 s100] it   7 g  140 buf   4994 Lv 0.296 Lp 1.577 (no eval) (12s sp 1s tr 0s ev, 2.6m)\n"}
+,{"stream_name":"stdout","time":252.938209959,"data":"[sims50_nonoise s100] it  14 g  280 buf  10456 Lv 0.372 Lp 1.457 wr rand 1.00 roll 0.94 mm4 0.16 elo 699 (6s sp 1s tr 9s ev, 2.7m)\n"}
+,{"stream_name":"stdout","time":253.161504978,"data":"[sims50_nonoise s100] it  14 g  280 buf  10456 Lv 0.372 Lp 1.457 wr rand 1.00 roll 0.94 mm4 0.16 elo 699 (6s sp 1s tr 9s ev, 2.7m)\n"}
+,{"stream_name":"stdout","time":255.266019898,"data":"[sims50 s100] it  14 g  280 buf  10006 Lv 0.367 Lp 1.622 wr rand 1.00 roll 0.69 mm4 0.00 elo 495 (7s sp 1s tr 10s ev, 2.7m)\n"}
+,{"stream_name":"stdout","time":255.468885595,"data":"[sims50 s100] it  14 g  280 buf  10006 Lv 0.367 Lp 1.622 wr rand 1.00 roll 0.69 mm4 0.00 elo 495 (7s sp 1s tr 10s ev, 2.7m)\n"}
+,{"stream_name":"stdout","time":259.993123005,"data":"[sims50_nonoise s100] it  15 g  300 buf  11190 Lv 0.407 Lp 1.447 (no eval) (6s sp 1s tr 0s ev, 2.8m)\n"}
+,{"stream_name":"stdout","time":260.196768523,"data":"[sims50_nonoise s100] it  15 g  300 buf  11190 Lv 0.407 Lp 1.447 (no eval) (6s sp 1s tr 0s ev, 2.8m)\n"}
+,{"stream_name":"stdout","time":260.498191112,"data":"[sims50 s101] it   2 g   40 buf   1610 Lv 0.305 Lp 1.899 wr rand 1.00 roll 0.97 mm4 0.06 elo 707 (6s sp 1s tr 10s ev, 0.4m)\n"}
+,{"stream_name":"stdout","time":260.701188913,"data":"[sims50 s101] it   2 g   40 buf   1610 Lv 0.305 Lp 1.899 wr rand 1.00 roll 0.97 mm4 0.06 elo 707 (6s sp 1s tr 10s ev, 0.4m)\n"}
+,{"stream_name":"stdout","time":263.29129938,"data":"[sims50 s100] it  15 g  300 buf  10828 Lv 0.379 Lp 1.610 (no eval) (7s sp 1s tr 0s ev, 2.9m)\n"}
+,{"stream_name":"stdout","time":263.494741574,"data":"[sims50 s100] it  15 g  300 buf  10828 Lv 0.379 Lp 1.610 (no eval) (7s sp 1s tr 0s ev, 2.9m)\n"}
+,{"stream_name":"stdout","time":267.617739358,"data":"[sims50 s101] it   3 g   60 buf   2358 Lv 0.269 Lp 1.845 (no eval) (6s sp 1s tr 0s ev, 0.5m)\n"}
+,{"stream_name":"stdout","time":267.820752858,"data":"[sims50 s101] it   3 g   60 buf   2358 Lv 0.269 Lp 1.845 (no eval) (6s sp 1s tr 0s ev, 0.5m)\n"}
+,{"stream_name":"stdout","time":277.383366405,"data":"[sims50_nonoise s100] it  16 g  320 buf  11970 Lv 0.381 Lp 1.442 wr rand 1.00 roll 0.88 mm4 0.47 elo 735 (6s sp 1s tr 10s ev, 3.1m)\n"}
+,{"stream_name":"stdout","time":277.586815607,"data":"[sims50_nonoise s100] it  16 g  320 buf  11970 Lv 0.381 Lp 1.442 wr rand 1.00 roll 0.88 mm4 0.47 elo 735 (6s sp 1s tr 10s ev, 3.1m)\n"}
+,{"stream_name":"stdout","time":279.416350706,"data":"[sims50 s100] it  16 g  320 buf  11478 Lv 0.369 Lp 1.607 wr rand 1.00 roll 0.94 mm4 0.00 elo 656 (5s sp 1s tr 10s ev, 3.1m)\n"}
+,{"stream_name":"stdout","time":279.619759703,"data":"[sims50 s100] it  16 g  320 buf  11478 Lv 0.369 Lp 1.607 wr rand 1.00 roll 0.94 mm4 0.00 elo 656 (5s sp 1s tr 10s ev, 3.1m)\n"}
+,{"stream_name":"stdout","time":284.878518949,"data":"[sims50_nonoise s100] it  17 g  340 buf  12754 Lv 0.395 Lp 1.435 (no eval) (6s sp 1s tr 0s ev, 3.2m)\n"}
+,{"stream_name":"stdout","time":285.100148286,"data":"[sims50_nonoise s100] it  17 g  340 buf  12754 Lv 0.395 Lp 1.435 (no eval) (6s sp 1s tr 0s ev, 3.2m)\n"}
+,{"stream_name":"stdout","time":285.832577977,"data":"[sims100 s100] it   8 g  160 buf   5862 Lv 0.306 Lp 1.551 wr rand 1.00 roll 1.00 mm4 0.16 elo 774 (15s sp 1s tr 23s ev, 3.2m)\n"}
+,{"stream_name":"stdout","time":286.03561355,"data":"[sims100 s100] it   8 g  160 buf   5862 Lv 0.306 Lp 1.551 wr rand 1.00 roll 1.00 mm4 0.16 elo 774 (15s sp 1s tr 23s ev, 3.2m)\n"}
+,{"stream_name":"stdout","time":286.126095936,"data":"[sims50 s100] it  17 g  340 buf  12160 Lv 0.368 Lp 1.601 (no eval) (6s sp 1s tr 0s ev, 3.3m)\n"}
+,{"stream_name":"stdout","time":286.329709228,"data":"[sims50 s100] it  17 g  340 buf  12160 Lv 0.368 Lp 1.601 (no eval) (6s sp 1s tr 0s ev, 3.3m)\n"}
+,{"stream_name":"stdout","time":286.393285744,"data":"[sims50 s101] it   4 g   80 buf   3086 Lv 0.274 Lp 1.771 wr rand 1.00 roll 0.91 mm4 0.16 elo 670 (6s sp 1s tr 12s ev, 0.8m)\n"}
+,{"stream_name":"stdout","time":286.597259023,"data":"[sims50 s101] it   4 g   80 buf   3086 Lv 0.274 Lp 1.771 wr rand 1.00 roll 0.91 mm4 0.16 elo 670 (6s sp 1s tr 12s ev, 0.8m)\n"}
+,{"stream_name":"stdout","time":294.00969556,"data":"[sims50 s101] it   5 g  100 buf   3862 Lv 0.297 Lp 1.718 (no eval) (7s sp 1s tr 0s ev, 1.0m)\n"}
+,{"stream_name":"stdout","time":294.214292738,"data":"[sims50 s101] it   5 g  100 buf   3862 Lv 0.297 Lp 1.718 (no eval) (7s sp 1s tr 0s ev, 1.0m)\n"}
+,{"stream_name":"stdout","time":299.05457991,"data":"[sims100 s100] it   9 g  180 buf   6576 Lv 0.287 Lp 1.528 (no eval) (12s sp 1s tr 0s ev, 3.5m)\n"}
+,{"stream_name":"stdout","time":299.258186524,"data":"[sims100 s100] it   9 g  180 buf   6576 Lv 0.287 Lp 1.528 (no eval) (12s sp 1s tr 0s ev, 3.5m)\n"}
+,{"stream_name":"stdout","time":300.4770551,"data":"[sims50_nonoise s100] it  18 g  360 buf  13428 Lv 0.388 Lp 1.431 wr rand 1.00 roll 0.38 mm4 0.41 elo 477 (5s sp 1s tr 9s ev, 3.5m)\n"}
+,{"stream_name":"stdout","time":300.682577543,"data":"[sims50_nonoise s100] it  18 g  360 buf  13428 Lv 0.388 Lp 1.431 wr rand 1.00 roll 0.38 mm4 0.41 elo 477 (5s sp 1s tr 9s ev, 3.5m)\n"}
+,{"stream_name":"stdout","time":302.348196095,"data":"[sims50 s100] it  18 g  360 buf  12790 Lv 0.370 Lp 1.596 wr rand 1.00 roll 0.94 mm4 0.06 elo 673 (5s sp 1s tr 10s ev, 3.5m)\n"}
+,{"stream_name":"stdout","time":302.551123392,"data":"[sims50 s100] it  18 g  360 buf  12790 Lv 0.370 Lp 1.596 wr rand 1.00 roll 0.94 mm4 0.06 elo 673 (5s sp 1s tr 10s ev, 3.5m)\n"}
+,{"stream_name":"stdout","time":306.148899845,"data":"[sims50_nonoise s100] it  19 g  380 buf  13992 Lv 0.385 Lp 1.422 (no eval) (5s sp 1s tr 0s ev, 3.6m)\n"}
+,{"stream_name":"stdout","time":306.353106079,"data":"[sims50_nonoise s100] it  19 g  380 buf  13992 Lv 0.385 Lp 1.422 (no eval) (5s sp 1s tr 0s ev, 3.6m)\n"}
+,{"stream_name":"stdout","time":308.313834599,"data":"[sims50 s100] it  19 g  380 buf  13398 Lv 0.353 Lp 1.591 (no eval) (5s sp 1s tr 0s ev, 3.6m)\n"}
+,{"stream_name":"stdout","time":308.517776812,"data":"[sims50 s100] it  19 g  380 buf  13398 Lv 0.353 Lp 1.591 (no eval) (5s sp 1s tr 0s ev, 3.6m)\n"}
+,{"stream_name":"stdout","time":315.169174238,"data":"[sims50 s101] it   6 g  120 buf   4662 Lv 0.345 Lp 1.666 wr rand 0.94 roll 0.78 mm4 0.03 elo 485 (7s sp 1s tr 13s ev, 1.3m)\n"}
+,{"stream_name":"stdout","time":315.391696063,"data":"[sims50 s101] it   6 g  120 buf   4662 Lv 0.345 Lp 1.666 wr rand 0.94 roll 0.78 mm4 0.03 elo 485 (7s sp 1s tr 13s ev, 1.3m)\n"}
+,{"stream_name":"stdout","time":321.463655208,"data":"[sims50 s101] it   7 g  140 buf   5298 Lv 0.353 Lp 1.616 (no eval) (5s sp 1s tr 0s ev, 1.4m)\n"}
+,{"stream_name":"stdout","time":321.666725523,"data":"[sims50 s101] it   7 g  140 buf   5298 Lv 0.353 Lp 1.616 (no eval) (5s sp 1s tr 0s ev, 1.4m)\n"}
+,{"stream_name":"stdout","time":323.228523232,"data":"[sims50_nonoise s100] it  20 g  400 buf  14856 Lv 0.401 Lp 1.424 wr rand 1.00 roll 0.88 mm4 0.03 elo 611 (7s sp 1s tr 9s ev, 3.9m)\n"}
+,{"stream_name":"stderr","time":323.246910995,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.246940132,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":323.246945059,"data":"wandb:    avg_plies █▁▂▃▂▃▄▄▂▂▃▃▃▃▃▃▃▂▁▄\n"}
+,{"stream_name":"stderr","time":323.246950179,"data":"wandb:       buffer ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.246954043,"data":"wandb:    draw_frac █▁▃▁▁▁▃▅▁▃▃▃▁▃▁▃▃▁▁▃\n"}
+,{"stream_name":"stderr","time":323.246957851,"data":"wandb:  elapsed_min ▁▂▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇▇█\n"}
+,{"stream_name":"stderr","time":323.246961921,"data":"wandb:          elo ▄▅▃██▆▇█▁▅\n"}
+,{"stream_name":"stderr","time":323.246965825,"data":"wandb: elo_minimax4 ▅▇▇█▄▄▅▃▁▆\n"}
+,{"stream_name":"stderr","time":323.24696943,"data":"wandb:  elo_rollout ▅▁▂▃▄▁▄▄█▄\n"}
+,{"stream_name":"stderr","time":323.246973823,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.246977673,"data":"wandb:    grad_norm ▁▁▃▇▆▅▆▇█▅▆▆▇▆▇▆█▇██\n"}
+,{"stream_name":"stderr","time":323.246981567,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.246985818,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":323.246989256,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.246992788,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":323.246996073,"data":"wandb:    avg_plies 21.6\n"}
+,{"stream_name":"stderr","time":323.246999497,"data":"wandb:       buffer 14856\n"}
+,{"stream_name":"stderr","time":323.247017035,"data":"wandb:    draw_frac 0.05\n"}
+,{"stream_name":"stderr","time":323.247020991,"data":"wandb:  elapsed_min 3.86891\n"}
+,{"stream_name":"stderr","time":323.24702473,"data":"wandb:          elo 611.17615\n"}
+,{"stream_name":"stderr","time":323.247028391,"data":"wandb: elo_minimax4 1033.66465\n"}
+,{"stream_name":"stderr","time":323.247031986,"data":"wandb:  elo_rollout 335.24458\n"}
+,{"stream_name":"stderr","time":323.247390775,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":323.24741492,"data":"wandb:    grad_norm 1.74779\n"}
+,{"stream_name":"stderr","time":323.247420794,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":323.247425463,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":323.247430046,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.247434846,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":323.247439474,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081823-c7ny4ti0\n"}
+,{"stream_name":"stderr","time":323.247444907,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081823-c7ny4ti0/logs\n"}
+,{"stream_name":"stderr","time":323.403563087,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":323.40393066,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":323.40394863,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_082217-j4l9mqvb\n"}
+,{"stream_name":"stderr","time":323.403953699,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":323.432039808,"data":"[sims50_nonoise s100] it  20 g  400 buf  14856 Lv 0.401 Lp 1.424 wr rand 1.00 roll 0.88 mm4 0.03 elo 611 (7s sp 1s tr 9s ev, 3.9m)\n"}
+,{"stream_name":"stderr","time":323.450028643,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.45006162,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":323.450066965,"data":"wandb:    avg_plies █▁▂▃▂▃▄▄▂▂▃▃▃▃▃▃▃▂▁▄\n"}
+,{"stream_name":"stderr","time":323.450071831,"data":"wandb:       buffer ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.450076024,"data":"wandb:    draw_frac █▁▃▁▁▁▃▅▁▃▃▃▁▃▁▃▃▁▁▃\n"}
+,{"stream_name":"stderr","time":323.450080276,"data":"wandb:  elapsed_min ▁▂▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇▇█\n"}
+,{"stream_name":"stderr","time":323.450084426,"data":"wandb:          elo ▄▅▃██▆▇█▁▅\n"}
+,{"stream_name":"stderr","time":323.450088437,"data":"wandb: elo_minimax4 ▅▇▇█▄▄▅▃▁▆\n"}
+,{"stream_name":"stderr","time":323.450092336,"data":"wandb:  elo_rollout ▅▁▂▃▄▁▄▄█▄\n"}
+,{"stream_name":"stderr","time":323.450095959,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.450099978,"data":"wandb:    grad_norm ▁▁▃▇▆▅▆▇█▅▆▆▇▆▇▆█▇██\n"}
+,{"stream_name":"stderr","time":323.450103783,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.450108122,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":323.450111891,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.450115478,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":323.450147965,"data":"wandb:    avg_plies 21.6\n"}
+,{"stream_name":"stderr","time":323.450152465,"data":"wandb:       buffer 14856\n"}
+,{"stream_name":"stderr","time":323.450156372,"data":"wandb:    draw_frac 0.05\n"}
+,{"stream_name":"stderr","time":323.450160227,"data":"wandb:  elapsed_min 3.86891\n"}
+,{"stream_name":"stderr","time":323.450163799,"data":"wandb:          elo 611.17615\n"}
+,{"stream_name":"stderr","time":323.450167231,"data":"wandb: elo_minimax4 1033.66465\n"}
+,{"stream_name":"stderr","time":323.450170982,"data":"wandb:  elo_rollout 335.24458\n"}
+,{"stream_name":"stderr","time":323.450174359,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":323.450177801,"data":"wandb:    grad_norm 1.74779\n"}
+,{"stream_name":"stderr","time":323.450181134,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":323.450184427,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":323.450187893,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.450191424,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":323.450195156,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081823-c7ny4ti0\n"}
+,{"stream_name":"stderr","time":323.450199214,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081823-c7ny4ti0/logs\n"}
+,{"stream_name":"stderr","time":323.450203144,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":323.450207141,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":323.450212024,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_082217-j4l9mqvb\n"}
+,{"stream_name":"stderr","time":323.450236209,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":323.450246154,"data":"\n"}
+,{"stream_name":"stderr","time":323.450249692,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.450252984,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":323.450256644,"data":"wandb:    avg_plies █▁▂▃▂▃▄▄▂▂▃▃▃▃▃▃▃▂▁▄\n"}
+,{"stream_name":"stderr","time":323.450260804,"data":"wandb:       buffer ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.450264987,"data":"wandb:    draw_frac █▁▃▁▁▁▃▅▁▃▃▃▁▃▁▃▃▁▁▃\n"}
+,{"stream_name":"stderr","time":323.450269188,"data":"wandb:  elapsed_min ▁▂▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇▇█\n"}
+,{"stream_name":"stderr","time":323.450272921,"data":"wandb:          elo ▄▅▃██▆▇█▁▅\n"}
+,{"stream_name":"stderr","time":323.450278924,"data":"wandb: elo_minimax4 ▅▇▇█▄▄▅▃▁▆\n"}
+,{"stream_name":"stderr","time":323.450282753,"data":"wandb:  elo_rollout ▅▁▂▃▄▁▄▄█▄\n"}
+,{"stream_name":"stderr","time":323.450286555,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.450290785,"data":"wandb:    grad_norm ▁▁▃▇▆▅▆▇█▅▆▆▇▆▇▆█▇██\n"}
+,{"stream_name":"stderr","time":323.450294653,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.450298682,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":323.450302469,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.450306088,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":323.450315712,"data":"wandb:    avg_plies 21.6\n"}
+,{"stream_name":"stderr","time":323.450319495,"data":"wandb:       buffer 14856\n"}
+,{"stream_name":"stderr","time":323.450323271,"data":"wandb:    draw_frac 0.05\n"}
+,{"stream_name":"stderr","time":323.450327025,"data":"wandb:  elapsed_min 3.86891\n"}
+,{"stream_name":"stderr","time":323.450330416,"data":"wandb:          elo 611.17615\n"}
+,{"stream_name":"stderr","time":323.450333652,"data":"wandb: elo_minimax4 1033.66465\n"}
+,{"stream_name":"stderr","time":323.450337106,"data":"wandb:  elo_rollout 335.24458\n"}
+,{"stream_name":"stderr","time":323.4503404,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":323.450343875,"data":"wandb:    grad_norm 1.74779\n"}
+,{"stream_name":"stderr","time":323.450347143,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":323.450350558,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":323.450354061,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.450357461,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":323.450360931,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081823-c7ny4ti0\n"}
+,{"stream_name":"stderr","time":323.450364443,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081823-c7ny4ti0/logs\n"}
+,{"stream_name":"stderr","time":323.450368025,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":323.45037159,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":323.450375758,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_082217-j4l9mqvb\n"}
+,{"stream_name":"stderr","time":323.450379683,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":323.650328736,"data":"[sims50 s100] it  20 g  400 buf  14066 Lv 0.384 Lp 1.586 wr rand 1.00 roll 0.88 mm4 0.00 elo 603 (6s sp 1s tr 9s ev, 3.9m)\n"}
+,{"stream_name":"stderr","time":323.669251374,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.669281743,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":323.669286933,"data":"wandb:    avg_plies █▇▁▃▄▃▂▁▄▃▄▇▄▅▆▃▃▂▂▃\n"}
+,{"stream_name":"stderr","time":323.66929206,"data":"wandb:       buffer ▁▁▂▂▂▃▃▃▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.669295776,"data":"wandb:    draw_frac █▁▁▁▃▁▁▁▃▃▁▁▁▆▆▁▁▃▁▁\n"}
+,{"stream_name":"stderr","time":323.66929938,"data":"wandb:  elapsed_min ▁▂▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.669303504,"data":"wandb:          elo ▁▃▅█▆▂▅▇▇▆\n"}
+,{"stream_name":"stderr","time":323.669307298,"data":"wandb: elo_minimax4 ▂▁▃█▅▄▄▆▄▅\n"}
+,{"stream_name":"stderr","time":323.669316518,"data":"wandb:  elo_rollout ▅▁▂▁▂█▃▂▂▂\n"}
+,{"stream_name":"stderr","time":323.669320748,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.669324985,"data":"wandb:    grad_norm ▁▂▃▅▅▅▅▄▄▇▄▆▆▆▅▅▆█▆▇\n"}
+,{"stream_name":"stderr","time":323.669328757,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.669332911,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":323.669336883,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.669355414,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":323.669359381,"data":"wandb:    avg_plies 16.7\n"}
+,{"stream_name":"stderr","time":323.669362672,"data":"wandb:       buffer 14066\n"}
+,{"stream_name":"stderr","time":323.669365924,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":323.669369265,"data":"wandb:  elapsed_min 3.87593\n"}
+,{"stream_name":"stderr","time":323.669372621,"data":"wandb:          elo 602.6635\n"}
+,{"stream_name":"stderr","time":323.669375632,"data":"wandb: elo_minimax4 1080.75104\n"}
+,{"stream_name":"stderr","time":323.669378762,"data":"wandb:  elo_rollout 335.4856\n"}
+,{"stream_name":"stderr","time":323.669382,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":323.669385542,"data":"wandb:    grad_norm 1.88162\n"}
+,{"stream_name":"stderr","time":323.669388739,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":323.669392366,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":323.669395706,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.669637767,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":323.669660606,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081823-u0vi9i4s\n"}
+,{"stream_name":"stderr","time":323.669665326,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081823-u0vi9i4s/logs\n"}
+,{"stream_name":"stderr","time":323.821195559,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":323.823402641,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":323.823426377,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_082217-khwlc41u\n"}
+,{"stream_name":"stderr","time":323.823432093,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":323.854312345,"data":"[sims50 s100] it  20 g  400 buf  14066 Lv 0.384 Lp 1.586 wr rand 1.00 roll 0.88 mm4 0.00 elo 603 (6s sp 1s tr 9s ev, 3.9m)\n"}
+,{"stream_name":"stderr","time":323.874193599,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.874268287,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":323.87427842,"data":"wandb:    avg_plies █▇▁▃▄▃▂▁▄▃▄▇▄▅▆▃▃▂▂▃\n"}
+,{"stream_name":"stderr","time":323.874283419,"data":"wandb:       buffer ▁▁▂▂▂▃▃▃▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.874287151,"data":"wandb:    draw_frac █▁▁▁▃▁▁▁▃▃▁▁▁▆▆▁▁▃▁▁\n"}
+,{"stream_name":"stderr","time":323.874291108,"data":"wandb:  elapsed_min ▁▂▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.874294899,"data":"wandb:          elo ▁▃▅█▆▂▅▇▇▆\n"}
+,{"stream_name":"stderr","time":323.874298718,"data":"wandb: elo_minimax4 ▂▁▃█▅▄▄▆▄▅\n"}
+,{"stream_name":"stderr","time":323.87430262,"data":"wandb:  elo_rollout ▅▁▂▁▂█▃▂▂▂\n"}
+,{"stream_name":"stderr","time":323.874306548,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.874310511,"data":"wandb:    grad_norm ▁▂▃▅▅▅▅▄▄▇▄▆▆▆▅▅▆█▆▇\n"}
+,{"stream_name":"stderr","time":323.874314308,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.874318226,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":323.874339766,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.874343947,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":323.874348086,"data":"wandb:    avg_plies 16.7\n"}
+,{"stream_name":"stderr","time":323.874351456,"data":"wandb:       buffer 14066\n"}
+,{"stream_name":"stderr","time":323.874354946,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":323.874358764,"data":"wandb:  elapsed_min 3.87593\n"}
+,{"stream_name":"stderr","time":323.87436234,"data":"wandb:          elo 602.6635\n"}
+,{"stream_name":"stderr","time":323.874365744,"data":"wandb: elo_minimax4 1080.75104\n"}
+,{"stream_name":"stderr","time":323.874369536,"data":"wandb:  elo_rollout 335.4856\n"}
+,{"stream_name":"stderr","time":323.874372957,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":323.874376509,"data":"wandb:    grad_norm 1.88162\n"}
+,{"stream_name":"stderr","time":323.874380043,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":323.874383614,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":323.874387047,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.874390543,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":323.874393922,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081823-u0vi9i4s\n"}
+,{"stream_name":"stderr","time":323.874397946,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081823-u0vi9i4s/logs\n"}
+,{"stream_name":"stderr","time":323.874401861,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":323.874405892,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":323.874410513,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_082217-khwlc41u\n"}
+,{"stream_name":"stderr","time":323.87441459,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":323.874418506,"data":"\n"}
+,{"stream_name":"stderr","time":323.874422158,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.874425893,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":323.874429875,"data":"wandb:    avg_plies █▇▁▃▄▃▂▁▄▃▄▇▄▅▆▃▃▂▂▃\n"}
+,{"stream_name":"stderr","time":323.874434069,"data":"wandb:       buffer ▁▁▂▂▂▃▃▃▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.874438148,"data":"wandb:    draw_frac █▁▁▁▃▁▁▁▃▃▁▁▁▆▆▁▁▃▁▁\n"}
+,{"stream_name":"stderr","time":323.874442039,"data":"wandb:  elapsed_min ▁▂▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.87444582,"data":"wandb:          elo ▁▃▅█▆▂▅▇▇▆\n"}
+,{"stream_name":"stderr","time":323.874452358,"data":"wandb: elo_minimax4 ▂▁▃█▅▄▄▆▄▅\n"}
+,{"stream_name":"stderr","time":323.874456371,"data":"wandb:  elo_rollout ▅▁▂▁▂█▃▂▂▂\n"}
+,{"stream_name":"stderr","time":323.87446026,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.874464519,"data":"wandb:    grad_norm ▁▂▃▅▅▅▅▄▄▇▄▆▆▆▅▅▆█▆▇\n"}
+,{"stream_name":"stderr","time":323.874468015,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":323.874471482,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":323.87448146,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.87448528,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":323.874489292,"data":"wandb:    avg_plies 16.7\n"}
+,{"stream_name":"stderr","time":323.874492984,"data":"wandb:       buffer 14066\n"}
+,{"stream_name":"stderr","time":323.874496667,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":323.874509325,"data":"wandb:  elapsed_min 3.87593\n"}
+,{"stream_name":"stderr","time":323.87451329,"data":"wandb:          elo 602.6635\n"}
+,{"stream_name":"stderr","time":323.874517098,"data":"wandb: elo_minimax4 1080.75104\n"}
+,{"stream_name":"stderr","time":323.874520839,"data":"wandb:  elo_rollout 335.4856\n"}
+,{"stream_name":"stderr","time":323.874524353,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":323.874527895,"data":"wandb:    grad_norm 1.88162\n"}
+,{"stream_name":"stderr","time":323.874531341,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":323.874535443,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":323.874539297,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":323.874543094,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":323.874547192,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081823-u0vi9i4s\n"}
+,{"stream_name":"stderr","time":323.874551064,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081823-u0vi9i4s/logs\n"}
+,{"stream_name":"stderr","time":323.874555029,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":323.874558876,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":323.874563001,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_082217-khwlc41u\n"}
+,{"stream_name":"stderr","time":323.874567007,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":327.72108324,"data":"[sims25 s101] it   1 g   20 buf    548 Lv 0.400 Lp 1.936 (no eval) (2s sp 1s tr 0s ev, 0.1m)\n"}
+,{"stream_name":"stdout","time":327.927482896,"data":"[sims25 s101] it   1 g   20 buf    548 Lv 0.400 Lp 1.936 (no eval) (2s sp 1s tr 0s ev, 0.1m)\n"}
+,{"stream_name":"stdout","time":332.964579938,"data":"[sims100 s100] it  10 g  200 buf   7308 Lv 0.332 Lp 1.505 wr rand 1.00 roll 1.00 mm4 0.56 elo 910 (12s sp 1s tr 20s ev, 4.0m)\n"}
+,{"stream_name":"stdout","time":333.167659035,"data":"[sims100 s100] it  10 g  200 buf   7308 Lv 0.332 Lp 1.505 wr rand 1.00 roll 1.00 mm4 0.56 elo 910 (12s sp 1s tr 20s ev, 4.0m)\n"}
+,{"stream_name":"stdout","time":339.552819036,"data":"[sims25 s101] it   2 g   40 buf   1288 Lv 0.356 Lp 1.909 wr rand 0.94 roll 0.62 mm4 0.00 elo 411 (3s sp 1s tr 8s ev, 0.2m)\n"}
+,{"stream_name":"stdout","time":339.756070607,"data":"[sims25 s101] it   2 g   40 buf   1288 Lv 0.356 Lp 1.909 wr rand 0.94 roll 0.62 mm4 0.00 elo 411 (3s sp 1s tr 8s ev, 0.2m)\n"}
+,{"stream_name":"stdout","time":341.141621874,"data":"[sims100 s101] it   1 g   20 buf    950 Lv 0.277 Lp 1.920 (no eval) (15s sp 1s tr 0s ev, 0.3m)\n"}
+,{"stream_name":"stdout","time":341.344935257,"data":"[sims100 s101] it   1 g   20 buf    950 Lv 0.277 Lp 1.920 (no eval) (15s sp 1s tr 0s ev, 0.3m)\n"}
+,{"stream_name":"stdout","time":342.667116505,"data":"[sims25 s101] it   3 g   60 buf   1804 Lv 0.348 Lp 1.851 (no eval) (2s sp 1s tr 0s ev, 0.3m)\n"}
+,{"stream_name":"stdout","time":342.869846752,"data":"[sims25 s101] it   3 g   60 buf   1804 Lv 0.348 Lp 1.851 (no eval) (2s sp 1s tr 0s ev, 0.3m)\n"}
+,{"stream_name":"stdout","time":343.113878244,"data":"[sims50 s101] it   8 g  160 buf   6130 Lv 0.358 Lp 1.599 wr rand 1.00 roll 0.62 mm4 0.03 elo 476 (7s sp 1s tr 14s ev, 1.8m)\n"}
+,{"stream_name":"stdout","time":343.317071555,"data":"[sims50 s101] it   8 g  160 buf   6130 Lv 0.358 Lp 1.599 wr rand 1.00 roll 0.62 mm4 0.03 elo 476 (7s sp 1s tr 14s ev, 1.8m)\n"}
+,{"stream_name":"stdout","time":350.657726977,"data":"[sims100 s100] it  11 g  220 buf   8238 Lv 0.354 Lp 1.483 (no eval) (17s sp 1s tr 0s ev, 4.3m)\n"}
+,{"stream_name":"stdout","time":350.702381226,"data":"[sims50 s101] it   9 g  180 buf   6906 Lv 0.347 Lp 1.566 (no eval) (7s sp 1s tr 0s ev, 1.9m)\n"}
+,{"stream_name":"stdout","time":350.75067225,"data":"[sims25 s101] it   4 g   80 buf   2502 Lv 0.340 Lp 1.773 wr rand 0.94 roll 0.19 mm4 0.50 elo 393 (3s sp 1s tr 4s ev, 0.4m)\n"}
+,{"stream_name":"stdout","time":350.885314837,"data":"[sims100 s100] it  11 g  220 buf   8238 Lv 0.354 Lp 1.483 (no eval) (17s sp 1s tr 0s ev, 4.3m)\n"}
+,{"stream_name":"stdout","time":350.885341145,"data":"[sims50 s101] it   9 g  180 buf   6906 Lv 0.347 Lp 1.566 (no eval) (7s sp 1s tr 0s ev, 1.9m)\n"}
+,{"stream_name":"stdout","time":350.885346303,"data":"[sims25 s101] it   4 g   80 buf   2502 Lv 0.340 Lp 1.773 wr rand 0.94 roll 0.19 mm4 0.50 elo 393 (3s sp 1s tr 4s ev, 0.4m)\n"}
+,{"stream_name":"stdout","time":354.253190019,"data":"[sims25 s101] it   5 g  100 buf   3116 Lv 0.349 Lp 1.713 (no eval) (2s sp 1s tr 0s ev, 0.5m)\n"}
+,{"stream_name":"stdout","time":354.456116807,"data":"[sims25 s101] it   5 g  100 buf   3116 Lv 0.349 Lp 1.713 (no eval) (2s sp 1s tr 0s ev, 0.5m)\n"}
+,{"stream_name":"stdout","time":363.662967523,"data":"[sims25 s101] it   6 g  120 buf   3676 Lv 0.335 Lp 1.659 wr rand 0.94 roll 0.94 mm4 0.00 elo 569 (2s sp 1s tr 6s ev, 0.7m)\n"}
+,{"stream_name":"stdout","time":363.868124828,"data":"[sims25 s101] it   6 g  120 buf   3676 Lv 0.335 Lp 1.659 wr rand 0.94 roll 0.94 mm4 0.00 elo 569 (2s sp 1s tr 6s ev, 0.7m)\n"}
+,{"stream_name":"stdout","time":366.866423362,"data":"[sims25 s101] it   7 g  140 buf   4238 Lv 0.345 Lp 1.622 (no eval) (2s sp 1s tr 0s ev, 0.7m)\n"}
+,{"stream_name":"stdout","time":367.069729233,"data":"[sims25 s101] it   7 g  140 buf   4238 Lv 0.345 Lp 1.622 (no eval) (2s sp 1s tr 0s ev, 0.7m)\n"}
+,{"stream_name":"stdout","time":371.629589486,"data":"[sims50 s101] it  10 g  200 buf   7732 Lv 0.389 Lp 1.541 wr rand 1.00 roll 0.81 mm4 0.06 elo 577 (7s sp 1s tr 13s ev, 2.3m)\n"}
+,{"stream_name":"stdout","time":371.83778605,"data":"[sims50 s101] it  10 g  200 buf   7732 Lv 0.389 Lp 1.541 wr rand 1.00 roll 0.81 mm4 0.06 elo 577 (7s sp 1s tr 13s ev, 2.3m)\n"}
+,{"stream_name":"stdout","time":374.746360925,"data":"[sims25 s101] it   8 g  160 buf   4862 Lv 0.403 Lp 1.585 wr rand 1.00 roll 0.19 mm4 0.00 elo 324 (2s sp 1s tr 4s ev, 0.8m)\n"}
+,{"stream_name":"stdout","time":374.949689379,"data":"[sims25 s101] it   8 g  160 buf   4862 Lv 0.403 Lp 1.585 wr rand 1.00 roll 0.19 mm4 0.00 elo 324 (2s sp 1s tr 4s ev, 0.8m)\n"}
+,{"stream_name":"stdout","time":378.390361518,"data":"[sims100 s101] it   2 g   40 buf   1698 Lv 0.235 Lp 1.859 wr rand 1.00 roll 0.84 mm4 0.06 elo 597 (12s sp 1s tr 24s ev, 0.9m)\n"}
+,{"stream_name":"stdout","time":378.411196452,"data":"[sims50 s101] it  11 g  220 buf   8436 Lv 0.401 Lp 1.529 (no eval) (6s sp 1s tr 0s ev, 2.4m)\n"}
+,{"stream_name":"stdout","time":378.593254395,"data":"[sims100 s101] it   2 g   40 buf   1698 Lv 0.235 Lp 1.859 wr rand 1.00 roll 0.84 mm4 0.06 elo 597 (12s sp 1s tr 24s ev, 0.9m)\n"}
+,{"stream_name":"stdout","time":378.593290688,"data":"[sims50 s101] it  11 g  220 buf   8436 Lv 0.401 Lp 1.529 (no eval) (6s sp 1s tr 0s ev, 2.4m)\n"}
+,{"stream_name":"stdout","time":378.610507821,"data":"[sims25 s101] it   9 g  180 buf   5594 Lv 0.378 Lp 1.555 (no eval) (3s sp 1s tr 0s ev, 0.9m)\n"}
+,{"stream_name":"stdout","time":378.815392704,"data":"[sims25 s101] it   9 g  180 buf   5594 Lv 0.378 Lp 1.555 (no eval) (3s sp 1s tr 0s ev, 0.9m)\n"}
+,{"stream_name":"stdout","time":386.520280617,"data":"[sims25 s101] it  10 g  200 buf   6222 Lv 0.412 Lp 1.545 wr rand 1.00 roll 0.19 mm4 0.06 elo 340 (3s sp 1s tr 4s ev, 1.0m)\n"}
+,{"stream_name":"stdout","time":386.749048346,"data":"[sims25 s101] it  10 g  200 buf   6222 Lv 0.412 Lp 1.545 wr rand 1.00 roll 0.19 mm4 0.06 elo 340 (3s sp 1s tr 4s ev, 1.0m)\n"}
+,{"stream_name":"stdout","time":388.600933819,"data":"[sims100 s100] it  12 g  240 buf   9140 Lv 0.370 Lp 1.472 wr rand 1.00 roll 1.00 mm4 0.22 elo 793 (16s sp 1s tr 21s ev, 5.0m)\n"}
+,{"stream_name":"stdout","time":388.805174344,"data":"[sims100 s100] it  12 g  240 buf   9140 Lv 0.370 Lp 1.472 wr rand 1.00 roll 1.00 mm4 0.22 elo 793 (16s sp 1s tr 21s ev, 5.0m)\n"}
+,{"stream_name":"stdout","time":390.210177549,"data":"[sims100 s101] it   3 g   60 buf   2370 Lv 0.219 Lp 1.773 (no eval) (11s sp 1s tr 0s ev, 1.1m)\n"}
+,{"stream_name":"stdout","time":390.415662808,"data":"[sims100 s101] it   3 g   60 buf   2370 Lv 0.219 Lp 1.773 (no eval) (11s sp 1s tr 0s ev, 1.1m)\n"}
+,{"stream_name":"stdout","time":390.629486913,"data":"[sims25 s101] it  11 g  220 buf   6990 Lv 0.417 Lp 1.518 (no eval) (3s sp 1s tr 0s ev, 1.1m)\n"}
+,{"stream_name":"stdout","time":390.832349143,"data":"[sims25 s101] it  11 g  220 buf   6990 Lv 0.417 Lp 1.518 (no eval) (3s sp 1s tr 0s ev, 1.1m)\n"}
+,{"stream_name":"stdout","time":397.30543139,"data":"[sims50 s101] it  12 g  240 buf   9182 Lv 0.386 Lp 1.510 wr rand 1.00 roll 0.94 mm4 0.00 elo 656 (6s sp 1s tr 12s ev, 2.7m)\n"}
+,{"stream_name":"stdout","time":397.509121269,"data":"[sims50 s101] it  12 g  240 buf   9182 Lv 0.386 Lp 1.510 wr rand 1.00 roll 0.94 mm4 0.00 elo 656 (6s sp 1s tr 12s ev, 2.7m)\n"}
+,{"stream_name":"stdout","time":400.194560519,"data":"[sims25 s101] it  12 g  240 buf   7654 Lv 0.399 Lp 1.511 wr rand 1.00 roll 1.00 mm4 0.00 elo 729 (3s sp 1s tr 6s ev, 1.3m)\n"}
+,{"stream_name":"stdout","time":400.398158866,"data":"[sims25 s101] it  12 g  240 buf   7654 Lv 0.399 Lp 1.511 wr rand 1.00 roll 1.00 mm4 0.00 elo 729 (3s sp 1s tr 6s ev, 1.3m)\n"}
+,{"stream_name":"stdout","time":403.577172693,"data":"[sims25 s101] it  13 g  260 buf   8218 Lv 0.372 Lp 1.494 (no eval) (2s sp 1s tr 0s ev, 1.3m)\n"}
+,{"stream_name":"stdout","time":403.779781289,"data":"[sims25 s101] it  13 g  260 buf   8218 Lv 0.372 Lp 1.494 (no eval) (2s sp 1s tr 0s ev, 1.3m)\n"}
+,{"stream_name":"stdout","time":405.690276188,"data":"[sims100 s100] it  13 g  260 buf  10052 Lv 0.364 Lp 1.463 (no eval) (16s sp 1s tr 0s ev, 5.2m)\n"}
+,{"stream_name":"stdout","time":405.823786293,"data":"[sims50 s101] it  13 g  260 buf  10080 Lv 0.380 Lp 1.510 (no eval) (7s sp 1s tr 0s ev, 2.8m)\n"}
+,{"stream_name":"stdout","time":405.895378482,"data":"[sims100 s100] it  13 g  260 buf  10052 Lv 0.364 Lp 1.463 (no eval) (16s sp 1s tr 0s ev, 5.2m)\n"}
+,{"stream_name":"stdout","time":405.89544773,"data":"[sims50 s101] it  13 g  260 buf  10080 Lv 0.380 Lp 1.510 (no eval) (7s sp 1s tr 0s ev, 2.8m)\n"}
+,{"stream_name":"stdout","time":412.213690107,"data":"[sims25 s101] it  14 g  280 buf   8924 Lv 0.386 Lp 1.480 wr rand 0.94 roll 0.12 mm4 0.06 elo 274 (3s sp 1s tr 5s ev, 1.5m)\n"}
+,{"stream_name":"stdout","time":412.417479239,"data":"[sims25 s101] it  14 g  280 buf   8924 Lv 0.386 Lp 1.480 wr rand 0.94 roll 0.12 mm4 0.06 elo 274 (3s sp 1s tr 5s ev, 1.5m)\n"}
+,{"stream_name":"stdout","time":415.811201434,"data":"[sims25 s101] it  15 g  300 buf   9576 Lv 0.381 Lp 1.470 (no eval) (3s sp 1s tr 0s ev, 1.5m)\n"}
+,{"stream_name":"stdout","time":416.014282902,"data":"[sims25 s101] it  15 g  300 buf   9576 Lv 0.381 Lp 1.470 (no eval) (3s sp 1s tr 0s ev, 1.5m)\n"}
+,{"stream_name":"stdout","time":422.01120318,"data":"[sims100 s101] it   4 g   80 buf   3094 Lv 0.251 Lp 1.710 wr rand 1.00 roll 0.88 mm4 0.06 elo 620 (12s sp 1s tr 18s ev, 1.6m)\n"}
+,{"stream_name":"stdout","time":422.237278581,"data":"[sims100 s101] it   4 g   80 buf   3094 Lv 0.251 Lp 1.710 wr rand 1.00 roll 0.88 mm4 0.06 elo 620 (12s sp 1s tr 18s ev, 1.6m)\n"}
+,{"stream_name":"stdout","time":423.156971194,"data":"[sims50 s101] it  14 g  280 buf  10868 Lv 0.383 Lp 1.497 wr rand 1.00 roll 0.88 mm4 0.06 elo 620 (7s sp 1s tr 10s ev, 3.1m)\n"}
+,{"stream_name":"stdout","time":423.361168248,"data":"[sims50 s101] it  14 g  280 buf  10868 Lv 0.383 Lp 1.497 wr rand 1.00 roll 0.88 mm4 0.06 elo 620 (7s sp 1s tr 10s ev, 3.1m)\n"}
+,{"stream_name":"stdout","time":425.737807931,"data":"[sims25 s101] it  16 g  320 buf  10188 Lv 0.431 Lp 1.467 wr rand 0.94 roll 0.75 mm4 0.06 elo 478 (2s sp 1s tr 6s ev, 1.7m)\n"}
+,{"stream_name":"stdout","time":425.943135705,"data":"[sims25 s101] it  16 g  320 buf  10188 Lv 0.431 Lp 1.467 wr rand 0.94 roll 0.75 mm4 0.06 elo 478 (2s sp 1s tr 6s ev, 1.7m)\n"}
+,{"stream_name":"stdout","time":429.44200972,"data":"[sims25 s101] it  17 g  340 buf  10854 Lv 0.432 Lp 1.461 (no eval) (3s sp 1s tr 0s ev, 1.7m)\n"}
+,{"stream_name":"stdout","time":429.645355518,"data":"[sims25 s101] it  17 g  340 buf  10854 Lv 0.432 Lp 1.461 (no eval) (3s sp 1s tr 0s ev, 1.7m)\n"}
+,{"stream_name":"stdout","time":430.005170717,"data":"[sims50 s101] it  15 g  300 buf  11562 Lv 0.391 Lp 1.485 (no eval) (6s sp 1s tr 0s ev, 3.2m)\n"}
+,{"stream_name":"stdout","time":430.207702835,"data":"[sims50 s101] it  15 g  300 buf  11562 Lv 0.391 Lp 1.485 (no eval) (6s sp 1s tr 0s ev, 3.2m)\n"}
+,{"stream_name":"stdout","time":434.33720265,"data":"[sims100 s101] it   5 g  100 buf   3746 Lv 0.299 Lp 1.656 (no eval) (11s sp 1s tr 0s ev, 1.8m)\n"}
+,{"stream_name":"stdout","time":434.540066811,"data":"[sims100 s101] it   5 g  100 buf   3746 Lv 0.299 Lp 1.656 (no eval) (11s sp 1s tr 0s ev, 1.8m)\n"}
+,{"stream_name":"stdout","time":437.845608717,"data":"[sims25 s101] it  18 g  360 buf  11510 Lv 0.417 Lp 1.463 wr rand 1.00 roll 0.69 mm4 0.00 elo 495 (3s sp 1s tr 5s ev, 1.9m)\n"}
+,{"stream_name":"stdout","time":438.048820885,"data":"[sims25 s101] it  18 g  360 buf  11510 Lv 0.417 Lp 1.463 wr rand 1.00 roll 0.69 mm4 0.00 elo 495 (3s sp 1s tr 5s ev, 1.9m)\n"}
+,{"stream_name":"stdout","time":439.863456854,"data":"[sims100 s100] it  14 g  280 buf  10802 Lv 0.380 Lp 1.456 wr rand 1.00 roll 0.97 mm4 0.25 elo 761 (13s sp 1s tr 20s ev, 5.8m)\n"}
+,{"stream_name":"stdout","time":440.06701092,"data":"[sims100 s100] it  14 g  280 buf  10802 Lv 0.380 Lp 1.456 wr rand 1.00 roll 0.97 mm4 0.25 elo 761 (13s sp 1s tr 20s ev, 5.8m)\n"}
+,{"stream_name":"stdout","time":441.839837243,"data":"[sims25 s101] it  19 g  380 buf  12216 Lv 0.415 Lp 1.445 (no eval) (3s sp 1s tr 0s ev, 2.0m)\n"}
+,{"stream_name":"stdout","time":442.04462147,"data":"[sims25 s101] it  19 g  380 buf  12216 Lv 0.415 Lp 1.445 (no eval) (3s sp 1s tr 0s ev, 2.0m)\n"}
+,{"stream_name":"stdout","time":444.833112077,"data":"[sims50 s101] it  16 g  320 buf  12278 Lv 0.386 Lp 1.486 wr rand 1.00 roll 0.44 mm4 0.12 elo 431 (6s sp 1s tr 8s ev, 3.5m)\n"}
+,{"stream_name":"stdout","time":445.03574518,"data":"[sims50 s101] it  16 g  320 buf  12278 Lv 0.386 Lp 1.486 wr rand 1.00 roll 0.44 mm4 0.12 elo 431 (6s sp 1s tr 8s ev, 3.5m)\n"}
+,{"stream_name":"stdout","time":451.522482711,"data":"[sims25 s101] it  20 g  400 buf  12788 Lv 0.437 Lp 1.451 wr rand 1.00 roll 0.88 mm4 0.12 elo 637 (2s sp 1s tr 6s ev, 2.1m)\n"}
+,{"stream_name":"stderr","time":451.539873886,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":451.539905415,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":451.539911901,"data":"wandb:    avg_plies ▂▇▁▆▄▂▂▄▇▄█▅▂▆▅▄▅▅▆▃\n"}
+,{"stream_name":"stderr","time":451.539933538,"data":"wandb:       buffer ▁▁▂▂▂▃▃▃▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":451.539938706,"data":"wandb:    draw_frac ▁▁▁▅▁▁▁▁█▁▅▁▁▅▁▁▁▁▁▁\n"}
+,{"stream_name":"stderr","time":451.539942697,"data":"wandb:  elapsed_min ▁▂▂▂▃▃▃▄▄▄▅▅▅▆▆▇▇▇▇█\n"}
+,{"stream_name":"stderr","time":451.539946464,"data":"wandb:          elo ▃▃▆▂▂█▁▄▄▇\n"}
+,{"stream_name":"stderr","time":451.539950327,"data":"wandb: elo_minimax4 ▅▁▆▆▅█▄▄▆▅\n"}
+,{"stream_name":"stderr","time":451.539953861,"data":"wandb:  elo_rollout ▃▅▁██▂▇▂▄▃\n"}
+,{"stream_name":"stderr","time":451.539957718,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":451.539961355,"data":"wandb:    grad_norm ▁▃▃▃▄▄▄▅▆▅▆▆▆▇▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":451.53996498,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":451.539968769,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":451.539972141,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":451.539975421,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":451.539979485,"data":"wandb:    avg_plies 14.3\n"}
+,{"stream_name":"stderr","time":451.539983127,"data":"wandb:       buffer 12788\n"}
+,{"stream_name":"stderr","time":451.539986617,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":451.539990225,"data":"wandb:  elapsed_min 2.11519\n"}
+,{"stream_name":"stderr","time":451.539993917,"data":"wandb:          elo 636.60194\n"}
+,{"stream_name":"stderr","time":451.539997635,"data":"wandb: elo_minimax4 944.66684\n"}
+,{"stream_name":"stderr","time":451.540001205,"data":"wandb:  elo_rollout 334.67192\n"}
+,{"stream_name":"stderr","time":451.540194275,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":451.540203637,"data":"wandb:    grad_norm 1.73197\n"}
+,{"stream_name":"stderr","time":451.540207014,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":451.540210329,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":451.540213736,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":451.540243258,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":451.540252006,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_082217-j4l9mqvb\n"}
+,{"stream_name":"stderr","time":451.540255885,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_082217-j4l9mqvb/logs\n"}
+,{"stream_name":"stderr","time":451.697652932,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":451.697909067,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":451.697924502,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_082425-c5s0wx0l\n"}
+,{"stream_name":"stderr","time":451.697930066,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":451.727137338,"data":"[sims25 s101] it  20 g  400 buf  12788 Lv 0.437 Lp 1.451 wr rand 1.00 roll 0.88 mm4 0.12 elo 637 (2s sp 1s tr 6s ev, 2.1m)\n"}
+,{"stream_name":"stderr","time":451.74676663,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":451.746821906,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":451.746842823,"data":"wandb:    avg_plies ▂▇▁▆▄▂▂▄▇▄█▅▂▆▅▄▅▅▆▃\n"}
+,{"stream_name":"stderr","time":451.746848315,"data":"wandb:       buffer ▁▁▂▂▂▃▃▃▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":451.746852218,"data":"wandb:    draw_frac ▁▁▁▅▁▁▁▁█▁▅▁▁▅▁▁▁▁▁▁\n"}
+,{"stream_name":"stderr","time":451.746856513,"data":"wandb:  elapsed_min ▁▂▂▂▃▃▃▄▄▄▅▅▅▆▆▇▇▇▇█\n"}
+,{"stream_name":"stderr","time":451.746860456,"data":"wandb:          elo ▃▃▆▂▂█▁▄▄▇\n"}
+,{"stream_name":"stderr","time":451.746868713,"data":"wandb: elo_minimax4 ▅▁▆▆▅█▄▄▆▅\n"}
+,{"stream_name":"stderr","time":451.746872449,"data":"wandb:  elo_rollout ▃▅▁██▂▇▂▄▃\n"}
+,{"stream_name":"stderr","time":451.746876251,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":451.746879964,"data":"wandb:    grad_norm ▁▃▃▃▄▄▄▅▆▅▆▆▆▇▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":451.746883957,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":451.746888099,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":451.746892627,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":451.746896459,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":451.746900176,"data":"wandb:    avg_plies 14.3\n"}
+,{"stream_name":"stderr","time":451.746903977,"data":"wandb:       buffer 12788\n"}
+,{"stream_name":"stderr","time":451.746907988,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":451.746911734,"data":"wandb:  elapsed_min 2.11519\n"}
+,{"stream_name":"stderr","time":451.746916322,"data":"wandb:          elo 636.60194\n"}
+,{"stream_name":"stderr","time":451.746920239,"data":"wandb: elo_minimax4 944.66684\n"}
+,{"stream_name":"stderr","time":451.746923891,"data":"wandb:  elo_rollout 334.67192\n"}
+,{"stream_name":"stderr","time":451.746927602,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":451.746931429,"data":"wandb:    grad_norm 1.73197\n"}
+,{"stream_name":"stderr","time":451.746935066,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":451.746938993,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":451.746942701,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":451.746946301,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":451.746950293,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_082217-j4l9mqvb\n"}
+,{"stream_name":"stderr","time":451.746954236,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_082217-j4l9mqvb/logs\n"}
+,{"stream_name":"stderr","time":451.746958077,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":451.746961867,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":451.74696649,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_082425-c5s0wx0l\n"}
+,{"stream_name":"stderr","time":451.746970879,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":451.746974749,"data":"\n"}
+,{"stream_name":"stderr","time":451.7494287,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":451.749469677,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":451.749487014,"data":"wandb:    avg_plies ▂▇▁▆▄▂▂▄▇▄█▅▂▆▅▄▅▅▆▃\n"}
+,{"stream_name":"stderr","time":451.749495798,"data":"wandb:       buffer ▁▁▂▂▂▃▃▃▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":451.749499653,"data":"wandb:    draw_frac ▁▁▁▅▁▁▁▁█▁▅▁▁▅▁▁▁▁▁▁\n"}
+,{"stream_name":"stderr","time":451.749503397,"data":"wandb:  elapsed_min ▁▂▂▂▃▃▃▄▄▄▅▅▅▆▆▇▇▇▇█\n"}
+,{"stream_name":"stderr","time":451.749507255,"data":"wandb:          elo ▃▃▆▂▂█▁▄▄▇\n"}
+,{"stream_name":"stderr","time":451.749510734,"data":"wandb: elo_minimax4 ▅▁▆▆▅█▄▄▆▅\n"}
+,{"stream_name":"stderr","time":451.749514608,"data":"wandb:  elo_rollout ▃▅▁██▂▇▂▄▃\n"}
+,{"stream_name":"stderr","time":451.749518456,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":451.749522271,"data":"wandb:    grad_norm ▁▃▃▃▄▄▄▅▆▅▆▆▆▇▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":451.749526536,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":451.749530759,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":451.749534479,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":451.749538259,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":451.749541941,"data":"wandb:    avg_plies 14.3\n"}
+,{"stream_name":"stderr","time":451.749545624,"data":"wandb:       buffer 12788\n"}
+,{"stream_name":"stderr","time":451.74954937,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":451.749553281,"data":"wandb:  elapsed_min 2.11519\n"}
+,{"stream_name":"stderr","time":451.749557229,"data":"wandb:          elo 636.60194\n"}
+,{"stream_name":"stderr","time":451.749560966,"data":"wandb: elo_minimax4 944.66684\n"}
+,{"stream_name":"stderr","time":451.749564905,"data":"wandb:  elo_rollout 334.67192\n"}
+,{"stream_name":"stderr","time":451.74956892,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":451.749572616,"data":"wandb:    grad_norm 1.73197\n"}
+,{"stream_name":"stderr","time":451.749576462,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":451.749580337,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":451.749584071,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":451.749588034,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":451.74959191,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_082217-j4l9mqvb\n"}
+,{"stream_name":"stderr","time":451.749595713,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_082217-j4l9mqvb/logs\n"}
+,{"stream_name":"stderr","time":451.749599849,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":451.749603677,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":451.749608347,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_082425-c5s0wx0l\n"}
+,{"stream_name":"stderr","time":451.749612444,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":451.83355686,"data":"[sims50 s101] it  17 g  340 buf  12988 Lv 0.385 Lp 1.490 (no eval) (6s sp 1s tr 0s ev, 3.6m)\n"}
+,{"stream_name":"stdout","time":452.036901648,"data":"[sims50 s101] it  17 g  340 buf  12988 Lv 0.385 Lp 1.490 (no eval) (6s sp 1s tr 0s ev, 3.6m)\n"}
+,{"stream_name":"stdout","time":458.130726967,"data":"[sims100 s100] it  15 g  300 buf  11794 Lv 0.370 Lp 1.452 (no eval) (17s sp 1s tr 0s ev, 6.1m)\n"}
+,{"stream_name":"stdout","time":458.357235306,"data":"[sims100 s100] it  15 g  300 buf  11794 Lv 0.370 Lp 1.452 (no eval) (17s sp 1s tr 0s ev, 6.1m)\n"}
+,{"stream_name":"stdout","time":460.330933608,"data":"[sims50_nonoise s101] it   1 g   20 buf    840 Lv 0.321 Lp 1.925 (no eval) (6s sp 1s tr 0s ev, 0.1m)\n"}
+,{"stream_name":"stdout","time":460.533715883,"data":"[sims50_nonoise s101] it   1 g   20 buf    840 Lv 0.321 Lp 1.925 (no eval) (6s sp 1s tr 0s ev, 0.1m)\n"}
+,{"stream_name":"stdout","time":468.45086153,"data":"[sims100 s101] it   6 g  120 buf   4540 Lv 0.363 Lp 1.619 wr rand 0.94 roll 1.00 mm4 0.19 elo 674 (14s sp 1s tr 19s ev, 2.4m)\n"}
+,{"stream_name":"stdout","time":468.654337898,"data":"[sims100 s101] it   6 g  120 buf   4540 Lv 0.363 Lp 1.619 wr rand 0.94 roll 1.00 mm4 0.19 elo 674 (14s sp 1s tr 19s ev, 2.4m)\n"}
+,{"stream_name":"stdout","time":469.647396607,"data":"[sims50 s101] it  18 g  360 buf  13686 Lv 0.379 Lp 1.486 wr rand 1.00 roll 0.94 mm4 0.44 elo 783 (6s sp 1s tr 11s ev, 3.9m)\n"}
+,{"stream_name":"stdout","time":469.850083932,"data":"[sims50 s101] it  18 g  360 buf  13686 Lv 0.379 Lp 1.486 wr rand 1.00 roll 0.94 mm4 0.44 elo 783 (6s sp 1s tr 11s ev, 3.9m)\n"}
+,{"stream_name":"stdout","time":473.512398393,"data":"[sims50_nonoise s101] it   2 g   40 buf   1428 Lv 0.278 Lp 1.896 wr rand 1.00 roll 0.50 mm4 0.00 elo 421 (5s sp 1s tr 7s ev, 0.3m)\n"}
+,{"stream_name":"stdout","time":473.718330599,"data":"[sims50_nonoise s101] it   2 g   40 buf   1428 Lv 0.278 Lp 1.896 wr rand 1.00 roll 0.50 mm4 0.00 elo 421 (5s sp 1s tr 7s ev, 0.3m)\n"}
+,{"stream_name":"stdout","time":476.859807154,"data":"[sims50 s101] it  19 g  380 buf  14402 Lv 0.385 Lp 1.482 (no eval) (6s sp 1s tr 0s ev, 4.0m)\n"}
+,{"stream_name":"stdout","time":477.062535112,"data":"[sims50 s101] it  19 g  380 buf  14402 Lv 0.385 Lp 1.482 (no eval) (6s sp 1s tr 0s ev, 4.0m)\n"}
+,{"stream_name":"stdout","time":478.571503284,"data":"[sims100 s101] it   7 g  140 buf   5078 Lv 0.354 Lp 1.599 (no eval) (9s sp 1s tr 0s ev, 2.6m)\n"}
+,{"stream_name":"stdout","time":478.774405348,"data":"[sims100 s101] it   7 g  140 buf   5078 Lv 0.354 Lp 1.599 (no eval) (9s sp 1s tr 0s ev, 2.6m)\n"}
+,{"stream_name":"stdout","time":478.800284806,"data":"[sims50_nonoise s101] it   3 g   60 buf   1962 Lv 0.276 Lp 1.848 (no eval) (4s sp 1s tr 0s ev, 0.4m)\n"}
+,{"stream_name":"stdout","time":479.003210943,"data":"[sims50_nonoise s101] it   3 g   60 buf   1962 Lv 0.276 Lp 1.848 (no eval) (4s sp 1s tr 0s ev, 0.4m)\n"}
+,{"stream_name":"stdout","time":488.75640885400003,"data":"[sims100 s100] it  16 g  320 buf  12508 Lv 0.384 Lp 1.433 wr rand 1.00 roll 1.00 mm4 0.38 elo 842 (13s sp 1s tr 17s ev, 6.6m)\n"}
+,{"stream_name":"stdout","time":488.987550497,"data":"[sims100 s100] it  16 g  320 buf  12508 Lv 0.384 Lp 1.433 wr rand 1.00 roll 1.00 mm4 0.38 elo 842 (13s sp 1s tr 17s ev, 6.6m)\n"}
+,{"stream_name":"stdout","time":494.345570792,"data":"[sims50_nonoise s101] it   4 g   80 buf   2644 Lv 0.296 Lp 1.791 wr rand 0.94 roll 1.00 mm4 0.25 elo 692 (5s sp 1s tr 9s ev, 0.7m)\n"}
+,{"stream_name":"stdout","time":494.548662321,"data":"[sims50_nonoise s101] it   4 g   80 buf   2644 Lv 0.296 Lp 1.791 wr rand 0.94 roll 1.00 mm4 0.25 elo 692 (5s sp 1s tr 9s ev, 0.7m)\n"}
+,{"stream_name":"stdout","time":500.263281643,"data":"[sims50_nonoise s101] it   5 g  100 buf   3268 Lv 0.259 Lp 1.737 (no eval) (5s sp 1s tr 0s ev, 0.8m)\n"}
+,{"stream_name":"stdout","time":500.29470093,"data":"[sims50 s101] it  20 g  400 buf  15468 Lv 0.418 Lp 1.478 wr rand 1.00 roll 0.88 mm4 0.50 elo 745 (9s sp 1s tr 13s ev, 4.4m)\n"}
+,{"stream_name":"stderr","time":500.311249823,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":500.311303765,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":500.311310356,"data":"wandb:    avg_plies ▆▂▃▂▃▄▁▄▃▄▂▃▅▃▂▂▂▂▂█\n"}
+,{"stream_name":"stderr","time":500.311315181,"data":"wandb:       buffer ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▆▇▇▇█\n"}
+,{"stream_name":"stderr","time":500.311319371,"data":"wandb:    draw_frac █▁▁▁▁▁▁▁▅█▁▁▅▁▁▁▁▅▁█\n"}
+,{"stream_name":"stderr","time":500.311323847,"data":"wandb:  elapsed_min ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▆▇▇▇█\n"}
+,{"stream_name":"stderr","time":500.311328246,"data":"wandb:          elo ▆▆▂▂▄▅▅▁█▇\n"}
+,{"stream_name":"stderr","time":500.311332017,"data":"wandb: elo_minimax4 ▇▄▄▅▅█▅▂▂▁\n"}
+,{"stream_name":"stderr","time":500.311336013,"data":"wandb:  elo_rollout ▂▃▁▆▄▂▃█▂▃\n"}
+,{"stream_name":"stderr","time":500.311340553,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":500.311345165,"data":"wandb:    grad_norm ▁▃▄▄▃▅▅▅▅▅▅▅▆█████▇▇\n"}
+,{"stream_name":"stderr","time":500.311349424,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":500.31135351,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":500.311357504,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":500.311360917,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":500.31136435,"data":"wandb:    avg_plies 26.65\n"}
+,{"stream_name":"stderr","time":500.311367984,"data":"wandb:       buffer 15468\n"}
+,{"stream_name":"stderr","time":500.311371686,"data":"wandb:    draw_frac 0.1\n"}
+,{"stream_name":"stderr","time":500.311375372,"data":"wandb:  elapsed_min 4.40243\n"}
+,{"stream_name":"stderr","time":500.311379306,"data":"wandb:          elo 744.50005\n"}
+,{"stream_name":"stderr","time":500.311383217,"data":"wandb: elo_minimax4 798.41286\n"}
+,{"stream_name":"stderr","time":500.311387738,"data":"wandb:  elo_rollout 333.75143\n"}
+,{"stream_name":"stderr","time":500.311391615,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":500.311395319,"data":"wandb:    grad_norm 1.72253\n"}
+,{"stream_name":"stderr","time":500.311398852,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":500.31140229,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":500.311405894,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":500.311821917,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":500.311835819,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_082048-rqa8vsfb\n"}
+,{"stream_name":"stderr","time":500.312267372,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_082048-rqa8vsfb/logs\n"}
+,{"stream_name":"stdout","time":500.465863904,"data":"[sims50_nonoise s101] it   5 g  100 buf   3268 Lv 0.259 Lp 1.737 (no eval) (5s sp 1s tr 0s ev, 0.8m)\n"}
+,{"stream_name":"stdout","time":500.465970892,"data":"[sims50 s101] it  20 g  400 buf  15468 Lv 0.418 Lp 1.478 wr rand 1.00 roll 0.88 mm4 0.50 elo 745 (9s sp 1s tr 13s ev, 4.4m)\n"}
+,{"stream_name":"stderr","time":500.516945604,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":500.516984232,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":500.516989586,"data":"wandb:    avg_plies ▆▂▃▂▃▄▁▄▃▄▂▃▅▃▂▂▂▂▂█\n"}
+,{"stream_name":"stderr","time":500.517014925,"data":"wandb:       buffer ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▆▇▇▇█\n"}
+,{"stream_name":"stderr","time":500.517019434,"data":"wandb:    draw_frac █▁▁▁▁▁▁▁▅█▁▁▅▁▁▁▁▅▁█\n"}
+,{"stream_name":"stderr","time":500.517023262,"data":"wandb:  elapsed_min ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▆▇▇▇█\n"}
+,{"stream_name":"stderr","time":500.5170273,"data":"wandb:          elo ▆▆▂▂▄▅▅▁█▇\n"}
+,{"stream_name":"stderr","time":500.517031476,"data":"wandb: elo_minimax4 ▇▄▄▅▅█▅▂▂▁\n"}
+,{"stream_name":"stderr","time":500.517035865,"data":"wandb:  elo_rollout ▂▃▁▆▄▂▃█▂▃\n"}
+,{"stream_name":"stderr","time":500.517039648,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":500.51704374,"data":"wandb:    grad_norm ▁▃▄▄▃▅▅▅▅▅▅▅▆█████▇▇\n"}
+,{"stream_name":"stderr","time":500.517047674,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":500.517051635,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":500.517055285,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":500.517058625,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":500.517062214,"data":"wandb:    avg_plies 26.65\n"}
+,{"stream_name":"stderr","time":500.517066057,"data":"wandb:       buffer 15468\n"}
+,{"stream_name":"stderr","time":500.517069603,"data":"wandb:    draw_frac 0.1\n"}
+,{"stream_name":"stderr","time":500.517072972,"data":"wandb:  elapsed_min 4.40243\n"}
+,{"stream_name":"stderr","time":500.517076647,"data":"wandb:          elo 744.50005\n"}
+,{"stream_name":"stderr","time":500.517080218,"data":"wandb: elo_minimax4 798.41286\n"}
+,{"stream_name":"stderr","time":500.51708401,"data":"wandb:  elo_rollout 333.75143\n"}
+,{"stream_name":"stderr","time":500.517087841,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":500.517091338,"data":"wandb:    grad_norm 1.72253\n"}
+,{"stream_name":"stderr","time":500.517094797,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":500.517098539,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":500.517102279,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":500.517106348,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":500.517110253,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_082048-rqa8vsfb\n"}
+,{"stream_name":"stderr","time":500.517114583,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_082048-rqa8vsfb/logs\n"}
+,{"stream_name":"stderr","time":500.517118648,"data":"\n"}
+,{"stream_name":"stderr","time":500.517407803,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":500.517711837,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":500.517719877,"data":"wandb:    avg_plies ▆▂▃▂▃▄▁▄▃▄▂▃▅▃▂▂▂▂▂█\n"}
+,{"stream_name":"stderr","time":500.517724929,"data":"wandb:       buffer ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▆▇▇▇█\n"}
+,{"stream_name":"stderr","time":500.517729104,"data":"wandb:    draw_frac █▁▁▁▁▁▁▁▅█▁▁▅▁▁▁▁▅▁█\n"}
+,{"stream_name":"stderr","time":500.51773313,"data":"wandb:  elapsed_min ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▆▇▇▇█\n"}
+,{"stream_name":"stderr","time":500.517737224,"data":"wandb:          elo ▆▆▂▂▄▅▅▁█▇\n"}
+,{"stream_name":"stderr","time":500.51774121,"data":"wandb: elo_minimax4 ▇▄▄▅▅█▅▂▂▁\n"}
+,{"stream_name":"stderr","time":500.517782131,"data":"wandb:  elo_rollout ▂▃▁▆▄▂▃█▂▃\n"}
+,{"stream_name":"stderr","time":500.517787559,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":500.517791651,"data":"wandb:    grad_norm ▁▃▄▄▃▅▅▅▅▅▅▅▆█████▇▇\n"}
+,{"stream_name":"stderr","time":500.517795946,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":500.517799837,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":500.517803459,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":500.517807083,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":500.517810865,"data":"wandb:    avg_plies 26.65\n"}
+,{"stream_name":"stderr","time":500.517814442,"data":"wandb:       buffer 15468\n"}
+,{"stream_name":"stderr","time":500.517818129,"data":"wandb:    draw_frac 0.1\n"}
+,{"stream_name":"stderr","time":500.517821999,"data":"wandb:  elapsed_min 4.40243\n"}
+,{"stream_name":"stderr","time":500.517825892,"data":"wandb:          elo 744.50005\n"}
+,{"stream_name":"stderr","time":500.51782948,"data":"wandb: elo_minimax4 798.41286\n"}
+,{"stream_name":"stderr","time":500.517833224,"data":"wandb:  elo_rollout 333.75143\n"}
+,{"stream_name":"stderr","time":500.517836917,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":500.517840621,"data":"wandb:    grad_norm 1.72253\n"}
+,{"stream_name":"stderr","time":500.517885661,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":500.517892352,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":500.517895808,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":500.517899223,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":500.517902992,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_082048-rqa8vsfb\n"}
+,{"stream_name":"stderr","time":500.51790697,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_082048-rqa8vsfb/logs\n"}
+,{"stream_name":"stdout","time":504.216204563,"data":"[sims100 s100] it  17 g  340 buf  13450 Lv 0.421 Lp 1.438 (no eval) (15s sp 1s tr 0s ev, 6.9m)\n"}
+,{"stream_name":"stdout","time":504.41989558,"data":"[sims100 s100] it  17 g  340 buf  13450 Lv 0.421 Lp 1.438 (no eval) (15s sp 1s tr 0s ev, 6.9m)\n"}
+,{"stream_name":"stdout","time":508.6860939,"data":"[sims100 s101] it   8 g  160 buf   5762 Lv 0.392 Lp 1.581 wr rand 1.00 roll 1.00 mm4 0.06 elo 747 (12s sp 1s tr 17s ev, 3.1m)\n"}
+,{"stream_name":"stdout","time":508.888496744,"data":"[sims100 s101] it   8 g  160 buf   5762 Lv 0.392 Lp 1.581 wr rand 1.00 roll 1.00 mm4 0.06 elo 747 (12s sp 1s tr 17s ev, 3.1m)\n"}
+,{"stream_name":"stdout","time":512.7605579,"data":"[sims50_nonoise s101] it   6 g  120 buf   3876 Lv 0.241 Lp 1.688 wr rand 0.94 roll 0.50 mm4 0.00 elo 368 (5s sp 1s tr 6s ev, 1.0m)\n"}
+,{"stream_name":"stdout","time":512.963528654,"data":"[sims50_nonoise s101] it   6 g  120 buf   3876 Lv 0.241 Lp 1.688 wr rand 0.94 roll 0.50 mm4 0.00 elo 368 (5s sp 1s tr 6s ev, 1.0m)\n"}
+,{"stream_name":"stdout","time":518.399474479,"data":"[sims50_nonoise s101] it   7 g  140 buf   4470 Lv 0.247 Lp 1.653 (no eval) (5s sp 1s tr 0s ev, 1.1m)\n"}
+,{"stream_name":"stdout","time":518.602912006,"data":"[sims50_nonoise s101] it   7 g  140 buf   4470 Lv 0.247 Lp 1.653 (no eval) (5s sp 1s tr 0s ev, 1.1m)\n"}
+,{"stream_name":"stdout","time":521.785690596,"data":"[sims100 s101] it   9 g  180 buf   6606 Lv 0.365 Lp 1.565 (no eval) (12s sp 1s tr 0s ev, 3.3m)\n"}
+,{"stream_name":"stdout","time":522.003343396,"data":"[sims100 s101] it   9 g  180 buf   6606 Lv 0.365 Lp 1.565 (no eval) (12s sp 1s tr 0s ev, 3.3m)\n"}
+,{"stream_name":"stdout","time":526.87907801,"data":"[sims50_nonoise s101] it   8 g  160 buf   5110 Lv 0.250 Lp 1.612 wr rand 1.00 roll 0.06 mm4 0.00 elo 289 (4s sp 1s tr 3s ev, 1.2m)\n"}
+,{"stream_name":"stdout","time":527.082945465,"data":"[sims50_nonoise s101] it   8 g  160 buf   5110 Lv 0.250 Lp 1.612 wr rand 1.00 roll 0.06 mm4 0.00 elo 289 (4s sp 1s tr 3s ev, 1.2m)\n"}
+,{"stream_name":"stdout","time":529.132507659,"data":"[sims100 s100] it  18 g  360 buf  14404 Lv 0.401 Lp 1.426 wr rand 1.00 roll 1.00 mm4 0.25 elo 802 (9s sp 1s tr 15s ev, 7.3m)\n"}
+,{"stream_name":"stdout","time":529.335369867,"data":"[sims100 s100] it  18 g  360 buf  14404 Lv 0.401 Lp 1.426 wr rand 1.00 roll 1.00 mm4 0.25 elo 802 (9s sp 1s tr 15s ev, 7.3m)\n"}
+,{"stream_name":"stdout","time":529.547994068,"data":"[sims50_nonoise s101] it   9 g  180 buf   5582 Lv 0.250 Lp 1.584 (no eval) (2s sp 1s tr 0s ev, 1.3m)\n"}
+,{"stream_name":"stdout","time":529.75093501,"data":"[sims50_nonoise s101] it   9 g  180 buf   5582 Lv 0.250 Lp 1.584 (no eval) (2s sp 1s tr 0s ev, 1.3m)\n"}
+,{"stream_name":"stdout","time":537.31767593,"data":"[sims50_nonoise s101] it  10 g  200 buf   6168 Lv 0.229 Lp 1.552 wr rand 0.94 roll 0.19 mm4 0.00 elo 276 (3s sp 1s tr 5s ev, 1.4m)\n"}
+,{"stream_name":"stdout","time":537.520510042,"data":"[sims50_nonoise s101] it  10 g  200 buf   6168 Lv 0.229 Lp 1.552 wr rand 0.94 roll 0.19 mm4 0.00 elo 276 (3s sp 1s tr 5s ev, 1.4m)\n"}
+,{"stream_name":"stdout","time":540.266402027,"data":"[sims50_nonoise s101] it  11 g  220 buf   6724 Lv 0.205 Lp 1.530 (no eval) (2s sp 1s tr 0s ev, 1.5m)\n"}
+,{"stream_name":"stdout","time":540.469317189,"data":"[sims50_nonoise s101] it  11 g  220 buf   6724 Lv 0.205 Lp 1.530 (no eval) (2s sp 1s tr 0s ev, 1.5m)\n"}
+,{"stream_name":"stdout","time":546.147396006,"data":"[sims100 s100] it  19 g  380 buf  15296 Lv 0.399 Lp 1.411 (no eval) (16s sp 1s tr 0s ev, 7.6m)\n"}
+,{"stream_name":"stdout","time":546.350248897,"data":"[sims100 s100] it  19 g  380 buf  15296 Lv 0.399 Lp 1.411 (no eval) (16s sp 1s tr 0s ev, 7.6m)\n"}
+,{"stream_name":"stdout","time":547.087798329,"data":"[sims50_nonoise s101] it  12 g  240 buf   7198 Lv 0.193 Lp 1.508 wr rand 0.81 roll 0.50 mm4 0.44 elo 381 (2s sp 1s tr 4s ev, 1.6m)\n"}
+,{"stream_name":"stdout","time":547.290607683,"data":"[sims50_nonoise s101] it  12 g  240 buf   7198 Lv 0.193 Lp 1.508 wr rand 0.81 roll 0.50 mm4 0.44 elo 381 (2s sp 1s tr 4s ev, 1.6m)\n"}
+,{"stream_name":"stdout","time":550.006426306,"data":"[sims50_nonoise s101] it  13 g  260 buf   7742 Lv 0.185 Lp 1.484 (no eval) (2s sp 1s tr 0s ev, 1.6m)\n"}
+,{"stream_name":"stdout","time":550.209258992,"data":"[sims50_nonoise s101] it  13 g  260 buf   7742 Lv 0.185 Lp 1.484 (no eval) (2s sp 1s tr 0s ev, 1.6m)\n"}
+,{"stream_name":"stdout","time":552.078061763,"data":"[sims100 s101] it  10 g  200 buf   7330 Lv 0.355 Lp 1.549 wr rand 1.00 roll 1.00 mm4 0.22 elo 793 (13s sp 1s tr 17s ev, 3.8m)\n"}
+,{"stream_name":"stdout","time":552.29942551,"data":"[sims100 s101] it  10 g  200 buf   7330 Lv 0.355 Lp 1.549 wr rand 1.00 roll 1.00 mm4 0.22 elo 793 (13s sp 1s tr 17s ev, 3.8m)\n"}
+,{"stream_name":"stdout","time":562.282325775,"data":"[sims50_nonoise s101] it  14 g  280 buf   8264 Lv 0.209 Lp 1.469 wr rand 0.88 roll 0.12 mm4 0.31 elo 292 (3s sp 1s tr 8s ev, 1.8m)\n"}
+,{"stream_name":"stdout","time":562.482434065,"data":"[sims50_nonoise s101] it  14 g  280 buf   8264 Lv 0.209 Lp 1.469 wr rand 0.88 roll 0.12 mm4 0.31 elo 292 (3s sp 1s tr 8s ev, 1.8m)\n"}
+,{"stream_name":"stdout","time":567.867993188,"data":"[sims50_nonoise s101] it  15 g  300 buf   8832 Lv 0.239 Lp 1.453 (no eval) (5s sp 1s tr 0s ev, 1.9m)\n"}
+,{"stream_name":"stdout","time":568.074181886,"data":"[sims50_nonoise s101] it  15 g  300 buf   8832 Lv 0.239 Lp 1.453 (no eval) (5s sp 1s tr 0s ev, 1.9m)\n"}
+,{"stream_name":"stdout","time":568.594027829,"data":"[sims100 s100] it  20 g  400 buf  16224 Lv 0.414 Lp 1.403 wr rand 1.00 roll 0.97 mm4 0.38 elo 799 (11s sp 1s tr 11s ev, 8.0m)\n"}
+,{"stream_name":"stderr","time":568.608463201,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":568.608492266,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":568.608496779,"data":"wandb:    avg_plies █▂▁▂▄▆▄▆▄▄▇▇▇▄█▄▇▇▇▇\n"}
+,{"stream_name":"stderr","time":568.608501605,"data":"wandb:       buffer ▁▁▂▂▂▃▃▃▄▄▄▅▅▆▆▆▇▇██\n"}
+,{"stream_name":"stderr","time":568.608505454,"data":"wandb:    draw_frac ▃▃▁▁▃▃▆▃▃▁▆▃▁▁█▁▁▁▁▃\n"}
+,{"stream_name":"stderr","time":568.608509503,"data":"wandb:  elapsed_min ▁▁▂▂▂▃▃▄▄▄▅▅▆▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":568.608513319,"data":"wandb:          elo ▁▄█▃█▄▃▆▄▄\n"}
+,{"stream_name":"stderr","time":568.608516635,"data":"wandb: elo_minimax4 ▄▇▁█▁▆▄▃▆▂\n"}
+,{"stream_name":"stderr","time":568.608520734,"data":"wandb:  elo_rollout █▁▁▁▁▁▄▁▁▄\n"}
+,{"stream_name":"stderr","time":568.608524056,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":568.608527987,"data":"wandb:    grad_norm ▁▁▃▃▄▆▅▅▅▆▇▆▇█▇▇████\n"}
+,{"stream_name":"stderr","time":568.608532166,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":568.608535722,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":568.608539871,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":568.608543429,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":568.608546621,"data":"wandb:    avg_plies 23.2\n"}
+,{"stream_name":"stderr","time":568.608550466,"data":"wandb:       buffer 16224\n"}
+,{"stream_name":"stderr","time":568.608553904,"data":"wandb:    draw_frac 0.05\n"}
+,{"stream_name":"stderr","time":568.608557346,"data":"wandb:  elapsed_min 7.95844\n"}
+,{"stream_name":"stderr","time":568.608561155,"data":"wandb:          elo 799.18115\n"}
+,{"stream_name":"stderr","time":568.608564466,"data":"wandb: elo_minimax4 895.33125\n"}
+,{"stream_name":"stderr","time":568.608568048,"data":"wandb:  elo_rollout 324.22078\n"}
+,{"stream_name":"stderr","time":568.608964099,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":568.608978495,"data":"wandb:    grad_norm 1.63019\n"}
+,{"stream_name":"stderr","time":568.608995212,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":568.608999526,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":568.609003134,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":568.609006812,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":568.609010668,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081823-mmvqtgub\n"}
+,{"stream_name":"stderr","time":568.609014598,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081823-mmvqtgub/logs\n"}
+,{"stream_name":"stdout","time":568.797899152,"data":"[sims100 s100] it  20 g  400 buf  16224 Lv 0.414 Lp 1.403 wr rand 1.00 roll 0.97 mm4 0.38 elo 799 (11s sp 1s tr 11s ev, 8.0m)\n"}
+,{"stream_name":"stderr","time":568.81353246,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":568.813631213,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":568.813661033,"data":"wandb:    avg_plies █▂▁▂▄▆▄▆▄▄▇▇▇▄█▄▇▇▇▇\n"}
+,{"stream_name":"stderr","time":568.813667395,"data":"wandb:       buffer ▁▁▂▂▂▃▃▃▄▄▄▅▅▆▆▆▇▇██\n"}
+,{"stream_name":"stderr","time":568.81367145,"data":"wandb:    draw_frac ▃▃▁▁▃▃▆▃▃▁▆▃▁▁█▁▁▁▁▃\n"}
+,{"stream_name":"stderr","time":568.813675363,"data":"wandb:  elapsed_min ▁▁▂▂▂▃▃▄▄▄▅▅▆▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":568.813678963,"data":"wandb:          elo ▁▄█▃█▄▃▆▄▄\n"}
+,{"stream_name":"stderr","time":568.813682691,"data":"wandb: elo_minimax4 ▄▇▁█▁▆▄▃▆▂\n"}
+,{"stream_name":"stderr","time":568.813740013,"data":"wandb:  elo_rollout █▁▁▁▁▁▄▁▁▄\n"}
+,{"stream_name":"stderr","time":568.813747276,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":568.813751154,"data":"wandb:    grad_norm ▁▁▃▃▄▆▅▅▅▆▇▆▇█▇▇████\n"}
+,{"stream_name":"stderr","time":568.813755112,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":568.813759393,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":568.813763003,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":568.813766551,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":568.813770253,"data":"wandb:    avg_plies 23.2\n"}
+,{"stream_name":"stderr","time":568.813773841,"data":"wandb:       buffer 16224\n"}
+,{"stream_name":"stderr","time":568.813777353,"data":"wandb:    draw_frac 0.05\n"}
+,{"stream_name":"stderr","time":568.813780762,"data":"wandb:  elapsed_min 7.95844\n"}
+,{"stream_name":"stderr","time":568.813784131,"data":"wandb:          elo 799.18115\n"}
+,{"stream_name":"stderr","time":568.813788061,"data":"wandb: elo_minimax4 895.33125\n"}
+,{"stream_name":"stderr","time":568.813791807,"data":"wandb:  elo_rollout 324.22078\n"}
+,{"stream_name":"stderr","time":568.81379543,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":568.813799125,"data":"wandb:    grad_norm 1.63019\n"}
+,{"stream_name":"stderr","time":568.813878978,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":568.813883261,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":568.813886853,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":568.81389062,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":568.813894952,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081823-mmvqtgub\n"}
+,{"stream_name":"stderr","time":568.813898963,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081823-mmvqtgub/logs\n"}
+,{"stream_name":"stderr","time":568.813902788,"data":"\n"}
+,{"stream_name":"stderr","time":568.814106779,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":568.814116993,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":568.814120933,"data":"wandb:    avg_plies █▂▁▂▄▆▄▆▄▄▇▇▇▄█▄▇▇▇▇\n"}
+,{"stream_name":"stderr","time":568.814125707,"data":"wandb:       buffer ▁▁▂▂▂▃▃▃▄▄▄▅▅▆▆▆▇▇██\n"}
+,{"stream_name":"stderr","time":568.814130086,"data":"wandb:    draw_frac ▃▃▁▁▃▃▆▃▃▁▆▃▁▁█▁▁▁▁▃\n"}
+,{"stream_name":"stderr","time":568.814270401,"data":"wandb:  elapsed_min ▁▁▂▂▂▃▃▄▄▄▅▅▆▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":568.814285932,"data":"wandb:          elo ▁▄█▃█▄▃▆▄▄\n"}
+,{"stream_name":"stderr","time":568.814290394,"data":"wandb: elo_minimax4 ▄▇▁█▁▆▄▃▆▂\n"}
+,{"stream_name":"stderr","time":568.814294256,"data":"wandb:  elo_rollout █▁▁▁▁▁▄▁▁▄\n"}
+,{"stream_name":"stderr","time":568.814298372,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":568.814302536,"data":"wandb:    grad_norm ▁▁▃▃▄▆▅▅▅▆▇▆▇█▇▇████\n"}
+,{"stream_name":"stderr","time":568.814306784,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":568.814310904,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":568.814314417,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":568.814340562,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":568.814345576,"data":"wandb:    avg_plies 23.2\n"}
+,{"stream_name":"stderr","time":568.814349181,"data":"wandb:       buffer 16224\n"}
+,{"stream_name":"stderr","time":568.814352544,"data":"wandb:    draw_frac 0.05\n"}
+,{"stream_name":"stderr","time":568.814356376,"data":"wandb:  elapsed_min 7.95844\n"}
+,{"stream_name":"stderr","time":568.814359761,"data":"wandb:          elo 799.18115\n"}
+,{"stream_name":"stderr","time":568.814363162,"data":"wandb: elo_minimax4 895.33125\n"}
+,{"stream_name":"stderr","time":568.81436646,"data":"wandb:  elo_rollout 324.22078\n"}
+,{"stream_name":"stderr","time":568.814370224,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":568.814374302,"data":"wandb:    grad_norm 1.63019\n"}
+,{"stream_name":"stderr","time":568.814378065,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":568.814381705,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":568.814385353,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":568.814388615,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":568.814392282,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_081823-mmvqtgub\n"}
+,{"stream_name":"stderr","time":568.814395985,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_081823-mmvqtgub/logs\n"}
+,{"stream_name":"stdout","time":570.747551627,"data":"[sims100 s101] it  11 g  220 buf   8454 Lv 0.428 Lp 1.537 (no eval) (18s sp 1s tr 0s ev, 4.1m)\n"}
+,{"stream_name":"stdout","time":570.950405953,"data":"[sims100 s101] it  11 g  220 buf   8454 Lv 0.428 Lp 1.537 (no eval) (18s sp 1s tr 0s ev, 4.1m)\n"}
+,{"stream_name":"stdout","time":574.638563367,"data":"[sims50_nonoise s101] it  16 g  320 buf   9444 Lv 0.292 Lp 1.437 wr rand 1.00 roll 0.25 mm4 0.00 elo 342 (3s sp 1s tr 3s ev, 2.0m)\n"}
+,{"stream_name":"stdout","time":574.84162649,"data":"[sims50_nonoise s101] it  16 g  320 buf   9444 Lv 0.292 Lp 1.437 wr rand 1.00 roll 0.25 mm4 0.00 elo 342 (3s sp 1s tr 3s ev, 2.0m)\n"}
+,{"stream_name":"stdout","time":577.547648695,"data":"[sims50_nonoise s101] it  17 g  340 buf   9990 Lv 0.283 Lp 1.434 (no eval) (2s sp 1s tr 0s ev, 2.1m)\n"}
+,{"stream_name":"stdout","time":577.75082462,"data":"[sims50_nonoise s101] it  17 g  340 buf   9990 Lv 0.283 Lp 1.434 (no eval) (2s sp 1s tr 0s ev, 2.1m)\n"}
+,{"stream_name":"stdout","time":584.23324912,"data":"[sims50_nonoise s101] it  18 g  360 buf  10502 Lv 0.263 Lp 1.403 wr rand 0.94 roll 0.19 mm4 0.06 elo 291 (2s sp 1s tr 4s ev, 2.2m)\n"}
+,{"stream_name":"stdout","time":584.450135054,"data":"[sims50_nonoise s101] it  18 g  360 buf  10502 Lv 0.263 Lp 1.403 wr rand 0.94 roll 0.19 mm4 0.06 elo 291 (2s sp 1s tr 4s ev, 2.2m)\n"}
+,{"stream_name":"stdout","time":587.35657368,"data":"[sims50_nonoise s101] it  19 g  380 buf  11092 Lv 0.296 Lp 1.398 (no eval) (2s sp 1s tr 0s ev, 2.2m)\n"}
+,{"stream_name":"stdout","time":587.559869004,"data":"[sims50_nonoise s101] it  19 g  380 buf  11092 Lv 0.296 Lp 1.398 (no eval) (2s sp 1s tr 0s ev, 2.2m)\n"}
+,{"stream_name":"stdout","time":590.986607163,"data":"[sims100 s101] it  12 g  240 buf   9460 Lv 0.396 Lp 1.529 wr rand 1.00 roll 0.94 mm4 0.16 elo 699 (9s sp 1s tr 10s ev, 4.4m)\n"}
+,{"stream_name":"stdout","time":591.189781554,"data":"[sims100 s101] it  12 g  240 buf   9460 Lv 0.396 Lp 1.529 wr rand 1.00 roll 0.94 mm4 0.16 elo 699 (9s sp 1s tr 10s ev, 4.4m)\n"}
+,{"stream_name":"stdout","time":593.656891299,"data":"[sims50_nonoise s101] it  20 g  400 buf  11636 Lv 0.303 Lp 1.384 wr rand 1.00 roll 0.62 mm4 0.12 elo 500 (2s sp 1s tr 3s ev, 2.3m)\n"}
+,{"stream_name":"stderr","time":593.669528293,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":593.6695601,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":593.66956545,"data":"wandb:    avg_plies █▃▂▅▄▄▃▄▁▃▃▁▂▂▃▄▂▂▃▂\n"}
+,{"stream_name":"stderr","time":593.669571375,"data":"wandb:       buffer ▁▁▂▂▃▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":593.66957611,"data":"wandb:    draw_frac ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁\n"}
+,{"stream_name":"stderr","time":593.669580631,"data":"wandb:  elapsed_min ▁▂▂▃▃▄▄▄▅▅▅▆▆▆▇▇▇███\n"}
+,{"stream_name":"stderr","time":593.669585451,"data":"wandb:          elo ▃█▃▁▁▃▁▂▁▅\n"}
+,{"stream_name":"stderr","time":593.669590616,"data":"wandb: elo_minimax4 ▇▅▇█▇▁▂▇▆▅\n"}
+,{"stream_name":"stderr","time":593.669594965,"data":"wandb:  elo_rollout ▄▁▃█▆▁▄▆▅▄\n"}
+,{"stream_name":"stderr","time":593.669599819,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":593.669604133,"data":"wandb:    grad_norm ▂▁▄▆▅▆▆▇▄▅▅▇▄▅▅▆█▅▆▅\n"}
+,{"stream_name":"stderr","time":593.669608525,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":593.66961352,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":593.669617993,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":593.669622213,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":593.669626344,"data":"wandb:    avg_plies 13.6\n"}
+,{"stream_name":"stderr","time":593.669630737,"data":"wandb:       buffer 11636\n"}
+,{"stream_name":"stderr","time":593.6696354,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":593.669639575,"data":"wandb:  elapsed_min 2.34322\n"}
+,{"stream_name":"stderr","time":593.669643806,"data":"wandb:          elo 499.6175\n"}
+,{"stream_name":"stderr","time":593.669647885,"data":"wandb: elo_minimax4 875.63219\n"}
+,{"stream_name":"stderr","time":593.669651861,"data":"wandb:  elo_rollout 364.1316\n"}
+,{"stream_name":"stderr","time":593.669655977,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":593.669660056,"data":"wandb:    grad_norm 1.35266\n"}
+,{"stream_name":"stderr","time":593.669664387,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":593.669669026,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":593.669683073,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":593.669916793,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":593.66993111,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_082425-c5s0wx0l\n"}
+,{"stream_name":"stderr","time":593.670155549,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_082425-c5s0wx0l/logs\n"}
+,{"stream_name":"stdout","time":593.860785935,"data":"[sims50_nonoise s101] it  20 g  400 buf  11636 Lv 0.303 Lp 1.384 wr rand 1.00 roll 0.62 mm4 0.12 elo 500 (2s sp 1s tr 3s ev, 2.3m)\n"}
+,{"stream_name":"stderr","time":593.873499926,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":593.873535516,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":593.873541262,"data":"wandb:    avg_plies █▃▂▅▄▄▃▄▁▃▃▁▂▂▃▄▂▂▃▂\n"}
+,{"stream_name":"stderr","time":593.873547231,"data":"wandb:       buffer ▁▁▂▂▃▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":593.873551872,"data":"wandb:    draw_frac ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁\n"}
+,{"stream_name":"stderr","time":593.87355605,"data":"wandb:  elapsed_min ▁▂▂▃▃▄▄▄▅▅▅▆▆▆▇▇▇███\n"}
+,{"stream_name":"stderr","time":593.873559951,"data":"wandb:          elo ▃█▃▁▁▃▁▂▁▅\n"}
+,{"stream_name":"stderr","time":593.873563973,"data":"wandb: elo_minimax4 ▇▅▇█▇▁▂▇▆▅\n"}
+,{"stream_name":"stderr","time":593.873567776,"data":"wandb:  elo_rollout ▄▁▃█▆▁▄▆▅▄\n"}
+,{"stream_name":"stderr","time":593.873571411,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":593.87357414,"data":"wandb:    grad_norm ▂▁▄▆▅▆▆▇▄▅▅▇▄▅▅▆█▅▆▅\n"}
+,{"stream_name":"stderr","time":593.873576764,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":593.873579544,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":593.873582047,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":593.873584341,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":593.873586688,"data":"wandb:    avg_plies 13.6\n"}
+,{"stream_name":"stderr","time":593.873588978,"data":"wandb:       buffer 11636\n"}
+,{"stream_name":"stderr","time":593.873591324,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":593.873593578,"data":"wandb:  elapsed_min 2.34322\n"}
+,{"stream_name":"stderr","time":593.873595856,"data":"wandb:          elo 499.6175\n"}
+,{"stream_name":"stderr","time":593.873598398,"data":"wandb: elo_minimax4 875.63219\n"}
+,{"stream_name":"stderr","time":593.873601615,"data":"wandb:  elo_rollout 364.1316\n"}
+,{"stream_name":"stderr","time":593.873605238,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":593.873608921,"data":"wandb:    grad_norm 1.35266\n"}
+,{"stream_name":"stderr","time":593.87361272,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":593.873616286,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":593.87361991,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":593.87362346,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":593.873627613,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_082425-c5s0wx0l\n"}
+,{"stream_name":"stderr","time":593.873631647,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_082425-c5s0wx0l/logs\n"}
+,{"stream_name":"stderr","time":593.873635432,"data":"\n"}
+,{"stream_name":"stderr","time":593.873638984,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":593.873642499,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":593.873646053,"data":"wandb:    avg_plies █▃▂▅▄▄▃▄▁▃▃▁▂▂▃▄▂▂▃▂\n"}
+,{"stream_name":"stderr","time":593.873667361,"data":"wandb:       buffer ▁▁▂▂▃▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":593.873671514,"data":"wandb:    draw_frac ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁\n"}
+,{"stream_name":"stderr","time":593.873675942,"data":"wandb:  elapsed_min ▁▂▂▃▃▄▄▄▅▅▅▆▆▆▇▇▇███\n"}
+,{"stream_name":"stderr","time":593.873679473,"data":"wandb:          elo ▃█▃▁▁▃▁▂▁▅\n"}
+,{"stream_name":"stderr","time":593.873681868,"data":"wandb: elo_minimax4 ▇▅▇█▇▁▂▇▆▅\n"}
+,{"stream_name":"stderr","time":593.873684293,"data":"wandb:  elo_rollout ▄▁▃█▆▁▄▆▅▄\n"}
+,{"stream_name":"stderr","time":593.873686645,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":593.873689081,"data":"wandb:    grad_norm ▂▁▄▆▅▆▆▇▄▅▅▇▄▅▅▆█▅▆▅\n"}
+,{"stream_name":"stderr","time":593.8736932,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":593.873696852,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":593.873700603,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":593.873704011,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":593.87370762,"data":"wandb:    avg_plies 13.6\n"}
+,{"stream_name":"stderr","time":593.87371124,"data":"wandb:       buffer 11636\n"}
+,{"stream_name":"stderr","time":593.873715005,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":593.873718693,"data":"wandb:  elapsed_min 2.34322\n"}
+,{"stream_name":"stderr","time":593.873722478,"data":"wandb:          elo 499.6175\n"}
+,{"stream_name":"stderr","time":593.873726046,"data":"wandb: elo_minimax4 875.63219\n"}
+,{"stream_name":"stderr","time":593.873729868,"data":"wandb:  elo_rollout 364.1316\n"}
+,{"stream_name":"stderr","time":593.87373348,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":593.873737158,"data":"wandb:    grad_norm 1.35266\n"}
+,{"stream_name":"stderr","time":593.873740912,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":593.873744529,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":593.873748135,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":593.87375164,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":593.873755423,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_082425-c5s0wx0l\n"}
+,{"stream_name":"stderr","time":593.873759502,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_082425-c5s0wx0l/logs\n"}
+,{"stream_name":"stdout","time":599.388907416,"data":"[sims100 s101] it  13 g  260 buf  10296 Lv 0.402 Lp 1.504 (no eval) (8s sp 1s tr 0s ev, 4.6m)\n"}
+,{"stream_name":"stdout","time":599.59183434,"data":"[sims100 s101] it  13 g  260 buf  10296 Lv 0.402 Lp 1.504 (no eval) (8s sp 1s tr 0s ev, 4.6m)\n"}
+,{"stream_name":"stdout","time":621.138785521,"data":"[sims100 s101] it  14 g  280 buf  11454 Lv 0.443 Lp 1.480 wr rand 1.00 roll 0.66 mm4 0.16 elo 521 (10s sp 1s tr 11s ev, 4.9m)\n"}
+,{"stream_name":"stdout","time":621.349533294,"data":"[sims100 s101] it  14 g  280 buf  11454 Lv 0.443 Lp 1.480 wr rand 1.00 roll 0.66 mm4 0.16 elo 521 (10s sp 1s tr 11s ev, 4.9m)\n"}
+,{"stream_name":"stdout","time":631.389327594,"data":"[sims100 s101] it  15 g  300 buf  12490 Lv 0.437 Lp 1.470 (no eval) (10s sp 1s tr 0s ev, 5.1m)\n"}
+,{"stream_name":"stdout","time":631.592036915,"data":"[sims100 s101] it  15 g  300 buf  12490 Lv 0.437 Lp 1.470 (no eval) (10s sp 1s tr 0s ev, 5.1m)\n"}
+,{"stream_name":"stdout","time":649.854523118,"data":"[sims100 s101] it  16 g  320 buf  13414 Lv 0.441 Lp 1.471 wr rand 1.00 roll 0.97 mm4 0.22 elo 751 (8s sp 1s tr 10s ev, 5.4m)\n"}
+,{"stream_name":"stdout","time":650.057863235,"data":"[sims100 s101] it  16 g  320 buf  13414 Lv 0.441 Lp 1.471 wr rand 1.00 roll 0.97 mm4 0.22 elo 751 (8s sp 1s tr 10s ev, 5.4m)\n"}
+,{"stream_name":"stdout","time":659.779170605,"data":"[sims100 s101] it  17 g  340 buf  14394 Lv 0.447 Lp 1.451 (no eval) (9s sp 1s tr 0s ev, 5.6m)\n"}
+,{"stream_name":"stdout","time":659.997636682,"data":"[sims100 s101] it  17 g  340 buf  14394 Lv 0.447 Lp 1.451 (no eval) (9s sp 1s tr 0s ev, 5.6m)\n"}
+,{"stream_name":"stdout","time":678.632639651,"data":"[sims100 s101] it  18 g  360 buf  15376 Lv 0.437 Lp 1.448 wr rand 1.00 roll 1.00 mm4 0.19 elo 784 (9s sp 1s tr 9s ev, 5.9m)\n"}
+,{"stream_name":"stdout","time":678.835703302,"data":"[sims100 s101] it  18 g  360 buf  15376 Lv 0.437 Lp 1.448 wr rand 1.00 roll 1.00 mm4 0.19 elo 784 (9s sp 1s tr 9s ev, 5.9m)\n"}
+,{"stream_name":"stdout","time":685.924655084,"data":"[sims100 s101] it  19 g  380 buf  16094 Lv 0.444 Lp 1.445 (no eval) (7s sp 1s tr 0s ev, 6.0m)\n"}
+,{"stream_name":"stdout","time":686.127821603,"data":"[sims100 s101] it  19 g  380 buf  16094 Lv 0.444 Lp 1.445 (no eval) (7s sp 1s tr 0s ev, 6.0m)\n"}
+,{"stream_name":"stdout","time":704.134359479,"data":"[sims100 s101] it  20 g  400 buf  16994 Lv 0.456 Lp 1.441 wr rand 0.94 roll 0.69 mm4 0.00 elo 435 (8s sp 1s tr 9s ev, 6.3m)\n"}
+,{"stream_name":"stderr","time":704.145506918,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":704.145534765,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":704.145553141,"data":"wandb:    avg_plies ▆▃▃▃▂▄▁▃▄▃█▆▄█▇▅▆▆▃▅\n"}
+,{"stream_name":"stderr","time":704.145560215,"data":"wandb:       buffer ▁▁▂▂▂▃▃▃▃▄▄▅▅▆▆▆▇▇██\n"}
+,{"stream_name":"stderr","time":704.145565053,"data":"wandb:    draw_frac █▃▃▃▁▁▁▁▃▁▁▁▃▁▃▃▁▃▁▁\n"}
+,{"stream_name":"stderr","time":704.145570011,"data":"wandb:  elapsed_min ▁▂▂▃▃▃▄▄▄▅▅▆▆▆▇▇▇███\n"}
+,{"stream_name":"stderr","time":704.145575286,"data":"wandb:          elo ▄▅▆▇█▆▃▇█▁\n"}
+,{"stream_name":"stderr","time":704.145580354,"data":"wandb: elo_minimax4 ▅▅▃█▅▄▁▄▅▅\n"}
+,{"stream_name":"stderr","time":704.145584979,"data":"wandb:  elo_rollout ▆▆▁▄▄▅█▅▄▅\n"}
+,{"stream_name":"stderr","time":704.145590196,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":704.145594762,"data":"wandb:    grad_norm ▁▂▃▃▅▅▅▅▅▆▇▇▆█▆▇▇▇▇█\n"}
+,{"stream_name":"stderr","time":704.145599869,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":704.145604577,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":704.145609016,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":704.145613333,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":704.145617529,"data":"wandb:    avg_plies 22.5\n"}
+,{"stream_name":"stderr","time":704.145622033,"data":"wandb:       buffer 16994\n"}
+,{"stream_name":"stderr","time":704.145626437,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":704.14563082,"data":"wandb:  elapsed_min 6.31737\n"}
+,{"stream_name":"stderr","time":704.145635347,"data":"wandb:          elo 435.36384\n"}
+,{"stream_name":"stderr","time":704.145653353,"data":"wandb: elo_minimax4 982.55\n"}
+,{"stream_name":"stderr","time":704.145657505,"data":"wandb:  elo_rollout 326.31342\n"}
+,{"stream_name":"stderr","time":704.145710576,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":704.145716781,"data":"wandb:    grad_norm 1.94854\n"}
+,{"stream_name":"stderr","time":704.145720494,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":704.145723887,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":704.145727612,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":704.145731107,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":704.145734957,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_082217-khwlc41u\n"}
+,{"stream_name":"stderr","time":704.145738717,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_082217-khwlc41u/logs\n"}
+,{"stream_name":"stdout","time":704.344803696,"data":"[sims100 s101] it  20 g  400 buf  16994 Lv 0.456 Lp 1.441 wr rand 0.94 roll 0.69 mm4 0.00 elo 435 (8s sp 1s tr 9s ev, 6.3m)\n"}
+,{"stream_name":"stderr","time":704.348615541,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":704.348647363,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":704.34865284,"data":"wandb:    avg_plies ▆▃▃▃▂▄▁▃▄▃█▆▄█▇▅▆▆▃▅\n"}
+,{"stream_name":"stderr","time":704.348657558,"data":"wandb:       buffer ▁▁▂▂▂▃▃▃▃▄▄▅▅▆▆▆▇▇██\n"}
+,{"stream_name":"stderr","time":704.348661575,"data":"wandb:    draw_frac █▃▃▃▁▁▁▁▃▁▁▁▃▁▃▃▁▃▁▁\n"}
+,{"stream_name":"stderr","time":704.348665205,"data":"wandb:  elapsed_min ▁▂▂▃▃▃▄▄▄▅▅▆▆▆▇▇▇███\n"}
+,{"stream_name":"stderr","time":704.348669233,"data":"wandb:          elo ▄▅▆▇█▆▃▇█▁\n"}
+,{"stream_name":"stderr","time":704.348672761,"data":"wandb: elo_minimax4 ▅▅▃█▅▄▁▄▅▅\n"}
+,{"stream_name":"stderr","time":704.348676346,"data":"wandb:  elo_rollout ▆▆▁▄▄▅█▅▄▅\n"}
+,{"stream_name":"stderr","time":704.348680066,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":704.348684188,"data":"wandb:    grad_norm ▁▂▃▃▅▅▅▅▅▆▇▇▆█▆▇▇▇▇█\n"}
+,{"stream_name":"stderr","time":704.348686888,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":704.348689683,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":704.348692055,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":704.348694439,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":704.348696784,"data":"wandb:    avg_plies 22.5\n"}
+,{"stream_name":"stderr","time":704.348699077,"data":"wandb:       buffer 16994\n"}
+,{"stream_name":"stderr","time":704.348701335,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":704.348703892,"data":"wandb:  elapsed_min 6.31737\n"}
+,{"stream_name":"stderr","time":704.348706175,"data":"wandb:          elo 435.36384\n"}
+,{"stream_name":"stderr","time":704.348708451,"data":"wandb: elo_minimax4 982.55\n"}
+,{"stream_name":"stderr","time":704.348710725,"data":"wandb:  elo_rollout 326.31342\n"}
+,{"stream_name":"stderr","time":704.348713058,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":704.348715308,"data":"wandb:    grad_norm 1.94854\n"}
+,{"stream_name":"stderr","time":704.348717632,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":704.348738702,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":704.348744035,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":704.348747445,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":704.348751306,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_082217-khwlc41u\n"}
+,{"stream_name":"stderr","time":704.348755255,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_082217-khwlc41u/logs\n"}
+,{"stream_name":"stderr","time":704.348758851,"data":"\n"}
+,{"stream_name":"stderr","time":704.348762394,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":704.34876611,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":704.348769557,"data":"wandb:    avg_plies ▆▃▃▃▂▄▁▃▄▃█▆▄█▇▅▆▆▃▅\n"}
+,{"stream_name":"stderr","time":704.348773914,"data":"wandb:       buffer ▁▁▂▂▂▃▃▃▃▄▄▅▅▆▆▆▇▇██\n"}
+,{"stream_name":"stderr","time":704.34877792,"data":"wandb:    draw_frac █▃▃▃▁▁▁▁▃▁▁▁▃▁▃▃▁▃▁▁\n"}
+,{"stream_name":"stderr","time":704.348781931,"data":"wandb:  elapsed_min ▁▂▂▃▃▃▄▄▄▅▅▆▆▆▇▇▇███\n"}
+,{"stream_name":"stderr","time":704.348786027,"data":"wandb:          elo ▄▅▆▇█▆▃▇█▁\n"}
+,{"stream_name":"stderr","time":704.348788605,"data":"wandb: elo_minimax4 ▅▅▃█▅▄▁▄▅▅\n"}
+,{"stream_name":"stderr","time":704.348790997,"data":"wandb:  elo_rollout ▆▆▁▄▄▅█▅▄▅\n"}
+,{"stream_name":"stderr","time":704.348793466,"data":"wandb:        games ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":704.348795927,"data":"wandb:    grad_norm ▁▂▃▃▅▅▅▅▅▆▇▇▆█▆▇▇▇▇█\n"}
+,{"stream_name":"stderr","time":704.348800593,"data":"wandb:         iter ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██\n"}
+,{"stream_name":"stderr","time":704.348803154,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":704.348805527,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":704.348808163,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":704.348810547,"data":"wandb:    avg_plies 22.5\n"}
+,{"stream_name":"stderr","time":704.348812842,"data":"wandb:       buffer 16994\n"}
+,{"stream_name":"stderr","time":704.348815113,"data":"wandb:    draw_frac 0\n"}
+,{"stream_name":"stderr","time":704.348817352,"data":"wandb:  elapsed_min 6.31737\n"}
+,{"stream_name":"stderr","time":704.348819827,"data":"wandb:          elo 435.36384\n"}
+,{"stream_name":"stderr","time":704.348822138,"data":"wandb: elo_minimax4 982.55\n"}
+,{"stream_name":"stderr","time":704.348824444,"data":"wandb:  elo_rollout 326.31342\n"}
+,{"stream_name":"stderr","time":704.348826766,"data":"wandb:        games 400\n"}
+,{"stream_name":"stderr","time":704.348829513,"data":"wandb:    grad_norm 1.94854\n"}
+,{"stream_name":"stderr","time":704.348832971,"data":"wandb:         iter 20\n"}
+,{"stream_name":"stderr","time":704.348836613,"data":"wandb:          +16 ...\n"}
+,{"stream_name":"stderr","time":704.348839971,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":704.348843761,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":704.348847617,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_082217-khwlc41u\n"}
+,{"stream_name":"stderr","time":704.348851715,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_082217-khwlc41u/logs\n"}
+,{"stream_name":"stdout","time":706.47117595,"data":"| config | seeds | iters | vs random | vs rollout | vs minimax4 | Elo | minutes |\n"}
+,{"stream_name":"stdout","time":706.471247251,"data":"|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":706.471254361,"data":"| sims25 | 2 | 20 | 0.97 | 0.81 | 0.12 | 585 | 2.3 |\n"}
+,{"stream_name":"stdout","time":706.47125824,"data":"| sims50 | 2 | 20 | 1.00 | 0.83 | 0.19 | 648 | 4.1 |\n"}
+,{"stream_name":"stdout","time":706.471261976,"data":"| sims100 | 2 | 20 | 0.99 | 0.94 | 0.23 | 736 | 7.1 |\n"}
+,{"stream_name":"stdout","time":706.471265042,"data":"| sims50_nonoise | 2 | 20 | 0.99 | 0.53 | 0.18 | 493 | 3.1 |\n"}
+,{"stream_name":"stdout","time":706.471268592,"data":"done in 10.4 min\n"}
+,{"stream_name":"stdout","time":706.653325393,"data":"| config | seeds | iters | vs random | vs rollout | vs minimax4 | Elo | minutes |\n"}
+,{"stream_name":"stdout","time":706.653361004,"data":"|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":706.65336708,"data":"| sims25 | 2 | 20 | 0.97 | 0.81 | 0.12 | 585 | 2.3 |\n"}
+,{"stream_name":"stdout","time":706.653370978,"data":"| sims50 | 2 | 20 | 1.00 | 0.83 | 0.19 | 648 | 4.1 |\n"}
+,{"stream_name":"stdout","time":706.653375118,"data":"| sims100 | 2 | 20 | 0.99 | 0.94 | 0.23 | 736 | 7.1 |\n"}
+,{"stream_name":"stdout","time":706.653378885,"data":"| sims50_nonoise | 2 | 20 | 0.99 | 0.53 | 0.18 | 493 | 3.1 |\n"}
+,{"stream_name":"stdout","time":706.653383016,"data":"done in 10.4 min\n"}
+,{"stream_name":"stdout","time":706.653386661,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":706.680621362,"data":"RUN cd /kaggle/working/src \u0026\u0026 wandb sync --yes\n"}
+,{"stream_name":"stderr","time":707.797674837,"data":"wandb: Using wandb beta sync. Turn this off with --legacy.\n"}
+,{"stream_name":"stderr","time":707.810928575,"data":"wandb: Syncing 12 run(s):\n"}
+,{"stream_name":"stderr","time":707.811267537,"data":"wandb:   wandb/latest-run/run-c5s0wx0l.wandb\n"}
+,{"stream_name":"stderr","time":707.811288182,"data":"wandb:   wandb/offline-run-20261224_081801-sac072yi/run-sac072yi.wandb\n"}
+,{"stream_name":"stderr","time":707.811326474,"data":"wandb:   wandb/offline-run-20261224_081806-sbr8ee5y/run-sbr8ee5y.wandb\n"}
+,{"stream_name":"stderr","time":707.81143923,"data":"wandb:   wandb/offline-run-20261224_081808-a7m864dg/run-a7m864dg.wandb\n"}
+,{"stream_name":"stderr","time":707.811448674,"data":"wandb:   wandb/offline-run-20261224_081813-qurkg9tz/run-qurkg9tz.wandb\n"}
+,{"stream_name":"stderr","time":707.811461569,"data":"wandb:   wandb/offline-run-20261224_081823-8utu9pw4/run-8utu9pw4.wandb\n"}
+,{"stream_name":"stderr","time":707.811571447,"data":"wandb:   wandb/offline-run-20261224_081823-c7ny4ti0/run-c7ny4ti0.wandb\n"}
+,{"stream_name":"stderr","time":707.811584522,"data":"wandb:   wandb/offline-run-20261224_081823-mmvqtgub/run-mmvqtgub.wandb\n"}
+,{"stream_name":"stderr","time":707.81162495,"data":"wandb:   wandb/offline-run-20261224_081823-u0vi9i4s/run-u0vi9i4s.wandb\n"}
+,{"stream_name":"stderr","time":707.811632092,"data":"wandb:   wandb/offline-run-20261224_082048-rqa8vsfb/run-rqa8vsfb.wandb\n"}
+,{"stream_name":"stderr","time":707.811707541,"data":"wandb:   wandb/offline-run-20261224_082217-j4l9mqvb/run-j4l9mqvb.wandb\n"}
+,{"stream_name":"stderr","time":707.811715175,"data":"wandb:   wandb/offline-run-20261224_082217-khwlc41u/run-khwlc41u.wandb\n"}
+,{"stream_name":"stderr","time":707.816139733,"data":"wandb: ERROR Find detailed error logs at: /kaggle/working/src/wandb/debug-cli.root.log\n"}
+,{"stream_name":"stderr","time":707.816352318,"data":"Error: No API key configured. Use `wandb login` to log in.\n"}
+,{"stream_name":"stdout","time":708.000983784,"data":"rc 1\n"}
+,{"stream_name":"stderr","time":708.001977865,"data":"wandb: Using wandb beta sync. Turn this off with --legacy.\n"}
+,{"stream_name":"stderr","time":708.001998601,"data":"wandb: Syncing 12 run(s):\n"}
+,{"stream_name":"stderr","time":708.002003588,"data":"wandb:   wandb/latest-run/run-c5s0wx0l.wandb\n"}
+,{"stream_name":"stderr","time":708.00200774,"data":"wandb:   wandb/offline-run-20261224_081801-sac072yi/run-sac072yi.wandb\n"}
+,{"stream_name":"stderr","time":708.0020122,"data":"wandb:   wandb/offline-run-20261224_081806-sbr8ee5y/run-sbr8ee5y.wandb\n"}
+,{"stream_name":"stderr","time":708.002016528,"data":"wandb:   wandb/offline-run-20261224_081808-a7m864dg/run-a7m864dg.wandb\n"}
+,{"stream_name":"stderr","time":708.0020203,"data":"wandb:   wandb/offline-run-20261224_081813-qurkg9tz/run-qurkg9tz.wandb\n"}
+,{"stream_name":"stderr","time":708.002024097,"data":"wandb:   wandb/offline-run-20261224_081823-8utu9pw4/run-8utu9pw4.wandb\n"}
+,{"stream_name":"stderr","time":708.002027728,"data":"wandb:   wandb/offline-run-20261224_081823-c7ny4ti0/run-c7ny4ti0.wandb\n"}
+,{"stream_name":"stderr","time":708.002031718,"data":"wandb:   wandb/offline-run-20261224_081823-mmvqtgub/run-mmvqtgub.wandb\n"}
+,{"stream_name":"stderr","time":708.002035329,"data":"wandb:   wandb/offline-run-20261224_081823-u0vi9i4s/run-u0vi9i4s.wandb\n"}
+,{"stream_name":"stderr","time":708.002038973,"data":"wandb:   wandb/offline-run-20261224_082048-rqa8vsfb/run-rqa8vsfb.wandb\n"}
+,{"stream_name":"stderr","time":708.002043253,"data":"wandb:   wandb/offline-run-20261224_082217-j4l9mqvb/run-j4l9mqvb.wandb\n"}
+,{"stream_name":"stderr","time":708.002047014,"data":"wandb:   wandb/offline-run-20261224_082217-khwlc41u/run-khwlc41u.wandb\n"}
+,{"stream_name":"stderr","time":708.002050766,"data":"wandb: ERROR Find detailed error logs at: /kaggle/working/src/wandb/debug-cli.root.log\n"}
+,{"stream_name":"stderr","time":708.002054465,"data":"Error: No API key configured. Use `wandb login` to log in.\n"}
+,{"stream_name":"stderr","time":708.002059205,"data":"\n"}
+,{"stream_name":"stderr","time":708.002062763,"data":"wandb: Using wandb beta sync. Turn this off with --legacy.\n"}
+,{"stream_name":"stderr","time":708.002066682,"data":"wandb: Syncing 12 run(s):\n"}
+,{"stream_name":"stderr","time":708.002070497,"data":"wandb:   wandb/latest-run/run-c5s0wx0l.wandb\n"}
+,{"stream_name":"stderr","time":708.002074772,"data":"wandb:   wandb/offline-run-20261224_081801-sac072yi/run-sac072yi.wandb\n"}
+,{"stream_name":"stderr","time":708.002078603,"data":"wandb:   wandb/offline-run-20261224_081806-sbr8ee5y/run-sbr8ee5y.wandb\n"}
+,{"stream_name":"stderr","time":708.002082298,"data":"wandb:   wandb/offline-run-20261224_081808-a7m864dg/run-a7m864dg.wandb\n"}
+,{"stream_name":"stderr","time":708.002086142,"data":"wandb:   wandb/offline-run-20261224_081813-qurkg9tz/run-qurkg9tz.wandb\n"}
+,{"stream_name":"stderr","time":708.002089828,"data":"wandb:   wandb/offline-run-20261224_081823-8utu9pw4/run-8utu9pw4.wandb\n"}
+,{"stream_name":"stderr","time":708.002093583,"data":"wandb:   wandb/offline-run-20261224_081823-c7ny4ti0/run-c7ny4ti0.wandb\n"}
+,{"stream_name":"stderr","time":708.002097145,"data":"wandb:   wandb/offline-run-20261224_081823-mmvqtgub/run-mmvqtgub.wandb\n"}
+,{"stream_name":"stderr","time":708.002101182,"data":"wandb:   wandb/offline-run-20261224_081823-u0vi9i4s/run-u0vi9i4s.wandb\n"}
+,{"stream_name":"stderr","time":708.00210544,"data":"wandb:   wandb/offline-run-20261224_082048-rqa8vsfb/run-rqa8vsfb.wandb\n"}
+,{"stream_name":"stderr","time":708.002109283,"data":"wandb:   wandb/offline-run-20261224_082217-j4l9mqvb/run-j4l9mqvb.wandb\n"}
+,{"stream_name":"stderr","time":708.002113193,"data":"wandb:   wandb/offline-run-20261224_082217-khwlc41u/run-khwlc41u.wandb\n"}
+,{"stream_name":"stderr","time":708.002128776,"data":"wandb: ERROR Find detailed error logs at: /kaggle/working/src/wandb/debug-cli.root.log\n"}
+,{"stream_name":"stderr","time":708.00213328,"data":"Error: No API key configured. Use `wandb login` to log in.\n"}
+,{"stream_name":"stdout","time":708.525400758,"data":"done in 11.6 min\n"}
+,{"stream_name":"stderr","time":711.868686607,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":711.868731983,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":712.064015314,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":712.064047097,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":712.969798721,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":713.093473932,"data":"[NbConvertApp] Writing 81585 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":716.261745456,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":716.899208057,"data":"[NbConvertApp] Writing 356481 bytes to __results__.html\n"}
+]
