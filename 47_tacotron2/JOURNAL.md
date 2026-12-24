@@ -45,3 +45,22 @@ NOT established: no training run has been done anywhere yet. The user moved all 
 Open risks to report once results are in: the paper trains for days on 24 h of speech, this run gets about two hours of CPU on at most 1.2k short clips with a 0.36M parameter model, so alignment may not form; a failed alignment would still be a valid finding, and the ablation shows whether location features matter at this scale. Single seed, no confidence interval.
 
 Wandb: more than 15 distinct keys per run. Per step: loss, L_pre, L_post, L_stop, grad_norm, clip_scale, lr, frames_per_s, step_secs, w_norm, upd_norm, upd_over_w, gnorm_enc, gnorm_att, gnorm_dec, gnorm_post. Per eval: val_L_pre, val_L_post, val_L_stop, val_loss, align_focus, align_corr, align_diag, align_entropy, free_stop_ratio, free_align_corr, free_align_diag, eval_secs, plus a histogram of alignment peaks.
+
+## Entry 4 - Kaggle run, results (2026-12-24)
+
+Deviations first. The run hit the 120 min deadline for both arms (`deadline hit` in both logs): main (location-sensitive attention) stopped at step 27,853, no-location ablation at step 26,860, 6,187 s each. Training set 1,158 real LJSpeech clips of at most 50 characters (not the 1,218 in the plan; the download stopped early), 364,609 parameters, single seed, no confidence intervals. Logs in `logs_kaggle/`, figures in `figures_kaggle/`, 6 Griffin-Lim wavs in `logs_kaggle/audio/`.
+
+Result: attention alignment did NOT form in either arm, and the model overfits.
+
+| arm | best val loss (step) | final val loss | final align_diag | final align_corr | free-running stop ratio |
+|---|---|---|---|---|---|
+| location-sensitive (paper) | 0.695 (1,800) | 1.093 | 0.331 | -0.129 | 0.94 |
+| no location features | 0.692 (2,200) | 1.125 | 0.329 | -0.135 | 0.93 |
+
+- Validation loss is lowest at step 1,800 to 2,200, then climbs while train loss keeps falling: overfitting on 1,158 clips. The final-step numbers above are worse than the best ones by about 0.4.
+- `align_diag` ends at 0.33 against 0.27 for uniform attention, and `align_corr` stays negative (-0.13 at the end, -0.85 near the best step). A working diagonal would give corr near +1. So the attention is not following the text in order.
+- Location features made no measurable difference (0.695 vs 0.692 best val, alignment metrics within 0.01). This run does not support the paper's claim that location-sensitive attention matters; it also does not refute it, since neither arm learned an alignment at all.
+- Free-running stop ratio is 0.93 to 0.94, so the decoder stops a little early, not at the right length by following the text.
+- The Griffin-Lim wavs are from a model that has not aligned. Treat them as a pipeline check (mel front end, vocoder inversion), not as speech quality.
+
+What this does not show: that the architecture or the gradients are wrong (gradcheck passes, entry 2). It shows that 1,158 short clips, a 0.36M-parameter model and 2 h of CPU are not enough to get attention to align, which the paper itself needed days and 24 h of audio for. Next step if continued: more data, a larger clip budget, or guided-attention loss, none tried here.
