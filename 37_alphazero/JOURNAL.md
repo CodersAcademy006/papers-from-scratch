@@ -1,7 +1,7 @@
 # 37 - Mastering Chess and Shogi by Self-Play (AlphaZero)
 
 Silver et al, 2017, arXiv 1712.01815. Category H (RL). Issue #32. Paper PDF is local only (gitignored).
-Game: Connect-4 (6x7). Everything is numpy, the network backward is by hand. Status: local run done (1 seed, 10 iterations, a smoke-sized budget), the 2-seed Kaggle run is built and queued but NOT run, so every number below is a local, single-seed, noisy number.
+Game: Connect-4 (6x7). Everything is numpy, the network backward is by hand. Status: local run done (1 seed, 10 iterations, a smoke-sized budget), the 2-seed Kaggle run has since run (Entry 6 at the end), so earlier local numbers below is a local, single-seed, noisy number.
 
 ---
 
@@ -83,3 +83,25 @@ Reading it honestly:
 - Terminal tree nodes were built with `len(None)`; fixed by giving terminal nodes empty edge arrays (caught by the forced-win test on the first run).
 - First draft of the "block" test asserted Q(block) > -0.5 against a stale hand estimate; with a zero-value evaluator non-blocking edges settle at -0.5, so the real check is the ordering `Q(other) < 0` and `< Q(block)`.
 - Naive-reference tests were too slow (full 6x7 perft(7) on the list board, 4x5 / 5x4 solver): shrunk to deeper perft on small boards plus 3000 random 6x7 playouts, and solver boards 4x4 / 3x5 / 5x3. Bitboard perft(7) on 6x7 still runs in 2 s.
+
+
+## Entry 6 - Kaggle run (2026-12-24)
+
+Kaggle CPU `pfs37-alphazero-cpu`, 11.6 min total (the grid itself 10.4 min). Connect-4 6x7, 2 seeds (100, 101), 20 self-play iterations each (20 games per iteration), MCTS simulations per move 25 / 50 / 100, plus a 50-sim run without Dirichlet root noise. Raw per-run json, per-iteration metrics, summary and the run log in `logs_kaggle/`; figures `figures_kaggle/kaggle_*.png` (win rate and Elo, losses, ablations).
+
+**Deviation first: this is a very small budget.** 20 iterations of 20 games each (about 400 self-play games per seed) is a toy scale, an order of magnitude beyond smoke and far below anything the paper reports. The Kaggle wandb sync failed (no key), so nothing is on wandb.
+
+| config | seeds | iters | vs random | vs 100-rollout UCT | vs depth-4 minimax | Elo | minutes |
+|---|---|---|---|---|---|---|---|
+| 25 sims | 2 | 20 | 0.97 | 0.81 | 0.12 | 585 | 2.3 |
+| 50 sims | 2 | 20 | 1.00 | 0.83 | 0.19 | 648 | 4.1 |
+| 100 sims | 2 | 20 | 0.99 | 0.94 | 0.23 | 736 | 7.1 |
+| 50 sims, no root noise | 2 | 20 | 0.99 | 0.53 | 0.18 | 493 | 3.1 |
+
+(Elo is a Bradley-Terry fit over all matches in the run, anchored to the baselines; it is relative within this run, not a calibrated rating.)
+
+What it says:
+- More MCTS simulations per move gave a higher score against the UCT rollout baseline and a higher Elo (25: 0.81 / 585, 50: 0.83 / 648, 100: 0.94 / 736), consistent in direction with the paper. Two seeds and no intervals; the 25 vs 50 gap is small.
+- **No config beats the depth-4 alpha-beta baseline**: best is 0.23 (100 sims). The agent learns to beat random and rollout play but is not yet competitive with a simple search, so "self-play learns Connect-4" is only partly shown.
+- Removing Dirichlet root noise cut the score against rollout UCT from 0.83 to 0.53 (493 vs 648 Elo), so exploration noise helped here, at 2 seeds. This is the largest effect in the table.
+- The per-iteration eval is on few games (win rates move in steps of 0.03-0.06 between iterations in the logs), so single-iteration curves are noisy; compare final rows, not curve wiggles.

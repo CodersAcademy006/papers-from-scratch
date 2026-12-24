@@ -1,0 +1,402 @@
+[
+ {
+  "cfg": "sims50",
+  "seed": 100,
+  "iters": 20,
+  "final": {
+   "iter": 20,
+   "games": 400,
+   "buffer": 14066,
+   "loss_value": 0.38405086184753395,
+   "loss_policy": 1.585867634786114,
+   "loss_l2": 0.09495260464008738,
+   "policy_entropy": 1.6005791240544094,
+   "grad_norm": 1.8816168072516044,
+   "avg_plies": 16.7,
+   "p1_win_frac": 0.5,
+   "draw_frac": 0.0,
+   "selfplay_root_q": 0.04234225193146669,
+   "net_value_mean": 0.05541692764269446,
+   "net_value_abs": 0.6681736158559245,
+   "t_selfplay": 5.738300800323486,
+   "t_train": 1.0738964080810547,
+   "t_eval": 8.510082244873047,
+   "positions_per_s": 116.41076744571193,
+   "elapsed_min": 3.8759309887886046,
+   "winrate_random": 1.0,
+   "winrate_rollout": 0.875,
+   "winrate_minimax4": 0.0,
+   "winrate_rawnet_random": 0.9375,
+   "elo": 602.6634971464163,
+   "elo_rollout": 335.4855977896055,
+   "elo_minimax4": 1080.751037378865,
+   "wdl": {
+    "random": [
+     16,
+     0,
+     0
+    ],
+    "rollout": [
+     14,
+     0,
+     2
+    ],
+    "minimax4": [
+     0,
+     0,
+     16
+    ]
+   }
+  }
+ },
+ {
+  "cfg": "sims25",
+  "seed": 100,
+  "iters": 20,
+  "final": {
+   "iter": 20,
+   "games": 400,
+   "buffer": 12818,
+   "loss_value": 0.3124513734812835,
+   "loss_policy": 1.4644924109244257,
+   "loss_l2": 0.09178137541465008,
+   "policy_entropy": 1.480717390616989,
+   "grad_norm": 1.461426453140214,
+   "avg_plies": 16.55,
+   "p1_win_frac": 0.95,
+   "draw_frac": 0.0,
+   "selfplay_root_q": 0.0525990709316677,
+   "net_value_mean": 0.11904055404368907,
+   "net_value_abs": 0.8373096555515489,
+   "t_selfplay": 2.6297006607055664,
+   "t_train": 1.0609025955200195,
+   "t_eval": 6.955170392990112,
+   "positions_per_s": 251.73967892694714,
+   "elapsed_min": 2.3930768609046935,
+   "winrate_random": 0.9375,
+   "winrate_rollout": 1.0,
+   "winrate_minimax4": 0.34375,
+   "winrate_rawnet_random": 0.8125,
+   "elo": 719.6212482072211,
+   "elo_rollout": 286.54683245973257,
+   "elo_minimax4": 844.7861665776708,
+   "wdl": {
+    "random": [
+     15,
+     0,
+     1
+    ],
+    "rollout": [
+     16,
+     0,
+     0
+    ],
+    "minimax4": [
+     4,
+     3,
+     9
+    ]
+   }
+  }
+ },
+ {
+  "cfg": "sims100",
+  "seed": 100,
+  "iters": 20,
+  "final": {
+   "iter": 20,
+   "games": 400,
+   "buffer": 16224,
+   "loss_value": 0.4137912492669797,
+   "loss_policy": 1.4033891876677995,
+   "loss_l2": 0.09136873907308989,
+   "policy_entropy": 1.4157590727244975,
+   "grad_norm": 1.6301933756405613,
+   "avg_plies": 23.2,
+   "p1_win_frac": 0.4,
+   "draw_frac": 0.05,
+   "selfplay_root_q": 0.03904777867026007,
+   "net_value_mean": -0.004365496420544731,
+   "net_value_abs": 0.6325982051464482,
+   "t_selfplay": 11.249935388565063,
+   "t_train": 0.6547882556915283,
+   "t_eval": 10.532511234283447,
+   "positions_per_s": 82.48936264498556,
+   "elapsed_min": 7.958441452185313,
+   "winrate_random": 1.0,
+   "winrate_rollout": 0.96875,
+   "winrate_minimax4": 0.375,
+   "winrate_rawnet_random": 0.875,
+   "elo": 799.1811468807398,
+   "elo_rollout": 324.22078338757404,
+   "elo_minimax4": 895.3312501824704,
+   "wdl": {
+    "random": [
+     16,
+     0,
+     0
+    ],
+    "rollout": [
+     15,
+     1,
+     0
+    ],
+    "minimax4": [
+     6,
+     0,
+     10
+    ]
+   }
+  }
+ },
+ {
+  "cfg": "sims50_nonoise",
+  "seed": 100,
+  "iters": 20,
+  "final": {
+   "iter": 20,
+   "games": 400,
+   "buffer": 14856,
+   "loss_value": 0.4009995543263635,
+   "loss_policy": 1.4239455380073374,
+   "loss_l2": 0.09278372066719548,
+   "policy_entropy": 1.435966544402691,
+   "grad_norm": 1.7477908597389002,
+   "avg_plies": 21.6,
+   "p1_win_frac": 0.8,
+   "draw_frac": 0.05,
+   "selfplay_root_q": 0.02610797135779534,
+   "net_value_mean": -0.05204862170293097,
+   "net_value_abs": 0.5817852785987723,
+   "t_selfplay": 7.1611647605896,
+   "t_train": 1.0483317375183105,
+   "t_eval": 8.850199460983276,
+   "positions_per_s": 120.65076407051754,
+   "elapsed_min": 3.868911782900492,
+   "winrate_random": 1.0,
+   "winrate_rollout": 0.875,
+   "winrate_minimax4": 0.03125,
+   "winrate_rawnet_random": 0.9375,
+   "elo": 611.1761507608235,
+   "elo_rollout": 335.24457763533405,
+   "elo_minimax4": 1033.6646476287533,
+   "wdl": {
+    "random": [
+     16,
+     0,
+     0
+    ],
+    "rollout": [
+     14,
+     0,
+     2
+    ],
+    "minimax4": [
+     0,
+     1,
+     15
+    ]
+   }
+  }
+ },
+ {
+  "cfg": "sims50",
+  "seed": 101,
+  "iters": 20,
+  "final": {
+   "iter": 20,
+   "games": 400,
+   "buffer": 15468,
+   "loss_value": 0.41757579904586206,
+   "loss_policy": 1.4778761147883914,
+   "loss_l2": 0.08967219104190285,
+   "policy_entropy": 1.4869242789541595,
+   "grad_norm": 1.7225325024008848,
+   "avg_plies": 26.65,
+   "p1_win_frac": 0.25,
+   "draw_frac": 0.1,
+   "selfplay_root_q": 0.02305043750874871,
+   "net_value_mean": 0.02843777171989778,
+   "net_value_abs": 0.6591574298942817,
+   "t_selfplay": 9.090680837631226,
+   "t_train": 1.073857307434082,
+   "t_eval": 13.256176233291626,
+   "positions_per_s": 117.26294422165299,
+   "elapsed_min": 4.4024293144543964,
+   "winrate_random": 1.0,
+   "winrate_rollout": 0.875,
+   "winrate_minimax4": 0.5,
+   "winrate_rawnet_random": 1.0,
+   "elo": 744.5000533825202,
+   "elo_rollout": 333.7514305155424,
+   "elo_minimax4": 798.4128645800871,
+   "wdl": {
+    "random": [
+     16,
+     0,
+     0
+    ],
+    "rollout": [
+     14,
+     0,
+     2
+    ],
+    "minimax4": [
+     8,
+     0,
+     8
+    ]
+   }
+  }
+ },
+ {
+  "cfg": "sims25",
+  "seed": 101,
+  "iters": 20,
+  "final": {
+   "iter": 20,
+   "games": 400,
+   "buffer": 12788,
+   "loss_value": 0.43732591852591074,
+   "loss_policy": 1.4513407860733523,
+   "loss_l2": 0.08699260567185464,
+   "policy_entropy": 1.462903194419583,
+   "grad_norm": 1.731965390243632,
+   "avg_plies": 14.3,
+   "p1_win_frac": 0.6,
+   "draw_frac": 0.0,
+   "selfplay_root_q": 0.07795545408380833,
+   "net_value_mean": 0.07010730359980705,
+   "net_value_abs": 0.6427086245971514,
+   "t_selfplay": 2.3657805919647217,
+   "t_train": 1.0773937702178955,
+   "t_eval": 6.224863767623901,
+   "positions_per_s": 241.7806629840379,
+   "elapsed_min": 2.1151885112126667,
+   "winrate_random": 1.0,
+   "winrate_rollout": 0.875,
+   "winrate_minimax4": 0.125,
+   "winrate_rawnet_random": 0.875,
+   "elo": 636.6019419320127,
+   "elo_rollout": 334.6719207385252,
+   "elo_minimax4": 944.6668428858993,
+   "wdl": {
+    "random": [
+     16,
+     0,
+     0
+    ],
+    "rollout": [
+     14,
+     0,
+     2
+    ],
+    "minimax4": [
+     2,
+     0,
+     14
+    ]
+   }
+  }
+ },
+ {
+  "cfg": "sims100",
+  "seed": 101,
+  "iters": 20,
+  "final": {
+   "iter": 20,
+   "games": 400,
+   "buffer": 16994,
+   "loss_value": 0.45580317066037684,
+   "loss_policy": 1.4414698240242845,
+   "loss_l2": 0.09274588338835493,
+   "policy_entropy": 1.4525919049470237,
+   "grad_norm": 1.9485411951733544,
+   "avg_plies": 22.5,
+   "p1_win_frac": 0.7,
+   "draw_frac": 0.0,
+   "selfplay_root_q": 0.016913242676636027,
+   "net_value_mean": -0.03464204346888858,
+   "net_value_abs": 0.6261419621542564,
+   "t_selfplay": 8.270366668701172,
+   "t_train": 0.6556785106658936,
+   "t_eval": 9.272863149642944,
+   "positions_per_s": 108.82226097737713,
+   "elapsed_min": 6.317367402712504,
+   "winrate_random": 0.9375,
+   "winrate_rollout": 0.6875,
+   "winrate_minimax4": 0.0,
+   "winrate_rawnet_random": 0.9375,
+   "elo": 435.36384009944163,
+   "elo_rollout": 326.31341856462836,
+   "elo_minimax4": 982.5499985395921,
+   "wdl": {
+    "random": [
+     15,
+     0,
+     1
+    ],
+    "rollout": [
+     11,
+     0,
+     5
+    ],
+    "minimax4": [
+     0,
+     0,
+     16
+    ]
+   }
+  }
+ },
+ {
+  "cfg": "sims50_nonoise",
+  "seed": 101,
+  "iters": 20,
+  "final": {
+   "iter": 20,
+   "games": 400,
+   "buffer": 11636,
+   "loss_value": 0.30307431249020617,
+   "loss_policy": 1.3840152002475319,
+   "loss_l2": 0.08307439043565618,
+   "policy_entropy": 1.3949771078909554,
+   "grad_norm": 1.352664388083251,
+   "avg_plies": 13.6,
+   "p1_win_frac": 0.8,
+   "draw_frac": 0.0,
+   "selfplay_root_q": 0.06838996748667012,
+   "net_value_mean": 0.04116325037466434,
+   "net_value_abs": 0.8234547073088012,
+   "t_selfplay": 2.275979518890381,
+   "t_train": 0.658397912979126,
+   "t_eval": 3.3575472831726074,
+   "positions_per_s": 239.0179680813731,
+   "elapsed_min": 2.3432243982950847,
+   "winrate_random": 1.0,
+   "winrate_rollout": 0.625,
+   "winrate_minimax4": 0.125,
+   "winrate_rawnet_random": 0.9375,
+   "elo": 499.6174953757747,
+   "elo_rollout": 364.1315968526017,
+   "elo_minimax4": 875.6321896367032,
+   "wdl": {
+    "random": [
+     16,
+     0,
+     0
+    ],
+    "rollout": [
+     10,
+     0,
+     6
+    ],
+    "minimax4": [
+     2,
+     0,
+     14
+    ]
+   }
+  }
+ }
+]
