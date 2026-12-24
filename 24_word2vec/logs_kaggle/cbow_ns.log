@@ -1,0 +1,49 @@
+args {'name': 'cbow_ns', 'model': 'cbow', 'loss': 'ns', 'dim': 100, 'window': 5, 'neg': 5, 'epochs': 3, 'lr': 0.025, 'subsample': 0.0001, 'min_count': 5, 'batch': 2048, 'chunk': 400000, 'max_tokens': 0, 'deadline': 19440.0, 'log_every': 500, 'restrict': 30000, 'seed': 0, 'wandb_project': 'papers-from-scratch', 'wandb_entity': 'srjnupadhyay-pune-university', 'wandb_group': '24_word2vec', 'no_wandb': False, 'smoke': False}
+wandb mode: offline url: None
+[stage] load corpus 0.2s
+tokens 16718844  vocab 71290  analogy questions in vocab 17827/19544  expected kept after subsampling 0.504
+training
+step 500 prog 0.041 lr 0.02399 loss/unit 0.6041 p+ 0.404 p- 0.396 ex/s 25247 eta 951s
+step 1000 prog 0.080 lr 0.02299 loss/unit 0.4964 p+ 0.273 p- 0.257 ex/s 26394 eta 900s
+step 1500 prog 0.121 lr 0.02199 loss/unit 0.4657 p+ 0.251 p- 0.217 ex/s 26162 eta 859s
+step 2000 prog 0.161 lr 0.02098 loss/unit 0.4530 p+ 0.243 p- 0.201 ex/s 26601 eta 815s
+[eval] prog 0.17 sem 0.003 syn 0.002 all 0.003 wordsim 0.073 (1.6s)
+step 2500 prog 0.201 lr 0.01998 loss/unit 0.4446 p+ 0.242 p- 0.191 ex/s 25748 eta 779s
+step 3000 prog 0.241 lr 0.01897 loss/unit 0.4372 p+ 0.244 p- 0.184 ex/s 26685 eta 736s
+step 3500 prog 0.282 lr 0.01796 loss/unit 0.4311 p+ 0.247 p- 0.179 ex/s 26880 eta 693s
+step 4000 prog 0.322 lr 0.01695 loss/unit 0.4281 p+ 0.246 p- 0.176 ex/s 26841 eta 652s
+[eval] prog 0.33 sem 0.011 syn 0.004 all 0.006 wordsim 0.269 (1.5s)
+step 4500 prog 0.363 lr 0.01593 loss/unit 0.4155 p+ 0.260 p- 0.170 ex/s 25690 eta 613s
+step 5000 prog 0.403 lr 0.01493 loss/unit 0.4126 p+ 0.263 p- 0.167 ex/s 26762 eta 574s
+step 5500 prog 0.443 lr 0.01393 loss/unit 0.4129 p+ 0.260 p- 0.167 ex/s 26647 eta 535s
+step 6000 prog 0.483 lr 0.01293 loss/unit 0.4106 p+ 0.262 p- 0.164 ex/s 26766 eta 496s
+[eval] prog 0.50 sem 0.024 syn 0.013 all 0.017 wordsim 0.318 (1.5s)
+step 6500 prog 0.523 lr 0.01192 loss/unit 0.4059 p+ 0.269 p- 0.163 ex/s 25544 eta 459s
+step 7000 prog 0.564 lr 0.01091 loss/unit 0.4044 p+ 0.269 p- 0.161 ex/s 26585 eta 419s
+step 7500 prog 0.604 lr 0.00991 loss/unit 0.4014 p+ 0.273 p- 0.160 ex/s 26776 eta 380s
+step 8000 prog 0.644 lr 0.00890 loss/unit 0.3977 p+ 0.279 p- 0.158 ex/s 26797 eta 341s
+[eval] prog 0.67 sem 0.028 syn 0.019 all 0.022 wordsim 0.349 (1.5s)
+step 8500 prog 0.684 lr 0.00789 loss/unit 0.3919 p+ 0.286 p- 0.155 ex/s 25819 eta 303s
+step 9000 prog 0.725 lr 0.00688 loss/unit 0.3898 p+ 0.288 p- 0.155 ex/s 26750 eta 264s
+step 9500 prog 0.765 lr 0.00587 loss/unit 0.3919 p+ 0.284 p- 0.155 ex/s 26657 eta 225s
+step 10000 prog 0.805 lr 0.00487 loss/unit 0.3914 p+ 0.285 p- 0.155 ex/s 26728 eta 187s
+[eval] prog 0.83 sem 0.029 syn 0.025 all 0.026 wordsim 0.356 (1.5s)
+step 10500 prog 0.846 lr 0.00386 loss/unit 0.3914 p+ 0.284 p- 0.154 ex/s 25562 eta 148s
+step 11000 prog 0.886 lr 0.00286 loss/unit 0.3892 p+ 0.289 p- 0.154 ex/s 26541 eta 110s
+step 11500 prog 0.926 lr 0.00184 loss/unit 0.3886 p+ 0.290 p- 0.153 ex/s 26887 eta 71s
+step 12000 prog 0.967 lr 0.00083 loss/unit 0.3938 p+ 0.282 p- 0.155 ex/s 26817 eta 32s
+training done: 12418 steps, 25294031 examples, 957.2s, 26424 ex/s
+[stage] final eval 6.6s
+[final full-vocab] sem 0.0193 syn 0.0239 all 0.0220 | counting uncovered as wrong: all 0.0201 | covered 17827/19544 | wordsim rho 0.3582 (n=351)
+[final top-30000] sem 0.0261 syn 0.0289 all 0.0280 | counting uncovered as wrong: all 0.0176 | covered 12268/19544 | wordsim rho 0.3582 (n=351)
+  nn france: spain poland italy russia germany netherlands austria annexed
+  nn king: pope emperor queen lord bishop prince constantine elizabeth
+  nn january: june december february april july march november october
+  nn dog: quixote shirt ain wanna agony monster crazy shirts
+  nn computer: digital software electronic design computers audio linux computing
+  nn run: running track launch sold runs up sales test
+  nn good: bad doing someone anyone knows everything something knowing
+  nn paris: lincoln vienna expedition crowned residence rose lieutenant churchill
+  nn two: four three zero five six seven apr utc
+  nn red: green white blue black cross ice bridge yellow
+total wall 967.2s

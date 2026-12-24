@@ -1,0 +1,22 @@
+{
+ "mode": "full",
+ "size": 224,
+ "evals": 300,
+ "status": {
+  "beta_1e2": 0,
+  "main_starry": 0,
+  "main_wave": 0,
+  "beta_1e4": 0,
+  "beta_1e5": 0,
+  "maxpool": 0,
+  "adam_lr2": 0,
+  "adam_lr10": 0,
+  "content_conv2_2": 0,
+  "style_to_conv1_1": 0,
+  "init_content": 0,
+  "style_to_conv2_1": 0,
+  "style_to_conv3_1": 0,
+  "style_to_conv4_1": 0
+ },
+ "wall_s": 6129.895975112915
+}
