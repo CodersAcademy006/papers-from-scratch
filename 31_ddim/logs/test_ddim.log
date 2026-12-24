@@ -1,0 +1,6 @@
+ok test_tau
+ok test_variance_budget
+ok test_eta1_is_ddpm_posterior
+ok test_oracle_eps_exact
+ok test_deterministic_and_stochastic
+ok test_slerp_and_encode_shapes
