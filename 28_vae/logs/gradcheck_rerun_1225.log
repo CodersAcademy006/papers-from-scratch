@@ -1,0 +1,16 @@
+VAE n_params=1074  loss=19.38742
+  W1                 median 4.524e-09   worst 3.656e-06   PASS
+  W2                 median 6.940e-09   worst 1.066e-06   PASS
+  W3                 median 7.660e-09   worst 9.053e-07   PASS
+  Wl                 median 4.700e-09   worst 9.412e-08   PASS
+  Wm                 median 5.380e-09   worst 2.179e-08   PASS
+  b1                 median 2.176e-09   worst 7.943e-08   PASS
+  b2                 median 2.998e-09   worst 5.065e-08   PASS
+  b3                 median 7.095e-09   worst 9.666e-07   PASS
+  bl                 median 2.661e-09   worst 7.328e-09   PASS
+  bm                 median 6.707e-10   worst 2.628e-09   PASS
+
+KL closed form 2.83738  vs Monte Carlo (2M samples) 2.83985
+  grad_z log joint   median 3.667e-10   worst 5.617e-08   PASS
+
+ALL GRADCHECKS PASS
