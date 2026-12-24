@@ -91,7 +91,7 @@ wandb keys per run, 28 distinct (19 logged every step, 7 probe/time scalars, 2 h
 
 Kaggle CPU `pfs49-simclr-cpu`, 168.8 min. CIFAR-10, 2 seeds per config (100, 101), linear probe on frozen h (and on z for the projection-head configs). Raw per-run json, summary table and run log in `logs_kaggle/`, figure `figures_kaggle/kaggle_ablations.png`.
 
-**Deviation first: pretraining was heavily cut.** The command asked for 1200 steps per config; the 166 min deadline stopped every run at roughly 400-460 optimizer steps (batch size as in Entry 1), i.e. a third of the plan and a tiny fraction of an epoch budget. Absolute accuracies are therefore low and the run is a short-budget comparison, not a SimCLR reproduction. The step counts also differ between configs (406 to 457), because the cut was by wall time.
+**Deviation first: pretraining was heavily cut.** The command asked for 1200 steps per config; the 166 min deadline stopped every run at roughly 400-460 optimizer steps. Absolute accuracies are therefore low and the run is a short-budget comparison, not a SimCLR reproduction. The step counts also differ between configs (406 to 457), because the cut was by wall time.
 
 | config | head | tau | aug | steps | probe on h (mean +- std, 2 seeds) | probe on z |
 |---|---|---|---|---|---|---|
