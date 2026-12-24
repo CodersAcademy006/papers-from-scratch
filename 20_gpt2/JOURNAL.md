@@ -46,6 +46,21 @@ Pilot (one run, `main`, 400 steps of 16 x 128 tokens = 0.8M tokens = 0.19 epoch,
 
 Hypotheses written before the run (so they can be wrong): (1) `main` beats the bigram (< 65 ppl) and the context curve keeps falling past 32 tokens; (2) post-LN at lr 1e-3 is worse than pre-LN or needs the 200-step warmup to survive, with block-0 gradient norm much smaller than the last block's (the plot `grad_norm_block0` shows it); (3) the 1/sqrt(2N) init matters little at 4 layers (N=8, scale 0.35), since the paper motivates it by depth. If (3) turns out a null result it gets reported as one.
 
-## Results (fill after the notebook run)
+## Results - Kaggle run (2026-12-24)
 
-Pending. Not ticked in README until the full run is pulled and committed.
+Kaggle CPU `pfs20-gpt2-cpu`, 185.8 min total. Three runs in parallel (pre-LN scaled init `main`, `postLN`, `noScaleInit`), 0.94M params, byte-level BPE V=1024 on 4.24M train tokens. Logs `logs_kaggle/`, curve `figures_kaggle/kaggle_curves.png`, final numbers `logs_kaggle/summary.json`.
+
+**Deviation first: no run finished its schedule.** All three were planned for 5000 steps and were killed by the run deadline (rc -9, 178 min) at about step 3490-3500 (about 725 tokens/s each). The per-run result json and the notebook's own figures were never written, so the curves here are parsed from the training logs, and the last eval is at step ~3490, not 5000. wandb sync also failed (no key); nothing is on wandb.
+
+| run | last eval step | val ppl | val bpb |
+|---|---|---|---|
+| main (pre-LN, scaled init) | 3486 | 41.43 | 2.085 |
+| post-LN | 3500 | 39.58 | 2.060 |
+| no scaled init | 3492 | 41.43 | 2.085 |
+
+Baselines on the same val split: unigram ppl 402.9, bigram (add-alpha 100) ppl 65.0, uniform 1024. All three models beat the bigram by a wide margin, so hypothesis (1) holds for the bigram part (I did not check the context-length curve).
+
+What it says:
+- **Hypothesis (2) was wrong.** I expected post-LN at lr 1e-3 to be worse or unstable. It was slightly BETTER (39.6 vs 41.4 ppl) and did not diverge. At this size (0.94M params, 4 layers) and 3.5k steps the pre-LN advantage the paper family relies on does not show. Single seed, one learning rate, so this is not evidence against pre-LN at scale.
+- **Scaled residual init made no measurable difference** (41.427 vs 41.426 at the last eval; the two logs differ early on, e.g. step 500 ppl 91.2 vs 92.8 and a different residual-norm trace, so the flag is active, they just converge). Also single seed.
+- Because the runs stopped before the schedule ended, the learning rate was still at 1e-4 and not annealed to its floor; the numbers would likely drop a little with the full 5000 steps.
