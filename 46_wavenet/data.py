@@ -27,6 +27,7 @@ def load_clips(n_clips=300):
     with tarfile.open(download()) as tf:   # one sequential pass: random access in a .tar.gz re-decompresses from the start
         for m in tf:
             if m.name.endswith(".wav"): blobs[m.name] = tf.extractfile(m).read()
+            if n_clips <= 60 and len(blobs) >= n_clips: break   # ponytail: smoke only, stops early (first tar members, not hash order); real runs read everything
     names = sorted(blobs, key=lambda n: hashlib.md5(n.encode()).hexdigest())[:n_clips]
     clips = []
     for nm in names:
