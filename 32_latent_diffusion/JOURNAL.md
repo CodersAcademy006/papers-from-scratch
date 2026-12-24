@@ -26,3 +26,26 @@ Not run locally by instruction (the Mac is reserved for other work): AE training
 ## Entry 2 - Results (pending the Kaggle pull)
 
 To fill from `logs/diff_pixel.json`, `logs/diff_latent.json`, `logs/results_table.md`, `figures/compare_pixel_vs_latent.png`, `figures/samples_side_by_side.png`. Caveats to state when filled: one seed, n=96 samples per arm (Frechet distance is noisy at this n, compare with the real-image floor), steps far below the paper's, pixel run may be cut by the deadline, latent run gets more steps than pixel so equal-step and equal-time views must both be read.
+
+## Entry 3 - Kaggle run, results (2026-12-24)
+
+Entry 2 above is the superseded placeholder. Deviations first: the autoencoder stage hit its own time budget (`deadline hit, stopping` in the notebook log) and stopped at step 900, test reconstruction mse 0.0174, so the first stage is under-trained and still falling. The pixel DDPM got only 800 steps because each step took 4.7 s on the shared Kaggle cores; the latent DDPM got 3,200 steps at 0.29 s per step. One seed, 96 generated samples per Frechet distance (so these Frechet numbers are noisy), MNIST 32x32, no conditioning. The metric is a Frechet distance on a small MNIST classifier's 32-d features, not FID. Logs `logs_kaggle/`, figures `figures_kaggle/`. Gradcheck passed in the notebook.
+
+| metric | pixel DDPM | latent DDPM |
+|---|---|---|
+| U-Net parameters | 414,016 | 415,744 |
+| data per sample | 1x32x32 (1024) | 4x8x8 (256) |
+| training steps | 800 | 3,200 |
+| train time per step (batch 64) | 4.70 s | 0.29 s |
+| U-Net MACs per sample, forward | 1.15e8 | 7.35e6 |
+| sampling MACs per image (250 steps, plus decoder) | 2.87e10 | 1.84e9 |
+| sampling time per image | 6.9 s | 0.44 s |
+| final Frechet distance (n=96) | 108.7 | 30.2 |
+| classifier confidence (real test 0.974) | 0.751 | 0.741 |
+| class entropy (max 2.303, real 2.298) | 1.94 | 2.16 |
+
+Frechet distance over training, same checkpoints for both: at step 400 pixel 2146.9 vs latent 120.1; at step 800 pixel 108.7 vs latent 58.4. The latent model reaches 30.2 at step 3,200.
+
+What it shows: the compute claim holds clearly. For the same U-Net size the latent model costs 15.6x fewer MACs per forward pass, 16x less per sampling image, and trains 16x faster per step. At an equal number of steps (800) it is also better (58.4 vs 108.7), and with the extra steps it fits in the time the pixel model used for roughly a quarter of its steps.
+
+What it does not show: that latent diffusion gives better quality at equal compute budget in a converged setting. The pixel model is far from converged (Frechet 2147 at step 400), so the quality gap at 800 steps is mostly a speed-of-learning gap, and at 96 samples the 108.7 vs 58.4 difference is noisy. Classifier confidence is similar for the two (0.75 vs 0.74), so by that measure digit legibility is not different. The autoencoder is cut short, there is no perceptual loss and no cross-attention conditioning, and nothing here says anything about 256 or 512 pixel natural images.
