@@ -1,0 +1,173 @@
+args {'name': 'sg_hs', 'model': 'sg', 'loss': 'hs', 'dim': 100, 'window': 5, 'neg': 5, 'epochs': 3, 'lr': 0.025, 'subsample': 0.0001, 'min_count': 5, 'batch': 2048, 'chunk': 400000, 'max_tokens': 0, 'deadline': 19440.0, 'log_every': 500, 'restrict': 30000, 'seed': 0, 'wandb_project': 'papers-from-scratch', 'wandb_entity': 'srjnupadhyay-pune-university', 'wandb_group': '24_word2vec', 'no_wandb': False, 'smoke': False}
+wandb mode: offline url: None
+[stage] load corpus 0.2s
+tokens 16718844  vocab 71290  analogy questions in vocab 17827/19544  expected kept after subsampling 0.504
+training
+step 500 prog 0.007 lr 0.02483 loss/unit 0.6687 p+ 0.511 p- 0.467 ex/s 17533 eta 8642s
+step 1000 prog 0.014 lr 0.02466 loss/unit 0.6634 p+ 0.516 p- 0.460 ex/s 17979 eta 8344s
+step 1500 prog 0.020 lr 0.02449 loss/unit 0.6581 p+ 0.521 p- 0.456 ex/s 18134 eta 8210s
+step 2000 prog 0.027 lr 0.02432 loss/unit 0.6504 p+ 0.527 p- 0.448 ex/s 18504 eta 8086s
+step 2500 prog 0.034 lr 0.02415 loss/unit 0.6491 p+ 0.529 p- 0.446 ex/s 18721 eta 7971s
+step 3000 prog 0.041 lr 0.02398 loss/unit 0.6498 p+ 0.529 p- 0.447 ex/s 18354 eta 7913s
+step 3500 prog 0.048 lr 0.02381 loss/unit 0.6479 p+ 0.531 p- 0.446 ex/s 18914 eta 7837s
+step 4000 prog 0.054 lr 0.02364 loss/unit 0.6447 p+ 0.533 p- 0.442 ex/s 18198 eta 7792s
+step 4500 prog 0.061 lr 0.02347 loss/unit 0.6443 p+ 0.535 p- 0.442 ex/s 18676 eta 7733s
+step 5000 prog 0.068 lr 0.02331 loss/unit 0.6426 p+ 0.536 p- 0.440 ex/s 18650 eta 7680s
+step 5500 prog 0.074 lr 0.02314 loss/unit 0.6403 p+ 0.538 p- 0.438 ex/s 18417 eta 7634s
+step 6000 prog 0.081 lr 0.02297 loss/unit 0.6366 p+ 0.541 p- 0.434 ex/s 18237 eta 7589s
+step 6500 prog 0.088 lr 0.02281 loss/unit 0.6427 p+ 0.536 p- 0.440 ex/s 18227 eta 7538s
+step 7000 prog 0.095 lr 0.02264 loss/unit 0.6371 p+ 0.541 p- 0.435 ex/s 18549 eta 7477s
+step 7500 prog 0.101 lr 0.02247 loss/unit 0.6422 p+ 0.538 p- 0.439 ex/s 18594 eta 7422s
+step 8000 prog 0.108 lr 0.02230 loss/unit 0.6408 p+ 0.539 p- 0.438 ex/s 18255 eta 7375s
+step 8500 prog 0.115 lr 0.02214 loss/unit 0.6376 p+ 0.542 p- 0.435 ex/s 18289 eta 7322s
+step 9000 prog 0.121 lr 0.02197 loss/unit 0.6361 p+ 0.543 p- 0.434 ex/s 18877 eta 7256s
+step 9500 prog 0.128 lr 0.02180 loss/unit 0.6318 p+ 0.545 p- 0.430 ex/s 25191 eta 7104s
+step 10000 prog 0.135 lr 0.02163 loss/unit 0.6422 p+ 0.539 p- 0.438 ex/s 22104 eta 6990s
+step 10500 prog 0.141 lr 0.02146 loss/unit 0.6420 p+ 0.539 p- 0.439 ex/s 22081 eta 6889s
+step 11000 prog 0.148 lr 0.02130 loss/unit 0.6398 p+ 0.540 p- 0.437 ex/s 22936 eta 6784s
+step 11500 prog 0.155 lr 0.02113 loss/unit 0.6374 p+ 0.542 p- 0.435 ex/s 19310 eta 6728s
+step 12000 prog 0.162 lr 0.02096 loss/unit 0.6353 p+ 0.543 p- 0.433 ex/s 25135 eta 6605s
+[eval] prog 0.17 sem 0.086 syn 0.058 all 0.067 wordsim 0.617 (1.4s)
+step 12500 prog 0.168 lr 0.02079 loss/unit 0.6345 p+ 0.544 p- 0.433 ex/s 24741 eta 6494s
+step 13000 prog 0.175 lr 0.02063 loss/unit 0.6272 p+ 0.548 p- 0.427 ex/s 20178 eta 6440s
+step 13500 prog 0.182 lr 0.02046 loss/unit 0.6387 p+ 0.542 p- 0.436 ex/s 21270 eta 6367s
+step 14000 prog 0.188 lr 0.02029 loss/unit 0.6369 p+ 0.542 p- 0.434 ex/s 24120 eta 6274s
+step 14500 prog 0.195 lr 0.02013 loss/unit 0.6379 p+ 0.541 p- 0.435 ex/s 26642 eta 6171s
+step 15000 prog 0.202 lr 0.01996 loss/unit 0.6374 p+ 0.542 p- 0.434 ex/s 25601 eta 6070s
+step 15500 prog 0.209 lr 0.01978 loss/unit 0.6360 p+ 0.543 p- 0.433 ex/s 20914 eta 6005s
+step 16000 prog 0.215 lr 0.01962 loss/unit 0.6328 p+ 0.546 p- 0.432 ex/s 27837 eta 5904s
+step 16500 prog 0.222 lr 0.01945 loss/unit 0.6352 p+ 0.543 p- 0.433 ex/s 26511 eta 5813s
+step 17000 prog 0.229 lr 0.01928 loss/unit 0.6355 p+ 0.542 p- 0.433 ex/s 21338 eta 5756s
+step 17500 prog 0.235 lr 0.01911 loss/unit 0.6325 p+ 0.546 p- 0.430 ex/s 27870 eta 5662s
+step 18000 prog 0.242 lr 0.01894 loss/unit 0.6307 p+ 0.549 p- 0.428 ex/s 30747 eta 5549s
+step 18500 prog 0.249 lr 0.01876 loss/unit 0.6310 p+ 0.547 p- 0.429 ex/s 31079 eta 5443s
+step 19000 prog 0.256 lr 0.01859 loss/unit 0.6334 p+ 0.545 p- 0.431 ex/s 31724 eta 5344s
+step 19500 prog 0.263 lr 0.01843 loss/unit 0.6344 p+ 0.544 p- 0.432 ex/s 31801 eta 5251s
+step 20000 prog 0.270 lr 0.01826 loss/unit 0.6259 p+ 0.550 p- 0.426 ex/s 30506 eta 5169s
+step 20500 prog 0.276 lr 0.01809 loss/unit 0.6348 p+ 0.544 p- 0.433 ex/s 30281 eta 5082s
+step 21000 prog 0.283 lr 0.01792 loss/unit 0.6327 p+ 0.545 p- 0.431 ex/s 31050 eta 4997s
+step 21500 prog 0.290 lr 0.01775 loss/unit 0.6327 p+ 0.545 p- 0.430 ex/s 31564 eta 4913s
+step 22000 prog 0.297 lr 0.01758 loss/unit 0.6326 p+ 0.545 p- 0.431 ex/s 30996 eta 4833s
+step 22500 prog 0.304 lr 0.01741 loss/unit 0.6321 p+ 0.545 p- 0.430 ex/s 30384 eta 4757s
+step 23000 prog 0.310 lr 0.01724 loss/unit 0.6316 p+ 0.546 p- 0.430 ex/s 30640 eta 4684s
+step 23500 prog 0.317 lr 0.01708 loss/unit 0.6304 p+ 0.546 p- 0.429 ex/s 32391 eta 4607s
+step 24000 prog 0.324 lr 0.01691 loss/unit 0.6353 p+ 0.542 p- 0.432 ex/s 33461 eta 4531s
+step 24500 prog 0.330 lr 0.01674 loss/unit 0.6337 p+ 0.543 p- 0.431 ex/s 32682 eta 4458s
+[eval] prog 0.33 sem 0.151 syn 0.108 all 0.122 wordsim 0.633 (1.1s)
+step 25000 prog 0.337 lr 0.01657 loss/unit 0.6285 p+ 0.547 p- 0.427 ex/s 31103 eta 4390s
+step 25500 prog 0.344 lr 0.01640 loss/unit 0.6200 p+ 0.553 p- 0.422 ex/s 32101 eta 4322s
+step 26000 prog 0.351 lr 0.01624 loss/unit 0.6163 p+ 0.557 p- 0.419 ex/s 32319 eta 4255s
+step 26500 prog 0.357 lr 0.01607 loss/unit 0.6230 p+ 0.552 p- 0.424 ex/s 31619 eta 4190s
+step 27000 prog 0.364 lr 0.01590 loss/unit 0.6284 p+ 0.548 p- 0.427 ex/s 30753 eta 4129s
+step 27500 prog 0.371 lr 0.01574 loss/unit 0.6272 p+ 0.550 p- 0.427 ex/s 30713 eta 4068s
+step 28000 prog 0.377 lr 0.01556 loss/unit 0.6267 p+ 0.551 p- 0.426 ex/s 31880 eta 4003s
+step 28500 prog 0.384 lr 0.01539 loss/unit 0.6255 p+ 0.551 p- 0.425 ex/s 32108 eta 3939s
+step 29000 prog 0.391 lr 0.01522 loss/unit 0.6235 p+ 0.552 p- 0.424 ex/s 31188 eta 3880s
+step 29500 prog 0.398 lr 0.01505 loss/unit 0.6276 p+ 0.548 p- 0.427 ex/s 30588 eta 3822s
+step 30000 prog 0.404 lr 0.01489 loss/unit 0.6252 p+ 0.550 p- 0.426 ex/s 31760 eta 3766s
+step 30500 prog 0.411 lr 0.01472 loss/unit 0.6218 p+ 0.553 p- 0.422 ex/s 30708 eta 3710s
+step 31000 prog 0.418 lr 0.01455 loss/unit 0.6233 p+ 0.552 p- 0.422 ex/s 30806 eta 3655s
+step 31500 prog 0.425 lr 0.01438 loss/unit 0.6223 p+ 0.552 p- 0.422 ex/s 31403 eta 3599s
+step 32000 prog 0.431 lr 0.01421 loss/unit 0.6234 p+ 0.552 p- 0.424 ex/s 31715 eta 3544s
+step 32500 prog 0.438 lr 0.01404 loss/unit 0.6257 p+ 0.550 p- 0.427 ex/s 31419 eta 3489s
+step 33000 prog 0.445 lr 0.01388 loss/unit 0.6205 p+ 0.554 p- 0.423 ex/s 32594 eta 3434s
+step 33500 prog 0.452 lr 0.01371 loss/unit 0.6285 p+ 0.548 p- 0.428 ex/s 30326 eta 3384s
+step 34000 prog 0.458 lr 0.01354 loss/unit 0.6261 p+ 0.550 p- 0.427 ex/s 31794 eta 3332s
+step 34500 prog 0.465 lr 0.01338 loss/unit 0.6228 p+ 0.552 p- 0.423 ex/s 31068 eta 3282s
+step 35000 prog 0.472 lr 0.01321 loss/unit 0.6231 p+ 0.552 p- 0.423 ex/s 31115 eta 3230s
+step 35500 prog 0.479 lr 0.01304 loss/unit 0.6237 p+ 0.551 p- 0.424 ex/s 31096 eta 3179s
+step 36000 prog 0.485 lr 0.01287 loss/unit 0.6233 p+ 0.552 p- 0.423 ex/s 31249 eta 3128s
+step 36500 prog 0.492 lr 0.01270 loss/unit 0.6279 p+ 0.549 p- 0.428 ex/s 31461 eta 3078s
+step 37000 prog 0.499 lr 0.01252 loss/unit 0.6318 p+ 0.547 p- 0.430 ex/s 30152 eta 3027s
+[eval] prog 0.50 sem 0.224 syn 0.139 all 0.167 wordsim 0.639 (1.1s)
+step 37500 prog 0.506 lr 0.01235 loss/unit 0.6273 p+ 0.549 p- 0.429 ex/s 31872 eta 2978s
+step 38000 prog 0.513 lr 0.01219 loss/unit 0.6275 p+ 0.548 p- 0.428 ex/s 31334 eta 2931s
+step 38500 prog 0.519 lr 0.01202 loss/unit 0.6216 p+ 0.552 p- 0.423 ex/s 31221 eta 2885s
+step 39000 prog 0.526 lr 0.01186 loss/unit 0.6186 p+ 0.555 p- 0.421 ex/s 31390 eta 2838s
+step 39500 prog 0.533 lr 0.01169 loss/unit 0.6223 p+ 0.551 p- 0.423 ex/s 30943 eta 2791s
+step 40000 prog 0.539 lr 0.01152 loss/unit 0.6206 p+ 0.552 p- 0.422 ex/s 31514 eta 2744s
+step 40500 prog 0.546 lr 0.01135 loss/unit 0.6217 p+ 0.552 p- 0.423 ex/s 31553 eta 2696s
+step 41000 prog 0.553 lr 0.01118 loss/unit 0.6277 p+ 0.547 p- 0.427 ex/s 31455 eta 2650s
+step 41500 prog 0.560 lr 0.01101 loss/unit 0.6254 p+ 0.548 p- 0.425 ex/s 31483 eta 2604s
+step 42000 prog 0.566 lr 0.01084 loss/unit 0.6225 p+ 0.551 p- 0.424 ex/s 31501 eta 2559s
+step 42500 prog 0.573 lr 0.01067 loss/unit 0.6226 p+ 0.551 p- 0.424 ex/s 31390 eta 2514s
+step 43000 prog 0.580 lr 0.01050 loss/unit 0.6240 p+ 0.551 p- 0.426 ex/s 31787 eta 2469s
+step 43500 prog 0.587 lr 0.01034 loss/unit 0.6218 p+ 0.552 p- 0.424 ex/s 32574 eta 2424s
+step 44000 prog 0.593 lr 0.01017 loss/unit 0.6209 p+ 0.552 p- 0.422 ex/s 31047 eta 2381s
+step 44500 prog 0.600 lr 0.01001 loss/unit 0.6201 p+ 0.553 p- 0.422 ex/s 31553 eta 2339s
+step 45000 prog 0.606 lr 0.00984 loss/unit 0.6233 p+ 0.552 p- 0.425 ex/s 32179 eta 2296s
+step 45500 prog 0.613 lr 0.00968 loss/unit 0.6266 p+ 0.548 p- 0.427 ex/s 32389 eta 2253s
+step 46000 prog 0.620 lr 0.00951 loss/unit 0.6255 p+ 0.548 p- 0.426 ex/s 31758 eta 2209s
+step 46500 prog 0.627 lr 0.00933 loss/unit 0.6233 p+ 0.550 p- 0.425 ex/s 31383 eta 2164s
+step 47000 prog 0.633 lr 0.00917 loss/unit 0.6294 p+ 0.546 p- 0.429 ex/s 31127 eta 2122s
+step 47500 prog 0.640 lr 0.00900 loss/unit 0.6284 p+ 0.547 p- 0.429 ex/s 30943 eta 2081s
+step 48000 prog 0.647 lr 0.00883 loss/unit 0.6251 p+ 0.549 p- 0.427 ex/s 31036 eta 2039s
+step 48500 prog 0.653 lr 0.00867 loss/unit 0.6232 p+ 0.551 p- 0.425 ex/s 31108 eta 1997s
+step 49000 prog 0.660 lr 0.00849 loss/unit 0.6221 p+ 0.551 p- 0.425 ex/s 31036 eta 1954s
+[eval] prog 0.67 sem 0.318 syn 0.221 all 0.254 wordsim 0.689 (1.1s)
+step 49500 prog 0.667 lr 0.00831 loss/unit 0.6148 p+ 0.559 p- 0.419 ex/s 30107 eta 1909s
+step 50000 prog 0.674 lr 0.00815 loss/unit 0.6232 p+ 0.550 p- 0.425 ex/s 31770 eta 1868s
+step 50500 prog 0.681 lr 0.00798 loss/unit 0.6230 p+ 0.549 p- 0.425 ex/s 30972 eta 1826s
+step 51000 prog 0.688 lr 0.00781 loss/unit 0.6200 p+ 0.551 p- 0.423 ex/s 31971 eta 1785s
+step 51500 prog 0.694 lr 0.00764 loss/unit 0.6171 p+ 0.554 p- 0.420 ex/s 31891 eta 1744s
+step 52000 prog 0.701 lr 0.00747 loss/unit 0.6162 p+ 0.555 p- 0.420 ex/s 31069 eta 1703s
+step 52500 prog 0.708 lr 0.00731 loss/unit 0.6179 p+ 0.554 p- 0.421 ex/s 30709 eta 1663s
+step 53000 prog 0.714 lr 0.00714 loss/unit 0.6188 p+ 0.552 p- 0.422 ex/s 31067 eta 1623s
+step 53500 prog 0.721 lr 0.00698 loss/unit 0.6091 p+ 0.559 p- 0.415 ex/s 30892 eta 1584s
+step 54000 prog 0.728 lr 0.00681 loss/unit 0.6219 p+ 0.552 p- 0.424 ex/s 30938 eta 1544s
+step 54500 prog 0.734 lr 0.00664 loss/unit 0.6226 p+ 0.551 p- 0.424 ex/s 31038 eta 1504s
+step 55000 prog 0.741 lr 0.00647 loss/unit 0.6193 p+ 0.552 p- 0.422 ex/s 31087 eta 1464s
+step 55500 prog 0.748 lr 0.00630 loss/unit 0.6197 p+ 0.553 p- 0.423 ex/s 30875 eta 1425s
+step 56000 prog 0.755 lr 0.00613 loss/unit 0.6209 p+ 0.552 p- 0.425 ex/s 30683 eta 1384s
+step 56500 prog 0.762 lr 0.00596 loss/unit 0.6201 p+ 0.553 p- 0.423 ex/s 29890 eta 1343s
+step 57000 prog 0.768 lr 0.00579 loss/unit 0.6187 p+ 0.552 p- 0.422 ex/s 30733 eta 1304s
+step 57500 prog 0.775 lr 0.00562 loss/unit 0.6185 p+ 0.553 p- 0.422 ex/s 30876 eta 1264s
+step 58000 prog 0.782 lr 0.00545 loss/unit 0.6223 p+ 0.551 p- 0.424 ex/s 30891 eta 1225s
+step 58500 prog 0.789 lr 0.00528 loss/unit 0.6210 p+ 0.552 p- 0.424 ex/s 30334 eta 1186s
+step 59000 prog 0.795 lr 0.00512 loss/unit 0.6196 p+ 0.552 p- 0.423 ex/s 30990 eta 1148s
+step 59500 prog 0.802 lr 0.00495 loss/unit 0.6209 p+ 0.552 p- 0.424 ex/s 32020 eta 1108s
+step 60000 prog 0.809 lr 0.00478 loss/unit 0.6218 p+ 0.551 p- 0.425 ex/s 30774 eta 1069s
+step 60500 prog 0.816 lr 0.00461 loss/unit 0.6236 p+ 0.550 p- 0.426 ex/s 30852 eta 1031s
+step 61000 prog 0.822 lr 0.00445 loss/unit 0.6239 p+ 0.550 p- 0.427 ex/s 30848 eta 993s
+step 61500 prog 0.829 lr 0.00428 loss/unit 0.6237 p+ 0.550 p- 0.427 ex/s 31915 eta 955s
+[eval] prog 0.83 sem 0.396 syn 0.276 all 0.317 wordsim 0.669 (1.1s)
+step 62000 prog 0.835 lr 0.00411 loss/unit 0.6221 p+ 0.550 p- 0.425 ex/s 31098 eta 917s
+step 62500 prog 0.842 lr 0.00394 loss/unit 0.6217 p+ 0.551 p- 0.424 ex/s 31770 eta 878s
+step 63000 prog 0.849 lr 0.00377 loss/unit 0.6275 p+ 0.548 p- 0.430 ex/s 32388 eta 838s
+step 63500 prog 0.856 lr 0.00360 loss/unit 0.6219 p+ 0.551 p- 0.426 ex/s 32470 eta 798s
+step 64000 prog 0.863 lr 0.00343 loss/unit 0.6201 p+ 0.551 p- 0.423 ex/s 30616 eta 761s
+step 64500 prog 0.870 lr 0.00326 loss/unit 0.6243 p+ 0.548 p- 0.426 ex/s 31283 eta 723s
+step 65000 prog 0.876 lr 0.00309 loss/unit 0.6254 p+ 0.547 p- 0.428 ex/s 31387 eta 685s
+step 65500 prog 0.883 lr 0.00293 loss/unit 0.6228 p+ 0.549 p- 0.426 ex/s 31103 eta 648s
+step 66000 prog 0.889 lr 0.00276 loss/unit 0.6177 p+ 0.553 p- 0.423 ex/s 30522 eta 611s
+step 66500 prog 0.896 lr 0.00259 loss/unit 0.6189 p+ 0.552 p- 0.423 ex/s 30730 eta 573s
+step 67000 prog 0.903 lr 0.00242 loss/unit 0.6280 p+ 0.546 p- 0.429 ex/s 31225 eta 535s
+step 67500 prog 0.910 lr 0.00226 loss/unit 0.6232 p+ 0.549 p- 0.427 ex/s 31370 eta 498s
+step 68000 prog 0.917 lr 0.00208 loss/unit 0.6163 p+ 0.554 p- 0.422 ex/s 30805 eta 458s
+step 68500 prog 0.924 lr 0.00191 loss/unit 0.6185 p+ 0.553 p- 0.424 ex/s 30888 eta 419s
+step 69000 prog 0.931 lr 0.00174 loss/unit 0.6229 p+ 0.549 p- 0.426 ex/s 31244 eta 382s
+step 69500 prog 0.937 lr 0.00157 loss/unit 0.6196 p+ 0.551 p- 0.423 ex/s 31640 eta 345s
+step 70000 prog 0.944 lr 0.00140 loss/unit 0.6257 p+ 0.546 p- 0.427 ex/s 30960 eta 308s
+step 70500 prog 0.951 lr 0.00123 loss/unit 0.6231 p+ 0.549 p- 0.426 ex/s 31817 eta 271s
+step 71000 prog 0.957 lr 0.00107 loss/unit 0.6264 p+ 0.547 p- 0.428 ex/s 31096 eta 234s
+step 71500 prog 0.964 lr 0.00090 loss/unit 0.6251 p+ 0.547 p- 0.427 ex/s 31397 eta 197s
+step 72000 prog 0.971 lr 0.00073 loss/unit 0.6262 p+ 0.547 p- 0.428 ex/s 31763 eta 160s
+step 72500 prog 0.978 lr 0.00056 loss/unit 0.6296 p+ 0.544 p- 0.430 ex/s 31489 eta 122s
+step 73000 prog 0.984 lr 0.00039 loss/unit 0.6291 p+ 0.545 p- 0.431 ex/s 30904 eta 85s
+step 73500 prog 0.991 lr 0.00023 loss/unit 0.6279 p+ 0.545 p- 0.429 ex/s 31730 eta 49s
+step 74000 prog 0.998 lr 0.00006 loss/unit 0.6250 p+ 0.547 p- 0.427 ex/s 31822 eta 12s
+training done: 74170 steps, 151774982 examples, 5449.4s, 27852 ex/s
+[stage] final eval 4.8s
+[final full-vocab] sem 0.3263 syn 0.2392 all 0.2754 | counting uncovered as wrong: all 0.2512 | covered 17827/19544 | wordsim rho 0.6936 (n=351)
+[final top-30000] sem 0.4485 syn 0.3072 all 0.3544 | counting uncovered as wrong: all 0.2225 | covered 12268/19544 | wordsim rho 0.6936 (n=351)
+  nn france: belgium spain amiens cedes toulouse italy netherlands nazaire
+  nn king: vii canute crowned pretender strategos coemperor wenceslaus valois
+  nn january: december february march july june april october november
+  nn dog: dogs sighthound keeshond azawakh hairless dachshund badger basenji
+  nn computer: computers hardware hardwired computing reconfigurable microcomputer peripherals pda
+  nn run: running runs ran starter unlocked unearned debugged home
+  nn good: bad make scoundrel justifiably indefinable whatever luck honest
+  nn paris: conservatoire chapelle universelle cimeti bourget grenoble montparnasse palais
+  nn two: three four zero five one six seven eight
+  nn red: blue yellow white green stripes purple jerseys brindle
+total wall 5458.3s

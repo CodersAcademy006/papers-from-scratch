@@ -42,7 +42,7 @@ Implemented so far: 11
 - [x] 23 [Outrageously Large Neural Networks (Sparsely-Gated MoE)](https://arxiv.org/abs/1701.06538) (2017) — `23_moe_sparse/` ([journal](23_moe_sparse/JOURNAL.md))
 
 ## F. Tokenization / embeddings
-- [ ] 24 [Word2Vec](https://arxiv.org/abs/1301.3781) (2013) — `24_word2vec/`
+- [x] 24 [Word2Vec](https://arxiv.org/abs/1301.3781) (2013) — `24_word2vec/` ([journal](24_word2vec/JOURNAL.md))
 - [x] 25 [Neural Machine Translation of Rare Words with Subword Units (BPE)](https://arxiv.org/abs/1508.07909) (2015) — `25_bpe_tokenizer/`
 
 ## G. Generative models

@@ -1,0 +1,25 @@
+args {'name': 'smoke_cbow_ns', 'model': 'cbow', 'loss': 'ns', 'dim': 100, 'window': 5, 'neg': 5, 'epochs': 1, 'lr': 0.025, 'subsample': 0.0001, 'min_count': 5, 'batch': 2048, 'chunk': 400000, 'max_tokens': 200000, 'deadline': 120.0, 'log_every': 50, 'restrict': 30000, 'seed': 0, 'wandb_project': 'papers-from-scratch', 'wandb_entity': 'srjnupadhyay-pune-university', 'wandb_group': '24_word2vec', 'no_wandb': True, 'smoke': True}
+[stage] load corpus 0.1s
+tokens 200000  vocab 71290  analogy questions in vocab 17827/19544  expected kept after subsampling 0.511
+training
+[eval] prog 0.18 sem 0.000 syn 0.000 all 0.000 wordsim -0.016 (1.0s)
+[eval] prog 0.34 sem 0.000 syn 0.000 all 0.000 wordsim -0.016 (0.9s)
+[eval] prog 0.50 sem 0.000 syn 0.000 all 0.000 wordsim -0.016 (0.9s)
+[eval] prog 0.68 sem 0.000 syn 0.000 all 0.000 wordsim -0.016 (0.8s)
+[eval] prog 0.84 sem 0.000 syn 0.000 all 0.000 wordsim -0.016 (0.8s)
+step 50 prog 1.000 lr 0.00000 loss/unit 0.6931 p+ 0.500 p- 0.500 ex/s 11081 eta 0s
+training done: 50 steps, 102227 examples, 9.3s, 11045 ex/s
+[stage] final eval 5.1s
+[final full-vocab] sem 0.0000 syn 0.0000 all 0.0000 | counting uncovered as wrong: all 0.0000 | covered 17827/19544 | wordsim rho -0.0164 (n=351)
+[final top-30000] sem 0.0000 syn 0.0000 all 0.0000 | counting uncovered as wrong: all 0.0000 | covered 12268/19544 | wordsim rho -0.0164 (n=351)
+  nn france: ontogeny veszpr tepid stellated montane suffered poisonous powerup
+  nn king: lusp mailing umpires schisms rasputin cognomen seeks judean
+  nn january: holles fabricated morden krenz obtaining donned inferno offend
+  nn dog: crawfish elinor vcds aradia sheeana carniv weakness abstractions
+  nn computer: hadiths issac compels nightmarish buddhahood matsuda ifr rehearsals
+  nn run: katakana agile humphries doubtless merchandise containers claremont olgivanna
+  nn good: indonesian syrups lovers bosses misunderstandings bezier brazen vixen
+  nn paris: charbonneau prototyping demystified tertiary theoria eerily rhymed costly
+  nn two: assoc montr delimiter emulsified blacki polycarp diversified radon
+  nn red: repealing he queuing interfaces whidbey unraveling goeldi cr
+total wall 15.5s
