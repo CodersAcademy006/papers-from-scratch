@@ -31,7 +31,7 @@ Implemented so far: 11
 - [ ] 14 [LSTM](https://www.bioinf.jku.at/publications/older/2604.pdf) (Hochreiter & Schmidhuber 1997) — `14_lstm/`
 - [x] 15 [GRU (RNN Encoder-Decoder)](https://arxiv.org/abs/1406.1078) (Cho et al 2014) — `15_gru/` ([journal](15_gru/JOURNAL.md))
 - [ ] 16 [Sequence to Sequence Learning](https://arxiv.org/abs/1409.3215) (2014) — `16_seq2seq/`
-- [ ] 17 [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473) (Bahdanau attention, 2014) — `17_bahdanau_attention/`
+- [x] 17 [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473) (Bahdanau attention, 2014) — `17_bahdanau_attention/` [journal](17_bahdanau_attention/JOURNAL.md)
 
 ## E. Transformer / LLM core
 - [ ] 18 [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017) — `18_transformer/`
