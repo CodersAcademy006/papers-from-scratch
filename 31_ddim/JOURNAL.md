@@ -32,3 +32,25 @@ One difference worth knowing: eta=1 over a sub-sequence is not paper 30's sample
 **Interpolation** (S=50, eta=0, `figures/interp_slerp_vs_linear_local.png`, `interp_real_local.png`): slerp keeps the latent norm (32.5 at the midpoint, same as the endpoints), linear interpolation shrinks it to 23.3. Linear midpoints decode to dimmer, thinner images (mean pixel 0.048 vs 0.121). The classifier is 0.98 confident on the linear midpoints and 0.58 on slerp midpoints, which says the classifier rewards simple thin strokes, not that linear is better; I do not read it as quality. Interpolating between encoded real digits works the same way (`interp_real_local.png`).
 
 **Not done yet.** The larger Kaggle CPU run (n=64, S up to 100, plus S=1000 for eta 0 and 1, S=1000 inversion, 110 min deadline) is built and smoke-tested locally but not launched: `tools/kaggle/queue/31_ddim/`. Its numbers will replace the small-n ones above. wandb: 30+ distinct keys logged offline (offline dir not committed, it is gitignored).
+
+## Entry 2 - Full local run (2026-12-24)
+
+Run on the Mac (not Kaggle), `python3 run_ddim.py --n 64 --n_big 32 --n_inv 32 --Ss 10 20 50 100 --big_S 1000 --tag local_full --wandb` (wandb offline), about 100 min, using the paper-30 DDPM EMA weights (7,550 training steps; the DDPM itself is under-trained, samples there are stroke-like). Raw `logs/results_local_full.json`, `logs/local_full.out`; figures `figures/*_local_full.png`. Samples are judged by a small numpy MNIST classifier (test acc 0.949), so "conf" is classifier confidence, a rough digit-likeness proxy, NOT FID. Real MNIST train gets conf 0.939, pure noise 0.683.
+
+**Sampler quality (n=64; S=1000 uses n=32):** classifier confidence
+| S | eta 0 | eta 0.2 | eta 0.5 | eta 1 |
+|---|---|---|---|---|
+| 10 | 0.674 | 0.673 | 0.705 | 0.731 |
+| 20 | 0.705 | 0.738 | 0.683 | 0.700 |
+| 50 | 0.726 | 0.717 | 0.708 | 0.745 |
+| 100 | 0.732 | 0.728 | 0.751 | 0.756 |
+| 1000 | 0.735 | - | - | 0.771 |
+
+- **The paper's finding that deterministic DDIM beats stochastic sampling at few steps does NOT show up here.** At S=10 eta=1 (DDPM-like) scores 0.731 against 0.674 for eta=0. Everything sits between 0.67 and 0.77, close to the 0.68 that pure noise gets, so this metric cannot separate the settings; the cause is the weak underlying DDPM (samples are not clean digits), not necessarily the sampler. Single seed, n=64, no intervals. Treat the table as "no measurable difference", not as evidence against the paper.
+- Run time grows linearly in S as expected (eta 0: 12 s at S=10, 82 s at S=50, 325 s at S=100, 872 s at S=1000 for 32 images).
+
+**Inversion** (encode real test digits with S steps and decode with S steps, per-pixel MSE, 32 images): S=10 0.202, 20 0.051, 50 0.0057, 100 0.0016, 1000 1.0e-5. Reconstruction error falls steeply with S, as in the paper's Table 2 trend. The encoded latent std rises toward 1 with S (0.72 at S=10 to 0.94 at S=1000), i.e. the encoding looks more Gaussian the more steps are used.
+
+**Interpolation (S=50, eta 0):** slerp keeps the latent norm (32.5 at the midpoint); linear interpolation shrinks it to 23.3 and produces confident but low-variance, near-blank midpoints (pixel std 0.164 vs 0.269, class balance 0). The classifier's 0.979 confidence for linear is therefore NOT better quality, it is the classifier being sure about washed-out images; the images in `figures/interp_slerp_vs_linear_local_full.png` are the evidence.
+
+Still not run: the Kaggle copy (marked skipped, the local run replaces it). Not done: FID, the paper's tau-subsequence ablations beyond the S x eta grid.
