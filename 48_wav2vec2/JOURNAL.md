@@ -53,3 +53,22 @@ Two short local pilots were started to size the run, then killed when compute mo
 ## Entry 4 - Results (to be added after the Kaggle run)
 
 Pull `out.zip`, `figs.zip` from `srijan1upadhyay/pfs48-wav2vec2-cpu` and fill in: pretraining curves (`figures/pretrain_main.png`), few-label table and figure (`logs/down_main_sall_table.md`, `figures/downstream_main_sall.png`), diversity ablation (`figures/pretrain_nodiv.png`, `logs/down_nodiv_sall_table.md`). Things the run can and cannot show: it compares pretrained vs random init with at most 3 label-sampling seeds and ONE pretraining seed per arm, on 3328 unlabeled clips; any gap smaller than the seed spread should be read as noise. It does not reproduce WER numbers, does not test scaling, and the diversity ablation is one seed.
+
+## Entry 5 - Kaggle run, results (2026-12-24)
+
+Entry 4 above is the superseded placeholder. Deviations first: ONE pretraining seed per arm (main and no-diversity), 3 label-sampling seeds for the downstream numbers (the plus-minus is over label sampling only, not over pretraining), 2500 steps each, a 115,536-parameter model on 3,328 unlabeled Speech Commands clips (12 classes, chance 0.083), 2 transformer layers, d 64. Both pretraining runs and all downstream runs finished with no deadline cut (pretraining summary: 2500 of 2500 steps). Logs `logs_kaggle/`, figures `figures_kaggle/`. Gradcheck passed in the notebook.
+
+Accuracy on the speaker-disjoint test split, mean +- std over 3 label seeds (chance 0.083):
+
+| labels per class | frozen random encoder + probe | frozen pretrained encoder + probe | random init, trained on labels | pretrained, fine-tuned |
+|---|---|---|---|---|
+| 2 | 0.139 +- 0.018 | 0.195 +- 0.010 | 0.150 +- 0.012 | 0.171 +- 0.010 |
+| 5 | 0.147 +- 0.006 | 0.246 +- 0.016 | 0.168 +- 0.012 | 0.199 +- 0.025 |
+| 10 | 0.154 +- 0.008 | 0.265 +- 0.024 | 0.197 +- 0.005 | 0.256 +- 0.030 |
+| 25 | 0.171 +- 0.015 | 0.300 +- 0.025 | 0.219 +- 0.019 | 0.270 +- 0.021 |
+
+Diversity-loss ablation (alpha = 0, probe on frozen encoder): 0.172, 0.253, 0.277, 0.342 at 2, 5, 10, 25 labels per class, against 0.195, 0.246, 0.265, 0.300 for the main model.
+
+What it shows: self-supervised pretraining helps. A frozen pretrained encoder with a linear probe beats a frozen random one by 0.06 to 0.13 absolute at every label count, and pretrained fine-tuning beats training from random init at every count (0.171 vs 0.150 at 2 labels, 0.270 vs 0.219 at 25), though the fine-tuned gap at 2 and 10 labels is within about one standard deviation. This is the paper's few-label direction, at toy scale.
+
+What it does not show: the diversity loss does not help here. Without it (alpha 0) the pretraining contrastive accuracy is higher (0.643 vs 0.537 at the end) and the 25-label probe is better (0.342 vs 0.300); at the other counts the two are within noise. One pretraining seed per arm means that gap could be seed luck, but there is no evidence for the paper's claim that the codebook diversity term is needed. Also not shown: any word-error-rate result (this is a classification stand-in, not LibriSpeech ASR), and anything at the paper's scale. Fine-tuning is below frozen probing at several counts, so with this little data fine-tuning mostly overfits.
