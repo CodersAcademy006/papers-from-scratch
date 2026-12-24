@@ -1,0 +1,1816 @@
+=== cell 1
+RUN /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 -m pip install -q wandb matplotlib
+
+[notice] A new release of pip is available: 26.1.2 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+rc 0
+=== cell 2
+['lora.py', 'mnist_data.py', 'run_experiment.py', 'test_gradcheck.py']
+=== cell 3
+no WANDB_API_KEY secret, wandb offline: No module named 'kaggle_secrets'
+=== cell 4
+RUN /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 test_gradcheck.py
+gradcheck LoRA eps=1e-5 worst per-tensor median rel err 1.35e-10 over 12 tensors
+  L0.A   2.53e-11
+  L0.B   2.42e-11
+  L0.W   9.63e-11
+  L0.b   7.40e-11
+  L1.A   5.41e-11
+  L1.B   1.01e-11
+  L1.W   2.07e-11
+  L1.b   1.35e-10
+  L2.A   4.17e-11
+  L2.B   4.63e-11
+  L2.W   1.65e-11
+  L2.b   9.27e-11
+gradcheck dx median rel err 1.36e-10
+eps sweep (worst per-tensor median):
+  eps 1e-02  2.00e-05
+  eps 1e-03  2.00e-07
+  eps 1e-04  2.00e-09
+  eps 1e-05  9.42e-11
+  eps 1e-06  2.04e-09
+  eps 1e-07  1.48e-08
+  eps 1e-09  8.78e-07
+gradcheck mode=full worst 9.44e-11 (6 tensors)
+gradcheck mode=last worst 7.09e-11 (2 tensors)
+negative control (drop scale in dB) worst 3.33e-01 -> FAILS as it should
+B=0 init: max |lora - base| = 0.0e+00
+merge: max |lora - merged| = 5.33e-15
+delta W numerical rank 3 (r=3), scale 2.00 (alpha/r = 2)
+trainable 99 expected sum r(in+out) 99
+GRADCHECK PASS
+rc 0
+=== cell 5
+RUN /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 run_experiment.py --mode smoke --deadline 10
+data: pretrain (5000, 784) pool (8000, 784) val (500, 784) test (1000, 784)
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012314-gwfh0p15
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: divide by zero encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: overflow encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: invalid value encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+pretrain {'epoch': 1, 'pre_train_loss': 0.7952230467528281, 'pre_test_acc_orig': 0.876, 'pre_test_acc_rot': 0.097, 'pre_epoch_time': 1.0314548015594482}
+wandb: 
+wandb: Run history:
+wandb:             epoch ▁
+wandb:    pre_epoch_time ▁
+wandb: pre_test_acc_orig ▁
+wandb:  pre_test_acc_rot ▁
+wandb:    pre_train_loss ▁
+wandb: 
+wandb: Run summary:
+wandb:             epoch 1
+wandb:    pre_epoch_time 1.03145
+wandb: pre_test_acc_orig 0.876
+wandb:  pre_test_acc_rot 0.097
+wandb:    pre_train_loss 0.79522
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012314-gwfh0p15
+wandb: Find logs at: ./wandb/offline-run-20261224_012314-gwfh0p15/logs
+pretrained: orig acc 0.8760, rotated zero-shot 0.0970 (2s)
+lr sweep full 0.003 val 0.754
+lr sweep last 0.003 val 0.09
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+lr sweep lora_r1 0.003 val 0.156
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: divide by zero encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: overflow encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: invalid value encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: divide by zero encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: overflow encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: invalid value encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: divide by zero encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: overflow encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: invalid value encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+lr sweep lora_r2 0.003 val 0.172
+lr sweep lora_r4 0.003 val 0.15
+lr sweep lora_r8 0.003 val 0.11
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012319-15rjpak3
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: divide by zero encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: overflow encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: invalid value encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+wandb: 
+wandb: Run history:
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 █▁
+wandb:   delta_rank90_L1 █▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean █▁
+wandb:             epoch ▁▅█
+wandb:        epoch_time █▁
+wandb:               +14 ...
+wandb: 
+wandb: Run summary:
+wandb:      delta_fro_L0 4.13652
+wandb:      delta_fro_L1 2.46952
+wandb:      delta_fro_L2 0.47888
+wandb:   delta_fro_total 4.84134
+wandb:   delta_rank90_L0 40
+wandb:   delta_rank90_L1 26
+wandb:   delta_rank90_L2 7
+wandb: delta_rank90_mean 24.33333
+wandb:             epoch 2
+wandb:        epoch_time 0.0934
+wandb:               +14 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012319-15rjpak3
+wandb: Find logs at: ./wandb/offline-run-20261224_012319-15rjpak3/logs
+ full seed 0 test 0.6410 orig 0.5800 params 269322
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012321-cp795af5
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: divide by zero encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: overflow encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: invalid value encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+wandb: 
+wandb: Run history:
+wandb:      delta_fro_L0 ▁▁
+wandb:      delta_fro_L1 ▁▁
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 ▁▁
+wandb:   delta_rank90_L1 ▁▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean ▁▁
+wandb:             epoch ▁▅█
+wandb:        epoch_time █▁
+wandb:               +14 ...
+wandb: 
+wandb: Run summary:
+wandb:      delta_fro_L0 0
+wandb:      delta_fro_L1 0
+wandb:      delta_fro_L2 0.74528
+wandb:   delta_fro_total 0.74528
+wandb:   delta_rank90_L0 0
+wandb:   delta_rank90_L1 0
+wandb:   delta_rank90_L2 6
+wandb: delta_rank90_mean 2
+wandb:             epoch 2
+wandb:        epoch_time 0.00885
+wandb:               +14 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012321-cp795af5
+wandb: Find logs at: ./wandb/offline-run-20261224_012321-cp795af5/logs
+ last seed 0 test 0.1290 orig 0.7130 params 2570
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012322-j65p1bai
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+wandb: 
+wandb: Run history:
+wandb:            A_norm ▁█
+wandb:            B_norm ▁█
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 ▁▁
+wandb:   delta_rank90_L1 ▁▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean ▁▁
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:            A_norm 1.72548
+wandb:            B_norm 0.30179
+wandb:      delta_fro_L0 3.19832
+wandb:      delta_fro_L1 3.33854
+wandb:      delta_fro_L2 0.75037
+wandb:   delta_fro_total 4.68382
+wandb:   delta_rank90_L0 1
+wandb:   delta_rank90_L1 1
+wandb:   delta_rank90_L2 1
+wandb: delta_rank90_mean 1
+wandb:               +19 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012322-j65p1bai
+wandb: Find logs at: ./wandb/offline-run-20261224_012322-j65p1bai/logs
+ lora_r1 seed 0 test 0.1710 orig 0.7380 params 1818
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012324-b9bnpj3e
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: divide by zero encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: overflow encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: invalid value encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: divide by zero encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: overflow encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: invalid value encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: divide by zero encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: overflow encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: invalid value encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+wandb: 
+wandb: Run history:
+wandb:            A_norm ▁█
+wandb:            B_norm ▁█
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 ▁▁
+wandb:   delta_rank90_L1 ▁▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean ▁▁
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:            A_norm 2.45534
+wandb:            B_norm 0.38127
+wandb:      delta_fro_L0 2.22146
+wandb:      delta_fro_L1 2.12905
+wandb:      delta_fro_L2 0.50431
+wandb:   delta_fro_total 3.11802
+wandb:   delta_rank90_L0 2
+wandb:   delta_rank90_L1 1
+wandb:   delta_rank90_L2 2
+wandb: delta_rank90_mean 1.66667
+wandb:               +19 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012324-b9bnpj3e
+wandb: Find logs at: ./wandb/offline-run-20261224_012324-b9bnpj3e/logs
+ lora_r2 seed 0 test 0.1810 orig 0.8250 params 3636
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012326-lhxloglj
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: divide by zero encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: overflow encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: invalid value encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: divide by zero encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: overflow encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: invalid value encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: divide by zero encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: overflow encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: invalid value encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+wandb: 
+wandb: Run history:
+wandb:            A_norm ▁█
+wandb:            B_norm ▁█
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 █▁
+wandb:   delta_rank90_L1 ▁▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean █▁
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:            A_norm 3.55466
+wandb:            B_norm 0.63698
+wandb:      delta_fro_L0 1.93079
+wandb:      delta_fro_L1 1.90628
+wandb:      delta_fro_L2 0.3869
+wandb:   delta_fro_total 2.74072
+wandb:   delta_rank90_L0 2
+wandb:   delta_rank90_L1 3
+wandb:   delta_rank90_L2 2
+wandb: delta_rank90_mean 2.33333
+wandb:               +19 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012326-lhxloglj
+wandb: Find logs at: ./wandb/offline-run-20261224_012326-lhxloglj/logs
+ lora_r4 seed 0 test 0.1520 orig 0.7650 params 7272
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012328-0znf1qka
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: divide by zero encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: overflow encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: invalid value encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: divide by zero encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: overflow encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: invalid value encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: divide by zero encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: overflow encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: invalid value encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+wandb: 
+wandb: Run history:
+wandb:            A_norm ▁█
+wandb:            B_norm ▁█
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 █▁
+wandb:   delta_rank90_L1 █▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean █▁
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:            A_norm 5.04759
+wandb:            B_norm 0.91674
+wandb:      delta_fro_L0 1.47238
+wandb:      delta_fro_L1 1.39567
+wandb:      delta_fro_L2 0.31346
+wandb:   delta_fro_total 2.05282
+wandb:   delta_rank90_L0 4
+wandb:   delta_rank90_L1 3
+wandb:   delta_rank90_L2 3
+wandb: delta_rank90_mean 3.33333
+wandb:               +19 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012328-0znf1qka
+wandb: Find logs at: ./wandb/offline-run-20261224_012328-0znf1qka/logs
+ lora_r8 seed 0 test 0.1260 orig 0.7590 params 14544
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012330-xn1enbtl
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: divide by zero encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: overflow encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: invalid value encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: divide by zero encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: overflow encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: invalid value encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: divide by zero encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: overflow encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: invalid value encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+wandb: 
+wandb: Run history:
+wandb:            A_norm ▁█
+wandb:            B_norm ▁█
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 █▁
+wandb:   delta_rank90_L1 ▁▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean █▁
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:            A_norm 3.59074
+wandb:            B_norm 0.70155
+wandb:      delta_fro_L0 0.56191
+wandb:      delta_fro_L1 0.52136
+wandb:      delta_fro_L2 0.1143
+wandb:   delta_fro_total 0.775
+wandb:   delta_rank90_L0 2
+wandb:   delta_rank90_L1 3
+wandb:   delta_rank90_L2 2
+wandb: delta_rank90_mean 2.33333
+wandb:               +19 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012330-xn1enbtl
+wandb: Find logs at: ./wandb/offline-run-20261224_012330-xn1enbtl/logs
+abl- lora_r4_alpha4 seed 0 test 0.1470 orig 0.8590 params 7272
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012332-wbabw5j5
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: divide by zero encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: overflow encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: invalid value encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: divide by zero encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: overflow encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: invalid value encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: divide by zero encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: overflow encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: invalid value encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+wandb: 
+wandb: Run history:
+wandb:            A_norm ▁█
+wandb:            B_norm ▁█
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 ▁▁
+wandb:   delta_rank90_L1 ▁▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean ▁▁
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:            A_norm 3.50424
+wandb:            B_norm 0.53621
+wandb:      delta_fro_L0 6.07662
+wandb:      delta_fro_L1 6.42472
+wandb:      delta_fro_L2 1.36594
+wandb:   delta_fro_total 8.94808
+wandb:   delta_rank90_L0 3
+wandb:   delta_rank90_L1 3
+wandb:   delta_rank90_L2 2
+wandb: delta_rank90_mean 2.66667
+wandb:               +19 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012332-wbabw5j5
+wandb: Find logs at: ./wandb/offline-run-20261224_012332-wbabw5j5/logs
+abl- lora_r4_alpha64 seed 0 test 0.3530 orig 0.5620 params 7272
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012335-c8h3wus1
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: divide by zero encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: overflow encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: invalid value encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: divide by zero encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: overflow encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: invalid value encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: divide by zero encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: overflow encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: invalid value encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+wandb: 
+wandb: Run history:
+wandb:            A_norm ▁█
+wandb:            B_norm ▁█
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 █▁
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 ▁▁
+wandb:   delta_rank90_L1 ▁▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean ▁▁
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:            A_norm 3.4913
+wandb:            B_norm 4.63317
+wandb:      delta_fro_L0 13.43899
+wandb:      delta_fro_L1 12.73815
+wandb:      delta_fro_L2 2.80795
+wandb:   delta_fro_total 18.72836
+wandb:   delta_rank90_L0 4
+wandb:   delta_rank90_L1 4
+wandb:   delta_rank90_L2 3
+wandb: delta_rank90_mean 3.66667
+wandb:               +19 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012335-c8h3wus1
+wandb: Find logs at: ./wandb/offline-run-20261224_012335-c8h3wus1/logs
+abl- lora_r4_Binit0.1 seed 0 test 0.2400 orig 0.7130 params 7272
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: divide by zero encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: overflow encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: invalid value encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+N100- full seed 0 test 0.4240 orig 0.5700 params 269322
+N100- last seed 0 test 0.1300 orig 0.8270 params 2570
+N100- lora_r1 seed 0 test 0.1420 orig 0.8510 params 1818
+N100- lora_r4 seed 0 test 0.1360 orig 0.8590 params 7272
+N100- lora_r8 seed 0 test 0.1360 orig 0.8360 params 14544
+N200- full seed 0 test 0.6410 orig 0.5800 params 269322
+N200- last seed 0 test 0.1290 orig 0.7130 params 2570
+N200- lora_r1 seed 0 test 0.1710 orig 0.7380 params 1818
+N200- lora_r4 seed 0 test 0.1520 orig 0.7650 params 7272
+N200- lora_r8 seed 0 test 0.1260 orig 0.7590 params 14544
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012344-box2z0xs
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:    summary_test_acc/full ▁
+wandb:    summary_test_acc/last ▁
+wandb: summary_test_acc/lora_r1 ▁
+wandb: summary_test_acc/lora_r2 ▁
+wandb: summary_test_acc/lora_r4 ▁
+wandb: summary_test_acc/lora_r8 ▁
+wandb:        zero_shot_rot_acc ▁
+wandb: 
+wandb: Run summary:
+wandb:    summary_test_acc/full 0.641
+wandb:    summary_test_acc/last 0.129
+wandb: summary_test_acc/lora_r1 0.171
+wandb: summary_test_acc/lora_r2 0.181
+wandb: summary_test_acc/lora_r4 0.152
+wandb: summary_test_acc/lora_r8 0.126
+wandb:        zero_shot_rot_acc 0.097
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012344-box2z0xs
+wandb: Find logs at: ./wandb/offline-run-20261224_012344-box2z0xs/logs
+| arm | trainable params | % of full | shifted test acc (mean +- std) | orig-task acc after adapt | merge max logit diff | infer ms unmerged / merged |
+|---|---|---|---|---|---|---|
+| full (lr 0.003) | 269322 | 100.0 | 0.6410 +- 0.0000 | 0.5800 | - | - |
+| last (lr 0.003) | 2570 | 1.0 | 0.1290 +- 0.0000 | 0.7130 | - | - |
+| lora_r1 (lr 0.003) | 1818 | 0.7 | 0.1710 +- 0.0000 | 0.7380 | 1.2e-14 | 28.03 / 20.97 |
+| lora_r2 (lr 0.003) | 3636 | 1.4 | 0.1810 +- 0.0000 | 0.8250 | 1.6e-14 | 41.26 / 26.69 |
+| lora_r4 (lr 0.003) | 7272 | 2.7 | 0.1520 +- 0.0000 | 0.7650 | 1.5e-14 | 35.64 / 28.86 |
+| lora_r8 (lr 0.003) | 14544 | 5.4 | 0.1260 +- 0.0000 | 0.7590 | 1.5e-14 | 35.25 / 34.48 |
+
+pretrained zero-shot on rotated test: 0.0970; pretrained on original test: 0.8760
+
+Ablation (r=4):
+
+| arm | init val acc (epoch 0) | init orig-task acc | final shifted test acc |
+|---|---|---|---|
+| lora_r4 | 0.0760 | 0.8760 | 0.1520 |
+| lora_r4_alpha4 | 0.0760 | 0.8760 | 0.1470 |
+| lora_r4_alpha64 | 0.0760 | 0.8760 | 0.3530 |
+| lora_r4_Binit0.1 | 0.1000 | 0.7570 | 0.2400 |
+
+Adaptation-set size sweep (shifted test acc):
+
+| N | full | last | lora_r1 | lora_r4 | lora_r8 |
+|---|---|---|---|---|---|
+| 100 | 0.4240 | 0.1300 | 0.1420 | 0.1360 | 0.1360 |
+| 200 | 0.6410 | 0.1290 | 0.1710 | 0.1520 | 0.1260 |
+
+lr sweep (val acc, seed 0):
+
+- full: {'0.003': 0.754}
+- last: {'0.003': 0.09}
+- lora_r1: {'0.003': 0.156}
+- lora_r2: {'0.003': 0.172}
+- lora_r4: {'0.003': 0.15}
+- lora_r8: {'0.003': 0.11}
+DONE 0.7 min
+rc 0
+=== cell 6
+RUN /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 run_experiment.py --mode smoke --deadline 119
+data: pretrain (5000, 784) pool (8000, 784) val (500, 784) test (1000, 784)
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012347-97aqkl1v
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: divide by zero encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: overflow encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: invalid value encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+pretrain {'epoch': 1, 'pre_train_loss': 0.7952230467528281, 'pre_test_acc_orig': 0.876, 'pre_test_acc_rot': 0.097, 'pre_epoch_time': 0.9234859943389893}
+wandb: 
+wandb: Run history:
+wandb:             epoch ▁
+wandb:    pre_epoch_time ▁
+wandb: pre_test_acc_orig ▁
+wandb:  pre_test_acc_rot ▁
+wandb:    pre_train_loss ▁
+wandb: 
+wandb: Run summary:
+wandb:             epoch 1
+wandb:    pre_epoch_time 0.92349
+wandb: pre_test_acc_orig 0.876
+wandb:  pre_test_acc_rot 0.097
+wandb:    pre_train_loss 0.79522
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012347-97aqkl1v
+wandb: Find logs at: ./wandb/offline-run-20261224_012347-97aqkl1v/logs
+pretrained: orig acc 0.8760, rotated zero-shot 0.0970 (2s)
+lr sweep full 0.003 val 0.754
+lr sweep last 0.003 val 0.09
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+lr sweep lora_r1 0.003 val 0.156
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: divide by zero encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: overflow encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: invalid value encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: divide by zero encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: overflow encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: invalid value encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: divide by zero encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: overflow encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: invalid value encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+lr sweep lora_r2 0.003 val 0.172
+lr sweep lora_r4 0.003 val 0.15
+lr sweep lora_r8 0.003 val 0.11
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012351-d7brm20v
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: divide by zero encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: overflow encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: invalid value encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+wandb: 
+wandb: Run history:
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 █▁
+wandb:   delta_rank90_L1 █▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean █▁
+wandb:             epoch ▁▅█
+wandb:        epoch_time █▁
+wandb:               +14 ...
+wandb: 
+wandb: Run summary:
+wandb:      delta_fro_L0 4.13652
+wandb:      delta_fro_L1 2.46952
+wandb:      delta_fro_L2 0.47888
+wandb:   delta_fro_total 4.84134
+wandb:   delta_rank90_L0 40
+wandb:   delta_rank90_L1 26
+wandb:   delta_rank90_L2 7
+wandb: delta_rank90_mean 24.33333
+wandb:             epoch 2
+wandb:        epoch_time 0.07283
+wandb:               +14 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012351-d7brm20v
+wandb: Find logs at: ./wandb/offline-run-20261224_012351-d7brm20v/logs
+ full seed 0 test 0.6410 orig 0.5800 params 269322
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012353-7yk8mvq1
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: divide by zero encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: overflow encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: invalid value encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+wandb: 
+wandb: Run history:
+wandb:      delta_fro_L0 ▁▁
+wandb:      delta_fro_L1 ▁▁
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 ▁▁
+wandb:   delta_rank90_L1 ▁▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean ▁▁
+wandb:             epoch ▁▅█
+wandb:        epoch_time ▁█
+wandb:               +14 ...
+wandb: 
+wandb: Run summary:
+wandb:      delta_fro_L0 0
+wandb:      delta_fro_L1 0
+wandb:      delta_fro_L2 0.74528
+wandb:   delta_fro_total 0.74528
+wandb:   delta_rank90_L0 0
+wandb:   delta_rank90_L1 0
+wandb:   delta_rank90_L2 6
+wandb: delta_rank90_mean 2
+wandb:             epoch 2
+wandb:        epoch_time 0.04775
+wandb:               +14 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012353-7yk8mvq1
+wandb: Find logs at: ./wandb/offline-run-20261224_012353-7yk8mvq1/logs
+ last seed 0 test 0.1290 orig 0.7130 params 2570
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012353-7lvec5dj
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+wandb: 
+wandb: Run history:
+wandb:            A_norm ▁█
+wandb:            B_norm ▁█
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 ▁▁
+wandb:   delta_rank90_L1 ▁▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean ▁▁
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:            A_norm 1.72548
+wandb:            B_norm 0.30179
+wandb:      delta_fro_L0 3.19832
+wandb:      delta_fro_L1 3.33854
+wandb:      delta_fro_L2 0.75037
+wandb:   delta_fro_total 4.68382
+wandb:   delta_rank90_L0 1
+wandb:   delta_rank90_L1 1
+wandb:   delta_rank90_L2 1
+wandb: delta_rank90_mean 1
+wandb:               +19 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012353-7lvec5dj
+wandb: Find logs at: ./wandb/offline-run-20261224_012353-7lvec5dj/logs
+ lora_r1 seed 0 test 0.1710 orig 0.7380 params 1818
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012354-fti7am31
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: divide by zero encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: overflow encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: invalid value encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: divide by zero encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: overflow encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: invalid value encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: divide by zero encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: overflow encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: invalid value encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+wandb: 
+wandb: Run history:
+wandb:            A_norm ▁█
+wandb:            B_norm ▁█
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 ▁▁
+wandb:   delta_rank90_L1 ▁▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean ▁▁
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:            A_norm 2.45534
+wandb:            B_norm 0.38127
+wandb:      delta_fro_L0 2.22146
+wandb:      delta_fro_L1 2.12905
+wandb:      delta_fro_L2 0.50431
+wandb:   delta_fro_total 3.11802
+wandb:   delta_rank90_L0 2
+wandb:   delta_rank90_L1 1
+wandb:   delta_rank90_L2 2
+wandb: delta_rank90_mean 1.66667
+wandb:               +19 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012354-fti7am31
+wandb: Find logs at: ./wandb/offline-run-20261224_012354-fti7am31/logs
+ lora_r2 seed 0 test 0.1810 orig 0.8250 params 3636
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012356-924f4skw
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: divide by zero encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: overflow encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: invalid value encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: divide by zero encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: overflow encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: invalid value encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: divide by zero encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: overflow encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: invalid value encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+wandb: 
+wandb: Run history:
+wandb:            A_norm ▁█
+wandb:            B_norm ▁█
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 █▁
+wandb:   delta_rank90_L1 ▁▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean █▁
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:            A_norm 3.55466
+wandb:            B_norm 0.63698
+wandb:      delta_fro_L0 1.93079
+wandb:      delta_fro_L1 1.90628
+wandb:      delta_fro_L2 0.3869
+wandb:   delta_fro_total 2.74072
+wandb:   delta_rank90_L0 2
+wandb:   delta_rank90_L1 3
+wandb:   delta_rank90_L2 2
+wandb: delta_rank90_mean 2.33333
+wandb:               +19 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012356-924f4skw
+wandb: Find logs at: ./wandb/offline-run-20261224_012356-924f4skw/logs
+ lora_r4 seed 0 test 0.1520 orig 0.7650 params 7272
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012359-xzum83uf
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: divide by zero encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: overflow encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: invalid value encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: divide by zero encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: overflow encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: invalid value encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: divide by zero encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: overflow encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: invalid value encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+wandb: 
+wandb: Run history:
+wandb:            A_norm ▁█
+wandb:            B_norm ▁█
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 █▁
+wandb:   delta_rank90_L1 █▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean █▁
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:            A_norm 5.04759
+wandb:            B_norm 0.91674
+wandb:      delta_fro_L0 1.47238
+wandb:      delta_fro_L1 1.39567
+wandb:      delta_fro_L2 0.31346
+wandb:   delta_fro_total 2.05282
+wandb:   delta_rank90_L0 4
+wandb:   delta_rank90_L1 3
+wandb:   delta_rank90_L2 3
+wandb: delta_rank90_mean 3.33333
+wandb:               +19 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012359-xzum83uf
+wandb: Find logs at: ./wandb/offline-run-20261224_012359-xzum83uf/logs
+ lora_r8 seed 0 test 0.1260 orig 0.7590 params 14544
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012401-d3b1u495
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: divide by zero encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: overflow encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: invalid value encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: divide by zero encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: overflow encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: invalid value encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: divide by zero encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: overflow encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: invalid value encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+wandb: 
+wandb: Run history:
+wandb:            A_norm ▁█
+wandb:            B_norm ▁█
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 █▁
+wandb:   delta_rank90_L1 ▁▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean █▁
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:            A_norm 3.59074
+wandb:            B_norm 0.70155
+wandb:      delta_fro_L0 0.56191
+wandb:      delta_fro_L1 0.52136
+wandb:      delta_fro_L2 0.1143
+wandb:   delta_fro_total 0.775
+wandb:   delta_rank90_L0 2
+wandb:   delta_rank90_L1 3
+wandb:   delta_rank90_L2 2
+wandb: delta_rank90_mean 2.33333
+wandb:               +19 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012401-d3b1u495
+wandb: Find logs at: ./wandb/offline-run-20261224_012401-d3b1u495/logs
+abl- lora_r4_alpha4 seed 0 test 0.1470 orig 0.8590 params 7272
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012403-y5cd83id
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: divide by zero encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: overflow encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: invalid value encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: divide by zero encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: overflow encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: invalid value encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: divide by zero encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: overflow encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: invalid value encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+wandb: 
+wandb: Run history:
+wandb:            A_norm ▁█
+wandb:            B_norm ▁█
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 ▁█
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 ▁▁
+wandb:   delta_rank90_L1 ▁▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean ▁▁
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:            A_norm 3.50424
+wandb:            B_norm 0.53621
+wandb:      delta_fro_L0 6.07662
+wandb:      delta_fro_L1 6.42472
+wandb:      delta_fro_L2 1.36594
+wandb:   delta_fro_total 8.94808
+wandb:   delta_rank90_L0 3
+wandb:   delta_rank90_L1 3
+wandb:   delta_rank90_L2 2
+wandb: delta_rank90_mean 2.66667
+wandb:               +19 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012403-y5cd83id
+wandb: Find logs at: ./wandb/offline-run-20261224_012403-y5cd83id/logs
+abl- lora_r4_alpha64 seed 0 test 0.3530 orig 0.5620 params 7272
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012406-npdmnhi7
+wandb: View this run in the terminal with `wandb leet`
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: divide by zero encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: overflow encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:18: RuntimeWarning: invalid value encountered in matmul
+  y = x @ s.W.T + s.b
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: divide by zero encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: overflow encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:20: RuntimeWarning: invalid value encountered in matmul
+  s.h = x @ s.A.T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: divide by zero encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: overflow encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:21: RuntimeWarning: invalid value encountered in matmul
+  y = y + s.scale * (s.h @ s.B.T)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: divide by zero encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: overflow encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:26: RuntimeWarning: invalid value encountered in matmul
+  dx = dy @ s.W
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: divide by zero encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: overflow encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:32: RuntimeWarning: invalid value encountered in matmul
+  if 'A' in s.train: g['A'] = dh.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: divide by zero encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: overflow encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:33: RuntimeWarning: invalid value encountered in matmul
+  dx = dx + dh @ s.A
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: divide by zero encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: overflow encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:30: RuntimeWarning: invalid value encountered in matmul
+  dh = s.scale * (dy @ s.B)  # dL/dh with h = x A^T
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: divide by zero encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: overflow encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:31: RuntimeWarning: invalid value encountered in matmul
+  if 'B' in s.train: g['B'] = s.scale * (dy.T @ s.h)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: divide by zero encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: overflow encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:37: RuntimeWarning: invalid value encountered in matmul
+  return s.scale * (s.B @ s.A) if s.r else np.zeros_like(s.W)
+wandb: 
+wandb: Run history:
+wandb:            A_norm ▁█
+wandb:            B_norm ▁█
+wandb:      delta_fro_L0 ▁█
+wandb:      delta_fro_L1 ▁█
+wandb:      delta_fro_L2 █▁
+wandb:   delta_fro_total ▁█
+wandb:   delta_rank90_L0 ▁▁
+wandb:   delta_rank90_L1 ▁▁
+wandb:   delta_rank90_L2 ▁▁
+wandb: delta_rank90_mean ▁▁
+wandb:               +19 ...
+wandb: 
+wandb: Run summary:
+wandb:            A_norm 3.4913
+wandb:            B_norm 4.63317
+wandb:      delta_fro_L0 13.43899
+wandb:      delta_fro_L1 12.73815
+wandb:      delta_fro_L2 2.80795
+wandb:   delta_fro_total 18.72836
+wandb:   delta_rank90_L0 4
+wandb:   delta_rank90_L1 4
+wandb:   delta_rank90_L2 3
+wandb: delta_rank90_mean 3.66667
+wandb:               +19 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012406-npdmnhi7
+wandb: Find logs at: ./wandb/offline-run-20261224_012406-npdmnhi7/logs
+abl- lora_r4_Binit0.1 seed 0 test 0.2400 orig 0.7130 params 7272
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: divide by zero encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: overflow encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+/private/tmp/claude-501/s/914087445333/scratchpad/kw/src/lora.py:27: RuntimeWarning: invalid value encountered in matmul
+  if 'W' in s.train: g['W'] = dy.T @ s.x
+N100- full seed 0 test 0.4240 orig 0.5700 params 269322
+N100- last seed 0 test 0.1300 orig 0.8270 params 2570
+N100- lora_r1 seed 0 test 0.1420 orig 0.8510 params 1818
+N100- lora_r4 seed 0 test 0.1360 orig 0.8590 params 7272
+N100- lora_r8 seed 0 test 0.1360 orig 0.8360 params 14544
+N200- full seed 0 test 0.6410 orig 0.5800 params 269322
+N200- last seed 0 test 0.1290 orig 0.7130 params 2570
+N200- lora_r1 seed 0 test 0.1710 orig 0.7380 params 1818
+N200- lora_r4 seed 0 test 0.1520 orig 0.7650 params 7272
+N200- lora_r8 seed 0 test 0.1260 orig 0.7590 params 14544
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012415-xue716cy
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:    summary_test_acc/full ▁
+wandb:    summary_test_acc/last ▁
+wandb: summary_test_acc/lora_r1 ▁
+wandb: summary_test_acc/lora_r2 ▁
+wandb: summary_test_acc/lora_r4 ▁
+wandb: summary_test_acc/lora_r8 ▁
+wandb:        zero_shot_rot_acc ▁
+wandb: 
+wandb: Run summary:
+wandb:    summary_test_acc/full 0.641
+wandb:    summary_test_acc/last 0.129
+wandb: summary_test_acc/lora_r1 0.171
+wandb: summary_test_acc/lora_r2 0.181
+wandb: summary_test_acc/lora_r4 0.152
+wandb: summary_test_acc/lora_r8 0.126
+wandb:        zero_shot_rot_acc 0.097
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/kw/src/wandb/offline-run-20261224_012415-xue716cy
+wandb: Find logs at: ./wandb/offline-run-20261224_012415-xue716cy/logs
+| arm | trainable params | % of full | shifted test acc (mean +- std) | orig-task acc after adapt | merge max logit diff | infer ms unmerged / merged |
+|---|---|---|---|---|---|---|
+| full (lr 0.003) | 269322 | 100.0 | 0.6410 +- 0.0000 | 0.5800 | - | - |
+| last (lr 0.003) | 2570 | 1.0 | 0.1290 +- 0.0000 | 0.7130 | - | - |
+| lora_r1 (lr 0.003) | 1818 | 0.7 | 0.1710 +- 0.0000 | 0.7380 | 1.2e-14 | 22.38 / 16.57 |
+| lora_r2 (lr 0.003) | 3636 | 1.4 | 0.1810 +- 0.0000 | 0.8250 | 1.6e-14 | 31.03 / 31.10 |
+| lora_r4 (lr 0.003) | 7272 | 2.7 | 0.1520 +- 0.0000 | 0.7650 | 1.5e-14 | 50.49 / 38.15 |
+| lora_r8 (lr 0.003) | 14544 | 5.4 | 0.1260 +- 0.0000 | 0.7590 | 1.5e-14 | 41.39 / 20.96 |
+
+pretrained zero-shot on rotated test: 0.0970; pretrained on original test: 0.8760
+
+Ablation (r=4):
+
+| arm | init val acc (epoch 0) | init orig-task acc | final shifted test acc |
+|---|---|---|---|
+| lora_r4 | 0.0760 | 0.8760 | 0.1520 |
+| lora_r4_alpha4 | 0.0760 | 0.8760 | 0.1470 |
+| lora_r4_alpha64 | 0.0760 | 0.8760 | 0.3530 |
+| lora_r4_Binit0.1 | 0.1000 | 0.7570 | 0.2400 |
+
+Adaptation-set size sweep (shifted test acc):
+
+| N | full | last | lora_r1 | lora_r4 | lora_r8 |
+|---|---|---|---|---|---|
+| 100 | 0.4240 | 0.1300 | 0.1420 | 0.1360 | 0.1360 |
+| 200 | 0.6410 | 0.1290 | 0.1710 | 0.1520 | 0.1260 |
+
+lr sweep (val acc, seed 0):
+
+- full: {'0.003': 0.754}
+- last: {'0.003': 0.09}
+- lora_r1: {'0.003': 0.156}
+- lora_r2: {'0.003': 0.172}
+- lora_r4: {'0.003': 0.15}
+- lora_r8: {'0.003': 0.11}
+DONE 0.5 min
+rc 0
+=== cell 7
+RUN wandb sync --sync-all
+Error: `--sync-all` has been removed. Use `wandb sync` without arguments instead, or pass --yes in scripts.
+rc 1
+done in 1.3 min

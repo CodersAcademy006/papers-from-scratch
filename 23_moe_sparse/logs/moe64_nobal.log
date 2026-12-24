@@ -1,0 +1,47 @@
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5384e7445c58d89f/23_moe_sparse/wandb/offline-run-20261224_012725-9kvqphm3
+wandb: View this run in the terminal with `wandb leet`
+{'epoch': 1, 'train_ce': 4.91060582823389, 'val_ppl': 70.90699124448474, 'val_imp_cv': 5.535595175310962, 'val_load_cv': 5.305937969694618, 'secs': 101.45201897621155, 'steps': 390}
+{'epoch': 2, 'train_ce': 4.188403968833984, 'val_ppl': 50.970531167136784, 'val_imp_cv': 5.473912132894882, 'val_load_cv': 5.287587706176137, 'secs': 78.14080476760864, 'steps': 780}
+{'epoch': 3, 'train_ce': 3.9234732695510384, 'val_ppl': 43.56061061481793, 'val_imp_cv': 5.219259454383786, 'val_load_cv': 5.109996101299408, 'secs': 59.78419303894043, 'steps': 1170}
+{'epoch': 4, 'train_ce': 3.7496545858268266, 'val_ppl': 38.98291292041979, 'val_imp_cv': 5.146940544267427, 'val_load_cv': 5.131622797024761, 'secs': 58.109869956970215, 'steps': 1560}
+{'epoch': 5, 'train_ce': 3.6195044447528684, 'val_ppl': 36.08406424434717, 'val_imp_cv': 5.090652681087116, 'val_load_cv': 5.080928411972999, 'secs': 47.8897910118103, 'steps': 1950}
+{'epoch': 6, 'train_ce': 3.5153996775703305, 'val_ppl': 34.68107666483678, 'val_imp_cv': 5.093369242650317, 'val_load_cv': 5.106419686285368, 'secs': 44.01704287528992, 'steps': 2340}
+{'epoch': 7, 'train_ce': 3.4279456866505296, 'val_ppl': 33.54637757556976, 'val_imp_cv': 5.081210668751006, 'val_load_cv': 5.069974772687798, 'secs': 43.01470375061035, 'steps': 2730}
+{'epoch': 8, 'train_ce': 3.3530651373244353, 'val_ppl': 32.98123217078891, 'val_imp_cv': 5.094351507381423, 'val_load_cv': 5.091294535148555, 'secs': 42.235934019088745, 'steps': 3120}
+{'epoch': 9, 'train_ce': 3.287190118593422, 'val_ppl': 32.45837365750702, 'val_imp_cv': 5.094743441974286, 'val_load_cv': 5.092198794293571, 'secs': 42.47972106933594, 'steps': 3510}
+{'epoch': 10, 'train_ce': 3.2284224902933416, 'val_ppl': 32.48945386545236, 'val_imp_cv': 5.068724532047721, 'val_load_cv': 5.091154116190232, 'secs': 47.7353298664093, 'steps': 3900}
+{'epoch': 11, 'train_ce': 3.174016559941821, 'val_ppl': 32.57427738749188, 'val_imp_cv': 5.011501773899053, 'val_load_cv': 5.038194585012766, 'secs': 43.056673765182495, 'steps': 4290}
+{'epoch': 12, 'train_ce': 3.1239118161790125, 'val_ppl': 32.55767172401299, 'val_imp_cv': 5.023928967440081, 'val_load_cv': 5.057263828022981, 'secs': 39.424744844436646, 'steps': 4680}
+wandb: 
+wandb: Run history:
+wandb:               epoch ▁▂▂▃▄▄▅▅▆▇▇█
+wandb:   gate/experts_used █▃▃▂▆▄▆▄▆▆▅▆▃▄▄▅▄▇▄▅▃▂▆▇▄▄▅▆▃▃▅▃▃▃▃▁▂▁▂▃
+wandb:  gate/importance_cv ▁▃▅█████▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇
+wandb: gate/load_cv_smooth ▆▄▅▆▄█▆▇▁▅▄▅▆▅▅▄▅▆▅▅▆▅▇▇▆▆▆▇▅▆▇█▇▇▆██▇▆▇
+wandb:       gate/max_util ▁▄▆█▇▇▇▇▆██▇▇▆▇▇▆▇▇▆▆▆▆▆▆▆▆▇▆▆▆▇▇█▇▇█▇█▇
+wandb:        gate/wg_norm ▁▁▁▂▂▃▃▄▄▄▅▅▅▅▅▅▅▆▆▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇██████
+wandb:        gate/wn_norm ▁▁▁▁▁▁▁▁▁▂▃▃▃▄▄▄▅▅▅▅▅▅▅▅▆▆▆▆▆▆▇▇▇▇▇▇▇███
+wandb:            train/ce ███▇▆▆▅▄▅▄▃▃▃▄▃▃▂▃▃▂▃▂▂▃▃▂▁▃▂▂▁▃▂▂▂▂▁▁▂▁
+wandb:    train/clip_scale ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:         train/epoch ▁▁▂▂▂▂▂▂▃▃▃▄▄▄▄▄▄▅▅▅▅▅▅▅▅▅▆▆▆▆▇▇▇▇▇▇▇███
+wandb:                 +13 ...
+wandb: 
+wandb: Run summary:
+wandb:               epoch 12
+wandb:   gate/experts_used 30
+wandb:  gate/importance_cv 5.00903
+wandb: gate/load_cv_smooth 4.91458
+wandb:       gate/max_util 0.44861
+wandb:        gate/wg_norm 10.17686
+wandb:        gate/wn_norm 10.73221
+wandb:  test/importance_cv 5.08647
+wandb:   test/load_cv_hard 5.09482
+wandb:            test/ppl 34.53743
+wandb:                 +17 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5384e7445c58d89f/23_moe_sparse/wandb/offline-run-20261224_012725-9kvqphm3
+wandb: Find logs at: ./wandb/offline-run-20261224_012725-9kvqphm3/logs
+moe64_nobal: val ppl 32.46 test ppl 34.54 imp_cv 5.086 load_cv 5.095 params 842016 mins 10.9

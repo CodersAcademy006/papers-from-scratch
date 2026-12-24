@@ -1,0 +1,26 @@
+[    0.0s] args {'tag': 'kaggle', 'smoke': False, 'n_train': 50000, 'n_test': 10000, 'epochs': 6, 'bs': 128, 'lr': 0.001, 'seed': 0, 'D': 64, 'depth': 3, 'heads': 4, 'dD': 48, 'ddepth': 2, 'probe_n': 20000, 'probe_steps': 300, 'quick_n': 2000, 'log_every': 20, 'configs': 'all', 'deadline_min': 144.0, 'no_wandb': False, 'wandb_project': 'papers-from-scratch', 'wandb_group': '50_mae', 'deadline_t': 1798097669.4132288}
+[    4.2s] data train (50000, 3, 32, 32) test (10000, 3, 32, 32) class counts train [5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000]
+[  272.6s] random-init encoder probe test acc 0.3814 (train 0.3895)
+[  274.5s] == mr25_norm: mask 25% norm_target=True params=214224 steps=2340
+[ 1466.4s]   ep 1/6 train 0.9023 val 0.6935 quick-probe 0.405 (1192s)
+[ 2648.2s]   ep 2/6 train 0.5845 val 0.4891 quick-probe 0.410 (1182s)
+[ 3829.8s]   ep 3/6 train 0.4415 val 0.4134 quick-probe 0.409 (1182s)
+[ 5017.7s]   ep 4/6 train 0.3969 val 0.3916 quick-probe 0.426 (1188s)
+[ 6203.2s]   ep 5/6 train 0.3823 val 0.3818 quick-probe 0.419 (1186s)
+[ 7379.8s]   ep 6/6 train 0.3765 val 0.3791 quick-probe 0.427 (1177s)
+[ 7648.4s]   FINAL probe test acc 0.4558 (train 0.4672) eff_rank 8.7
+[ 7650.8s] == mr50_norm: mask 50% norm_target=True params=214224 steps=2340
+[ 8584.0s]   ep 1/6 train 0.9084 val 0.7023 quick-probe 0.401 (933s)
+[ 8694.0s]   ep 2/6 train 0.6984 val 0.6944 quick-probe 0.404 (110s)
+[ 8694.0s]   deadline hit, stopping this config
+[ 8962.1s]   FINAL probe test acc 0.4408 (train 0.4460) eff_rank 6.7
+[ 8962.9s] deadline: skipping mr75_norm
+[ 8962.9s] deadline: skipping mr90_norm
+[ 8962.9s] deadline: skipping mr75_raw
+[ 8962.9s] 
+| config | mask | target | epochs | val loss | probe test acc | gain vs random init |
+|---|---|---|---|---|---|---|
+| mr25_norm | 25% | normalised | 6 | 0.3791 | 0.4558 | +0.0744 |
+| mr50_norm | 50% | normalised | 2 (cut) | 0.6944 | 0.4408 | +0.0594 |
+| random-init encoder | - | - | 0 | - | 0.3814 | 0 |
+[ 8963.2s] done

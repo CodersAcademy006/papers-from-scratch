@@ -1,0 +1,116 @@
+{
+ "name": "dense",
+ "experts": 1,
+ "k": 2,
+ "balance": 0.0,
+ "params": 573856,
+ "moe_params": 8320,
+ "active_ffn_params": 8192,
+ "val_ppl": 34.006443497547046,
+ "test_ppl": 36.29816581352461,
+ "test_imp_cv": 0.0,
+ "test_load_cv": 0.0,
+ "test_util": [
+  0.0
+ ],
+ "test_importance_share": [
+  0.0
+ ],
+ "epochs": 10,
+ "steps": 3640,
+ "minutes": 16.166088084379833,
+ "hit_deadline": true,
+ "history": [
+  {
+   "epoch": 1,
+   "train_ce": 4.9672675747731105,
+   "val_ppl": 88.4232541760371,
+   "val_imp_cv": 0.0,
+   "val_load_cv": 0.0,
+   "secs": 83.41190385818481,
+   "steps": 390
+  },
+  {
+   "epoch": 2,
+   "train_ce": 4.402958128007855,
+   "val_ppl": 60.671630738060735,
+   "val_imp_cv": 0.0,
+   "val_load_cv": 0.0,
+   "secs": 135.75537109375,
+   "steps": 780
+  },
+  {
+   "epoch": 3,
+   "train_ce": 4.058365251496244,
+   "val_ppl": 47.87457049720429,
+   "val_imp_cv": 0.0,
+   "val_load_cv": 0.0,
+   "secs": 172.25218296051025,
+   "steps": 1170
+  },
+  {
+   "epoch": 4,
+   "train_ce": 3.8495795010461302,
+   "val_ppl": 41.7793774745419,
+   "val_imp_cv": 0.0,
+   "val_load_cv": 0.0,
+   "secs": 154.22817707061768,
+   "steps": 1560
+  },
+  {
+   "epoch": 5,
+   "train_ce": 3.70398978058722,
+   "val_ppl": 38.52136926950463,
+   "val_imp_cv": 0.0,
+   "val_load_cv": 0.0,
+   "secs": 84.80616617202759,
+   "steps": 1950
+  },
+  {
+   "epoch": 6,
+   "train_ce": 3.591528468299674,
+   "val_ppl": 36.490318041861165,
+   "val_imp_cv": 0.0,
+   "val_load_cv": 0.0,
+   "secs": 80.93102884292603,
+   "steps": 2340
+  },
+  {
+   "epoch": 7,
+   "train_ce": 3.5002522828729337,
+   "val_ppl": 35.307022878578174,
+   "val_imp_cv": 0.0,
+   "val_load_cv": 0.0,
+   "secs": 101.74004602432251,
+   "steps": 2730
+  },
+  {
+   "epoch": 8,
+   "train_ce": 3.420623322314455,
+   "val_ppl": 34.55327770113712,
+   "val_imp_cv": 0.0,
+   "val_load_cv": 0.0,
+   "secs": 62.372077226638794,
+   "steps": 3120
+  },
+  {
+   "epoch": 9,
+   "train_ce": 3.351719032736841,
+   "val_ppl": 34.026950167876784,
+   "val_imp_cv": 0.0,
+   "val_load_cv": 0.0,
+   "secs": 59.991400957107544,
+   "steps": 3510
+  },
+  {
+   "epoch": 10,
+   "train_ce": 3.2803471344970165,
+   "val_ppl": 34.006443497547046,
+   "val_imp_cv": 0.0,
+   "val_load_cv": 0.0,
+   "secs": 23.992168188095093,
+   "steps": 3640
+  }
+ ],
+ "smoke": false
+}
