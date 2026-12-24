@@ -1,0 +1,35 @@
+{
+ "name": "mr50_norm",
+ "ratio": 0.5,
+ "norm": true,
+ "hist": [
+  {
+   "epoch": 1,
+   "train_loss": 0.908354766733575,
+   "val_loss": 0.70233663527645,
+   "quick_probe_test_acc": 0.4005,
+   "quick_probe_train_acc": 0.4625,
+   "feat_std": 0.5462466221737637,
+   "eff_rank": 6.700857065860966,
+   "epoch_time_s": 933.1197609901428
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.6983844601791708,
+   "val_loss": 0.6944428145119674,
+   "quick_probe_test_acc": 0.404,
+   "quick_probe_train_acc": 0.473,
+   "feat_std": 0.5351582399869536,
+   "eff_rank": 6.74550617494182,
+   "epoch_time_s": 109.99722385406494
+  }
+ ],
+ "final": {
+  "train_acc": 0.44595,
+  "test_acc": 0.4408,
+  "feat_std": 0.5351582399869536,
+  "eff_rank": 6.700825685122898
+ },
+ "truncated": true,
+ "n_params": 214224
+}
