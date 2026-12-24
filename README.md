@@ -58,7 +58,7 @@ Implemented so far: 11
 ## H. Reinforcement learning
 - [x] 34 [Playing Atari with Deep Reinforcement Learning (DQN)](https://arxiv.org/abs/1312.5602) (2013) — `34_dqn/` ([journal](34_dqn/JOURNAL.md))
 - [x] 35 [Asynchronous Methods for Deep RL (A3C)](https://arxiv.org/abs/1602.01783) (2016) — `35_a3c/`
-- [x] 36 [Proximal Policy Optimization](https://arxiv.org/abs/1707.06347) (2017) — `36_ppo/` ([journal](36_ppo/JOURNAL.md)) *(Pendulum: 3 of 5 seeds for 3 arms, see journal)*
+- [x] 36 [Proximal Policy Optimization](https://arxiv.org/abs/1707.06347) (2017) — `36_ppo/` ([journal](36_ppo/JOURNAL.md)) *(Pendulum: 3 seeds, not 5, for clip0.1, clip0.3 and fixed-beta KL by grid design; see journal)*
 - [x] 37 [Mastering Chess and Shogi by Self-Play (AlphaZero)](https://arxiv.org/abs/1712.01815) (2017) — `37_alphazero/` *(toy scale: 20 iterations, see journal)*
 - [x] 38 [Deep RL with Double Q-learning](https://arxiv.org/abs/1509.06461) (2015) — `38_double_dqn/` ([journal](38_double_dqn/JOURNAL.md))
 - [x] 39 [Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438) (2015) — `39_gae/`
