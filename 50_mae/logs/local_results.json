@@ -1,0 +1,110 @@
+{
+ "args": {
+  "tag": "local",
+  "smoke": false,
+  "n_train": 2560,
+  "n_test": 3000,
+  "epochs": 4,
+  "bs": 128,
+  "lr": 0.001,
+  "seed": 0,
+  "D": 64,
+  "depth": 3,
+  "heads": 4,
+  "dD": 48,
+  "ddepth": 2,
+  "probe_n": 3000,
+  "probe_steps": 300,
+  "quick_n": 600,
+  "log_every": 10,
+  "configs": "all",
+  "deadline_min": 11.0,
+  "no_wandb": false,
+  "wandb_project": "papers-from-scratch",
+  "wandb_group": "50_mae",
+  "deadline_t": 1798083553.531286
+ },
+ "random_init": {
+  "train_acc": 0.4453125,
+  "test_acc": 0.35933333333333334,
+  "feat_std": 0.7446490686283509,
+  "eff_rank": 5.6615569303104865
+ },
+ "runs": [
+  {
+   "name": "mr25_norm",
+   "ratio": 0.25,
+   "norm": true,
+   "final": {
+    "train_acc": 0.400390625,
+    "test_acc": 0.34933333333333333,
+    "feat_std": 0.9076814830045128,
+    "eff_rank": 3.978045823434765
+   },
+   "val_loss": 0.8483879202604676,
+   "train_loss": 0.8413385218669373,
+   "epochs_done": 4,
+   "truncated": false
+  },
+  {
+   "name": "mr50_norm",
+   "ratio": 0.5,
+   "norm": true,
+   "final": {
+    "train_acc": 0.400390625,
+    "test_acc": 0.345,
+    "feat_std": 0.9064808608296763,
+    "eff_rank": 3.9577617471440685
+   },
+   "val_loss": 0.8551778507416975,
+   "train_loss": 0.8508721127099875,
+   "epochs_done": 4,
+   "truncated": false
+  },
+  {
+   "name": "mr75_norm",
+   "ratio": 0.75,
+   "norm": true,
+   "final": {
+    "train_acc": 0.4,
+    "test_acc": 0.344,
+    "feat_std": 0.9274118869096152,
+    "eff_rank": 3.5995119556079502
+   },
+   "val_loss": 0.8746031026365686,
+   "train_loss": 0.8734500036296324,
+   "epochs_done": 4,
+   "truncated": false
+  },
+  {
+   "name": "mr90_norm",
+   "ratio": 0.9,
+   "norm": true,
+   "final": {
+    "train_acc": 0.384765625,
+    "test_acc": 0.343,
+    "feat_std": 0.946480216525554,
+    "eff_rank": 3.2056677852705064
+   },
+   "val_loss": 0.9155940910417496,
+   "train_loss": 0.9176659312866121,
+   "epochs_done": 4,
+   "truncated": false
+  },
+  {
+   "name": "mr75_raw",
+   "ratio": 0.75,
+   "norm": false,
+   "final": {
+    "train_acc": 0.39296875,
+    "test_acc": 0.355,
+    "feat_std": 0.9098149879106388,
+    "eff_rank": 3.721688386265132
+   },
+   "val_loss": 0.7524133824439205,
+   "train_loss": 0.7850883402958605,
+   "epochs_done": 4,
+   "truncated": false
+  }
+ ]
+}

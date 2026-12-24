@@ -1,0 +1,55 @@
+{
+ "name": "mr75_raw",
+ "ratio": 0.75,
+ "norm": false,
+ "hist": [
+  {
+   "epoch": 1,
+   "train_loss": 1.418410342842951,
+   "val_loss": 0.957342518914046,
+   "quick_probe_test_acc": 0.315,
+   "quick_probe_train_acc": 0.44333333333333336,
+   "feat_std": 0.884450644918133,
+   "eff_rank": 2.9590219957040125,
+   "epoch_time_s": 8.646773099899292
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.9158555919770384,
+   "val_loss": 0.8151416134461852,
+   "quick_probe_test_acc": 0.3,
+   "quick_probe_train_acc": 0.4216666666666667,
+   "feat_std": 0.9007970977828955,
+   "eff_rank": 2.9077308657474745,
+   "epoch_time_s": 8.281135320663452
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.8132106042470724,
+   "val_loss": 0.7604427675798181,
+   "quick_probe_test_acc": 0.3283333333333333,
+   "quick_probe_train_acc": 0.42833333333333334,
+   "feat_std": 0.9127195967218352,
+   "eff_rank": 3.480484973703978,
+   "epoch_time_s": 8.868979930877686
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.7850883402958605,
+   "val_loss": 0.7524133824439205,
+   "quick_probe_test_acc": 0.32,
+   "quick_probe_train_acc": 0.43833333333333335,
+   "feat_std": 0.9098149879106388,
+   "eff_rank": 3.6637454099208964,
+   "epoch_time_s": 7.962087869644165
+  }
+ ],
+ "final": {
+  "train_acc": 0.39296875,
+  "test_acc": 0.355,
+  "feat_std": 0.9098149879106388,
+  "eff_rank": 3.721688386265132
+ },
+ "truncated": false,
+ "n_params": 214224
+}
