@@ -107,3 +107,22 @@ for K = 2 ... 512, i.e. linear in K. This is the paper's O(1) vs O(L~) memory ro
 - First full run logged the live adjoint-vs-backprop diagnostic with a K=512 reference every 100 steps, which made the adjoint configs look 4x slower. Fixed (`with_ref=False` live, and `train_time_s` now sums step compute only); the table above is from the rerun.
 - Not done: adaptive solvers, tolerance sweep (paper Fig 3), conv blocks, the continuous normalizing flows and latent ODE of Sec 4-5. This folder covers Sections 2-3.
 - Kaggle CPU notebook built at `tools/kaggle/queue/44_neural_ode/` (not launched): 5 seeds x 30 epochs, seeds 100-104. Results to be added as a new entry.
+
+## Entry 5 - Kaggle run (2026-12-24)
+
+Kaggle CPU `pfs44-node-cpu`, real MNIST 60k/10k, 30 epochs, Adam lr 2e-3 cosine, batch 128. Per-run json, summary tables and figures in `logs_kaggle/` and `figures_kaggle/` (`kaggle_accuracy_nfe.png`, `kaggle_agreement_memory.png`).
+
+**Deviation first: seed counts are uneven.** The plan was 5 seeds (100-104) per config. ResNet-6 got 5; every other config got 4 (the deadline dropped the last seed). The wandb sync did not run on Kaggle.
+
+| model | solver/K | gradient | test acc % (mean +- std) | trainable params | ODE-block params | forward NFE | backward evals | floats stored per batch | train s |
+|---|---|---|---|---|---|---|---|---|---|
+| ResNet (6 blocks) | euler/6 | backprop | 97.85 +- 0.21 (n=5) | 63,562 | 50,304 | 6 | 6 | 57,344 | 196 |
+| RK-Net | rk4/2 | backprop | 97.91 +- 0.07 (n=4) | 21,642 | 8,384 | 8 | 14 | 24,576 | 378 |
+| ODE-Net | rk4/2 | adjoint | 97.82 +- 0.11 (n=4) | 21,642 | 8,384 | 8 | 16 | 8,192 | 419 |
+| RK-Net | euler/6 | backprop | 97.89 +- 0.07 (n=4) | 21,642 | 8,384 | 6 | 6 | 57,344 | 220 |
+| ODE-Net | euler/6 | adjoint | 97.76 +- 0.09 (n=4) | 21,642 | 8,384 | 6 | 12 | 8,192 | 320 |
+
+What holds up:
+- **The paper's Table 1 pattern appears for parameters and memory:** the ODE models match the 6-block ResNet on accuracy (97.76-97.91 vs 97.85, differences inside one std) with 3x fewer trainable parameters (21.6k vs 63.6k). The adjoint stores 8,192 floats per batch against 24,576-57,344 for backprop, i.e. memory independent of the number of solver steps, at the cost of more function evaluations (backward evals 12-16 vs 6-14) and 1.5-2x the training time.
+- All accuracies here (about 97.8-97.9%) are far below the paper's 99.6%: this is a small MLP-style block at 30 epochs on CPU, not the paper's conv model. The comparison between methods is meaningful, the absolute number is not a reproduction.
+- Accuracy differences between the five rows are within about one std at n=4-5. Do not rank them.
