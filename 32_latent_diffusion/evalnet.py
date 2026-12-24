@@ -1,12 +1,12 @@
 """Evaluation helpers, numpy. MNIST has no Inception features, so quality is measured with a Frechet distance in the feature space of a small
-MNIST classifier (784-256-64-10 MLP, trained here on real MNIST train). This is an FID-style number, NOT comparable with published FIDs.
+MNIST classifier (784-256-32-10 MLP, trained here on real MNIST train). This is an FID-style number, NOT comparable with published FIDs.
 Also: FLOP counting from the real tensor shapes seen in a forward pass."""
 import numpy as np
 
 
 class MLP:
     def __init__(s, seed=0):
-        r = np.random.default_rng(seed); sz = [784, 256, 64, 10]
+        r = np.random.default_rng(seed); sz = [784, 256, 32, 10]
         s.W = [r.standard_normal((a, b)).astype(np.float32) * np.sqrt(2 / a) for a, b in zip(sz[:-1], sz[1:])]; s.b = [np.zeros(b, np.float32) for b in sz[1:]]
 
     def feats(s, x):
@@ -43,7 +43,7 @@ def to_mnist28(x32):
 
 
 def sample_stats(clf, x784):
-    """Quality numbers of a sample set: mean max-softmax confidence, class-histogram entropy (max log 10 = 2.303), 64-d features."""
+    """Quality numbers of a sample set: mean max-softmax confidence, class-histogram entropy (max log 10 = 2.303), 32-d features."""
     z = clf.logits(x784); p = np.exp(z - z.max(1, keepdims=True)); p /= p.sum(1, keepdims=True)
     h = np.bincount(z.argmax(1), minlength=10) / len(z); ent = float(-(h[h > 0] * np.log(h[h > 0])).sum())
     return dict(conf=float(p.max(1).mean()), class_entropy=ent), clf.feats(x784)[1]

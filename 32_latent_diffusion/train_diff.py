@@ -24,6 +24,8 @@ Xtr, ytr, Xte, yte = load_data(512 if a.smoke else None)
 X784, Xte784 = to_mnist28(Xtr if not a.smoke else load_data()[0]), to_mnist28(Xte)
 yfull = ytr if not a.smoke else load_data()[1]
 clf = MLP(0).fit(X784, yfull, epochs=1 if a.smoke else 5); ref_stats, ref_f = sample_stats(clf, Xte784[:2000])
+# floor: Frechet distance of REAL images (disjoint test slice, n = n_final) to the reference; no generator can beat it at this n
+ref_stats['fd_real_floor'] = frechet(sample_stats(clf, Xte784[2000:2000 + a.n_final])[1], ref_f); ref_stats['clf_test_acc'] = clf.acc(Xte784, yte)
 rng = np.random.default_rng(a.seed)
 # diffusion schedule: T=250 with betas scaled x4 so abar_T is about the same as T=1000 linear 1e-4..0.02 (deviation, see JOURNAL)
 f = 1000 / a.T; sched = schedule(a.T, 1e-4 * f, 0.02 * f); abar = sched[2]

@@ -3,7 +3,7 @@ import numpy as np
 
 
 def schedule(T=1000, b0=1e-4, b1=0.02):
-    beta = np.linspace(b0, b1, T); alpha = 1 - beta; abar = np.cumprod(alpha); return beta, alpha, abar
+    beta = np.linspace(b0, b1, T); assert beta.max() < 0.5, 'beta range too large for this T (use T >= 100)'; alpha = 1 - beta; abar = np.cumprod(alpha); return beta, alpha, abar
 
 
 def loss_and_grads(net, x0, t, eps, abar):

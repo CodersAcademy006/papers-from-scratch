@@ -13,7 +13,7 @@ def load_data(n=None):
 
 
 def grid(x, n=8):
-    x = (np.clip(np.asarray(x)[:, 0], -1, 1) + 1) / 2; r = len(x) // n
+    x = (np.clip(np.asarray(x)[:, 0], -1, 1) + 1) / 2; n = min(n, len(x)); r = len(x) // n
     return np.concatenate([np.concatenate(list(x[i * n:(i + 1) * n]), 1) for i in range(r)], 0)
 
 
