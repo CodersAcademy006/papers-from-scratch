@@ -36,7 +36,7 @@ Implemented so far: 11
 ## E. Transformer / LLM core
 - [x] 18 [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017) — `18_transformer/` ([journal](18_transformer/JOURNAL.md))
 - [x] 19 [BERT](https://arxiv.org/abs/1810.04805) (2018) — `19_bert/`
-- [x] 20 [Language Models are Unsupervised Multitask Learners](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (GPT-2, 2019) — `20_gpt2/`
+- [x] 20 [Language Models are Unsupervised Multitask Learners](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (GPT-2, 2019) — `20_gpt2/` *(short budget: stopped at ~3.5k of 5k steps, see journal)*
 - [ ] 21 [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165) (GPT-3, 2020) — `21_gpt3/`
 - [x] 22 [LoRA](https://arxiv.org/abs/2106.09685) (2021) — `22_lora/`
 - [x] 23 [Outrageously Large Neural Networks (Sparsely-Gated MoE)](https://arxiv.org/abs/1701.06538) (2017) — `23_moe_sparse/` ([journal](23_moe_sparse/JOURNAL.md))
@@ -58,8 +58,8 @@ Implemented so far: 11
 ## H. Reinforcement learning
 - [x] 34 [Playing Atari with Deep Reinforcement Learning (DQN)](https://arxiv.org/abs/1312.5602) (2013) — `34_dqn/` ([journal](34_dqn/JOURNAL.md))
 - [ ] 35 [Asynchronous Methods for Deep RL (A3C)](https://arxiv.org/abs/1602.01783) (2016) — `35_a3c/`
-- [x] 36 [Proximal Policy Optimization](https://arxiv.org/abs/1707.06347) (2017) — `36_ppo/` ([journal](36_ppo/JOURNAL.md))
-- [x] 37 [Mastering Chess and Shogi by Self-Play (AlphaZero)](https://arxiv.org/abs/1712.01815) (2017) — `37_alphazero/`
+- [x] 36 [Proximal Policy Optimization](https://arxiv.org/abs/1707.06347) (2017) — `36_ppo/` ([journal](36_ppo/JOURNAL.md)) *(Pendulum: 3 of 5 seeds for 3 arms, see journal)*
+- [x] 37 [Mastering Chess and Shogi by Self-Play (AlphaZero)](https://arxiv.org/abs/1712.01815) (2017) — `37_alphazero/` *(toy scale: 20 iterations, see journal)*
 - [x] 38 [Deep RL with Double Q-learning](https://arxiv.org/abs/1509.06461) (2015) — `38_double_dqn/` ([journal](38_double_dqn/JOURNAL.md))
 - [x] 39 [Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438) (2015) — `39_gae/`
 
@@ -75,8 +75,8 @@ Implemented so far: 11
 - [ ] 46 [WaveNet](https://arxiv.org/abs/1609.03499) (2016) — `46_wavenet/`
 - [ ] 47 [Tacotron 2](https://arxiv.org/abs/1712.05884) (2017) — `47_tacotron2/`
 - [ ] 48 [wav2vec 2.0](https://arxiv.org/abs/2006.11477) (2020) — `48_wav2vec2/`
-- [x] 49 [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — `49_simclr/` ([journal](49_simclr/JOURNAL.md))
-- [x] 50 [Masked Autoencoders (MAE)](https://arxiv.org/abs/2111.06377) (2021) — `50_mae/`
+- [x] 49 [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — `49_simclr/` ([journal](49_simclr/JOURNAL.md)) *(short budget: ~400 of 1200 steps, see journal)*
+- [x] 50 [Masked Autoencoders (MAE)](https://arxiv.org/abs/2111.06377) (2021) — `50_mae/` *(only 2 of 4 mask ratios ran, 50% cut at 2 epochs, see journal)*
 
 ## Rules
 - Each folder holds one paper's from-scratch implementation + a short note on what broke/what the paper glossed over.
