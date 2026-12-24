@@ -1,0 +1,72 @@
+clf epoch 1 test acc 0.9560 t=1s
+clf epoch 2 test acc 0.9677 t=1s
+clf epoch 3 test acc 0.9718 t=2s
+{
+ "classifier_test_acc": 0.9718,
+ "params": "logs_kaggle/params_kaggle.npz",
+ "bn_mode": "batch statistics, batch 250",
+ "generated": {
+  "set": "generated",
+  "n": 5000,
+  "class_hist": [
+   0.1262,
+   0.0986,
+   0.0884,
+   0.1164,
+   0.0872,
+   0.0674,
+   0.0942,
+   0.1312,
+   0.0788,
+   0.1116
+  ],
+  "class_entropy_nats": 2.282893200365292,
+  "max_entropy": 2.302585092994046,
+  "mean_confidence": 0.8590736715576124,
+  "frac_conf_gt_0_9": 0.6068,
+  "mean_nn_dist_to_10k_real_train": 5.482916808839249
+ },
+ "real_test_reference": {
+  "set": "real_test",
+  "n": 5000,
+  "class_hist": [
+   0.0938,
+   0.1166,
+   0.1054,
+   0.105,
+   0.1034,
+   0.0882,
+   0.0886,
+   0.106,
+   0.0934,
+   0.0996
+  ],
+  "class_entropy_nats": 2.2989567145227223,
+  "max_entropy": 2.302585092994046,
+  "mean_confidence": 0.9577134238664781,
+  "frac_conf_gt_0_9": 0.8848,
+  "mean_nn_dist_to_10k_real_train": 4.772312624119131
+ },
+ "uniform_noise_reference": {
+  "set": "noise",
+  "n": 1000,
+  "class_hist": [
+   0.003,
+   0.0,
+   0.14,
+   0.529,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.328,
+   0.0
+  ],
+  "class_entropy_nats": 0.9951681589477905,
+  "max_entropy": 2.302585092994046,
+  "mean_confidence": 0.5901899929163594,
+  "frac_conf_gt_0_9": 0.021,
+  "mean_nn_dist_to_10k_real_train": 15.054415367743234
+ }
+}
+total 4s

@@ -42,18 +42,18 @@ Implemented so far: 11
 - [x] 23 [Outrageously Large Neural Networks (Sparsely-Gated MoE)](https://arxiv.org/abs/1701.06538) (2017) — `23_moe_sparse/` ([journal](23_moe_sparse/JOURNAL.md))
 
 ## F. Tokenization / embeddings
-- [ ] 24 [Word2Vec](https://arxiv.org/abs/1301.3781) (2013) — `24_word2vec/`
-- [ ] 25 [Neural Machine Translation of Rare Words with Subword Units (BPE)](https://arxiv.org/abs/1508.07909) (2015) — `25_bpe_tokenizer/`
+- [x] 24 [Word2Vec](https://arxiv.org/abs/1301.3781) (2013) — `24_word2vec/` ([journal](24_word2vec/JOURNAL.md))
+- [x] 25 [Neural Machine Translation of Rare Words with Subword Units (BPE)](https://arxiv.org/abs/1508.07909) (2015) — `25_bpe_tokenizer/`
 
 ## G. Generative models
-- [ ] 26 [Generative Adversarial Networks](https://arxiv.org/abs/1406.2661) (2014) — `26_gan/`
-- [ ] 27 [DCGAN](https://arxiv.org/abs/1511.06434) (2015) — `27_dcgan/`
+- [x] 26 [Generative Adversarial Networks](https://arxiv.org/abs/1406.2661) (2014) — `26_gan/`
+- [x] 27 [DCGAN](https://arxiv.org/abs/1511.06434) (2015) — `27_dcgan/` ([journal](27_dcgan/JOURNAL.md))
 - [x] 28 [Auto-Encoding Variational Bayes (VAE)](https://arxiv.org/abs/1312.6114) (2013) — `28_vae/`
-- [ ] 29 [StyleGAN](https://arxiv.org/abs/1812.04948) (2018) — `29_stylegan/`
+- [x] 29 [StyleGAN](https://arxiv.org/abs/1812.04948) (2018) — `29_stylegan/` ([journal](29_stylegan/JOURNAL.md))
 - [x] 30 [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020) — `30_ddpm/`
 - [x] 31 [Denoising Diffusion Implicit Models](https://arxiv.org/abs/2010.02502) (2020) — `31_ddim/` ([journal](31_ddim/JOURNAL.md))
 - [ ] 32 [High-Resolution Image Synthesis with Latent Diffusion Models](https://arxiv.org/abs/2112.10752) (Stable Diffusion, 2021) — `32_latent_diffusion/`
-- [ ] 33 [A Neural Algorithm of Artistic Style](https://arxiv.org/abs/1508.06576) (2015) — `33_neural_style_transfer/`
+- [x] 33 [A Neural Algorithm of Artistic Style](https://arxiv.org/abs/1508.06576) (2015) — `33_neural_style_transfer/` ([journal](33_neural_style_transfer/JOURNAL.md))
 
 ## H. Reinforcement learning
 - [x] 34 [Playing Atari with Deep Reinforcement Learning (DQN)](https://arxiv.org/abs/1312.5602) (2013) — `34_dqn/` ([journal](34_dqn/JOURNAL.md))
@@ -71,9 +71,9 @@ Implemented so far: 11
 - [x] 44 [Neural Ordinary Differential Equations](https://arxiv.org/abs/1806.07366) (2018) — `44_neural_ode/`
 
 ## J. Multimodal / speech / representation learning
-- [ ] 45 [CLIP](https://arxiv.org/abs/2103.00020) (2021) — `45_clip/`
+- [x] 45 [CLIP](https://arxiv.org/abs/2103.00020) (2021) — `45_clip/` ([journal](45_clip/JOURNAL.md)) *(code + gradcheck done, Kaggle run pending)*
 - [ ] 46 [WaveNet](https://arxiv.org/abs/1609.03499) (2016) — `46_wavenet/`
-- [ ] 47 [Tacotron 2](https://arxiv.org/abs/1712.05884) (2017) — `47_tacotron2/`
+- [x] 47 [Tacotron 2](https://arxiv.org/abs/1712.05884) (2017) — `47_tacotron2/` ([journal](47_tacotron2/JOURNAL.md)) *(attention alignment did NOT form: align_corr -0.13, val loss overfits; not a reproduction, see journal)*
 - [ ] 48 [wav2vec 2.0](https://arxiv.org/abs/2006.11477) (2020) — `48_wav2vec2/`
 - [x] 49 [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — `49_simclr/` ([journal](49_simclr/JOURNAL.md)) *(short budget: ~400 of 1200 steps, see journal)*
 - [x] 50 [Masked Autoencoders (MAE)](https://arxiv.org/abs/2111.06377) (2021) — `50_mae/` *(only 2 of 4 mask ratios ran, 50% cut at 2 epochs, see journal)*
