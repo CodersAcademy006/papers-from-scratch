@@ -1,0 +1,163 @@
+{
+ "per_tensor": {
+  "E0": 0.0,
+  "E1": 0.0,
+  "Wc0_0": 1.0504327169308859e-08,
+  "Wc1_0": 7.009475975211989e-09,
+  "bc_0": 4.171162822016233e-09,
+  "Wr_0": 2.2777530532090245e-09,
+  "br_0": 5.592976755679419e-10,
+  "Ws_0": 5.532022897993675e-09,
+  "bs_0": 8.731128334885293e-10,
+  "Wc0_1": 6.366599802095251e-09,
+  "Wc1_1": 1.6861595656050803e-08,
+  "bc_1": 3.3177504033502533e-09,
+  "Wr_1": 3.856686688718561e-09,
+  "br_1": 1.6874068898789364e-09,
+  "Ws_1": 2.4201108385662833e-09,
+  "bs_1": 8.731128334885293e-10,
+  "Wc0_2": 4.438046908692078e-09,
+  "Wc1_2": 4.633715093673511e-09,
+  "bc_2": 2.3634576943495587e-09,
+  "Wr_2": 9.449281447346744e-09,
+  "br_2": 2.9626272876771704e-09,
+  "Ws_2": 2.7385429544085207e-09,
+  "bs_2": 8.731128334885293e-10,
+  "Wc0_3": 5.9072863637640784e-09,
+  "Wc1_3": 5.585152690380689e-09,
+  "bc_3": 3.418607181077246e-09,
+  "Wr_3": 3.432147157755292e-08,
+  "br_3": 1.4015205017798425e-09,
+  "Ws_3": 3.2903685363384182e-09,
+  "bs_3": 8.731128334885293e-10,
+  "Wc0_4": 1.1835856141354957e-08,
+  "Wc1_4": 8.465027911452085e-09,
+  "bc_4": 1.4881018448616907e-08,
+  "Wr_4": 0.0,
+  "br_4": 0.0,
+  "Ws_4": 3.0661921899402116e-09,
+  "bs_4": 8.731128334885293e-10,
+  "W1": 2.2214779698486875e-09,
+  "b1": 3.0862494395565327e-10,
+  "W2": 2.7969347719918382e-09,
+  "b2": 1.465533151984871e-09
+ },
+ "all tensors: worst median rel err vs central diff": {
+  "value": 3.432147157755292e-08,
+  "tol": 1e-06,
+  "pass": true,
+  "expect_fail": false
+ },
+ "eps_sweep": {
+  "eps": [
+   0.1,
+   0.01,
+   0.001,
+   0.0001,
+   1e-05,
+   1e-06,
+   1e-07,
+   1e-08,
+   1e-09,
+   1e-10,
+   1e-11
+  ],
+  "correct": [
+   0.03458349210748851,
+   0.003370359323152629,
+   9.772806170242418e-08,
+   4.6136738126072006e-09,
+   4.175118954492435e-08,
+   3.1131883128991307e-07,
+   4.539130265154355e-06,
+   3.7256923035408554e-05,
+   0.0003558382409882672,
+   0.006403583034972751,
+   0.047600765535966066
+  ],
+  "bug_no_sigmoid_deriv": [
+   0.33778009165774947,
+   0.3337993079482925,
+   0.32357934426222745,
+   0.31843413205718984,
+   0.31843422065292315,
+   0.31843449574332383,
+   0.3184503455036089,
+   0.31845596084969874,
+   0.3202912257944456,
+   0.32272785079849836,
+   0.37376748021249734
+  ]
+ },
+ "eps sweep: best correct error": {
+  "value": 4.6136738126072006e-09,
+  "tol": 1e-07,
+  "pass": true,
+  "expect_fail": false
+ },
+ "eps sweep: correct is U-shaped (ends worse than min)": {
+  "value": 7495868.479688918,
+  "tol": 10.0,
+  "pass": true,
+  "expect_fail": true
+ },
+ "eps sweep: bug curve stays flat (min error)": {
+  "value": 0.31843413205718984,
+  "tol": 0.001,
+  "pass": true,
+  "expect_fail": true
+ },
+ "negative control no_skip_into_z: worst tensor error": {
+  "value": 1.0,
+  "tol": 0.001,
+  "pass": true,
+  "expect_fail": true
+ },
+ "negative control no_sigmoid_deriv: worst tensor error": {
+  "value": 0.9975444242308666,
+  "tol": 0.001,
+  "pass": true,
+  "expect_fail": true
+ },
+ "negative control wrong_shift: worst tensor error": {
+  "value": 0.9289698966636408,
+  "tol": 0.001,
+  "pass": true,
+  "expect_fail": true
+ },
+ "causality: logits at t<15 unchanged by a change at t=15": {
+  "value": 0.0,
+  "tol": 1e-12,
+  "pass": true,
+  "expect_fail": false
+ },
+ "receptive field empirical == formula (abs diff)": {
+  "value": 0.0,
+  "tol": 0.5,
+  "pass": true,
+  "expect_fail": false
+ },
+ "receptive_field": {
+  "formula": 12,
+  "empirical": 12
+ },
+ "fast step logits vs batch forward (teacher forced, max abs)": {
+  "value": 1.1102230246251565e-16,
+  "tol": 1e-11,
+  "pass": true,
+  "expect_fail": false
+ },
+ "fast vs slow generation: max abs logit diff": {
+  "value": 1.1102230246251565e-16,
+  "tol": 1e-11,
+  "pass": true,
+  "expect_fail": false
+ },
+ "fast vs slow generation: #differing samples": {
+  "value": 0.0,
+  "tol": 0.5,
+  "pass": true,
+  "expect_fail": false
+ },
+ "all_passed": true
+}

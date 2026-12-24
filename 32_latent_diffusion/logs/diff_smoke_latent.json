@@ -1,0 +1,54 @@
+{
+ "args": {
+  "space": "latent",
+  "ae_tag": "smoke",
+  "smoke": true,
+  "steps": 3,
+  "deadline": 60,
+  "ch": 32,
+  "bs": 8,
+  "lr": 0.0002,
+  "ema": 0.995,
+  "T": 100,
+  "eval_every": 3,
+  "n_eval": 128,
+  "n_final": 4,
+  "tag": "smoke_latent",
+  "wandb": true,
+  "seed": 0
+ },
+ "params": 415744,
+ "fwd_macs_per_sample": 7348224.0,
+ "dec_macs_per_sample": 7299072.0,
+ "hist": [
+  {
+   "step": 3,
+   "loss": 0.9904689391454061,
+   "grad_norm": 1.0547128541180344,
+   "steps_per_s": 58.390737604120744,
+   "train_s": 0.051367759704589844,
+   "elapsed_min": 0.05976974566777547
+  }
+ ],
+ "evals": [
+  {
+   "conf": 0.39210564784540675,
+   "class_entropy": 1.0397207708399179,
+   "fd": 106.53126977301903,
+   "step": 3,
+   "train_s": 0.051367759704589844,
+   "n": 4,
+   "sample_s": 0.3527951240539551,
+   "sample_s_per_img": 0.08819878101348877,
+   "train_macs": 529072128.0,
+   "sample_macs_per_img": 742121472.0
+  }
+ ],
+ "ref_stats": {
+  "conf": 0.9226519374681149,
+  "class_entropy": 2.297041427591378,
+  "fd_real_floor": 97.68423669556724,
+  "clf_test_acc": 0.9566
+ },
+ "scale": 0.5643452405929565
+}

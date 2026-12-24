@@ -1,0 +1,22 @@
+{"variant": "map", "steps": 2000, "bs": 32, "lr": 0.001, "map_lrmul": 0.1, "zdim": 32, "n_map": 4, "seed": 0, "eval_every": 250, "deadline_sec": 8729.998353242874, "tag": "map_s0", "smoke": false, "no_wandb": false, "wandb_project": "papers-from-scratch", "wandb_group": "29_stylegan", "use_map": true, "mix": 0.0, "nG": 50161, "nD": 14561, "clf_test_acc": 0.9548, "paper": "arXiv:1812.04948"}
+EVAL step      0 FD 1789.825 PPL    8258.8 class-entropy 1.429/2.303 conf 0.928 |B| 0.0000 | 7s
+step    200 D 1.262 G 1.093 gnD 5.64 gnG 6.01 143ms/step
+EVAL step    250 FD   49.850 PPL     529.0 class-entropy 1.963/2.303 conf 0.724 |B| 0.0041 | 52s
+step    400 D 1.346 G 0.682 gnD 11.28 gnG 7.44 135ms/step
+EVAL step    500 FD   49.176 PPL     723.7 class-entropy 2.113/2.303 conf 0.761 |B| 0.0088 | 94s
+step    600 D 1.285 G 0.626 gnD 10.71 gnG 7.84 136ms/step
+EVAL step    750 FD   28.438 PPL     988.5 class-entropy 2.078/2.303 conf 0.774 |B| 0.0116 | 140s
+step    800 D 1.264 G 0.844 gnD 3.15 gnG 4.07 142ms/step
+EVAL step   1000 FD   24.765 PPL    1373.1 class-entropy 2.116/2.303 conf 0.795 |B| 0.0139 | 189s
+step   1000 D 1.308 G 0.823 gnD 2.94 gnG 3.27 217ms/step
+step   1200 D 1.120 G 1.307 gnD 4.89 gnG 11.28 208ms/step
+EVAL step   1250 FD   22.242 PPL    1286.5 class-entropy 2.186/2.303 conf 0.769 |B| 0.0146 | 244s
+step   1400 D 1.353 G 1.287 gnD 5.68 gnG 9.57 211ms/step
+EVAL step   1500 FD   26.841 PPL    1534.2 class-entropy 2.244/2.303 conf 0.777 |B| 0.0167 | 292s
+step   1600 D 1.163 G 1.276 gnD 4.33 gnG 6.33 207ms/step
+EVAL step   1750 FD   21.111 PPL    1525.0 class-entropy 2.232/2.303 conf 0.813 |B| 0.0173 | 335s
+step   1800 D 1.317 G 1.336 gnD 5.87 gnG 9.81 136ms/step
+EVAL step   2000 FD   20.305 PPL    1585.1 class-entropy 2.204/2.303 conf 0.844 |B| 0.0174 | 383s
+step   2000 D 1.307 G 0.967 gnD 4.83 gnG 6.56 213ms/step
+FINAL {"tag": "map_s0", "variant": "map", "seed": 0, "steps": 2000, "fd": 20.33669411238975, "fd_floor": 9.243158075177575, "ppl": 1699.8603515625, "class_entropy": 2.2145450255375128, "class_conf": 0.8486582040786743, "class_hist": [0.10266666666666667, 0.14166666666666666, 0.10033333333333333, 0.19533333333333333, 0.06433333333333334, 0.10633333333333334, 0.09, 0.102, 0.063, 0.034333333333333334], "mixing": {"coarse": {"same_as_A": 0.19148936170212766, "same_as_B": 0.23017408123791103}, "middle": {"same_as_A": 0.3152804642166344, "same_as_B": 0.1276595744680851}, "fine": {"same_as_A": 0.6963249516441006, "same_as_B": 0.03288201160541586}}, "noise_pixel_std": 0.003984536975622177, "stopped_by_deadline": false, "sec": 396.4606306552887, "fd_psi0.7": 36.86332441886634, "fd_psi0.4": 70.52651983141854}
+done 407s

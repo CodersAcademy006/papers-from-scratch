@@ -1,0 +1,10 @@
+real text8 slice: 40000 tokens, 6411 distinct words, dim 12
+  sg-ns Win        median 2.772e-08  worst 3.141e-06  untouched-rows-zero True  PASS
+  sg-ns Wout       median 4.144e-08  worst 8.329e-07  untouched-rows-zero True  PASS
+  sg-hs Win        median 2.468e-08  worst 5.954e-07  untouched-rows-zero True  PASS
+  sg-hs Wout       median 5.957e-08  worst 4.215e-06  untouched-rows-zero True  PASS
+  cbow-ns Win      median 4.719e-08  worst 6.818e-06  untouched-rows-zero True  PASS
+  cbow-ns Wout     median 6.928e-08  worst 8.411e-07  untouched-rows-zero True  PASS
+  cbow-hs Win      median 5.455e-08  worst 4.831e-07  untouched-rows-zero True  PASS
+  cbow-hs Wout     median 8.588e-08  worst 2.523e-06  untouched-rows-zero True  PASS
+ALL PASS

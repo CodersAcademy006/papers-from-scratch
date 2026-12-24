@@ -1,0 +1,31 @@
+args {'name': 'smoke_sg_hs', 'model': 'sg', 'loss': 'hs', 'dim': 100, 'window': 5, 'neg': 5, 'epochs': 1, 'lr': 0.025, 'subsample': 0.0001, 'min_count': 5, 'batch': 2048, 'chunk': 400000, 'max_tokens': 200000, 'deadline': 150.0, 'log_every': 50, 'restrict': 30000, 'seed': 0, 'wandb_project': 'papers-from-scratch', 'wandb_entity': 'srjnupadhyay-pune-university', 'wandb_group': '24_word2vec', 'no_wandb': False, 'smoke': True}
+wandb mode: offline url: None
+[stage] load corpus 0.1s
+tokens 200000  vocab 71290  analogy questions in vocab 17827/19544  expected kept after subsampling 0.511
+training
+step 50 prog 0.167 lr 0.02082 loss/unit 0.6905 p+ 0.500 p- 0.497 ex/s 28955 eta 18s
+[eval] prog 0.17 sem 0.000 syn 0.000 all 0.000 wordsim 0.014 (1.1s)
+step 100 prog 0.334 lr 0.01665 loss/unit 0.6776 p+ 0.504 p- 0.481 ex/s 22755 eta 16s
+[eval] prog 0.33 sem 0.001 syn 0.000 all 0.000 wordsim 0.007 (1.1s)
+step 150 prog 0.501 lr 0.01247 loss/unit 0.6680 p+ 0.511 p- 0.472 ex/s 22828 eta 12s
+[eval] prog 0.50 sem 0.000 syn 0.000 all 0.000 wordsim 0.009 (1.1s)
+step 200 prog 0.668 lr 0.00829 loss/unit 0.6628 p+ 0.514 p- 0.466 ex/s 22608 eta 8s
+[eval] prog 0.67 sem 0.000 syn 0.000 all 0.000 wordsim -0.011 (1.1s)
+step 250 prog 0.835 lr 0.00411 loss/unit 0.6604 p+ 0.515 p- 0.463 ex/s 23027 eta 4s
+[eval] prog 0.84 sem 0.000 syn 0.000 all 0.000 wordsim 0.013 (1.1s)
+step 300 prog 1.000 lr 0.00000 loss/unit 0.6592 p+ 0.516 p- 0.462 ex/s 22648 eta 0s
+training done: 300 steps, 612844 examples, 26.0s, 23603 ex/s
+[stage] final eval 4.9s
+[final full-vocab] sem 0.0003 syn 0.0001 all 0.0002 | counting uncovered as wrong: all 0.0002 | covered 17827/19544 | wordsim rho 0.0094 (n=351)
+[final top-30000] sem 0.0005 syn 0.0001 all 0.0002 | counting uncovered as wrong: all 0.0002 | covered 12268/19544 | wordsim rho 0.0094 (n=351)
+  nn france: g launch nominees n royal mexico aruban statues
+  nn king: help subjects pre kind damage dry europe mankind
+  nn january: anatomy natural center head cultural nasa from us
+  nn dog: branched students member may commonly primarily long got
+  nn computer: sanction composed old line radar notion applications race
+  nn run: nature major used reaction wimbledon itself philosophical played
+  nn good: distribution work western arts local mother until message
+  nn paris: river bonds winner mainland nations modern ability damage
+  nn two: bond wyatt men lives job straight census stevens
+  nn red: literary managed remained so academic speaks john learning
+total wall 33.7s

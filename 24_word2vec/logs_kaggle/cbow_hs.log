@@ -1,0 +1,49 @@
+args {'name': 'cbow_hs', 'model': 'cbow', 'loss': 'hs', 'dim': 100, 'window': 5, 'neg': 5, 'epochs': 3, 'lr': 0.025, 'subsample': 0.0001, 'min_count': 5, 'batch': 2048, 'chunk': 400000, 'max_tokens': 0, 'deadline': 19440.0, 'log_every': 500, 'restrict': 30000, 'seed': 0, 'wandb_project': 'papers-from-scratch', 'wandb_entity': 'srjnupadhyay-pune-university', 'wandb_group': '24_word2vec', 'no_wandb': False, 'smoke': False}
+wandb mode: offline url: None
+[stage] load corpus 0.2s
+tokens 16718844  vocab 71290  analogy questions in vocab 17827/19544  expected kept after subsampling 0.504
+training
+step 500 prog 0.041 lr 0.02398 loss/unit 0.6704 p+ 0.508 p- 0.469 ex/s 13048 eta 1839s
+step 1000 prog 0.081 lr 0.02299 loss/unit 0.6611 p+ 0.515 p- 0.459 ex/s 13354 eta 1760s
+step 1500 prog 0.121 lr 0.02198 loss/unit 0.6565 p+ 0.519 p- 0.455 ex/s 13398 eta 1677s
+step 2000 prog 0.161 lr 0.02098 loss/unit 0.6523 p+ 0.523 p- 0.452 ex/s 13385 eta 1599s
+[eval] prog 0.17 sem 0.017 syn 0.009 all 0.011 wordsim 0.304 (1.5s)
+step 2500 prog 0.201 lr 0.01998 loss/unit 0.6473 p+ 0.527 p- 0.448 ex/s 13085 eta 1530s
+step 3000 prog 0.241 lr 0.01897 loss/unit 0.6423 p+ 0.531 p- 0.444 ex/s 13377 eta 1449s
+step 3500 prog 0.282 lr 0.01796 loss/unit 0.6369 p+ 0.535 p- 0.440 ex/s 13405 eta 1367s
+step 4000 prog 0.322 lr 0.01695 loss/unit 0.6339 p+ 0.537 p- 0.437 ex/s 13450 eta 1288s
+[eval] prog 0.33 sem 0.075 syn 0.055 all 0.061 wordsim 0.452 (1.5s)
+step 4500 prog 0.362 lr 0.01595 loss/unit 0.6280 p+ 0.542 p- 0.432 ex/s 13241 eta 1214s
+step 5000 prog 0.402 lr 0.01494 loss/unit 0.6238 p+ 0.546 p- 0.429 ex/s 13594 eta 1135s
+step 5500 prog 0.443 lr 0.01393 loss/unit 0.6206 p+ 0.548 p- 0.427 ex/s 13172 eta 1059s
+step 6000 prog 0.483 lr 0.01293 loss/unit 0.6204 p+ 0.549 p- 0.426 ex/s 13603 eta 982s
+[eval] prog 0.50 sem 0.101 syn 0.102 all 0.101 wordsim 0.499 (1.5s)
+step 6500 prog 0.523 lr 0.01193 loss/unit 0.6173 p+ 0.552 p- 0.424 ex/s 15516 eta 895s
+step 7000 prog 0.564 lr 0.01091 loss/unit 0.6141 p+ 0.555 p- 0.421 ex/s 16473 eta 808s
+step 7500 prog 0.604 lr 0.00990 loss/unit 0.6161 p+ 0.552 p- 0.423 ex/s 14233 eta 730s
+step 8000 prog 0.644 lr 0.00889 loss/unit 0.6112 p+ 0.556 p- 0.419 ex/s 16184 eta 650s
+[eval] prog 0.67 sem 0.144 syn 0.135 all 0.138 wordsim 0.522 (1.1s)
+step 8500 prog 0.685 lr 0.00788 loss/unit 0.6061 p+ 0.560 p- 0.416 ex/s 19016 eta 567s
+step 9000 prog 0.726 lr 0.00685 loss/unit 0.6045 p+ 0.562 p- 0.415 ex/s 15805 eta 489s
+step 9500 prog 0.766 lr 0.00585 loss/unit 0.6062 p+ 0.560 p- 0.416 ex/s 20318 eta 411s
+step 10000 prog 0.806 lr 0.00485 loss/unit 0.6092 p+ 0.558 p- 0.418 ex/s 20112 eta 336s
+[eval] prog 0.83 sem 0.164 syn 0.153 all 0.157 wordsim 0.530 (1.1s)
+step 10500 prog 0.847 lr 0.00384 loss/unit 0.6065 p+ 0.560 p- 0.416 ex/s 14875 eta 266s
+step 11000 prog 0.887 lr 0.00283 loss/unit 0.6029 p+ 0.562 p- 0.413 ex/s 14850 eta 196s
+step 11500 prog 0.927 lr 0.00184 loss/unit 0.6042 p+ 0.561 p- 0.414 ex/s 18601 eta 126s
+step 12000 prog 0.967 lr 0.00084 loss/unit 0.6046 p+ 0.562 p- 0.415 ex/s 13774 eta 58s
+training done: 12417 steps, 25291534 examples, 1709.0s, 14799 ex/s
+[stage] final eval 6.0s
+[final full-vocab] sem 0.1254 syn 0.1281 all 0.1270 | counting uncovered as wrong: all 0.1158 | covered 17827/19544 | wordsim rho 0.5293 (n=351)
+[final top-30000] sem 0.1684 syn 0.1598 all 0.1627 | counting uncovered as wrong: all 0.1021 | covered 12268/19544 | wordsim rho 0.5293 (n=351)
+  nn france: spain italy russia netherlands germany belgium portugal poland
+  nn king: vii son iii prince iv throne crowned constantine
+  nn january: february december november june march july october april
+  nn dog: dogs cat breed bear breeds shepherd wild bird
+  nn computer: computers hardware graphics digital computing application applications software
+  nn run: runs running home hit ran finish drivers move
+  nn good: bad something luck really how anything doing everyone
+  nn paris: vienna strasbourg bologna louvre munich london florence leipzig
+  nn two: three four five zero six seven one eight
+  nn red: green blue white yellow black purple orange cross
+total wall 1719.3s

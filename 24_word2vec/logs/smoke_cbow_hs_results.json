@@ -1,0 +1,278 @@
+{
+ "args": {
+  "name": "smoke_cbow_hs",
+  "model": "cbow",
+  "loss": "hs",
+  "dim": 100,
+  "window": 5,
+  "neg": 5,
+  "epochs": 1,
+  "lr": 0.025,
+  "subsample": 0.0001,
+  "min_count": 5,
+  "batch": 2048,
+  "chunk": 400000,
+  "max_tokens": 200000,
+  "deadline": 120.0,
+  "log_every": 50,
+  "restrict": 30000,
+  "seed": 0,
+  "wandb_project": "papers-from-scratch",
+  "wandb_entity": "srjnupadhyay-pune-university",
+  "wandb_group": "24_word2vec",
+  "no_wandb": true,
+  "smoke": true
+ },
+ "steps": 50,
+ "examples": 102227,
+ "train_seconds": 11.739366054534912,
+ "timed_out": false,
+ "vocab": 71290,
+ "tokens": 200000,
+ "final_full": {
+  "sem": {
+   "acc_covered": 0.00013484358144552318,
+   "acc_all": 0.00011275228323373548,
+   "covered": 7416,
+   "total": 8869
+  },
+  "syn": {
+   "acc_covered": 0.0,
+   "acc_all": 0.0,
+   "covered": 10411,
+   "total": 10675
+  },
+  "all": {
+   "acc_covered": 5.609468783306221e-05,
+   "acc_all": 5.116659844453541e-05,
+   "covered": 17827,
+   "total": 19544
+  },
+  "per_section": {
+   "capital-common-countries": 0.0,
+   "capital-world": 0.0,
+   "currency": 0.0016778523489932886,
+   "city-in-state": 0.0,
+   "family": 0.0,
+   "gram1-adjective-to-adverb": 0.0,
+   "gram2-opposite": 0.0,
+   "gram3-comparative": 0.0,
+   "gram4-superlative": 0.0,
+   "gram5-present-participle": 0.0,
+   "gram6-nationality-adjective": 0.0,
+   "gram7-past-tense": 0.0,
+   "gram8-plural": 0.0,
+   "gram9-plural-verbs": 0.0
+  },
+  "wordsim_rho": -0.008718790057317297,
+  "wordsim_n": 351,
+  "eval_s": 3.545760154724121
+ },
+ "final_top": {
+  "sem": {
+   "acc_covered": 0.00024372410431391665,
+   "acc_all": 0.00011275228323373548,
+   "covered": 4103,
+   "total": 8869
+  },
+  "syn": {
+   "acc_covered": 0.0,
+   "acc_all": 0.0,
+   "covered": 8165,
+   "total": 10675
+  },
+  "all": {
+   "acc_covered": 8.151287903488751e-05,
+   "acc_all": 5.116659844453541e-05,
+   "covered": 12268,
+   "total": 19544
+  },
+  "per_section": {
+   "capital-common-countries": 0.0,
+   "capital-world": 0.0,
+   "currency": 0.0037313432835820895,
+   "city-in-state": 0.0,
+   "family": 0.0,
+   "gram1-adjective-to-adverb": 0.0,
+   "gram2-opposite": 0.0,
+   "gram3-comparative": 0.0,
+   "gram4-superlative": 0.0,
+   "gram5-present-participle": 0.0,
+   "gram6-nationality-adjective": 0.0,
+   "gram7-past-tense": 0.0,
+   "gram8-plural": 0.0,
+   "gram9-plural-verbs": 0.0
+  },
+  "wordsim_rho": -0.008718790057317297,
+  "wordsim_n": 351,
+  "eval_s": 0.934730052947998
+ },
+ "neighbors": {
+  "france": [
+   "anarchism",
+   "as",
+   "ads",
+   "they",
+   "apollo",
+   "new",
+   "animals",
+   "animal"
+  ],
+  "king": [
+   "schisms",
+   "umpires",
+   "seeks",
+   "talk",
+   "mailing",
+   "lusp",
+   "foremost",
+   "rasputin"
+  ],
+  "january": [
+   "asia",
+   "with",
+   "spacecraft",
+   "some",
+   "i",
+   "animals",
+   "achilles",
+   "especially"
+  ],
+  "dog": [
+   "sheeana",
+   "ch",
+   "payable",
+   "aradia",
+   "vcds",
+   "siona",
+   "wayans",
+   "inspectors"
+  ],
+  "computer": [
+   "property",
+   "sites",
+   "victory",
+   "higher",
+   "claim",
+   "term",
+   "that",
+   "kind"
+  ],
+  "run": [
+   "it",
+   "then",
+   "aristotle",
+   "or",
+   "rand",
+   "g",
+   "katakana",
+   "negative"
+  ],
+  "good": [
+   "africa",
+   "of",
+   "the",
+   "on",
+   "alchemy",
+   "to",
+   "and",
+   "in"
+  ],
+  "paris": [
+   "also",
+   "in",
+   "lincoln",
+   "much",
+   "a",
+   "to",
+   "states",
+   "his"
+  ],
+  "two": [
+   "of",
+   "apollo",
+   "a",
+   "in",
+   "the",
+   "zero",
+   "for",
+   "he"
+  ],
+  "red": [
+   "he",
+   "states",
+   "which",
+   "ground",
+   "form",
+   "present",
+   "is",
+   "lincoln"
+  ]
+ },
+ "evals": [
+  {
+   "step": 9,
+   "progress": 0.18030461619728644,
+   "sem": 0.0,
+   "syn": 0.0,
+   "all": 0.0,
+   "rho": -0.017174921655788666
+  },
+  {
+   "step": 17,
+   "progress": 0.3405753861504299,
+   "sem": 0.0,
+   "syn": 0.0,
+   "all": 0.0,
+   "rho": -0.013260713983288054
+  },
+  {
+   "step": 25,
+   "progress": 0.5008461561035734,
+   "sem": 0.0,
+   "syn": 0.0,
+   "all": 0.0,
+   "rho": -0.010892625279049557
+  },
+  {
+   "step": 34,
+   "progress": 0.6811507723008599,
+   "sem": 0.00024372410431391665,
+   "syn": 0.0,
+   "all": 8.151287903488751e-05,
+   "rho": -0.03525062446045624
+  },
+  {
+   "step": 42,
+   "progress": 0.8414215422540033,
+   "sem": 0.00024372410431391665,
+   "syn": 0.0,
+   "all": 8.151287903488751e-05,
+   "rho": -0.004318116163626075
+  }
+ ],
+ "hist": [
+  {
+   "step": 50,
+   "epoch": 1.0,
+   "progress": 1.0,
+   "lr": 2.5e-06,
+   "loss_per_example": 10.55936559352848,
+   "loss_per_unit": 0.6911423904444137,
+   "p_pos": 0.5009593725204468,
+   "p_neg": 0.49819746136665344,
+   "abs_score": 0.010218748374554706,
+   "grad_norm_in": 0.00498720714028778,
+   "grad_norm_out": 0.0037267528597326295,
+   "examples_per_s": 8727.519043689324,
+   "examples_seen": 102227,
+   "tokens_seen_raw": 200000,
+   "elapsed_s": 11.713181018829346,
+   "eta_s": 0.0,
+   "rss_mb": 722.632704,
+   "win_norm": 0.029178688302636147,
+   "wout_norm": 0.0006478343275375664,
+   "units_per_example": 15.278133333333333
+  }
+ ]
+}
