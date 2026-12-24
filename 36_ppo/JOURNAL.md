@@ -51,3 +51,29 @@ Pendulum-v1, Gaussian policy, 400k steps, clip 0.2, hyper-parameters in deviatio
 - The notebook smoke on the real envs (12 arm x env combos) caught `wandb.summary.update(**kwargs)` not existing in wandb 0.25+ (SummaryDict.update takes a dict); fixed by item assignment. The same crash would have killed every full-run job at the very end after the logs were written.
 - `wandb sync --sync-all` was removed in recent wandb; the notebook falls back to `wandb sync --yes` and also zips the offline run dirs, so nothing depends on the sync succeeding.
 - figures.py mask bug (indexed the seeds axis instead of iterations) was caught by running the scheduler plus plots on 6 tiny jobs before committing the notebook.
+
+## Entry 5 - Kaggle grid (2026-12-24)
+
+Kaggle CPU run `pfs36-ppo-cpu`, 66.6 min, exit ok. Raw logs, per-seed json and the driver summary: `logs_kaggle/`; figures: `figures_kaggle/` (`cartpole_ablation.png`, `pendulum_ablation.png`, `gradcheck_summary.png`); run log `logs_kaggle/kaggle_run.log`. Greedy eval is 50 episodes per seed. Arms: clip eps 0.1/0.2/0.3, adaptive KL, fixed-beta KL, no clip.
+
+**Seed counts are uneven.** CartPole has 5 seeds per arm. Pendulum has 5 seeds for clip0.2, kl and noclip, but only 3 for clip0.1, clip0.3 and klfixed (the run deadline cut the rest), so those three rows are weaker evidence.
+
+| env | arm | seeds | mean greedy eval | mean KL after update | max clipfrac |
+|---|---|---|---|---|---|
+| CartPole | clip 0.1 / 0.2 / 0.3 | 5 | 500 / 500 / 500 | 0.0013 / 0.0036 / 0.0087 | 0.25 / 0.19 / 0.25 |
+| CartPole | adaptive KL | 5 | 500 | 0.0223 | 0.59 |
+| CartPole | fixed-beta KL | 5 | 500 | 0.0028 | 0.27 |
+| CartPole | no clip | 5 | 426 (500, 500, 394, 239, 500) | 1.36 | 0.77 |
+| Pendulum | clip 0.1 (3 seeds) | 3 | -300 | 0.022 | 0.48 |
+| Pendulum | clip 0.2 | 5 | -219 | 0.078 | 0.42 |
+| Pendulum | clip 0.3 (3 seeds) | 3 | -389 | 0.573 | 0.70 |
+| Pendulum | adaptive KL | 5 | -177 | 0.012 | 0.44 |
+| Pendulum | fixed-beta KL (3 seeds) | 3 | -186 | 0.028 | 0.39 |
+| Pendulum | no clip | 5 | -1525 | 2064 | 1.00 |
+
+Reading it:
+- The one clear result is that removing the clip hurts and destabilises: on CartPole 2 of 5 seeds fall below 500 and KL per update is 100-1000x the clipped arms; on Pendulum no clip stays at about -1500, which is a random-policy score.
+- **On Pendulum the KL-penalty arms (-177, -186) beat clip 0.2 (-219).** This is the opposite of the paper's ordering (clip best, KL worse, Table 1 on MuJoCo). I did not tune the arms equally and Pendulum is not MuJoCo, so I do not claim it contradicts the paper, only that it did not reproduce here.
+- Among clip values, 0.2 is best and 0.3 is worst on Pendulum, matching the paper's trend, but the 0.1 and 0.3 rows have 3 seeds with wide spread (clip0.1 ranges -534 to -169, clip0.3 -673 to -226), so the ordering is not established.
+- CartPole is saturated at 500 for every arm except no clip, so it only separates "stable" from "unstable".
+- wandb sync on the notebook failed (no API key on Kaggle, rc 1). The offline run dirs are in the Kaggle output but not committed.
