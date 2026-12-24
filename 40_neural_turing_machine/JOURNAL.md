@@ -52,3 +52,25 @@ What it does NOT show: only 1 seed, no variance; the LSTM got the same 4000 iter
 ## Entry 4 - Kaggle run (TO FILL after the pull)
 
 Notebook `pfs40-ntm-cpu.ipynb`: copy (T 1..20, 8000 iterations, 50% of the deadline), repeat copy (6000, 25%), associative recall (6000, 25%), each with NTM-LSTM, NTM-feedforward, LSTM (param-matched) and LSTM-256, one seed, 4 parallel processes, 120 minute deadline checked inside the training loops (a run that hits it stops, reports `iters_done`, and still does its generalisation sweep). Fill in: tables from `logs/kaggle_*_table.md`, figures `figures/kaggle_*`, any run that stopped early, wandb link.
+
+## Entry 5 - Kaggle run, results (2026-12-24)
+
+Entry 4 above is the superseded placeholder. Deviations first: ONE seed per cell (seed 0), so every number is a single run, no variance; the tables say "mean over seeds" but n=1. All 12 runs finished their iteration budget with no deadline cut (copy 8000 iterations, repeat copy 6000, associative recall 6000). Training ranges: copy up to length 20, repeat copy up to 5, associative recall up to 6 items; tests go longer. Logs `logs_kaggle/`, figures `figures_kaggle/` (curves, generalisation, head traces, samples). Gradcheck passed in the notebook.
+
+Bit errors per sequence (sequence accuracy in brackets):
+
+Copy, test length 20 / 40 / 100:
+| model | 20 | 40 | 100 |
+|---|---|---|---|
+| LSTM 256 | 23.1 (0.00) | 118.5 (0.00) | 369.6 (0.00) |
+| LSTM param-matched | 39.9 (0.00) | 128.9 (0.00) | 385.8 (0.00) |
+| NTM feedforward controller | 0.0 (1.00) | 0.0 (1.00) | 0.0 (0.97) |
+| NTM LSTM controller | 0.0 (1.00) | 0.0 (1.00) | 60.8 (0.00) |
+
+Associative recall, test item counts 2 / 6 / 20: only the NTM with LSTM controller is exact at every length (0.0 errors, 1.00 accuracy at all lengths 2 to 20); the NTM with feedforward controller and both LSTMs solve 2 items and fail at 4 and beyond (4.8 to 8.9 bit errors per sequence, near 0 accuracy).
+
+Repeat copy: LSTM 256 solves only the shortest settings ((2,2) 1.00, (4,4) 0.88); the feedforward NTM is better at (4,4), (6,4) and (6,6) (accuracy 0.44, 0.53, 0.06) but nobody solves (8,8) or (10,10); the LSTM-controller NTM fails except (2,2).
+
+What this shows: with the copy task the NTM generalises from length 20 training to length 100 (feedforward controller 0.97 sequence accuracy at 100), while both LSTMs fail past length 15, the paper's headline claim. Associative recall also separates the NTM-LSTM from the rest.
+
+What this does not show: that the result is robust. One seed. The LSTM-controller NTM fails copy at length 100 yet is the only model that solves associative recall, while the feedforward NTM does the reverse; with one seed this could be seed luck or optimisation luck, not a controller effect. Repeat copy is not solved by any model in the harder cells, unlike the paper. Parameter counts differ (NTM-ff 12.9k, LSTM 61.6k, LSTM-256 272.9k, NTM-LSTM 61.6k), so LSTM-256 is a fairer capacity-matched LSTM baseline than the 61k one.
