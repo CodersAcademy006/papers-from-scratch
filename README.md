@@ -76,7 +76,7 @@ Implemented so far: 11
 - [ ] 47 [Tacotron 2](https://arxiv.org/abs/1712.05884) (2017) — `47_tacotron2/`
 - [ ] 48 [wav2vec 2.0](https://arxiv.org/abs/2006.11477) (2020) — `48_wav2vec2/`
 - [ ] 49 [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — `49_simclr/`
-- [ ] 50 [Masked Autoencoders (MAE)](https://arxiv.org/abs/2111.06377) (2021) — `50_mae/`
+- [x] 50 [Masked Autoencoders (MAE)](https://arxiv.org/abs/2111.06377) (2021) — `50_mae/` ([journal](50_mae/JOURNAL.md))
 
 ## Rules
 - Each folder holds one paper's from-scratch implementation + a short note on what broke/what the paper glossed over.
