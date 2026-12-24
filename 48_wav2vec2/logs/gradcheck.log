@@ -1,0 +1,147 @@
+sanity: frames 5 ; grads nonzero for all pretraining tensors: True
+== pretrain soft, eps=1e-6
+conv0.W        median 2.29e-09 max 5.11e-08 OK
+conv0.b        median 1.22e-09 max 1.25e-07 OK
+conv1.W        median 1.19e-09 max 2.35e-08 OK
+conv1.b        median 2.29e-09 max 1.06e-07 OK
+conv2.W        median 3.50e-09 max 1.31e-07 OK
+conv2.b        median 1.86e-09 max 8.36e-08 OK
+conv3.W        median 7.73e-09 max 9.07e-08 OK
+conv3.b        median 1.04e-09 max 2.02e-09 OK
+fln.g          median 3.36e-09 max 6.20e-09 OK
+fln.b          median 1.53e-09 max 1.24e-08 OK
+fproj.W        median 4.48e-08 max 1.45e-06 OK
+fproj.b        median 8.24e-08 max 5.76e-05 OK
+maskemb        median 1.05e-08 max 2.43e-07 OK
+e0.sa.Wq       median 5.67e-08 max 7.62e-07 OK
+e0.sa.Wk       median 2.99e-07 max 4.62e-06 OK
+e0.sa.Wv       median 8.36e-09 max 7.77e-08 OK
+e0.sa.Wo       median 3.38e-08 max 2.31e-06 OK
+e0.ln1.g       median 6.75e-09 max 1.21e-07 OK
+e0.ln1.b       median 3.87e-09 max 7.62e-08 OK
+e0.ff.W1       median 3.03e-08 max 5.75e-07 OK
+e0.ff.b1       median 1.40e-08 max 5.67e-07 OK
+e0.ff.W2       median 7.06e-09 max 2.42e-05 OK
+e0.ff.b2       median 6.56e-09 max 2.70e-08 OK
+e0.ln2.g       median 4.82e-09 max 9.53e-08 OK
+e0.ln2.b       median 2.60e-09 max 3.72e-08 OK
+e1.sa.Wq       median 1.55e-07 max 2.16e-05 OK
+e1.sa.Wk       median 2.50e-07 max 5.65e-06 OK
+e1.sa.Wv       median 8.93e-09 max 1.99e-07 OK
+e1.sa.Wo       median 1.12e-08 max 1.82e-07 OK
+e1.ln1.g       median 2.13e-09 max 1.05e-07 OK
+e1.ln1.b       median 3.59e-09 max 6.42e-09 OK
+e1.ff.W1       median 4.88e-09 max 1.18e-07 OK
+e1.ff.b1       median 6.21e-10 max 1.34e-07 OK
+e1.ff.W2       median 6.78e-10 max 1.14e-07 OK
+e1.ff.b2       median 3.26e-09 max 1.27e-07 OK
+e1.ln2.g       median 1.93e-09 max 7.15e-08 OK
+e1.ln2.b       median 1.14e-09 max 9.19e-09 OK
+cproj.W        median 1.86e-09 max 8.61e-06 OK
+cproj.b        median 1.91e-09 max 1.37e-08 OK
+qlog.W         median 2.55e-09 max 2.77e-08 OK
+qlog.b         median 2.61e-09 max 4.53e-08 OK
+cb             median 1.33e-09 max 2.69e-08 OK
+qproj.W        median 3.75e-09 max 9.18e-08 OK
+qproj.b        median 2.85e-09 max 1.91e-08 OK
+44 tensors, worst median 2.99e-07 ALL OK
+== pretrain ste (training gradient), eps=1e-6
+conv0.W        median 1.32e-08 max 2.58e-06 OK
+conv0.b        median 4.80e-09 max 7.70e-09 OK
+conv1.W        median 8.23e-09 max 1.92e-06 OK
+conv1.b        median 6.57e-09 max 8.60e-09 OK
+conv2.W        median 1.31e-08 max 5.87e-07 OK
+conv2.b        median 5.29e-09 max 2.45e-08 OK
+conv3.W        median 2.48e-08 max 9.56e-07 OK
+conv3.b        median 7.50e-09 max 1.34e-08 OK
+fln.g          median 1.45e-08 max 5.45e-08 OK
+fln.b          median 1.02e-08 max 1.89e-08 OK
+fproj.W        median 5.23e-08 max 1.47e-06 OK
+fproj.b        median 1.07e-07 max 3.70e-06 OK
+maskemb        median 1.05e-08 max 1.59e-07 OK
+e0.sa.Wq       median 6.38e-08 max 7.72e-07 OK
+e0.sa.Wk       median 4.50e-07 max 6.28e-06 OK
+e0.sa.Wv       median 1.27e-08 max 5.99e-08 OK
+e0.sa.Wo       median 3.04e-08 max 1.59e-07 OK
+e0.ln1.g       median 2.85e-08 max 1.46e-07 OK
+e0.ln1.b       median 6.65e-09 max 1.92e-08 OK
+e0.ff.W1       median 3.42e-08 max 7.17e-07 OK
+e0.ff.b1       median 2.08e-08 max 4.96e-07 OK
+e0.ff.W2       median 9.12e-09 max 1.32e-05 OK
+e0.ff.b2       median 9.55e-09 max 2.31e-08 OK
+e0.ln2.g       median 4.46e-09 max 9.00e-08 OK
+e0.ln2.b       median 6.43e-09 max 9.22e-08 OK
+e1.sa.Wq       median 1.03e-07 max 2.18e-05 OK
+e1.sa.Wk       median 1.61e-07 max 7.03e-07 OK
+e1.sa.Wv       median 1.04e-08 max 9.46e-08 OK
+e1.sa.Wo       median 1.51e-08 max 2.31e-07 OK
+e1.ln1.g       median 3.28e-09 max 1.88e-07 OK
+e1.ln1.b       median 1.59e-09 max 4.33e-09 OK
+e1.ff.W1       median 4.87e-10 max 1.15e-07 OK
+e1.ff.b1       median 7.81e-10 max 1.75e-07 OK
+e1.ff.W2       median 5.66e-10 max 4.78e-07 OK
+e1.ff.b2       median 4.64e-09 max 1.05e-08 OK
+e1.ln2.g       median 1.07e-09 max 9.70e-08 OK
+e1.ln2.b       median 1.40e-09 max 6.13e-09 OK
+cproj.W        median 3.35e-09 max 2.29e-07 OK
+cproj.b        median 1.85e-09 max 1.17e-08 OK
+qlog.W         median 6.38e-09 max 1.74e-07 OK
+qlog.b         median 4.40e-09 max 1.21e-07 OK
+cb             median 2.93e-09 max 3.58e-08 OK
+qproj.W        median 3.27e-09 max 3.89e-07 OK
+qproj.b        median 5.68e-09 max 2.19e-08 OK
+44 tensors, worst median 4.50e-07 ALL OK
+== classification, eps=1e-6
+conv0.W        median 1.86e-09 max 2.50e-07 OK
+conv0.b        median 8.02e-10 max 2.11e-08 OK
+conv1.W        median 3.60e-09 max 1.48e-07 OK
+conv1.b        median 6.76e-10 max 4.14e-09 OK
+conv2.W        median 1.05e-09 max 1.65e-08 OK
+conv2.b        median 5.46e-10 max 6.72e-09 OK
+conv3.W        median 1.30e-09 max 7.67e-08 OK
+conv3.b        median 6.24e-10 max 9.45e-10 OK
+fln.g          median 1.29e-09 max 1.99e-08 OK
+fln.b          median 1.85e-08 max 3.87e-08 OK
+fproj.W        median 1.48e-09 max 2.00e-08 OK
+fproj.b        median 1.45e-09 max 1.03e-08 OK
+e0.sa.Wq       median 6.72e-09 max 9.00e-07 OK
+e0.sa.Wk       median 1.06e-08 max 5.82e-07 OK
+e0.sa.Wv       median 3.62e-09 max 1.22e-07 OK
+e0.sa.Wo       median 4.81e-09 max 4.20e-08 OK
+e0.ln1.g       median 2.56e-09 max 1.39e-08 OK
+e0.ln1.b       median 3.26e-09 max 3.68e-08 OK
+e0.ff.W1       median 4.16e-09 max 2.78e-07 OK
+e0.ff.b1       median 5.33e-09 max 1.52e-07 OK
+e0.ff.W2       median 1.11e-08 max 1.20e-07 OK
+e0.ff.b2       median 3.76e-09 max 3.76e-08 OK
+e0.ln2.g       median 4.38e-09 max 1.47e-08 OK
+e0.ln2.b       median 1.44e-09 max 6.38e-08 OK
+e1.sa.Wq       median 2.25e-08 max 2.78e-07 OK
+e1.sa.Wk       median 5.61e-09 max 1.09e-07 OK
+e1.sa.Wv       median 3.70e-09 max 1.52e-07 OK
+e1.sa.Wo       median 4.04e-09 max 3.95e-08 OK
+e1.ln1.g       median 2.24e-09 max 5.45e-08 OK
+e1.ln1.b       median 9.14e-10 max 3.63e-09 OK
+e1.ff.W1       median 2.85e-10 max 3.93e-08 OK
+e1.ff.b1       median 1.48e-09 max 1.49e-08 OK
+e1.ff.W2       median 3.60e-10 max 4.30e-08 OK
+e1.ff.b2       median 1.32e-09 max 5.53e-09 OK
+e1.ln2.g       median 1.33e-10 max 1.92e-08 OK
+e1.ln2.b       median 1.58e-10 max 5.41e-09 OK
+head.W         median 1.98e-10 max 2.45e-08 OK
+head.b         median 4.51e-10 max 2.00e-09 OK
+38 tensors, worst median 2.25e-08 ALL OK
+== noise vs bug: worst median at several eps (truncation ~eps^2 falls, roundoff ~1/eps rises, a bug stays flat)
+eps 1e-02: pretrain-ste 2.92e-02  cls 1.40e-01
+eps 1e-03: pretrain-ste 9.23e-04  cls 1.54e-02
+eps 1e-04: pretrain-ste 4.63e-07  cls 9.25e-08
+eps 1e-05: pretrain-ste 3.06e-08  cls 1.68e-09
+eps 1e-06: pretrain-ste 4.50e-07  cls 2.25e-08
+eps 1e-07: pretrain-ste 3.06e-06  cls 2.14e-07
+eps 1e-08: pretrain-ste 3.46e-05  cls 1.35e-06
+== negative controls (must FAIL, i.e. worst median > 1e-3)
+gumbel backward without 1/tau: worst median 5.95e-01 caught
+cosine backward without norm term: worst median 2.21e-01 caught
+diversity gradient sign flipped: worst median 1.00e+00 caught
+attention backward without 1/sqrt(dk): worst median 6.09e-01 caught
+RESULT PASS

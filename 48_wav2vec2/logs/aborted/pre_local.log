@@ -1,0 +1,18 @@
+clips 4890 classes [np.str_('_silence_'), np.str_('_unknown_'), np.str_('down'), np.str_('go'), np.str_('left'), np.str_('no'), np.str_('off'), np.str_('on'), np.str_('right'), np.str_('stop'), np.str_('up'), np.str_('yes')] {'train': 3328, 'val': 275, 'test': 1287}
+params 115536 frames 48
+wandb: Tracking run with wandb version 0.32.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-aa7541bd5b4e683fc/48_wav2vec2/wandb/offline-run-20261224_171635-ul3owcwg
+wandb: View this run in the terminal with `wandb leet`
+step=1 loss=3.012 lm=3.021 ld=-0.09187 acc=0.1145 ppl=76.62 tau=1.994 grad_norm=21.07 clips_s=84.78
+step=25 loss=2.545 lm=2.554 ld=-0.09124 acc=0.1292 ppl=75.42 tau=1.855 grad_norm=2.158 clips_s=138.5
+step=50 loss=2.417 lm=2.426 ld=-0.09 acc=0.1215 ppl=70.42 tau=1.721 grad_norm=0.5621 clips_s=68.37
+step=75 loss=2.398 lm=2.407 ld=-0.08989 acc=0.1225 ppl=70.14 tau=1.596 grad_norm=0.38 clips_s=99.91
+step=100 loss=2.391 lm=2.4 ld=-0.08981 acc=0.1244 ppl=71.23 tau=1.481 grad_norm=0.41 clips_s=110.2
+step=125 loss=2.414 lm=2.423 ld=-0.09025 acc=0.1034 ppl=71.9 tau=1.374 grad_norm=0.3604 clips_s=53.34
+step=150 loss=2.384 lm=2.393 ld=-0.09021 acc=0.1429 ppl=72.92 tau=1.274 grad_norm=0.3354 clips_s=89.64
+step=175 loss=2.392 lm=2.401 ld=-0.09037 acc=0.1299 ppl=72.8 tau=1.182 grad_norm=0.3001 clips_s=108.2
+step=200 loss=2.403 lm=2.412 ld=-0.08965 acc=0.08712 ppl=69.22 tau=1.097 grad_norm=0.3472 clips_s=134.6
+step=225 loss=2.396 lm=2.405 ld=-0.08813 acc=0.1161 ppl=64.17 tau=1.017 grad_norm=0.7177 clips_s=98.12
+step=250 loss=2.33 lm=2.338 ld=-0.08161 acc=0.1767 ppl=50.69 tau=0.9437 grad_norm=0.6552 clips_s=159
+step=275 loss=2.291 lm=2.299 ld=-0.08062 acc=0.1818 ppl=50.03 tau=0.8754 grad_norm=0.4766 clips_s=164.8

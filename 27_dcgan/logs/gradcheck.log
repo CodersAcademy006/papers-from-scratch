@@ -1,0 +1,21 @@
+D loss -> D      0.Conv.W                 median 1.03e-10 max 1.61e-09
+D loss -> D      2.Conv.W                 median 4.22e-10 max 6.31e-09
+D loss -> D      3.BN.gamma               median 1.04e-10 max 1.63e-09
+D loss -> D      3.BN.beta                median 1.17e-10 max 2.20e-09
+D loss -> D      5.Conv.W                 median 3.43e-10 max 1.98e-08
+D loss -> D      6.BN.gamma               median 4.51e-11 max 5.84e-10
+D loss -> D      6.BN.beta                median 7.33e-11 max 3.15e-09
+D loss -> D      9.Linear.W               median 5.63e-11 max 4.84e-10
+D loss -> D      9.Linear.b               median 2.40e-11 max 2.40e-11
+G loss -> G      0.Linear.W               median 1.37e-09 max 1.72e-08
+G loss -> G      0.Linear.b               median 3.36e-10 max 1.29e-08
+G loss -> G      2.BN.gamma               median 2.33e-10 max 8.11e-09
+G loss -> G      2.BN.beta                median 1.57e-10 max 1.68e-09
+G loss -> G      4.ConvT.W                median 5.19e-10 max 2.37e-07
+G loss -> G      5.BN.gamma               median 1.92e-10 max 2.35e-08
+G loss -> G      5.BN.beta                median 2.32e-10 max 9.71e-10
+G loss -> G      7.ConvT.W                median 3.88e-08 max 1.23e-06  (eps/100: median 3.88e-08 max 1.23e-06)
+G loss -> G      8.BN.gamma               median 5.69e-10 max 1.12e-09
+G loss -> G      8.BN.beta                median 1.82e-10 max 2.41e-10
+G loss -> G      10.ConvT.W               median 1.76e-10 max 1.90e-09
+ALL GRADCHECKS PASSED

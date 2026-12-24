@@ -1,0 +1,47 @@
+[loss alone] 70 entries (zi, zt), median 5.87e-11, max 2.53e-09; d/d(log scale) rel err 4.21e-12; pass=True
+[full model] 213 entries over 37 tensors, median rel err 4.81e-11, max 6.30e-08, pass=True
+    0.Conv.W                     median 7.20e-11 max 6.30e-08
+    1.BN.gamma                   median 5.74e-11 max 1.99e-09
+    1.BN.beta                    median 4.59e-10 max 7.22e-10
+    3.Conv.W                     median 7.23e-11 max 3.59e-10
+    4.BN.gamma                   median 8.88e-11 max 3.61e-10
+    4.BN.beta                    median 2.44e-11 max 1.01e-10
+    6.Conv.W                     median 7.86e-11 max 5.66e-08
+    7.BN.gamma                   median 1.38e-11 max 8.61e-11
+    7.BN.beta                    median 2.52e-11 max 5.49e-11
+    emb                          median 0.00e+00 max 1.18e-10
+    t0.sa.Wq                     median 6.72e-11 max 3.04e-10
+    t0.sa.Wk                     median 3.40e-10 max 4.94e-09
+    t0.sa.Wv                     median 5.47e-11 max 7.45e-11
+    t0.sa.Wo                     median 1.13e-10 max 2.71e-10
+    t0.ln1.g                     median 6.59e-11 max 3.41e-10
+    t0.ln1.b                     median 9.01e-11 max 2.19e-10
+    t0.ln2.g                     median 4.22e-11 max 1.30e-10
+    t0.ln2.b                     median 6.56e-11 max 1.06e-10
+    t0.ff.W1                     median 4.51e-10 max 8.53e-10
+    t0.ff.b1                     median 8.53e-11 max 1.60e-10
+    t0.ff.W2                     median 1.27e-11 max 2.23e-10
+    t0.ff.b2                     median 7.13e-11 max 3.28e-10
+    t1.sa.Wq                     median 2.61e-10 max 7.26e-10
+    t1.sa.Wk                     median 6.10e-11 max 4.63e-10
+    t1.sa.Wv                     median 3.67e-11 max 4.00e-10
+    t1.sa.Wo                     median 3.74e-11 max 2.77e-10
+    t1.ln1.g                     median 3.46e-11 max 1.44e-10
+    t1.ln1.b                     median 4.42e-11 max 9.08e-11
+    t1.ln2.g                     median 1.23e-11 max 1.15e-10
+    t1.ln2.b                     median 5.51e-11 max 1.65e-10
+    t1.ff.W1                     median 1.81e-11 max 8.99e-11
+    t1.ff.b1                     median 6.27e-11 max 6.08e-10
+    t1.ff.W2                     median 9.24e-12 max 5.89e-11
+    t1.ff.b2                     median 6.05e-11 max 1.63e-10
+    Wt                           median 2.24e-11 max 4.61e-11
+    Wi                           median 4.27e-11 max 1.77e-10
+    ls                           median 1.48e-11 max 1.48e-11
+eps sweep real backward (conv): {'1e-01': '7.9e-02', '1e-02': '3.7e-02', '1e-03': '2.3e-02', '1e-04': '1.5e-04', '1e-05': '6.3e-11', '1e-06': '2.0e-10', '1e-07': '3.0e-09', '1e-08': '2.8e-08', '1e-09': '1.7e-07', '1e-10': '1.9e-06'}
+eps sweep real backward (text_Wq): {'1e-01': '7.2e-03', '1e-02': '8.8e-06', '1e-03': '4.3e-08', '1e-04': '4.5e-10', '1e-05': '2.8e-10', '1e-06': '4.7e-09', '1e-07': '5.7e-08', '1e-08': '3.3e-07', '1e-09': '2.6e-06', '1e-10': '3.7e-05'}
+negative control no_t2i_term (sweep on conv): best median rel err over eps = 9.95e-01, detected=True {'1e-01': '1.0e+00', '1e-02': '1.0e+00', '1e-03': '1.0e+00', '1e-04': '1.0e+00', '1e-05': '1.0e+00', '1e-06': '1.0e+00', '1e-07': '1.0e+00', '1e-08': '1.0e+00', '1e-09': '1.0e+00', '1e-10': '1.0e+00'}
+negative control no_l2norm_scale (sweep on conv): best median rel err over eps = 1.09e-01, detected=True {'1e-01': '1.9e-01', '1e-02': '1.1e-01', '1e-03': '1.3e-01', '1e-04': '1.5e-01', '1e-05': '1.4e-01', '1e-06': '1.4e-01', '1e-07': '1.4e-01', '1e-08': '1.4e-01', '1e-09': '1.4e-01', '1e-10': '1.4e-01'}
+negative control bn_without_mean_terms (sweep on conv): best median rel err over eps = 9.25e-02, detected=True {'1e-01': '1.0e-01', '1e-02': '9.2e-02', '1e-03': '1.1e-01', '1e-04': '1.1e-01', '1e-05': '1.2e-01', '1e-06': '1.2e-01', '1e-07': '1.2e-01', '1e-08': '1.2e-01', '1e-09': '1.2e-01', '1e-10': '1.2e-01'}
+negative control attention_without_1_over_sqrt_dk (sweep on text): best median rel err over eps = 5.78e-01, detected=True {'1e-01': '5.8e-01', '1e-02': '5.8e-01', '1e-03': '5.8e-01', '1e-04': '5.8e-01', '1e-05': '5.8e-01', '1e-06': '5.8e-01', '1e-07': '5.8e-01', '1e-08': '5.8e-01', '1e-09': '5.8e-01', '1e-10': '5.8e-01'}
+negative control pool_grad_at_wrong_position (sweep on text): best median rel err over eps = 1.00e+00, detected=True {'1e-01': '1.0e+00', '1e-02': '1.0e+00', '1e-03': '1.0e+00', '1e-04': '1.0e+00', '1e-05': '1.0e+00', '1e-06': '1.0e+00', '1e-07': '1.0e+00', '1e-08': '1.0e+00', '1e-09': '1.0e+00', '1e-10': '1.0e+00'}
+ALL PASS

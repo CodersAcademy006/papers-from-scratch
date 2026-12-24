@@ -1,0 +1,42 @@
+{
+ "tag": "map_mix_s2",
+ "variant": "map_mix",
+ "seed": 2,
+ "steps": 2000,
+ "fd": 352.674827715581,
+ "fd_floor": 9.243158075177575,
+ "ppl": 8.180910110473633,
+ "class_entropy": -0.0,
+ "class_conf": 0.9983860850334167,
+ "class_hist": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "mixing": {
+  "coarse": {
+   "same_as_A": NaN,
+   "same_as_B": NaN
+  },
+  "middle": {
+   "same_as_A": NaN,
+   "same_as_B": NaN
+  },
+  "fine": {
+   "same_as_A": NaN,
+   "same_as_B": NaN
+  }
+ },
+ "noise_pixel_std": 0.0009960109600797296,
+ "stopped_by_deadline": false,
+ "sec": 401.66192626953125,
+ "fd_psi0.7": 359.97330889339196,
+ "fd_psi0.4": 367.0341664257003
+}

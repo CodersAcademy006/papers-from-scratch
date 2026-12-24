@@ -1,0 +1,177 @@
+started ('hull', 'ptr', 0) left 45.0 min
+started ('hull', 'att', 0) left 45.0 min
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.32.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/wt41/41_pointer_networks/wandb/offline-run-20261224_170138-hufueajg
+wandb: View this run in the terminal with `wandb leet`
+wandb: Tracking run with wandb version 0.32.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/wt41/41_pointer_networks/wandb/offline-run-20261224_170138-3a812mze
+wandb: View this run in the terminal with `wandb leet`
+local_hull_ptr_s0 step 1 loss 2.7193 tokacc 0.084 gn 0.35 12.9 st/s
+local_hull_att_s0 step 1 loss 2.7800 tokacc 0.063 gn 0.50 11.8 st/s
+local_hull_ptr_s0 step 200 loss 0.4023 tokacc 0.866 gn 0.72 16.7 st/s
+local_hull_att_s0 step 200 loss 1.6972 tokacc 0.274 gn 0.62 15.1 st/s
+local_hull_ptr_s0 step 400 loss 0.2532 tokacc 0.912 gn 0.40 17.0 st/s
+local_hull_att_s0 step 400 loss 0.7844 tokacc 0.792 gn 0.98 15.5 st/s
+local_hull_ptr_s0 step 600 loss 0.3532 tokacc 0.882 gn 0.48 17.2 st/s
+local_hull_att_s0 step 600 loss 0.6669 tokacc 0.820 gn 0.88 15.7 st/s
+local_hull_ptr_s0 step 800 loss 0.2642 tokacc 0.912 gn 0.57 16.1 st/s
+local_hull_att_s0 step 800 loss 0.4057 tokacc 0.888 gn 1.03 14.3 st/s
+local_hull_ptr_s0 step 1000 loss 0.1626 tokacc 0.954 gn 0.80 15.6 st/s
+local_hull_ptr_s0 EVAL 1000 {'eval_exact_in': 0.588, 'eval_tok_in': 0.821, 'eval_exact_out': 0.144, 'eval_tok_out': 0.575, 'eval_valid_out': 0.771}
+local_hull_att_s0 step 1000 loss 0.1964 tokacc 0.941 gn 0.97 14.6 st/s
+local_hull_att_s0 EVAL 1000 {'eval_exact_in': 0.51, 'eval_tok_in': 0.759, 'eval_exact_out': 0.001, 'eval_tok_out': 0.124, 'eval_valid_out': 0.061}
+local_hull_ptr_s0 step 1200 loss 0.1776 tokacc 0.951 gn 0.68 16.0 st/s
+local_hull_att_s0 step 1200 loss 0.2166 tokacc 0.919 gn 0.85 14.7 st/s
+local_hull_ptr_s0 step 1400 loss 0.1738 tokacc 0.944 gn 0.33 15.9 st/s
+local_hull_att_s0 step 1400 loss 0.2176 tokacc 0.940 gn 1.06 13.8 st/s
+local_hull_ptr_s0 step 1600 loss 0.2379 tokacc 0.929 gn 0.65 14.3 st/s
+local_hull_att_s0 step 1600 loss 0.3016 tokacc 0.901 gn 1.39 12.2 st/s
+local_hull_ptr_s0 step 1800 loss 0.1132 tokacc 0.970 gn 0.32 13.0 st/s
+local_hull_att_s0 step 1800 loss 0.1365 tokacc 0.952 gn 0.68 11.8 st/s
+local_hull_ptr_s0 step 2000 loss 0.1837 tokacc 0.932 gn 0.78 12.9 st/s
+local_hull_ptr_s0 EVAL 2000 {'eval_exact_in': 0.68, 'eval_tok_in': 0.86, 'eval_exact_out': 0.258, 'eval_tok_out': 0.647, 'eval_valid_out': 0.887}
+local_hull_att_s0 step 2000 loss 0.2201 tokacc 0.930 gn 2.41 11.9 st/s
+local_hull_att_s0 EVAL 2000 {'eval_exact_in': 0.608, 'eval_tok_in': 0.811, 'eval_exact_out': 0.004, 'eval_tok_out': 0.132, 'eval_valid_out': 0.03}
+local_hull_ptr_s0 step 2200 loss 0.1884 tokacc 0.931 gn 0.80 12.9 st/s
+local_hull_att_s0 step 2200 loss 0.2177 tokacc 0.938 gn 0.95 11.5 st/s
+local_hull_ptr_s0 step 2400 loss 0.2436 tokacc 0.923 gn 1.07 12.5 st/s
+local_hull_ptr_s0 step 2600 loss 0.1930 tokacc 0.939 gn 0.57 12.4 st/s
+local_hull_att_s0 step 2400 loss 0.2795 tokacc 0.915 gn 1.11 11.3 st/s
+local_hull_ptr_s0 step 2800 loss 0.1524 tokacc 0.943 gn 0.66 12.2 st/s
+local_hull_att_s0 step 2600 loss 0.2275 tokacc 0.941 gn 0.94 11.1 st/s
+local_hull_ptr_s0 step 3000 loss 0.1261 tokacc 0.966 gn 0.40 11.9 st/s
+local_hull_ptr_s0 EVAL 3000 {'eval_exact_in': 0.717, 'eval_tok_in': 0.865, 'eval_exact_out': 0.301, 'eval_tok_out': 0.645, 'eval_valid_out': 0.946}
+local_hull_att_s0 step 2800 loss 0.1392 tokacc 0.954 gn 0.77 10.8 st/s
+local_hull_ptr_s0 step 3200 loss 0.0451 tokacc 0.986 gn 0.27 11.4 st/s
+local_hull_att_s0 step 3000 loss 0.1651 tokacc 0.942 gn 0.93 10.3 st/s
+local_hull_att_s0 EVAL 3000 {'eval_exact_in': 0.693, 'eval_tok_in': 0.849, 'eval_exact_out': 0.001, 'eval_tok_out': 0.127, 'eval_valid_out': 0.015}
+local_hull_ptr_s0 step 3400 loss 0.1461 tokacc 0.945 gn 0.75 11.1 st/s
+local_hull_att_s0 step 3200 loss 0.0506 tokacc 0.986 gn 0.41 9.7 st/s
+local_hull_ptr_s0 step 3600 loss 0.1483 tokacc 0.961 gn 0.73 10.4 st/s
+local_hull_att_s0 step 3400 loss 0.1492 tokacc 0.943 gn 1.07 9.2 st/s
+local_hull_ptr_s0 step 3800 loss 0.1211 tokacc 0.966 gn 0.76 9.9 st/s
+local_hull_att_s0 step 3600 loss 0.1822 tokacc 0.946 gn 1.27 8.8 st/s
+local_hull_ptr_s0 step 4000 loss 0.1053 tokacc 0.956 gn 0.47 9.5 st/s
+local_hull_ptr_s0 EVAL 4000 {'eval_exact_in': 0.79, 'eval_tok_in': 0.907, 'eval_exact_out': 0.362, 'eval_tok_out': 0.682, 'eval_valid_out': 0.935}
+local_hull_att_s0 step 3800 loss 0.1177 tokacc 0.964 gn 0.84 8.5 st/s
+local_hull_ptr_s0 step 4200 loss 0.0961 tokacc 0.977 gn 0.52 9.1 st/s
+local_hull_att_s0 step 4000 loss 0.1223 tokacc 0.956 gn 0.67 8.2 st/s
+local_hull_att_s0 EVAL 4000 {'eval_exact_in': 0.765, 'eval_tok_in': 0.889, 'eval_exact_out': 0.005, 'eval_tok_out': 0.13, 'eval_valid_out': 0.021}
+local_hull_ptr_s0 step 4400 loss 0.1466 tokacc 0.955 gn 0.51 8.9 st/s
+local_hull_att_s0 step 4200 loss 0.0975 tokacc 0.963 gn 0.80 8.0 st/s
+local_hull_ptr_s0 step 4600 loss 0.1501 tokacc 0.954 gn 0.67 8.7 st/s
+local_hull_ptr_s0 step 4800 loss 0.1455 tokacc 0.952 gn 0.57 8.2 st/s
+local_hull_att_s0 step 4400 loss 0.1752 tokacc 0.935 gn 1.27 7.5 st/s
+local_hull_ptr_s0 step 5000 loss 0.1246 tokacc 0.961 gn 0.65 8.0 st/s
+local_hull_ptr_s0 EVAL 5000 {'eval_exact_in': 0.802, 'eval_tok_in': 0.905, 'eval_exact_out': 0.356, 'eval_tok_out': 0.695, 'eval_valid_out': 0.925}
+local_hull_att_s0 step 4600 loss 0.1774 tokacc 0.937 gn 0.91 7.4 st/s
+local_hull_ptr_s0 step 5200 loss 0.0662 tokacc 0.986 gn 0.54 8.0 st/s
+local_hull_att_s0 step 4800 loss 0.1299 tokacc 0.954 gn 0.97 7.4 st/s
+local_hull_ptr_s0 step 5400 loss 0.1088 tokacc 0.965 gn 0.49 8.1 st/s
+local_hull_att_s0 step 5000 loss 0.1208 tokacc 0.966 gn 0.87 7.5 st/s
+local_hull_att_s0 EVAL 5000 {'eval_exact_in': 0.783, 'eval_tok_in': 0.901, 'eval_exact_out': 0.006, 'eval_tok_out': 0.128, 'eval_valid_out': 0.02}
+local_hull_ptr_s0 step 5600 loss 0.1416 tokacc 0.965 gn 0.96 8.2 st/s
+local_hull_att_s0 step 5200 loss 0.0529 tokacc 0.984 gn 0.60 7.5 st/s
+local_hull_ptr_s0 step 5800 loss 0.1200 tokacc 0.971 gn 0.55 8.3 st/s
+local_hull_att_s0 step 5400 loss 0.1245 tokacc 0.955 gn 0.85 7.6 st/s
+local_hull_ptr_s0 step 6000 loss 0.1346 tokacc 0.953 gn 0.80 8.4 st/s
+local_hull_ptr_s0 EVAL 6000 {'eval_exact_in': 0.832, 'eval_tok_in': 0.92, 'eval_exact_out': 0.44, 'eval_tok_out': 0.724, 'eval_valid_out': 0.955}
+wandb: 
+wandb: Run history:
+wandb:              T ▇█▇▂▇▇▄▁▄▂▅▄▅▅▇▇▅▅▂█▇▅▅█▅█▁██▅▂▁▁▄▇▇▇▇▄▇
+wandb:    att_entropy █▃▂▃▂▂▂▁▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:     clip_scale ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:    elapsed_min ▁▁▁▁▁▁▁▁▁▂▂▂▂▂▂▃▃▃▃▃▃▃▃▄▄▄▄▅▅▅▆▇▇▇▇▇████
+wandb:  eval_exact_in ▁▄▅▇▇█
+wandb: eval_exact_out ▁▄▅▆▆█
+wandb:   eval_seconds ▁▁▆█▆▂
+wandb:    eval_tok_in ▁▄▄▇▇█
+wandb:   eval_tok_out ▁▄▄▆▇█
+wandb: eval_valid_out ▁▅█▇▇█
+wandb:            +22 ...
+wandb: 
+wandb: Run summary:
+wandb:              T 10
+wandb:    att_entropy 0.1847
+wandb:     clip_scale 1
+wandb:    elapsed_min 11.99521
+wandb:  eval_exact_in 0.83167
+wandb: eval_exact_out 0.44
+wandb:   eval_seconds 1.37999
+wandb:    eval_tok_in 0.9195
+wandb:   eval_tok_out 0.72413
+wandb: eval_valid_out 0.955
+wandb:            +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/wt41/41_pointer_networks/wandb/offline-run-20261224_170138-3a812mze
+wandb: Find logs at: ./wandb/offline-run-20261224_170138-3a812mze/logs
+local_hull_ptr_s0 DONE 12.0 min, 214336 params, 33 wandb keys
+finished ('hull', 'ptr', 0) rc 0
+started ('hull', 'plain', 0) left 33.0 min
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.32.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/wt41/41_pointer_networks/wandb/offline-run-20261224_171340-ooeo5l4s
+wandb: View this run in the terminal with `wandb leet`
+local_hull_plain_s0 step 1 loss 2.8194 tokacc 0.053 gn 0.53 26.3 st/s
+local_hull_att_s0 step 5600 loss 0.1328 tokacc 0.967 gn 1.15 7.7 st/s
+local_hull_plain_s0 step 200 loss 1.7121 tokacc 0.258 gn 0.72 15.1 st/s
+local_hull_att_s0 step 5800 loss 0.1386 tokacc 0.957 gn 1.07 7.8 st/s
+local_hull_plain_s0 step 400 loss 1.6295 tokacc 0.371 gn 0.48 13.6 st/s
+local_hull_plain_s0 step 600 loss 2.0848 tokacc 0.306 gn 0.36 12.2 st/s
+local_hull_att_s0 step 6000 loss 0.1390 tokacc 0.949 gn 1.37 7.8 st/s
+local_hull_att_s0 EVAL 6000 {'eval_exact_in': 0.807, 'eval_tok_in': 0.909, 'eval_exact_out': 0.005, 'eval_tok_out': 0.128, 'eval_valid_out': 0.018}
+wandb: 
+wandb: Run history:
+wandb:              T ▇▁▆▃▇▆▅█▁▃▅▇▁▅▅▅▅▃▇█▇▇▆▅▆▆▁▅▆▅▁▇▂▃▆▃▃▂▂▅
+wandb:    att_entropy ▇█▂▃▁▁▁▂▁▃▂▂▂▂▂▂▂▁▂▂▃▂▂▁▃▁▂▂▃▃▂▂▃▁▁▁▂▂▃▂
+wandb:     clip_scale ████████████████████████████████▁███████
+wandb:    elapsed_min ▁▁▁▁▁▂▂▂▂▂▂▂▂▂▃▃▃▃▃▃▃▃▄▄▄▅▅▅▅▅▆▇▇▇▇█████
+wandb:  eval_exact_in ▁▃▅▇▇█
+wandb: eval_exact_out ▁▄▁▆█▆
+wandb:   eval_seconds ▁▂▆█▄▅
+wandb:    eval_tok_in ▁▃▅▇██
+wandb:   eval_tok_out ▁█▄▆▅▄
+wandb: eval_valid_out █▃▁▂▂▁
+wandb:            +22 ...
+wandb: 
+wandb: Run summary:
+wandb:              T 10
+wandb:    att_entropy 0.87821
+wandb:     clip_scale 1
+wandb:    elapsed_min 12.91831
+wandb:  eval_exact_in 0.80667
+wandb: eval_exact_out 0.005
+wandb:   eval_seconds 3.31421
+wandb:    eval_tok_in 0.90905
+wandb:   eval_tok_out 0.12761
+wandb: eval_valid_out 0.0175
+wandb:            +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/914087445333/scratchpad/wt41/41_pointer_networks/wandb/offline-run-20261224_170138-hufueajg
+wandb: Find logs at: ./wandb/offline-run-20261224_170138-hufueajg/logs
+local_hull_att_s0 DONE 13.0 min, 218448 params, 33 wandb keys
+finished ('hull', 'att', 0) rc 0
+started ('sort', 'ptr', 0) left 32.0 min
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.32.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/914087445333/scratchpad/wt41/41_pointer_networks/wandb/offline-run-20261224_171440-89ufyr7k
+wandb: View this run in the terminal with `wandb leet`
+local_sort_ptr_s0 step 1 loss 2.4846 tokacc 0.081 gn 0.06 4.7 st/s
+local_hull_plain_s0 step 800 loss 1.6997 tokacc 0.400 gn 0.46 11.8 st/s
+local_sort_ptr_s0 step 200 loss 0.4459 tokacc 0.850 gn 1.12 9.8 st/s
+local_hull_plain_s0 step 1000 loss 1.0284 tokacc 0.625 gn 0.51 11.5 st/s
+local_hull_plain_s0 EVAL 1000 {'eval_exact_in': 0.042, 'eval_tok_in': 0.386, 'eval_exact_out': 0.0, 'eval_tok_out': 0.073, 'eval_valid_out': 0.011}
+local_sort_ptr_s0 step 400 loss 0.4192 tokacc 0.865 gn 0.61 8.5 st/s
+local_hull_plain_s0 step 1200 loss 1.2624 tokacc 0.529 gn 0.63 10.4 st/s
+local_sort_ptr_s0 step 600 loss 0.3721 tokacc 0.863 gn 0.55 8.4 st/s
+local_hull_plain_s0 step 1400 loss 0.8876 tokacc 0.705 gn 0.67 10.0 st/s
+local_sort_ptr_s0 step 800 loss 0.3117 tokacc 0.887 gn 1.09 8.8 st/s
+local_hull_plain_s0 step 1600 loss 1.5497 tokacc 0.477 gn 0.66 10.2 st/s
