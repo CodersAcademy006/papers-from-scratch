@@ -38,7 +38,7 @@ Implemented so far: 11
 - [ ] 19 [BERT](https://arxiv.org/abs/1810.04805) (2018) — `19_bert/`
 - [ ] 20 [Language Models are Unsupervised Multitask Learners](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (GPT-2, 2019) — `20_gpt2/`
 - [ ] 21 [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165) (GPT-3, 2020) — `21_gpt3/`
-- [ ] 22 [LoRA](https://arxiv.org/abs/2106.09685) (2021) — `22_lora/`
+- [x] 22 [LoRA](https://arxiv.org/abs/2106.09685) (2021) — `22_lora/`
 - [ ] 23 [Outrageously Large Neural Networks (Sparsely-Gated MoE)](https://arxiv.org/abs/1701.06538) (2017) — `23_moe_sparse/`
 
 ## F. Tokenization / embeddings
