@@ -1,0 +1,19 @@
+PASS test_backup_signs
+PASS test_forced_win_and_block
+PASS test_noise_and_temperature
+perft(7) bitboard 823536 < 7^7 = 823543 (1s); ply 7 is the first ply where a (vertical) win exists
+perft(8) on 4x4: bitboard 57756 naive 57756
+perft(7) on 4x5: bitboard 76300 naive 76300
+perft(7) on 5x4: bitboard 16296 naive 16296
+3000 random playouts, 63667 plies, value and legal moves identical at every ply
+solver 4x4: bitboard 0 naive 0 (23.6s)  (1 = first player wins, 0 draw, -1 second wins)
+solver 3x5: bitboard 0 naive 0 (31.4s)  (1 = first player wins, 0 draw, -1 second wins)
+solver 5x3: bitboard 0 naive 0 (4.3s)  (1 = first player wins, 0 draw, -1 second wins)
+planes + mirror ok
+PASS test_connect4
+max rel err per tensor (best of eps 1e-4/1e-5/1e-6): {'W0': '8.2e-08', 'b0': '4.6e-10', 'A0': '4.6e-09', 'a0': '5.8e-09', 'B0': '1.4e-09', 'c0': '2.7e-10', 'A1': '5.7e-09', 'a1': '5.6e-09', 'B1': '3.9e-08', 'c1': '4.9e-10', 'Wp': '1.3e-09', 'bp': '1.5e-09', 'Wv1': '5.3e-09', 'bv1': '6.0e-10', 'Wv2': '4.3e-08', 'bv2': '1.5e-10'}
+eps sweep, max rel err over tensors [correct]: 1.0e+00 7.9e-01 1.1e-02 1.5e-07 4.8e-06 4.8e-06 1.0e-04 4.2e-04 1.8e-02 3.2e-01
+eps sweep, max rel err over tensors [no_skip_grad]: 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00
+eps sweep, max rel err over tensors [no_tanh_grad]: 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00
+negative controls (deliberately wrong backward) max rel err at eps 1e-5: {'no_skip_grad': '1.0e+00', 'no_tanh_grad': '1.0e+00'}
+PASS test_gradcheck
