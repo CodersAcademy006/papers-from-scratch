@@ -1,0 +1,58 @@
+== main check, eps=1e-6, h=2, MLM+NSP
+tok          median 1.44e-09 max 1.35e-08 OK
+seg          median 9.61e-10 max 2.93e-07 OK
+pos          median 5.97e-09 max 9.52e-08 OK
+emb.ln.g     median 7.65e-10 max 4.68e-09 OK
+emb.ln.b     median 4.27e-10 max 9.86e-09 OK
+l0.Wq        median 1.04e-08 max 6.79e-07 OK
+l0.bq        median 6.73e-09 max 7.29e-07 OK
+l0.Wk        median 8.29e-09 max 1.61e-06 OK
+l0.bk        median 0.00e+00 max 0.00e+00 OK
+l0.Wv        median 2.93e-09 max 1.96e-06 OK
+l0.bv        median 1.15e-09 max 1.01e-08 OK
+l0.Wo        median 1.91e-09 max 1.60e-08 OK
+l0.bo        median 1.01e-09 max 6.51e-09 OK
+l0.ln1.g     median 1.18e-09 max 4.26e-09 OK
+l0.ln1.b     median 1.04e-09 max 1.14e-08 OK
+l0.W1        median 5.71e-09 max 5.02e-07 OK
+l0.b1        median 6.86e-09 max 1.16e-06 OK
+l0.W2        median 3.01e-09 max 1.05e-07 OK
+l0.b2        median 1.47e-09 max 4.32e-09 OK
+l0.ln2.g     median 2.42e-09 max 8.18e-09 OK
+l0.ln2.b     median 1.38e-09 max 1.48e-08 OK
+l1.Wq        median 5.20e-09 max 2.60e-07 OK
+l1.bq        median 1.12e-08 max 3.13e-07 OK
+l1.Wk        median 1.45e-08 max 2.52e-07 OK
+l1.bk        median 0.00e+00 max 0.00e+00 OK
+l1.Wv        median 2.30e-09 max 1.59e-07 OK
+l1.bv        median 1.52e-09 max 9.06e-09 OK
+l1.Wo        median 1.31e-09 max 2.38e-08 OK
+l1.bo        median 9.54e-10 max 3.47e-09 OK
+l1.ln1.g     median 1.18e-09 max 4.43e-09 OK
+l1.ln1.b     median 8.47e-10 max 6.07e-09 OK
+l1.W1        median 2.44e-09 max 1.04e-07 OK
+l1.b1        median 9.90e-10 max 2.32e-08 OK
+l1.W2        median 3.98e-09 max 3.55e-07 OK
+l1.b2        median 9.34e-10 max 4.63e-09 OK
+l1.ln2.g     median 1.33e-09 max 1.02e-07 OK
+l1.ln2.b     median 1.28e-09 max 3.86e-09 OK
+mlm.W        median 1.62e-09 max 7.37e-08 OK
+mlm.b        median 1.38e-09 max 8.06e-09 OK
+mlm.ln.g     median 8.30e-10 max 2.91e-09 OK
+mlm.ln.b     median 6.85e-10 max 3.14e-09 OK
+mlm.out_b    median 1.32e-09 max 3.65e-09 OK
+pool.W       median 4.73e-09 max 2.99e-06 OK
+pool.b       median 5.49e-09 max 1.83e-08 OK
+nsp.W        median 7.27e-10 max 8.04e-09 OK
+nsp.b        median 8.79e-11 max 8.79e-11 OK
+46 tensors, worst median 1.45e-08 ALL OK
+== h=1, MLM only (no NSP head in the loss; NSP tensors then have zero grad and zero finite difference)
+worst median 8.01e-09
+== noise vs bug: error at several eps (truncation ~eps^2 falls, roundoff ~1/eps rises, a real bug stays flat)
+eps 1e-03: worst median 8.91e-07, median of medians 1.11e-07
+eps 1e-05: worst median 1.07e-09, median of medians 1.83e-10
+eps 1e-07: worst median 1.29e-07, median of medians 1.24e-08
+== negative control BUG=scale: worst median 3.61e-01 caught
+== negative control BUG=gelu: worst median 5.85e-01 caught
+== negative control BUG=tie: worst median 1.00e+00 caught
+RESULT PASS

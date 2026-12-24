@@ -17,4 +17,4 @@ for k in p:
         flat[i] = o - EPS; lm = loss_grads(p, src, smask, tin, tout, tmask, L, False)[0]; flat[i] = o
         g = G[k].reshape(-1)[i]; n = (lp - lm) / (2 * EPS); errs.append(abs(g - n) / max(abs(g), abs(n), 1e-6))
     med = np.median(errs); bad += med > 1e-5; print(f"{k:4s} median {med:.2e} max {max(errs):.2e}", "OK" if med < 1e-5 else "FAIL")
-print("loss", L0, "FAILED" if bad else "ALL OK"); sys.exit(bad)
+print("loss", L0, "FAILED" if bad else "ALL OK"); sys.exit(int(bad))

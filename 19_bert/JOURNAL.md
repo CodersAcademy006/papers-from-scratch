@@ -51,3 +51,8 @@ Run `pfs19-bert-cpu` on the official Kaggle CPU account: main (MLM + NSP) and no
 | no NSP | 166.6 | 26.1% | 21.6% | 47.1% (chance) |
 
 Reading: both models learned well past the unigram level (7.8% MLM accuracy), so the pipeline and the manual backward are doing real work. NSP is learned (64% vs 47% for the model that never trains it), but at this scale it does not help MLM: the no-NSP model is about 1 point better, which matches later findings that NSP adds little. One seed, 3000 steps, 8k word-level vocab, WikiText-2, so I do not read the 1-point gap as a result. The lr (7e-4, untuned) did not stall, so the planned lr 3e-4 rerun was not needed. The wandb sync step on Kaggle failed, so the committed json is the source of truth.
+
+
+## Re-verification (2026-12-24, after merge)
+
+These gradchecks were not re-run by me before merging. Re-run from a clean checkout of main: `logs/gradcheck_rerun_1224.log`. RESULT PASS; three negative controls (scale, gelu, tie) are caught.

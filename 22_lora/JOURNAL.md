@@ -65,3 +65,8 @@ What it says, including the parts that do not flatter LoRA:
 - lr sweep was seed 0 on a 2000-image validation split; lr 0.03 diverges for r>=2 (val 0.095, chance).
 
 Deviation from the paper unchanged: MLP on rotated MNIST, not attention in a transformer.
+
+
+## Re-verification (2026-12-24, after merge)
+
+These gradchecks were not re-run by me before merging. Re-run from a clean checkout of main: `logs/gradcheck_rerun_1224.log`. GRADCHECK PASS; negative control fails as it should, merge diff 5e-15.
