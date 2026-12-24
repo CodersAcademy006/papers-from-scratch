@@ -106,6 +106,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--n-eval", type=int, default=100)
+    ap.add_argument("--deadline-min", type=float, default=100.0, help="whole-script budget; checked between chunks")
+    ap.add_argument("--chunk", type=int, default=20, help="images per HMC batch")
     ap.add_argument("--smoke", action="store_true")
     ar = ap.parse_args()
     sfx = "_smoke" if ar.smoke else ""
@@ -113,7 +115,7 @@ def main():
     path = os.path.join(CKDIR, f"nz3_h100{sfx}.npz")
     if not os.path.exists(path):
         a = get_args(["--nz", "3", "--hidden", "100", "--epochs", str(ar.epochs), "--lr", "0.02",
-                      "--tag", "nz3_h100"] + (["--smoke"] if ar.smoke else []))
+                      "--deadline-sec", str(ar.deadline_min * 60 * 0.4), "--tag", "nz3_h100"] + (["--smoke"] if ar.smoke else []))
         train(a)
     m = load_model(f"nz3_h100{sfx}", 3, 100)
     _, _, Xte, _ = load_mnist()
@@ -121,7 +123,17 @@ def main():
     X = Xte[:n]
     rng = np.random.default_rng(0)
     kw = dict(n_burn=30, n_keep=4) if ar.smoke else {}
-    est, acc, step, n_drop = estimate(m, X, rng, **kw)
+    ests, accs, steps, n_drop = [], [], [], 0
+    for a0 in range(0, n, ar.chunk):                     # chunks so the deadline is checked inside the loop
+        if ests and time.time() - t0 > ar.deadline_min * 60:
+            print(f"DEADLINE: stopping after {a0} of {n} images", flush=True)
+            break
+        e_, ac_, st_, nd_ = estimate(m, X[a0:a0 + ar.chunk], rng, **kw)
+        ests.append(e_); accs.append(ac_); steps.append(st_); n_drop += nd_
+        print(f"chunk {a0}: mean logp {e_.mean():.2f} accept {ac_:.2f} elapsed {time.time() - t0:.0f}s", flush=True)
+    est, acc, step = np.concatenate(ests), float(np.mean(accs)), np.concatenate(steps)
+    n = len(est)
+    X = X[:n]
     imp = importance_estimate(m, X, rng, K=500 if ar.smoke else 5000)
     ev = np.array([evaluate(m, X[i:i + 1], 7 + i, False)["elbo"] for i in range(n)])
     summ = dict(n=n, hmc_accept=acc, chains_dropped=n_drop, mean_step=float(step.mean()), mean_logpx_hmc=float(est.mean()),

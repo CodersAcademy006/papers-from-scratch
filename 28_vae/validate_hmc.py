@@ -7,7 +7,7 @@ import numpy as np
 import marginal_ll as M
 from manifold import load_model
 from mnist_data import load_mnist
-from train import LOGDIR
+from train import CKDIR, LOGDIR
 
 
 class LinGauss:
@@ -42,6 +42,8 @@ if __name__ == "__main__":
     est, acc, _, _ = M.estimate(m, X, np.random.default_rng(2), n_burn=100, n_keep=10)
     errA = est - m.exact(X)
     print("A linear-Gaussian: est - exact per image", np.round(errA, 3), "mean abs", np.abs(errA).mean())
+    if not os.path.exists(os.path.join(CKDIR, "nz3_h100.npz")):
+        print("no nz3_h100 checkpoint, part B skipped"); raise SystemExit(0 if np.abs(errA).mean() < 0.1 else 1)
     mm = load_model("nz3_h100", 3, 100)
     X = load_mnist()[2][:12]
     imp = M.importance_estimate(mm, X, np.random.default_rng(0), K=5000)
