@@ -1,0 +1,53 @@
+val 0 2510
+val 500 2510
+val 1000 2510
+val 1500 2510
+val 2000 2510
+val 2500 2510
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_120549-h2kvb62g
+wandb: View this run in the terminal with `wandb leet`
+tag smoke_alt mode alt iters 4 batch 4 lr 0.01 train budget 51.0 min
+[s1_rpn] it 0/4 loss 0.721 rpn_cls 0.687 rpn_reg 0.033 gn 0.92 0.20s
+[s1_rpn] it 3/4 loss 0.648 rpn_cls 0.642 rpn_reg 0.006 gn 0.99 0.14s
+EVAL stage1_rpn_proposals: mAP 0.0036 recall@64 0.344 (random anchors 0.312) rpn 20.5 ms/img head 17.6 ms/img
+[s2_det] it 0/4 loss 3.579 head_cls 3.103 head_reg 0.476 head_acc 0.000 gn 6.89 0.29s
+[s2_det] it 3/4 loss 1.781 head_cls 1.370 head_reg 0.411 head_acc 0.789 gn 2.11 0.29s
+[s3_rpn] it 0/4 loss 0.682 rpn_cls 0.678 rpn_reg 0.004 gn 0.95 0.08s
+[s3_rpn] it 3/4 loss 0.612 rpn_cls 0.609 rpn_reg 0.002 gn 1.10 0.08s
+[s4_head] it 0/4 loss 1.911 head_cls 1.443 head_reg 0.468 head_acc 0.781 gn 3.74 0.21s
+[s4_head] it 3/4 loss 1.392 head_cls 1.117 head_reg 0.275 head_acc 0.844 gn 1.50 0.15s
+EVAL stage2_detector_on_stage1_proposals: mAP 0.0000 recall@64 0.344 (random anchors 0.312) rpn 19.7 ms/img head 17.4 ms/img
+EVAL final_unified: mAP 0.0001 recall@64 0.375 (random anchors 0.312) rpn 19.1 ms/img head 18.4 ms/img
+wandb: 
+wandb: Run history:
+wandb:                                                elapsed ▁▁▂▂▄▅▅▆▆▆▇▇▇▇██
+wandb:                                 eval/final_unified/mAP ▁
+wandb:                       eval/final_unified/mean_best_iou ▁
+wandb:                            eval/final_unified/recall64 ▁
+wandb:                          eval/stage1_rpn_proposals/mAP ▁
+wandb:                eval/stage1_rpn_proposals/mean_best_iou ▁
+wandb:                     eval/stage1_rpn_proposals/recall64 ▁
+wandb:           eval/stage2_detector_on_stage1_proposals/mAP ▁
+wandb: eval/stage2_detector_on_stage1_proposals/mean_best_iou ▁
+wandb:      eval/stage2_detector_on_stage1_proposals/recall64 ▁
+wandb:                                                    +20 ...
+wandb: 
+wandb: Run summary:
+wandb:                                                elapsed 17.11186
+wandb:                                 eval/final_unified/mAP 0.00012
+wandb:                       eval/final_unified/mean_best_iou 0.52661
+wandb:                            eval/final_unified/recall64 0.375
+wandb:                          eval/stage1_rpn_proposals/mAP 0.00361
+wandb:                eval/stage1_rpn_proposals/mean_best_iou 0.48839
+wandb:                     eval/stage1_rpn_proposals/recall64 0.34375
+wandb:           eval/stage2_detector_on_stage1_proposals/mAP 0
+wandb: eval/stage2_detector_on_stage1_proposals/mean_best_iou 0.48839
+wandb:      eval/stage2_detector_on_stage1_proposals/recall64 0.34375
+wandb:                                                    +21 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_120549-h2kvb62g
+wandb: Find logs at: ./wandb/offline-run-20261224_120549-h2kvb62g/logs
+DONE smoke_alt 0.3 min

@@ -25,7 +25,7 @@ Implemented so far: 11
 
 ## C. Detection
 - [ ] 12 [YOLO](https://arxiv.org/abs/1506.02640) (2015) — `12_yolo/`
-- [ ] 13 [Faster R-CNN](https://arxiv.org/abs/1506.01497) (2015) — `13_faster_rcnn/`
+- [x] 13 [Faster R-CNN](https://arxiv.org/abs/1506.01497) (2015) — `13_faster_rcnn/` ([journal](13_faster_rcnn/JOURNAL.md)) *(ran, detects poorly: mAP 0.5 percent alternating, 2.9 percent joint; not a reproduction, see journal)*
 
 ## D. RNN / sequence models
 - [ ] 14 [LSTM](https://www.bioinf.jku.at/publications/older/2604.pdf) (Hochreiter & Schmidhuber 1997) — `14_lstm/`
