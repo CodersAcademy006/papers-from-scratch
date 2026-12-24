@@ -1,0 +1,18 @@
+--- sample 0 (temp 1.0, top-k 40)
+PROMPT: erside of the claw of H. americanus is orange or red , while that of H. gammarus is creamy white or very pale red . 
+ = =
+CONTINUATION:  = Molly B. Wety , fatinon , but be to first ser cla . The N 
+ 
+ 
+ = . 
+ Booa Mls Pen and Came , " Greveus the Ratersing to divinerpone 's to the Gelfel was he fuoic of the Lous . The fe man , candbybh
+
+--- sample 1 (temp 1.0, top-k 40)
+PROMPT:  McCarty had another notable performance in a 67 – 7 blowout against the South Delta Sun Devils , running for 200 yards and three
+CONTINUATION:  provitor was ciding curenly , his ess 's of Ma . Nou , the sanginic of the caper 's in Fet , in Rorentty . It a Momenes at the merbrest to a hary boration of molke , gilling the Nand to briaaaps , to a duess . It p
+
+--- sample 2 (temp 0.7, top-k 40)
+PROMPT: erhaps the most enduring legacy of the Mongol invasions was the emergence of Tai @-@ Shan states in mainland Southeast Asia . The Ta
+CONTINUATION:  and pomiita and Junbts a day , Pomging Bo , and bo , and eided to name , a dinatetus cids . 
+ Moly , and the sistcle sene of the the the the Gus " mer , with the no . The Rouge , Clrarer to the sistes and which had his lar
+
