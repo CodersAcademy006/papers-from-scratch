@@ -1,0 +1,106 @@
+{
+ "base": {
+  "zs_held_ens": [
+   0.084
+  ],
+  "zs_held_single": [
+   0.08675
+  ],
+  "zs_plain": [
+   0.09
+  ],
+  "zs_train_ens": [
+   0.088
+  ],
+  "zs_all_names": [
+   0.076
+  ],
+  "zs_top3": [
+   0.342
+  ],
+  "probe_acc": [
+   0.256
+  ],
+  "steps": [
+   4
+  ]
+ },
+ "fixed_tau": {
+  "zs_held_ens": [
+   0.084
+  ],
+  "zs_held_single": [
+   0.08675
+  ],
+  "zs_plain": [
+   0.09
+  ],
+  "zs_train_ens": [
+   0.088
+  ],
+  "zs_all_names": [
+   0.076
+  ],
+  "zs_top3": [
+   0.342
+  ],
+  "probe_acc": [
+   0.256
+  ],
+  "steps": [
+   4
+  ]
+ },
+ "one_template": {
+  "zs_held_ens": [
+   0.098
+  ],
+  "zs_held_single": [
+   0.105
+  ],
+  "zs_plain": [
+   0.1
+  ],
+  "zs_train_ens": [
+   0.102
+  ],
+  "zs_all_names": [
+   0.106
+  ],
+  "zs_top3": [
+   0.37
+  ],
+  "probe_acc": [
+   0.238
+  ],
+  "steps": [
+   4
+  ]
+ },
+ "random": {
+  "zs_held_ens": [
+   0.096
+  ],
+  "zs_held_single": [
+   0.09725
+  ],
+  "zs_plain": [
+   0.098
+  ],
+  "zs_train_ens": [
+   0.102
+  ],
+  "zs_all_names": [
+   0.098
+  ],
+  "zs_top3": [
+   0.304
+  ],
+  "probe_acc": [
+   0.256
+  ],
+  "steps": [
+   0
+  ]
+ }
+}

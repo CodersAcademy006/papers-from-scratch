@@ -71,7 +71,7 @@ Implemented so far: 11
 - [x] 44 [Neural Ordinary Differential Equations](https://arxiv.org/abs/1806.07366) (2018) — `44_neural_ode/`
 
 ## J. Multimodal / speech / representation learning
-- [ ] 45 [CLIP](https://arxiv.org/abs/2103.00020) (2021) — `45_clip/`
+- [x] 45 [CLIP](https://arxiv.org/abs/2103.00020) (2021) — `45_clip/` ([journal](45_clip/JOURNAL.md)) *(code + gradcheck done, Kaggle run pending)*
 - [ ] 46 [WaveNet](https://arxiv.org/abs/1609.03499) (2016) — `46_wavenet/`
 - [ ] 47 [Tacotron 2](https://arxiv.org/abs/1712.05884) (2017) — `47_tacotron2/`
 - [ ] 48 [wav2vec 2.0](https://arxiv.org/abs/2006.11477) (2020) — `48_wav2vec2/`
