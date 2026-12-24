@@ -86,3 +86,28 @@ wandb keys per run, 28 distinct (19 logged every step, 7 probe/time scalars, 2 h
 
 - Kaggle CPU run (queued, not launched): 1200 steps x 7 configs x 2 seeds, full 10000/10000 probe. Will give seed spread and tell whether the 1-2 point effects (head, temperature) are real.
 - Nothing here reaches the paper's regime (ResNet-50, 100+ epochs, batch 4096). Claim is limited to the direction of the ablations on a small encoder.
+
+## Entry 5 - Kaggle ablation run (2026-12-24)
+
+Kaggle CPU `pfs49-simclr-cpu`, 168.8 min. CIFAR-10, 2 seeds per config (100, 101), linear probe on frozen h (and on z for the projection-head configs). Raw per-run json, summary table and run log in `logs_kaggle/`, figure `figures_kaggle/kaggle_ablations.png`.
+
+**Deviation first: pretraining was heavily cut.** The command asked for 1200 steps per config; the 166 min deadline stopped every run at roughly 400-460 optimizer steps (batch size as in Entry 1), i.e. a third of the plan and a tiny fraction of an epoch budget. Absolute accuracies are therefore low and the run is a short-budget comparison, not a SimCLR reproduction. The step counts also differ between configs (406 to 457), because the cut was by wall time.
+
+| config | head | tau | aug | steps | probe on h (mean +- std, 2 seeds) | probe on z |
+|---|---|---|---|---|---|---|
+| random-init encoder | none | - | - | 0 | 0.3650 +- 0.0075 | - |
+| base | mlp | 0.5 | crop+color | 406 | 0.4772 +- 0.0060 | 0.4453 |
+| tau 0.1 | mlp | 0.1 | crop+color | 409 | 0.4961 +- 0.0071 | 0.4800 |
+| tau 1.0 | mlp | 1.0 | crop+color | 409 | 0.4728 +- 0.0013 | 0.4314 |
+| no head | none | 0.5 | crop+color | 415 | 0.4517 +- 0.0019 | - |
+| crop only | mlp | 0.5 | crop | 442 | 0.4194 +- 0.0008 | 0.3530 |
+| color only | mlp | 0.5 | color | 457 | 0.3663 +- 0.0010 | 0.3043 |
+
+What holds up (differences much larger than the seed spread, same data, same short budget):
+- Pretraining beats a random encoder: 0.477 vs 0.365 on the probe (base).
+- **Composition of augmentations matters most, as in the paper (Fig. 5):** crop + color 0.477 > crop only 0.419 > color only 0.366, and color-only is no better than the random encoder (0.3663 vs 0.3650).
+- Probing h beats probing z for every projection-head config (0.477 vs 0.445 base), the paper's point that the head throws information away. The head also helps h: with head 0.477, without 0.452.
+
+What is weaker:
+- Temperature: tau 0.1 (0.496) > 0.5 (0.477) > 1.0 (0.473). The ordering matches the paper but the 0.5 vs 1.0 gap (0.004) is inside noise at 2 seeds, and steps differ by 3 between rows.
+- Only 2 seeds; no confidence intervals. wandb sync failed on Kaggle (no key).
