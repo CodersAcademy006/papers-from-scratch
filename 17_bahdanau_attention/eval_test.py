@@ -4,7 +4,7 @@ import sys, json, importlib.util, numpy as np
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from train import load, batch, translate, bleu, vocab, att_stats
 base_npz = sys.argv[1] if len(sys.argv) > 1 else "../15_gru/logs/params.npz"
-p = dict(np.load("logs/params.npz")); test = load("test"); refs = [e for _, e in test]
+p = dict(np.load("logs/cont/params.npz")); test = load("test"); refs = [e for _, e in test]
 hyps, atts = translate(p, test, True); b = bleu(refs, hyps); ent, pk = att_stats(atts)
 # baseline (paper 15) through its own code
 spec = importlib.util.spec_from_file_location("gru_nmt", "../15_gru/gru_nmt.py"); g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g)
@@ -28,7 +28,7 @@ json.dump(res, open("logs/test_bleu.json", "w"), indent=1); print(json.dumps(res
 ex = [dict(src=" ".join(d), ref=" ".join(e), attn=" ".join(h), baseline=" ".join(x)) for (d, e), h, x in zip(test[:30], hyps[:30], bh[:30])]
 json.dump(ex, open("logs/test_examples.json", "w"), indent=1, ensure_ascii=False)
 # curves
-tr = json.load(open("logs/train.json"))["hist"]; bt = json.load(open("../15_gru/logs/train.json"))["hist"]
+tr = json.load(open("logs/train.json"))["hist"] + json.load(open("logs/cont/train.json"))["hist"];bt = json.load(open("../15_gru/logs/train.json"))["hist"]
 fig, ax = plt.subplots(1, 3, figsize=(15, 4))
 ax[0].plot([r["epoch"] for r in tr], [r["train_loss"] for r in tr], label="RNNsearch train"); ax[0].plot([r["epoch"] for r in tr], [r["val_loss"] for r in tr], label="RNNsearch val")
 ax[0].plot([r["epoch"] for r in bt], [r["train_loss"] for r in bt], "--", label="GRU baseline train"); ax[0].set_title("loss per token"); ax[0].set_xlabel("epoch"); ax[0].legend()
