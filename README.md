@@ -51,7 +51,7 @@ Implemented so far: 11
 - [ ] 28 [Auto-Encoding Variational Bayes (VAE)](https://arxiv.org/abs/1312.6114) (2013) — `28_vae/`
 - [ ] 29 [StyleGAN](https://arxiv.org/abs/1812.04948) (2018) — `29_stylegan/`
 - [x] 30 [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020) — `30_ddpm/`
-- [ ] 31 [Denoising Diffusion Implicit Models](https://arxiv.org/abs/2010.02502) (2020) — `31_ddim/`
+- [x] 31 [Denoising Diffusion Implicit Models](https://arxiv.org/abs/2010.02502) (2020) — `31_ddim/` ([journal](31_ddim/JOURNAL.md))
 - [ ] 32 [High-Resolution Image Synthesis with Latent Diffusion Models](https://arxiv.org/abs/2112.10752) (Stable Diffusion, 2021) — `32_latent_diffusion/`
 - [ ] 33 [A Neural Algorithm of Artistic Style](https://arxiv.org/abs/1508.06576) (2015) — `33_neural_style_transfer/`
 

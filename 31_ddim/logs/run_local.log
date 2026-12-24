@@ -1,0 +1,55 @@
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a14171512bae2e682/31_ddim/wandb/offline-run-20261224_131655-ndl5t6il
+wandb: View this run in the terminal with `wandb leet`
+clf epoch 0 loss 0.5242 test_acc 0.9181
+clf epoch 1 loss 0.2217 test_acc 0.9441
+clf epoch 2 loss 0.1574 test_acc 0.9489
+ref real: {'conf': 0.9280337246648365, 'entropy': 0.22137416655788675, 'conf90': 0.8125, 'class_balance': 0.7852242790441241, 'nn_dist': 5.178595542907715, 'pix_mean': 0.13717550039291382, 'pix_std': 0.31492918729782104} 
+ref noise: {'conf': 0.7311264834264839, 'entropy': 0.7328047826409303, 'conf90': 0.0625, 'class_balance': 0.2976281785900671, 'nn_dist': 16.185359954833984, 'pix_mean': 0.503319501876831, 'pix_std': 0.36218807101249695}
+{"conf": 0.7449695021096214, "entropy": 0.7828690387755181, "conf90": 0.25, "class_balance": 0.8370557648460629, "nn_dist": 5.857202529907227, "pix_mean": 0.11312926560640335, "pix_std": 0.2615712285041809, "eta": 0.0, "S": 10, "n": 16, "nfe": 10, "secs": 14.249608993530273, "cell": 0, "elapsed_min": 0.44525943597157797}
+{"conf": 0.681767252978569, "entropy": 0.8469182287319159, "conf90": 0.25, "class_balance": 0.8746845143040606, "nn_dist": 6.073832988739014, "pix_mean": 0.12107884138822556, "pix_std": 0.274508535861969, "eta": 0.2, "S": 10, "n": 16, "nfe": 10, "secs": 13.059967994689941, "cell": 1, "elapsed_min": 0.66310213804245}
+{"conf": 0.6581786771456108, "entropy": 0.9550949258087382, "conf90": 0.1875, "class_balance": 0.7852242790441241, "nn_dist": 5.64888858795166, "pix_mean": 0.10763383656740189, "pix_std": 0.2638419270515442, "eta": 0.5, "S": 10, "n": 16, "nfe": 10, "secs": 12.142514944076538, "cell": 2, "elapsed_min": 0.8655785202980042}
+{"conf": 0.6762036662781665, "entropy": 0.9106849903815608, "conf90": 0.1875, "class_balance": 0.8746845143040606, "nn_dist": 5.543766498565674, "pix_mean": 0.10125160217285156, "pix_std": 0.25217846035957336, "eta": 1.0, "S": 10, "n": 16, "nfe": 10, "secs": 11.657279968261719, "cell": 3, "elapsed_min": 1.0599570711453756}
+{"conf": 0.7708747953570896, "entropy": 0.718283749068306, "conf90": 0.3125, "class_balance": 0.8370557648460629, "nn_dist": 6.061853408813477, "pix_mean": 0.11764977872371674, "pix_std": 0.274732768535614, "eta": 0.0, "S": 20, "n": 16, "nfe": 20, "secs": 23.640264987945557, "cell": 4, "elapsed_min": 1.4542549848556519}
+{"conf": 0.6852849492305164, "entropy": 0.8255782610630401, "conf90": 0.25, "class_balance": 0.9123132637620581, "nn_dist": 6.233954429626465, "pix_mean": 0.11733239889144897, "pix_std": 0.27479487657546997, "eta": 0.2, "S": 20, "n": 16, "nfe": 20, "secs": 23.875741958618164, "cell": 5, "elapsed_min": 1.8523452520370483}
+{"conf": 0.7966492937373574, "entropy": 0.6178179849669578, "conf90": 0.4375, "class_balance": 0.7994270153880654, "nn_dist": 6.06251335144043, "pix_mean": 0.12465840578079224, "pix_std": 0.28843432664871216, "eta": 0.5, "S": 20, "n": 16, "nfe": 20, "secs": 27.270358085632324, "cell": 6, "elapsed_min": 2.307118535041809}
+{"conf": 0.7528385420018854, "entropy": 0.704589816222164, "conf90": 0.1875, "class_balance": 0.7994270153880654, "nn_dist": 5.9737091064453125, "pix_mean": 0.12733829021453857, "pix_std": 0.2939482033252716, "eta": 1.0, "S": 20, "n": 16, "nfe": 20, "secs": 33.604695081710815, "cell": 7, "elapsed_min": 2.8673327843348186}
+{"conf": 0.7739240862714947, "entropy": 0.7044087613852921, "conf90": 0.3125, "class_balance": 0.8370557648460629, "nn_dist": 6.139801979064941, "pix_mean": 0.11747712641954422, "pix_std": 0.27801772952079773, "eta": 0.0, "S": 50, "n": 16, "nfe": 50, "secs": 76.07237911224365, "cell": 8, "elapsed_min": 4.135439701875051}
+{"conf": 0.7061370265908733, "entropy": 0.8178811098765274, "conf90": 0.25, "class_balance": 0.9499420132200559, "nn_dist": 6.109199047088623, "pix_mean": 0.11928116530179977, "pix_std": 0.2801613211631775, "eta": 0.2, "S": 50, "n": 16, "nfe": 50, "secs": 65.22301530838013, "cell": 9, "elapsed_min": 5.2226317207018536}
+{"conf": 0.742736765701373, "entropy": 0.7216962194628401, "conf90": 0.3125, "class_balance": 0.8512585011900043, "nn_dist": 6.306656360626221, "pix_mean": 0.11860209703445435, "pix_std": 0.28361430764198303, "eta": 0.5, "S": 50, "n": 16, "nfe": 50, "secs": 70.97081089019775, "cell": 10, "elapsed_min": 6.406301685174307}
+{"conf": 0.7347522061544874, "entropy": 0.7145302810071343, "conf90": 0.25, "class_balance": 0.8136297517320068, "nn_dist": 6.111303329467773, "pix_mean": 0.13787339627742767, "pix_std": 0.3107570707798004, "eta": 1.0, "S": 50, "n": 16, "nfe": 50, "secs": 42.70231771469116, "cell": 11, "elapsed_min": 7.1181351025899255}
+{"S": 10, "n": 8, "recon_mse": 0.18920686841011047, "latent_mean": -0.042440421879291534, "latent_std": 0.7131583094596863, "secs": 6.351608037948608}
+{"S": 20, "n": 8, "recon_mse": 0.04316733777523041, "latent_mean": -0.02696129120886326, "latent_std": 0.8098490834236145, "secs": 11.563606023788452}
+{"S": 50, "n": 8, "recon_mse": 0.005483628716319799, "latent_mean": -0.013566620647907257, "latent_std": 0.8683720827102661, "secs": 52.131393909454346}
+done 9.949659585952759 min
+wandb: 
+wandb: Run history:
+wandb:             S ▁▁▁▁▃▃▃▃████
+wandb:          cell ▁▂▂▃▄▄▅▅▆▇▇█
+wandb: class_balance ▃▅▁▅▃▆▂▂▃█▄▂
+wandb:      clf_loss █▂▁
+wandb:  clf_test_acc ▁▇█
+wandb:          conf ▅▂▁▂▇▂█▆▇▃▅▅
+wandb:        conf90 ▃▃▁▁▅▃█▁▅▃▅▃
+wandb:   elapsed_min ▁▁▁▂▂▂▃▄▅▆▇█
+wandb:       entropy ▄▆█▇▃▅▁▃▃▅▃▃
+wandb:           eta ▁▂▅█▁▂▅█▁▂▅█
+wandb:           +24 ...
+wandb: 
+wandb: Run summary:
+wandb:             S 50
+wandb:          cell 11
+wandb: class_balance 0.81363
+wandb:      clf_loss 0.15743
+wandb:  clf_test_acc 0.9489
+wandb:          conf 0.73475
+wandb:        conf90 0.25
+wandb:   elapsed_min 7.11814
+wandb:       entropy 0.71453
+wandb:           eta 1
+wandb:           +24 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a14171512bae2e682/31_ddim/wandb/offline-run-20261224_131655-ndl5t6il
+wandb: Find logs at: ./wandb/offline-run-20261224_131655-ndl5t6il/logs
