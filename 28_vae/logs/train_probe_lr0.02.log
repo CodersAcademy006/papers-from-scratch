@@ -1,0 +1,16 @@
+{"nz": 20, "hidden": 500, "lr": 0.02, "epochs": 2, "batch_size": 100, "n_train": 60000, "binarize": false, "tag": "probe_lr0.02", "seed": 0, "eval_every": 100, "deadline_sec": 300.0, "smoke": false, "no_wandb": false, "wandb_project": "papers-from-scratch", "wandb_group": "28_vae", "n_params": 815824, "steps_per_epoch": 600, "weight_decay": 1.6666666666666667e-05, "paper": "arXiv:1312.6114", "machine": "numpy CPU"}
+815824 params, 600 steps/epoch
+step      0 samples         0 | train ELBO  -543.407 test ELBO  -543.411 (recon 543.40 kl 0.01) AU 0/20 |    3.9s
+step    100 samples     10000 | train ELBO  -204.792 test ELBO  -204.956 (recon 193.73 kl 11.23) AU 20/20 |    9.9s
+step    200 samples     20000 | train ELBO  -196.791 test ELBO  -196.702 (recon 186.44 kl 10.26) AU 20/20 |   19.0s
+step    300 samples     30000 | train ELBO  -188.900 test ELBO  -188.636 (recon 178.19 kl 10.45) AU 20/20 |   26.0s
+step    400 samples     40000 | train ELBO  -187.749 test ELBO  -187.639 (recon 173.49 kl 14.15) AU 20/20 |   34.5s
+step    500 samples     50000 | train ELBO  -178.143 test ELBO  -177.858 (recon 166.08 kl 11.78) AU 20/20 |   40.0s
+step    600 samples     60000 | train ELBO  -174.282 test ELBO  -173.691 (recon 159.04 kl 14.65) AU 20/20 |   46.5s
+step    700 samples     70000 | train ELBO  -168.448 test ELBO  -167.995 (recon 153.61 kl 14.38) AU 20/20 |   53.5s
+step    800 samples     80000 | train ELBO  -167.867 test ELBO  -167.565 (recon 151.95 kl 15.62) AU 20/20 |   59.5s
+step    900 samples     90000 | train ELBO  -164.350 test ELBO  -163.949 (recon 148.73 kl 15.22) AU 20/20 |   64.7s
+step   1000 samples    100000 | train ELBO  -160.888 test ELBO  -160.519 (recon 146.46 kl 14.06) AU 20/20 |   71.8s
+step   1100 samples    110000 | train ELBO  -162.213 test ELBO  -161.892 (recon 147.59 kl 14.30) AU 20/20 |   78.5s
+step   1200 samples    120000 | train ELBO  -158.267 test ELBO  -157.932 (recon 144.02 kl 13.91) AU 20/20 |   83.9s
+final test ELBO -157.932 nats, 84.5s
