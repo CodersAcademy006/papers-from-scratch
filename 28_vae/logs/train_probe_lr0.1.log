@@ -1,0 +1,16 @@
+{"nz": 20, "hidden": 500, "lr": 0.1, "epochs": 2, "batch_size": 100, "n_train": 60000, "binarize": false, "tag": "probe_lr0.1", "seed": 0, "eval_every": 100, "deadline_sec": 300.0, "smoke": false, "no_wandb": false, "wandb_project": "papers-from-scratch", "wandb_group": "28_vae", "n_params": 815824, "steps_per_epoch": 600, "weight_decay": 1.6666666666666667e-05, "paper": "arXiv:1312.6114", "machine": "numpy CPU"}
+815824 params, 600 steps/epoch
+step      0 samples         0 | train ELBO  -543.407 test ELBO  -543.411 (recon 543.40 kl 0.01) AU 0/20 |    3.4s
+step    100 samples     10000 | train ELBO -129494363.111 test ELBO -133360898.503 (recon 351.89 kl 133360546.61) AU 20/20 |    7.7s
+step    200 samples     20000 | train ELBO -126571088.671 test ELBO -130873744.397 (recon 292.56 kl 130873451.84) AU 20/20 |   12.8s
+step    300 samples     30000 | train ELBO -124049539.298 test ELBO -128634530.604 (recon 263.99 kl 128634266.61) AU 20/20 |   19.2s
+step    400 samples     40000 | train ELBO -121568664.911 test ELBO -126446153.730 (recon 252.39 kl 126445901.34) AU 20/20 |   23.9s
+step    500 samples     50000 | train ELBO -119674997.919 test ELBO -124724315.413 (recon 241.80 kl 124724073.61) AU 20/20 |   29.0s
+step    600 samples     60000 | train ELBO -117798574.839 test ELBO -123056170.886 (recon 235.82 kl 123055935.06) AU 20/20 |   33.9s
+step    700 samples     70000 | train ELBO -115956462.130 test ELBO -121411114.629 (recon 232.33 kl 121410882.30) AU 20/20 |   39.5s
+step    800 samples     80000 | train ELBO -114433755.061 test ELBO -120042513.044 (recon 227.14 kl 120042285.90) AU 20/20 |   44.8s
+step    900 samples     90000 | train ELBO -112972714.114 test ELBO -118781552.648 (recon 223.89 kl 118781328.76) AU 20/20 |   50.6s
+step   1000 samples    100000 | train ELBO -111587453.907 test ELBO -117624736.102 (recon 221.52 kl 117624514.58) AU 20/20 |   56.2s
+step   1100 samples    110000 | train ELBO -110257560.624 test ELBO -116538979.836 (recon 220.34 kl 116538759.49) AU 20/20 |   62.6s
+step   1200 samples    120000 | train ELBO -108888495.622 test ELBO -115435970.860 (recon 217.66 kl 115435753.20) AU 20/20 |   67.9s
+final test ELBO -115435970.860 nats, 68.5s

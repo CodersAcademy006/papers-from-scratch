@@ -1,0 +1,24 @@
+== gradcheck, real Cora, float64, central difference eps in (1e-4, 1e-5, 1e-6) best-of, 25 sampled entries per weight matrix ==
+{'depth': 1, 'kind': 'renorm', 'dropout': 0.0, 'median': 9.224286737362014e-09, 'max': 9.46045479571756e-07, 'n': 25, 'ok': True}
+{'depth': 1, 'kind': 'ipa', 'dropout': 0.0, 'median': 7.396867920176892e-09, 'max': 2.516383624073704e-07, 'n': 25, 'ok': True}
+{'depth': 1, 'kind': 'sym', 'dropout': 0.0, 'median': 8.796626889594585e-09, 'max': 4.17007554469687e-07, 'n': 25, 'ok': True}
+{'depth': 1, 'kind': 'raw', 'dropout': 0.0, 'median': 1.8372093562630029e-09, 'max': 5.204427579681037e-08, 'n': 25, 'ok': True}
+{'depth': 1, 'kind': 'mlp', 'dropout': 0.0, 'median': 4.822834528331863e-09, 'max': 5.204427579681037e-08, 'n': 25, 'ok': True}
+{'depth': 2, 'kind': 'renorm', 'dropout': 0.0, 'median': 8.570680483764743e-09, 'max': 1.8479892881369356e-06, 'n': 50, 'ok': True}
+{'depth': 2, 'kind': 'ipa', 'dropout': 0.0, 'median': 2.6061265928956875e-09, 'max': 3.6172054015890993e-07, 'n': 50, 'ok': True}
+{'depth': 2, 'kind': 'sym', 'dropout': 0.0, 'median': 8.970143966660254e-09, 'max': 1.457776647935021e-06, 'n': 50, 'ok': True}
+{'depth': 2, 'kind': 'raw', 'dropout': 0.0, 'median': 3.3609194452929846e-10, 'max': 5.79131718284652e-08, 'n': 50, 'ok': True}
+{'depth': 2, 'kind': 'mlp', 'dropout': 0.0, 'median': 6.572252564632169e-09, 'max': 7.718221636274075e-07, 'n': 50, 'ok': True}
+{'depth': 3, 'kind': 'renorm', 'dropout': 0.0, 'median': 1.5494483023363562e-08, 'max': 1.9256778814155033e-06, 'n': 75, 'ok': True}
+{'depth': 3, 'kind': 'mlp', 'dropout': 0.0, 'median': 9.931836410502242e-09, 'max': 4.4657409940129017e-07, 'n': 75, 'ok': True}
+{'depth': 4, 'kind': 'renorm', 'dropout': 0.0, 'median': 4.012953549134943e-08, 'max': 1.2309010519060246e-06, 'n': 100, 'ok': True}
+{'depth': 4, 'kind': 'mlp', 'dropout': 0.0, 'median': 1.3901018324059985e-08, 'max': 2.3047150554797233e-06, 'n': 100, 'ok': True}
+{'depth': 2, 'kind': 'renorm', 'dropout': 0.5, 'median': 9.224220803801972e-09, 'max': 2.382656514459657e-06, 'n': 50, 'ok': True} (fixed dropout masks)
+{'depth': 3, 'kind': 'renorm', 'dropout': 0.5, 'median': 1.7866907258765337e-08, 'max': 1.0238621012959583e-06, 'n': 75, 'ok': True} (fixed dropout masks)
+== eps sweep, depth 2 renorm, first-layer entries only: correct backward vs injected bugs ==
+correct 2.3e-02 4.3e-10 2.2e-09 2.6e-08 1.7e-07 1.0e-06 3.2e-05 2.2e-04 2.1e-03 2.0e-02 2.2e-01 1.0e+00
+no_l2_grad 1.6e-01 1.4e-01 1.4e-01 1.4e-01 1.4e-01 1.4e-01 1.4e-01 1.4e-01 1.4e-01 1.9e-01 5.7e-01 1.0e+00
+scale_1pct 2.8e-02 5.0e-03 5.0e-03 5.0e-03 5.0e-03 5.0e-03 5.0e-03 4.9e-03 6.0e-03 2.5e-02 2.1e-01 1.0e+00
+no_relu_mask 2.9e-01 3.2e-01 3.2e-01 3.2e-01 3.2e-01 3.2e-01 3.2e-01 3.2e-01 3.3e-01 3.3e-01 4.5e-01 1.0e+00
+min over eps: {'correct': '4.3e-10', 'no_l2_grad': '1.4e-01', 'scale_1pct': '4.9e-03', 'no_relu_mask': '2.9e-01'}
+PASS

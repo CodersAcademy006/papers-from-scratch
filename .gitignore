@@ -8,3 +8,4 @@ wandb/
 */data
 */checkpoints/
 15_gru/logs/*.npz
+18_transformer/logs/*.npz
