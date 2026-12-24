@@ -71,3 +71,21 @@ Consequences for scope (to be confirmed by the smoke run, not assumed):
 - Up to 42 objects in one image vs 98 boxes max; multiple objects in one cell collide
   (paper Section 2.4); need to count how many GT boxes are lost to cell collisions at S=7
   and report it as a measured number.
+
+---
+
+## Entry 3 — Kaggle CPU run finished (2026-12-24)
+
+Run `yolo-voc112-train` on the official Kaggle CPU account: 33 epochs, 8.2 h of training, about 2.7 img/s. Raw per-epoch log: `logs/train_main.json`; figure: `figures/kaggle_train_main.png`.
+
+| | epoch 1 | epoch 33 |
+|---|---|---|
+| total train loss | 7.95 | 5.27 |
+| xy | 3.19 | 2.08 |
+| wh | 1.83 | 0.53 |
+| conf obj | 0.24 | 0.39 |
+| conf noobj | 0.146 | 0.071 |
+| cls | 2.55 | 2.20 |
+| grad norm | 27.5 | 6.9 |
+
+Reading: the loss falls and every part moves the right way, so the training loop and the manual backward are doing real work. I have NOT measured mAP yet. The checkpoint came back with the run output, and an eval pass on the VOC val split is the missing step. Until it exists this entry claims a working training curve only, not a reproduced detector. The model is the 112px reduced variant, not the paper's 448px network, so absolute numbers will be far below the paper's 63.4 mAP.
