@@ -1,0 +1,703 @@
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_082734-rr8ojj9r
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▁▁▂▂▂▄▆▆▆▇▇███████████████▇▇▇▇▇▇▇▇▇▇▇▇
+wandb: attn1_norm_entropy ██▇▇▇▆▆▆▅▅▄▄▄▄▁▁▁▂▂▁▂▂▂▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃
+wandb: attn2_norm_entropy █████▅▅▃▁▂▅▆▆▆▆▇▇▇▇▇████████████▇██████▇
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▃▃▁▂▃▃▃▃▃▄▄▇▇▇█▁▂▃▄▄▆
+wandb:              epoch ▁▁▁▁▂▂▂▂▂▂▃▃▃▄▄▄▄▄▄▄▅▅▅▅▅▅▆▆▆▆▆▆▇▇▇█████
+wandb:       epoch_time_s ▅▆▇▄▅▄█▅▅▆▃▄▂▂▃▃▂▁▁▂▁▁▁▃▃▂▁▁▂▂▂▄▂▃▁▂▃▆▇▇
+wandb:       grad_norm_W1 ▁▂▃▃▃█▆▂▃▃▂▃▃▇▅▄▃▃▃▄▄▃▃▆▂▅▃▃▃▇▃▄▃▅▃▂▄▅█▄
+wandb:       grad_norm_W2 ▁▄█▇▇▇▇▆▇▅▄▅▄▃▃▆▃▃▃▄▃▅▃▂▃▂▃▄▃▂▃▃▂▃▂▂▄▂▃▄
+wandb:       grad_norm_a1 ▁▁▁▂▁▂▂▂▂▂▂▂▂▂▂▂▂▃▂█▅▂▂▂▂▂▁▂▁▃▁▂▂▂▃▂▃▂▁▂
+wandb:    hidden_act_mean ▁▁▇▇▇██▆▆▆▆▇▆▆▇▆▆▆▄▅▅▅▄▄▄▄▄▆▆▆▄▅▄▅▅▄▅▄▅▅
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.29078
+wandb:       attn1_norm_entropy 0.99765
+wandb:         attn1_same_label 0.82573
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99935
+wandb:         attn2_same_label 0.82545
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 100
+wandb:               ckpt_epoch 197
+wandb:                    epoch 682
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_082734-rr8ojj9r
+wandb: Find logs at: ./wandb/offline-run-20261224_082734-rr8ojj9r/logs
+[  0.5m] main_gat          seed 0 stop  682 ckpt  197 test 0.822 val 0.816 (30.5s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_082805-qihxddim
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▂▃▃▃▃▅▅▅▆▆▆▇▇▇▇▇█▇▇▇▇▇▇▇▇▇▇▇▇▇███▇▇▇▇▇▇
+wandb: attn1_norm_entropy ████▇▆▅▅▄▄▃▃▃▂▂▂▂▂▂▁▁▂▂▂▂▃▃▃▂▂▃▂▂▂▂▂▂▁▁▃
+wandb: attn2_norm_entropy ███▄▁▁▁▁▂▅▆▆▆▆▇██▇▇█▇███▇███████████▇▇██
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▄▁▁▃▄▁▃▁▁▁▁▁▆█▇▃▂▆▁▁▂▂
+wandb:              epoch ▁▁▁▂▂▂▂▂▂▂▂▃▃▃▃▃▃▃▃▃▄▄▄▄▄▄▅▅▅▆▆▆▆▇▇▇▇▇▇█
+wandb:       epoch_time_s ▄█▅▃▂▄▃▂▃▇▅▄▇▃▅▆▇▆▃▆▅▅▅▃▄▇▆▇▅▃▃▁█▅▅▆▃▆▄▃
+wandb:       grad_norm_W1 ▁▁▃▃▃▃▂▃▄▃▆▃▄▃▃▄▃▃▄▄▄▄▄▅▄▄▄▄▅▅▄█▄▃▆▃▄▃▄▄
+wandb:       grad_norm_W2 ▁▂▃▅▄▅▇▆▆▇▅▅█▅▆▅▅▅▆▅▄▄▃▄▅▃▄▄▄▄▃▄▃▃▃▃▄▃▃▂
+wandb:       grad_norm_a1 ▁▁▁▂▁▇▂▂▂▂▂▃▂▂▄▃▂▃▂▂▂▂▂▂▃▂▂▂▂█▂▂▃▂▃▃▂▂▁▃
+wandb:    hidden_act_mean ▃▆▆▆▂▃▄▆▅▅▅▄▃▄▄▄▃██▄▃▃▆▄▄▄▂▁▂▃▆▁▅▄▃▂▂▄▃▂
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.29999
+wandb:       attn1_norm_entropy 0.99603
+wandb:         attn1_same_label 0.82605
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99977
+wandb:         attn2_same_label 0.82543
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 10
+wandb:               ckpt_epoch 720
+wandb:                    epoch 1000
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_082805-qihxddim
+wandb: Find logs at: ./wandb/offline-run-20261224_082805-qihxddim/logs
+[  0.8m] heads1            seed 0 stop 1000 ckpt  720 test 0.827 val 0.818 (15.7s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_082822-fzervjdp
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▃▅▅▇▇▇███████████████████████▇▇▇▇▇▇▇▇▇
+wandb: attn1_norm_entropy █████▇▇▇▇▇▆▅▄▂▁▁▁▁▁▁▂▂▂▂▂▂▁▂▂▂▂▂▂▂▂▂▂▂▂▂
+wandb: attn2_norm_entropy █▇▆▁▁▂▄▅▆▇▇▇▇▇█▇▇▇▇▇▇▇▇▇▇▆▆▆▆▇▇▆▇▇▇█▇▇▇▇
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▃▃▄▁▁▂▃▄▁▂▅▂▅▇▁▁▅▆▂▃▅▆█
+wandb:              epoch ▁▁▁▁▁▂▂▂▂▃▃▃▃▃▄▄▄▄▅▅▅▅▅▅▅▆▆▆▆▆▆▆▆▇▇▇▇▇▇█
+wandb:       epoch_time_s ▁▃▁▁▂▂▂▂▃▂▂▁▂▁▂▁▂▂▃▃▂▃▂▂▃▂▂▂▂▃▃▂▂▃▂▇█▆▇▅
+wandb:       grad_norm_W1 ▂▃▃▄▅▃▂▃▃▂▂▃▃▂▃▃▂▂▄▃▄▂▇▃▄▁▂▃█▁▂▄▅▂▂▂▅▅▄▃
+wandb:       grad_norm_W2 ▃▄█▆▆▄▃▃▄▃▂▃▃▅▃▂▃▂▂▂▃▂▂▂▂▂▂▂▂▂▂▁▂▂▂▁▂▂▁▁
+wandb:       grad_norm_a1 ▁▁▁▁▂▃▃▄▂▃▂▄▃▃▆▂▂▃▂▃▂▃▂▅▃▃▂▂▂▃█▂▁▄▂▃▄▃▂▂
+wandb:    hidden_act_mean █▇▇▅▅▆▅▅▅▅▃▃▂▂▂▂▄▃▃▅▄▄▃▃▂▃▄▃▃▃▃▂▁▂▃▃▃▂▂▃
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.28829
+wandb:       attn1_norm_entropy 0.99962
+wandb:         attn1_same_label 0.82528
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99793
+wandb:         attn2_same_label 0.8259
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 100
+wandb:               ckpt_epoch 103
+wandb:                    epoch 824
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_082822-fzervjdp
+wandb: Find logs at: ./wandb/offline-run-20261224_082822-fzervjdp/logs
+[  1.9m] main_gat          seed 1 stop  824 ckpt  103 test 0.835 val 0.814 (66.6s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_082929-7qrtyad9
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▁▁▂▃▄▅▇▇█████▇▇▇▇▇▇▇▇▇▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆
+wandb: attn1_norm_entropy █████▅▄▄▃▃▂▁▂▂▂▂▃▃▃▃▃▃▃▃▃▄▄▅▅▅▅▅▅▄▅▅▅▅▅▅
+wandb: attn2_norm_entropy ▄▁▁▁▂▅▅▇▇▇▇▇█▇▇█████████████████████████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▁▂▁▁▁▁▂▃▂▃▂▄▄▂▃▂▅▅█▃
+wandb:              epoch ▁▁▂▂▂▂▂▂▂▃▃▃▄▄▄▄▄▄▄▄▅▅▅▅▆▆▆▆▆▆▇▇▇▇▇█████
+wandb:       epoch_time_s ▇▅▃█▃▂▆▁▁▁▄▂▁▁▁▁▃▂█▁▁▂▁▁▁▁▁▃▄▁▄▂▁▁▃▃▂▃▃▂
+wandb:       grad_norm_W1 ▁▆▄▄▇▄▅▄▄▆▃▇▄▃▅▇▄▄▄▅█▆▆▄▄▄▄▃▄▅▃▄█▄▆▇▄▇▄▅
+wandb:       grad_norm_W2 ▁▁▃▄▅██▅▅▆▆▆█▆▅▄▄▅▅▅▅▄▄▅▃▃▃▄▅▃▅▆▄▃▄▃▃▃▄▄
+wandb:       grad_norm_a1 ▁▁▁▂▁▃▅▂▂▃▂▃▄▄▃▂▂▃▂▃▃▄▄▃▂▅▂▆▃▄▁▅▃▃▃▆█▃▂▅
+wandb:    hidden_act_mean ▄▄▃▃▃▁▁▃▆▂▅▆▆▆██▅▅▆▅▆▆▇▅▅▆▃▇▅▂▄▅▃▅▅▅▅▄▃▃
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.29676
+wandb:       attn1_norm_entropy 0.99703
+wandb:         attn1_same_label 0.82671
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99962
+wandb:         attn2_same_label 0.82539
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 15
+wandb:               ckpt_epoch 681
+wandb:                    epoch 1000
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_082929-7qrtyad9
+wandb: Find logs at: ./wandb/offline-run-20261224_082929-7qrtyad9/logs
+[  2.5m] heads1            seed 1 stop 1000 ckpt  681 test 0.830 val 0.814 (34.9s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083004-bqhjwtml
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▂▂▂▃▃▆▆▇▇█████████▇▇▇▇▇▇▇▇▇▇▆▇▇▇▇▆▆▆▆▆
+wandb: attn1_norm_entropy ██▇▇▄▄▄▃▃▃▂▁▁▁▁▁▁▁▂▂▂▃▃▃▃▃▃▄▄▄▄▄▃▄▄▄▄▄▄▄
+wandb: attn2_norm_entropy █████▂▂▂▁▂▄▇▇████████████████████▇▇▇████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▂▂▃▂▁▁▃▁▁▂▂▂▂▁▁▂▂▃▄▄▇█
+wandb:              epoch ▁▁▁▂▂▃▃▃▃▃▃▃▃▃▄▄▄▄▅▅▅▅▅▅▆▆▆▆▆▆▇▇▇▇▇▇████
+wandb:       epoch_time_s ▃▃▃▃▄▄▃▃▂▃▄▃▂▃▃▄▃▂▅▄▂▂▃▂▁▂▂▂▁▁█▂▅█▁▁▁▁▁▁
+wandb:       grad_norm_W1 ▁▁▂▂▄▄▅▆▅▃▄▃▅▃▃▅▅▇▂▆█▆▆▅▄▆▅▆▆▇█▂▄▅▅▇▄▄▆▄
+wandb:       grad_norm_W2 ▁▄▇▆▆█▇▆▇▆▆▅▅▅▄▄▃▃▃▃▅▃▂▃▃▂▂▃▂▂▁▃▄▂▁▂▁▃▂▄
+wandb:       grad_norm_a1 ▁▁▁▁▁▁▁▁▂▁▂▂▂▂▂▂▃▂▂▂▂▁▂▂▂▁▃▃▁▂▃█▂▄▂▂▂▃▂▂
+wandb:    hidden_act_mean ▁▁▆▆█▇██▆▆▆▆▆▅▅▅▅▄▄▄▄▄▃▃▃▃▃▃▂▂▃▃▃▃▃▃▃▃▂▃
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.28787
+wandb:       attn1_norm_entropy 0.99971
+wandb:         attn1_same_label 0.82522
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99687
+wandb:         attn2_same_label 0.82633
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 100
+wandb:               ckpt_epoch 77
+wandb:                    epoch 555
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083004-bqhjwtml
+wandb: Find logs at: ./wandb/offline-run-20261224_083004-bqhjwtml/logs
+[  3.6m] main_gat          seed 2 stop  555 ckpt   77 test 0.833 val 0.814 (67.6s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083112-82eyuxys
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▂▂▃▇▇▇▇▆▆▇▇▇▇█████▇▇▇▇▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆
+wandb: attn1_norm_entropy ███▆▄▄▅▄▄▃▃▃▃▂▁▁▁▁▁▁▃▃▃▃▃▃▃▃▃▃▄▄▄▃▄▄▄▄▄▄
+wandb: attn2_norm_entropy ████▆▅▁▂▁▂▄▅▅▆▆▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇██████████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▁▁▁▁▁▂▁▁▁▁▅▁▁▃▅▄▁▂▃▅▅▁█▅▂
+wandb:              epoch ▁▁▁▁▁▂▂▂▂▂▃▃▃▃▃▄▄▄▄▅▅▅▅▅▅▆▆▆▆▆▇▇▇▇▇▇████
+wandb:       epoch_time_s ▁▁▅▁▂▁▂▁▂▂▂▃▃▂▁▂█▂▂▆▄▃▃▂▁▁▂▂▁▂▁▂▂▂▆▁▁▂▅▂
+wandb:       grad_norm_W1 ▁▂▃▇▄█▄▄▃▅▃▃▃▃▃▃▃▂▂▃▃▄▃▂▇▂▃▄▃▆▄▃▄▅▄▄▅▃▃▄
+wandb:       grad_norm_W2 ▁▂▄▇▇▆▅▅▆█▄▄▃▃▄▄▃▃▃▄▅▂▃▃▃▃▃▃▃▃▂▂▂▃▂▄▂▂▂▃
+wandb:       grad_norm_a1 ▁▁▂▂▂▁▁▂▁▁▁▁▁▁▂▁▁▁▁▁▁▁▂▂▁▂▁▁▃▁▂█▁▂▁▁▁▁▁▂
+wandb:    hidden_act_mean ▂▁▂▂▅▇▇█▅▅▅▆▇▆▅▅▅▆▅▆▇▆▆▆▅▆▆▄▆▆▅▅▃▅▅▄▅▅▅▄
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.30102
+wandb:       attn1_norm_entropy 0.99386
+wandb:         attn1_same_label 0.82618
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99943
+wandb:         attn2_same_label 0.82531
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 32
+wandb:               ckpt_epoch 549
+wandb:                    epoch 1000
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083112-82eyuxys
+wandb: Find logs at: ./wandb/offline-run-20261224_083112-82eyuxys/logs
+[  4.0m] heads1            seed 2 stop 1000 ckpt  549 test 0.832 val 0.836 (20.1s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083133-2utev5zt
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▁▁▂▂▄▄▄▅▆▆▆▆▆▇▇▇▇▇█████████████▇▇▇▇▇▇▇
+wandb: attn1_norm_entropy ████████▇▇▆▆▅▄▄▃▃▃▃▂▁▁▁▁▁▁▂▁▂▂▂▂▂▂▂▂▃▃▃▃
+wandb: attn2_norm_entropy ██▇▇▆▃▂▁▁▂▂▂▃▃▃▆▅▅▆▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▁▁▁▁▁▂▂▂▁▁▁▁▂▃▃▄▄▅▆▆▆▆█
+wandb:              epoch ▁▁▁▁▂▂▃▃▃▃▃▃▃▃▃▄▄▄▄▄▅▅▅▅▅▅▆▆▆▆▆▆▇▇▇▇▇███
+wandb:       epoch_time_s █▁▃▂▁▂▁▂▂▃▂▃▂▃▃▂▅▃▂▂▂▂▁▂▂▃▅▃▂▄▄▃▄▆▃▃▅▆▃▃
+wandb:       grad_norm_W1 ▂▁▁▃▄▄▃▄▄▅▄▄▃▄▅▄▃▅▃▃▄▂▄▄▅▆▄▅▆▅▅▄▄▄▄▃█▃▄▄
+wandb:       grad_norm_W2 ▃▆▇▇▇█▇▇▅▅▅▅▄▄▄▃▂▂▃▂▄▂▂▂▂▂▂▂▂▁▁▁▂▂▂▁▁▂▁▂
+wandb:       grad_norm_a1 ▁▁▁▂▂▂▂▂▃▃▂▂▃▂▃▃▂▃▂▄▂▂█▂▂▃▂▂▃▄▃▃▅▂▂▅▆▁▂▁
+wandb:    hidden_act_mean ▁▁▁▂▃▅▅▆▇▇▇██████▅▆██▇▇▆▆▄▄▄▄▄▅▆▆▆▆▅▄▄▄▄
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.29078
+wandb:       attn1_norm_entropy 0.99891
+wandb:         attn1_same_label 0.8255
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99497
+wandb:         attn2_same_label 0.82575
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 100
+wandb:               ckpt_epoch 119
+wandb:                    epoch 458
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083133-2utev5zt
+wandb: Find logs at: ./wandb/offline-run-20261224_083133-2utev5zt/logs
+[  4.7m] main_gat          seed 3 stop  458 ckpt  119 test 0.834 val 0.818 (40.1s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083213-plt4qa3v
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▁▃▃▅▆▆▆▇▇████████▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▆
+wandb: attn1_norm_entropy ██████▇▇▄▃▂▃▃▂▁▁▁▁▁▁▁▂▂▂▂▂▂▂▂▂▂▃▃▃▃▃▃▃▃▃
+wandb: attn2_norm_entropy ██▆▅▄▁▂▅▅▄▅▅▆▆▇▇▇▇▇▇█▇▇█████████████████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▃▄▁▁▁▂▁▂▂▁▃▁▂▃▄▄██▂▂▁
+wandb:              epoch ▁▁▁▂▂▂▂▂▂▂▃▃▃▃▃▄▄▄▅▅▅▅▅▅▅▆▆▆▆▆▇▇▇▇▇▇▇▇▇█
+wandb:       epoch_time_s ▃▂▂▂█▂▂▂▂▁▂▂▂▃▂▂▂▁▃▂▁▁▂▁▁▆▂▃▃▁▁▂▂▁▂▂▂▂▂▅
+wandb:       grad_norm_W1 ▁▁▁▂▁▂▂▂▃▂▅▃▃▃▆▄▃▃▃▃▃▃▃▃▅▄▃▃▄▄▃▄▃▄▅▄▄█▄▄
+wandb:       grad_norm_W2 ▁▁▂▄█▆▅▇▅▆▅▆▄▆▃▃▅▄▄▂▃▄▄▃▂▄▂▃▂▅▂▁▁▁▂▁▁▃▂▂
+wandb:       grad_norm_a1 ▁▁▁▁▁▂▂▃▂▃▃▃▄▄▄▃▃▃▃▃▂█▂▄▄▂▃▄▃▄▂█▂▃▄▃▃▄▄▂
+wandb:    hidden_act_mean ▄▅█▇▇▇▇▇▇▆▅▅▅▃▄▃▂▁▂▂▁▂▂▁▂▄▃▁▁▁▂▂▃▃▂▂▂▂▁▃
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.30357
+wandb:       attn1_norm_entropy 0.99429
+wandb:         attn1_same_label 0.82665
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99972
+wandb:         attn2_same_label 0.82537
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 24
+wandb:               ckpt_epoch 720
+wandb:                    epoch 1000
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083213-plt4qa3v
+wandb: Find logs at: ./wandb/offline-run-20261224_083213-plt4qa3v/logs
+[  5.0m] heads1            seed 3 stop 1000 ckpt  720 test 0.822 val 0.820 (18.6s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083232-9xyx1ugz
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▁▂▃▇▇▇▇▇▇▇▇▇▇█▇▇████████████▇▇▇█▇▇███▇
+wandb: attn1_norm_entropy ██▆▅▄▃▃▃▃▃▂▂▂▂▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▂▂▂▂▂▂▂▂▂▂▂
+wandb: attn2_norm_entropy █▃▂▁▁▄▄▆▇▇▇█████████████████████████████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▂▁▁▂▁▂▂▄▅▁▂▃▁▃▂▄▁▂▃▆▆▇█
+wandb:              epoch ▁▁▁▁▁▂▂▂▃▃▃▃▄▄▄▅▅▅▅▆▆▆▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇███
+wandb:       epoch_time_s ▃▂▁▂▂▂▂▂▃▄▃█▄▁▁▂▂▂▂▃▁▂▁▁▁▁▁▂▁▁▂▁▁▁▁▁▂▂▂▁
+wandb:       grad_norm_W1 ▁▁▂▂▃▃▃▄▄▄▄▄▂▂▃▃▃▃▄▃▃▄▃▃▃▃█▂▄▂▆▅▄▂▃▆▂▃▂▃
+wandb:       grad_norm_W2 ▄▅▇█▇▆▄▅▄▄▃▇▂▃▃▂▃▂▂▂▂▁▂▂▁▂▂▂▁▂▂▁▁▂▂▂▁▁▂▂
+wandb:       grad_norm_a1 ▁▁▂▁▂▂▂▃▂▁▂▂▁▁▂▂▂▂▂▄▁▃▂▃▂▁▇▁▁▁▂▁▁▂▂▁▂█▂▂
+wandb:    hidden_act_mean ▁▂▃▆▆██▇▇▆▆▆▆▆▇▇▇█▇▆▅▄▆▆▆▄▄▄▃▃▆▄▄▄▄▄▄▄▃▄
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.28978
+wandb:       attn1_norm_entropy 0.99857
+wandb:         attn1_same_label 0.82566
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99986
+wandb:         attn2_same_label 0.82541
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 100
+wandb:               ckpt_epoch 269
+wandb:                    epoch 672
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083232-9xyx1ugz
+wandb: Find logs at: ./wandb/offline-run-20261224_083232-9xyx1ugz/logs
+[  6.0m] main_gat          seed 4 stop  672 ckpt  269 test 0.830 val 0.814 (58.7s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083331-sg9asetq
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▁▁▁▂▂▂▂▂▅▅▅▆▆▇▇▇▇▇█████▇████████████▇▇
+wandb: attn1_norm_entropy ████▇▇▇▇▆▄▄▄▄▄▃▃▂▁▂▃▂▂▁▁▁▂▁▁▁▁▁▁▂▂▂▂▁▂▂▂
+wandb: attn2_norm_entropy ███▇▃▁▂▃▄▄▇▇▇██▇▇███████████████████████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▂▃▂▃▂▂▁▁▂▂▂▁▅▁▂▅▂▅▅▅▇█
+wandb:              epoch ▁▁▁▁▂▂▂▃▃▃▃▃▄▄▄▄▄▄▄▅▅▅▅▅▅▅▅▅▅▆▆▆▇▇▇▇▇███
+wandb:       epoch_time_s █▆▃▃▆▃▃▂▂▁▂▃▁▁▂▇▄▂▃▁▄▂▂▁▄▃▃▂▃▂▄▅▃▅▃▄▂▃▂▃
+wandb:       grad_norm_W1 ▁▂▂▄▆▄▅▃▂▄▄▄▄▅▃▃▂▃▄▃▄▃▄▃▃▃▅▄▅▅▄▆▄▅█▅▅▃▅▇
+wandb:       grad_norm_W2 ▂▂▅▇▆▅▄▅▄▆▃▄▄▄▃█▄▃▅▃▂▂▂▄▂▃▂▄▂▂▂▂▂▂▁▆▂▂▁▃
+wandb:       grad_norm_a1 ▁▁▁▁▂▂▃▂▂▇▄▃▃▇▄▃▃▃▄▄▄▃▄▃▄▃█▃▄▆▃▅▅▃▃▃▆▇▄▅
+wandb:    hidden_act_mean █▇▄▅▅▃▃▃▄▄▄▄▃▃▃▃▃▃▂▂▃▄▄▄▁▂▂▄▄▁▂▂▃▃▃▃▁▃▂▁
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.29992
+wandb:       attn1_norm_entropy 0.9961
+wandb:         attn1_same_label 0.8265
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99971
+wandb:         attn2_same_label 0.82525
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 88
+wandb:               ckpt_epoch 436
+wandb:                    epoch 1000
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083331-sg9asetq
+wandb: Find logs at: ./wandb/offline-run-20261224_083331-sg9asetq/logs
+[  6.2m] heads1            seed 4 stop 1000 ckpt  436 test 0.821 val 0.818 (16.1s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083347-8s5hd0j7
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▁▁▁▁▁▁▂▂▃▃▄▅▅▆▆▆▇▇▇▇▇▇████████████████
+wandb: attn1_norm_entropy ███████▇▇▆▄▄▄▃▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▂▂▂▂
+wandb: attn2_norm_entropy ██▇▇▆▄▃▃▁▂▄▅▅▅▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇▇▇▇████▇▇▇█
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▂▁▁▁▁▁▂▂▄▄▁▁▂▂▃▄▄▅▆▇▇█
+wandb:              epoch ▁▁▁▁▁▂▂▂▂▃▃▄▄▄▅▅▅▅▅▅▅▅▅▆▆▆▆▆▆▆▆▇▇▇▇▇▇███
+wandb:       epoch_time_s ▃▂▁▂▁▂▃▁▂▂▂▃▂▂▄█▂▄▁▂▂▄▃▃▃▃▇▁▂▃▂▃▁▁▂▂▂▃▂▁
+wandb:       grad_norm_W1 ▁▁▁▁▁▃▃▃▄▄▆▃▃▄▆▃▃▆▃▇▃▄▃▅█▄▅▃▃▄▄▂▂▃▂▄▃▄▆▃
+wandb:       grad_norm_W2 ▁▁▂▆█████▇▆▆▅▅▄▄▅█▃▄▃▃▃▃▄▃▃▂▄▂▃▄▂▂▂▃▃▂▃▄
+wandb:       grad_norm_a1 ▁▁▁▁▁▁▁▁▁▁▁▂▂▁▁▁▁▂▁▂▁▁▂▁▁▁█▁▂▁▁▁▁▂▁▁▁▁▁▁
+wandb:    hidden_act_mean ▁▃▄▅▇█▇▇███▇▇▆▆▆▆▅▄▄▄▅▅▄▄▆▅▅▄▄▃▃▃▄▄▅▄▄▄▃
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.29073
+wandb:       attn1_norm_entropy 0.99973
+wandb:         attn1_same_label 0.8252
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99579
+wandb:         attn2_same_label 0.82561
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 100
+wandb:               ckpt_epoch 74
+wandb:                    epoch 478
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083347-8s5hd0j7
+wandb: Find logs at: ./wandb/offline-run-20261224_083347-8s5hd0j7/logs
+[  6.8m] main_gat          seed 5 stop  478 ckpt   74 test 0.830 val 0.820 (35.0s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083423-88rawhya
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▂▂▂▂▄▄▄▅▆▇▇▇▇▇▇▇▇▇██████████▇▇▇▇▇▇▇▇▇▆▆
+wandb: attn1_norm_entropy █████▇▇▇▆▆▅▄▃▂▂▂▂▁▁▁▂▂▂▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃
+wandb: attn2_norm_entropy █▅▄▄▁▄▄▅▅▆▇▇▇▇▇▇▇▇▇▇▇█████▇█████████████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▁▂▁▁▂▁▄▂▃▃▁▁▂▂▃▂▂▁▁█
+wandb:              epoch ▁▁▁▁▁▂▂▂▂▂▂▃▃▃▃▄▄▄▄▄▄▅▅▅▅▆▆▆▆▆▇▇▇▇▇█████
+wandb:       epoch_time_s ▆▄▂▃▃▆▆▄▅▃▄▂▄▄▂▅▅▄▂▃▂▃▂▇▅▃▆▂▅▄▄▄▇▅▁▃▆▆█▅
+wandb:       grad_norm_W1 ▁▁▂▃▂▂▂▃▂▂▂▂▂▃▃▂▂▃▂▃▅▂▃▄█▂▂▃▃▃▃▃▃▃▃▂▃▃▃▄
+wandb:       grad_norm_W2 ▁▃▄▆▆▆▆▆▆▅▅▆▅▆▇▅▅▄▆▄▄▅▆▄▅▆▄▄▃▃▅▅▃▆▄▃▄▄▃█
+wandb:       grad_norm_a1 ▁▁▁▂▂▂▁▂▁▂▂▂▃▃▃▂▃▃▂▂▃▃█▂▄▂▂▅▂▄▂▄▂▂▂▂▃▂▂▂
+wandb:    hidden_act_mean ▁▅▇█▆▅▆▆▆▆█▇▇▆▆▄▄▄▄▅▆▅▄▅▅▄▃▅▅▄▄▄▄▄▅▅▅▄▄▅
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.30325
+wandb:       attn1_norm_entropy 0.99419
+wandb:         attn1_same_label 0.82665
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99941
+wandb:         attn2_same_label 0.82567
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 70
+wandb:               ckpt_epoch 814
+wandb:                    epoch 1000
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083423-88rawhya
+wandb: Find logs at: ./wandb/offline-run-20261224_083423-88rawhya/logs
+[  7.1m] heads1            seed 5 stop 1000 ckpt  814 test 0.828 val 0.806 (18.2s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083441-iysou0jz
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▁▁▂▃▄▇█████████████████████████▇▇▇▇▇▇▇
+wandb: attn1_norm_entropy ██████▇▅▅▃▁▁▁▁▂▂▂▂▂▂▁▁▁▁▁▁▁▁▂▂▂▂▂▃▃▃▃▂▂▂
+wandb: attn2_norm_entropy █████▆▂▁▁▃▃▅▅▆▆▅▅▆▆▇▇████▇▇▇███████▇▇███
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▂▁▁▄▄▂▁▂▄▁▂▃▃▁▁▂▁▃▅▅▆▇█
+wandb:              epoch ▁▁▁▂▂▂▂▃▃▃▄▄▄▅▅▅▅▅▅▆▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇▇████
+wandb:       epoch_time_s ▃▃▅▂▂▂▆▃▂▃▅█▄▂▅▄▁▃▂▂█▂▂▄▃▂▃▂▂▄▃▃▂▂▃▄▂▂▂▁
+wandb:       grad_norm_W1 ▁▁▁▂▁▃▃▃▃▃▃▃▃▂▂▂▂▄▃▄▄▂▂▆▂▃▃▅▆▃▄▃▆▃▂▃▄▃█▄
+wandb:       grad_norm_W2 ▃███▇▅▄▄▄▄▄▃▃▄▃▃▂▂▃▃▃▂▂▂▂▂▁▂▂▂▂▂▂▂▁▁▃▁▁▂
+wandb:       grad_norm_a1 ▁▁▁▁▂▂▂▂▂▁▂▂▃▃▂▂▂▂▂▁▃▂▁▂▇▂█▄▂▂▂▂▂▁▁▃▂▂▂▂
+wandb:    hidden_act_mean ▁▃███▇▇▇██▇▇▇▇▇▇▆▆▆▅▅▆▄▃▃▄▄▅▅▅▄▂▃▃▄▃▂▂▂▃
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.28992
+wandb:       attn1_norm_entropy 0.99865
+wandb:         attn1_same_label 0.82554
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99985
+wandb:         attn2_same_label 0.82535
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 100
+wandb:               ckpt_epoch 573
+wandb:                    epoch 673
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083441-iysou0jz
+wandb: Find logs at: ./wandb/offline-run-20261224_083441-iysou0jz/logs
+[  8.0m] main_gat          seed 6 stop  673 ckpt  573 test 0.831 val 0.824 (54.2s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083536-dxq7aw18
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▁▂▂▅▆▆▇▇▇▇▇███████████▇▇▇▇▇▇▇▇▇▇▇▇▇▇▆▆
+wandb: attn1_norm_entropy ███████▇▆▃▃▃▂▁▁▁▂▂▁▂▂▂▂▂▃▃▃▃▃▄▃▄▄▄▄▄▄▄▄▄
+wandb: attn2_norm_entropy █▇▄▃▃▂▁▁▂▂▃▄▄▅▇▇▇▇▇▇█████▇▇█████████████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▂▁▃▁▁▄▁▂▃█▃▆█▁▁▂▂▅▅▇█▁▃█▁▁▁▇
+wandb:              epoch ▁▁▁▁▂▂▂▃▃▃▃▃▄▄▄▄▄▄▅▅▅▅▅▅▅▅▆▆▆▆▇▇▇▇▇▇▇▇▇█
+wandb:       epoch_time_s ▅▆▄▆▃▃▃▇▄▃▅▄▇▄▅▃▄▄▄▅▂▄▃█▃▁▄▆▁▅▃▂▃▄▂▂▄▂▄▂
+wandb:       grad_norm_W1 ▁▁▁▂▃▇▃▃▄▂▂▃▅▂▂▃▃▂▂▂▂▃▂▃▄▃▃▂▅▄▂▄▅▁▂▂▄█▅▂
+wandb:       grad_norm_W2 ▁▃▅█▄▅▅▃▂▃▃▂▃▃▂▂▂▂▂▂▄▂▃▂▁▂▂▁▂▂▂▂▁▂▂▄▂▂▃▂
+wandb:       grad_norm_a1 ▁▁▂▃▃▆▂▃▃▃▃▃▃▃▂▂▄▄▃▂▃▂▆▃▂▃▃▃▃▂▅█▃▃▅▄▇▃▂▂
+wandb:    hidden_act_mean ▃█▃▅▆▃▄▄▄▃▄▄▄▄▃▄▅▆▅▆▄▄▃▃▃▃▃▃▂▄▁▃▁▂▄▃▄▄▄▃
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.2958
+wandb:       attn1_norm_entropy 0.99457
+wandb:         attn1_same_label 0.82669
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99878
+wandb:         attn2_same_label 0.82587
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 38
+wandb:               ckpt_epoch 360
+wandb:                    epoch 1000
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083536-dxq7aw18
+wandb: Find logs at: ./wandb/offline-run-20261224_083536-dxq7aw18/logs
+[  8.3m] heads1            seed 6 stop 1000 ckpt  360 test 0.810 val 0.812 (18.0s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083554-2v7zg928
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▃▅▅▇▇▇▇▇███████████████████████▇▇███▇▇
+wandb: attn1_norm_entropy ████▆▃▂▂▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▂▁▁▁▁▁▁▂▂▂▂▂▂▂▂▂▂
+wandb: attn2_norm_entropy ████▇▆▁▁▁▁▇▇▇▇▇▇▇▇▇▇▇▇▇█▇▆▇▇▇▇██▇▇▇▇▇▇▆▇
+wandb:          bad_count ▁▁▁▁▂▁▁▁▁▂▂▂▂▁▂▁▂▂▂▂▁▂▃▃▃▇▁▂▂▁▁▂▂▂▂▄▅▆▆█
+wandb:              epoch ▁▁▁▁▁▂▂▂▂▂▃▃▃▃▃▄▄▄▄▄▄▅▅▅▅▅▅▅▆▆▆▇▇▇▇▇▇▇▇█
+wandb:       epoch_time_s ▂▂▃▃▃▂▂▁▂▂▂▂▃▂▁▂▃▃▂▃▂▃▂▂▄▂▂▁█▂▂▅▁▄▂▁▂▂▂▂
+wandb:       grad_norm_W1 ▁▁▂▂▃▂▂▃▂▂▃▂▂▃▂▂▁▃▃▂▃▂▃▃█▃▂▃▃▂▃▅▃▆▂▂▅▃▃▂
+wandb:       grad_norm_W2 ▁▂██▇▅▄▄▄▄▄▃▃▃▃▅▃▂▂▃▂▅▂▃▂▃▃▃▂▂▂▂▂▂▂▁▃▂▂▂
+wandb:       grad_norm_a1 ▁▁▁▁▁▁▁▂▂▁█▁▃▂▂▂▁▁▂▃▃▁▂▁▄▂▁▂▂▁▁▃▁▂▂▂▁▁▂▁
+wandb:    hidden_act_mean ▁▁▂▂▃▄▆▇▇▆▇██▅▅▄▄▅▃▃▄▅▅▃▄▂▁▁▁▂▃▃▄▄▄▂▃▃▃▂
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.28897
+wandb:       attn1_norm_entropy 0.9986
+wandb:         attn1_same_label 0.82544
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99968
+wandb:         attn2_same_label 0.82542
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 100
+wandb:               ckpt_epoch 315
+wandb:                    epoch 681
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083554-2v7zg928
+wandb: Find logs at: ./wandb/offline-run-20261224_083554-2v7zg928/logs
+[  9.2m] main_gat          seed 7 stop  681 ckpt  315 test 0.822 val 0.812 (48.7s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083643-rom5sdx9
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▃▅▅▅▆▆▆▆▇▇█████████▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▆▆▆
+wandb: attn1_norm_entropy █████▇▇▇▆▆▆▅▅▅▄▄▄▄▁▁▁▁▁▂▃▃▃▃▃▃▃▃▃▃▃▃▃▄▄▄
+wandb: attn2_norm_entropy ▇▆▆▁▂▁▃▅▆▆▇▇▇▇▇█████▇███████████████████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▃▄▂▂▂▁▆▇▁▅▁▃▅▁▁▁▁▃▆█▁▁▁▁▄
+wandb:              epoch ▁▁▂▂▂▃▃▃▃▄▄▄▄▄▅▅▅▅▅▅▆▆▆▆▆▆▆▆▆▆▇▇▇▇▇█████
+wandb:       epoch_time_s ▁██▃▅▃▃▄▂▃▅▁▃▃▃▇▄▅▃▃▄▅▄▃█▃▂▄▅▃▅█▃▂▂▆▄▄▃▁
+wandb:       grad_norm_W1 ▁▁▂▁▂▂▃▅▅▄▅▄▃▄▃▃▃▃▃▃▃▅▅▆▄▆▃▃▄▅▆▅▄▄▄▄▆▆█▄
+wandb:       grad_norm_W2 ▁█▇▇▅▆▇▆▆▅█▅▅▅▄▇▅▅▄▆▅▅▄▄▅▇▄▄▄▃▄▄▄▅▆▄▅▅▄▅
+wandb:       grad_norm_a1 ▁▁▁▂▂▃▂▃▃▃▆▂▃▆▄▃▃▃▂▂▂▄▂█▃▃▂▅▄▂▄▄█▃▄▄▃▄▂▅
+wandb:    hidden_act_mean ▁▂▄█▆▄▂▁▂▂▄▄▇▃▃▄▄▅▅▆▄▄▃▃▃▄▃▅▄▂▂▂▄▃▄▃▁▁▃▂
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.30178
+wandb:       attn1_norm_entropy 0.99538
+wandb:         attn1_same_label 0.82651
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99973
+wandb:         attn2_same_label 0.82515
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 0
+wandb:               ckpt_epoch 752
+wandb:                    epoch 1000
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083643-rom5sdx9
+wandb: Find logs at: ./wandb/offline-run-20261224_083643-rom5sdx9/logs
+[  9.5m] heads1            seed 7 stop 1000 ckpt  752 test 0.823 val 0.808 (20.2s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083704-x4udnl9c
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▁▁▁▃▄▅▅▅▅▅▅▆▇▇▇▇▇▇████████▇▇▇▇▇▇▇▇▇▇▇▇
+wandb: attn1_norm_entropy █████▆▆▆▅▅▄▃▃▃▃▂▂▂▂▂▂▂▁▁▁▁▂▂▂▂▂▂▂▂▂▂▂▂▃▃
+wandb: attn2_norm_entropy ███▅▄▁▅▅▆▆▇▇▇▇██████████████████████████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▂▃▁▁▂▂▃▂▂▃▂▃▃▄▅▆█
+wandb:              epoch ▁▁▁▁▂▂▂▃▃▃▃▃▃▃▄▄▄▄▄▄▄▄▄▄▅▅▅▅▅▅▆▇▇▇▇▇▇▇▇█
+wandb:       epoch_time_s ▆▄▄▄▅▄▆▆▃▂▁▂▂▂▂▂▃▁▁▂▁▂▁▂▂▇▇█▃▅▄▅▄▇▄▃▄▄▄▃
+wandb:       grad_norm_W1 ▁▁▂▂▂▃▄▄▄▄▃▃▃▂▃▂▃▂▂▃█▂▃▂▄▂▃▃▃▃▂▃▃▃▂▃▄▅▄▃
+wandb:       grad_norm_W2 ▅██▆▅▄▃▄▃▂▄▂▃▂▁▂▁▂▂▂▂▁▂▂▂▂▂▂▁▁▂▂▁▁▃▁▁▁▂▁
+wandb:       grad_norm_a1 ▁▁▁▁▁▂▂▂▂▂▂▃▁▂▁▃▂▂▁▄▂▂▃▂▂▂▁▂▃▁█▂▁▂▄▂▂▄▃▂
+wandb:    hidden_act_mean ▁▂▂▂▃▄██▆▆▆▆▆▅▅▄▄▄▃▃▃▃▃▃▃▄▄▄▄▃▃▃▄▄▄▄▃▄▃▃
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.28911
+wandb:       attn1_norm_entropy 0.99982
+wandb:         attn1_same_label 0.82522
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.9921
+wandb:         attn2_same_label 0.82562
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 100
+wandb:               ckpt_epoch 61
+wandb:                    epoch 626
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083704-x4udnl9c
+wandb: Find logs at: ./wandb/offline-run-20261224_083704-x4udnl9c/logs
+[ 10.2m] main_gat          seed 8 stop  626 ckpt   61 test 0.815 val 0.812 (43.3s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083748-v9ejujyc
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▂▂▂▄▄▅▅▅▅▅▅▅▆▆▇▇▇▇▇▇▇██▇████████▇▇█████
+wandb: attn1_norm_entropy ██▇▆▅▅▅▅▅▅▅▅▅▄▄▃▃▂▂▂▂▂▂▂▁▁▁▁▁▁▁▂▂▂▂▁▂▁▁▁
+wandb: attn2_norm_entropy ██▆▆▂▂▁▃▃▅▆▇▇▇▇██████████████████████▇▇█
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▃▁▂▁▁▂▁▄█▁▁▁▂▅▁▃▁
+wandb:              epoch ▁▁▁▂▂▃▃▃▃▃▃▃▄▄▄▄▄▄▄▅▅▅▆▆▆▆▆▆▇▇▇▇▇▇▇█████
+wandb:       epoch_time_s █▄▇▄▅▄▃▅▆▃▄▄▅▇▄▄▇▆▅▃▇▂▄▃▂▅▂▁▆▂▄▃▅▇▄▂▁▄▃▂
+wandb:       grad_norm_W1 ▁▁▂▂▃▅▅█▄▄▆▅▃▅▃▃▄▄▄▄▅▄▄▆▄▄▅▅▅▃▄▆▅▅▄▄▃▅▇▄
+wandb:       grad_norm_W2 ▁▃▇▅▆██▅▅▆▅▇▆▄▅▃▆▄▆▃▄▄▃▇▄▃▂▂▅▇▃▄▂▃▂▂▃▃▁▁
+wandb:       grad_norm_a1 ▁▁▁▁▂▅▂▂▂▂▃▂▂▂▃▂▂▂▂▂▄▂█▃▃▂▇▂▂▂▃▂▂▃▃▃▃▂▃▂
+wandb:    hidden_act_mean █▆▄▄▆█▅▆▂▃▆▆▅▂▄▃▄▄▇▆▃▂▄▄▃▅▄▃▂▂▂▄▄▃▂▁▅▆▅▆
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.30678
+wandb:       attn1_norm_entropy 0.9944
+wandb:         attn1_same_label 0.82669
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99959
+wandb:         attn2_same_label 0.82541
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 2
+wandb:               ckpt_epoch 558
+wandb:                    epoch 1000
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083748-v9ejujyc
+wandb: Find logs at: ./wandb/offline-run-20261224_083748-v9ejujyc/logs
+[ 10.5m] heads1            seed 8 stop 1000 ckpt  558 test 0.824 val 0.804 (15.2s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083803-02p4z4ra
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▁▂▂▄▄▄▅▅▇▇▇▇▇▇▇▇▇▇█████████▇▇▇▇▇▇▇▇▇▇▇
+wandb: attn1_norm_entropy █████▇▇▇▇▇▆▅▄▃▃▂▁▁▁▁▁▁▂▂▂▂▂▂▂▂▃▃▃▃▃▃▃▃▃▂
+wandb: attn2_norm_entropy █▇▆▄▁▄▄▅▆▆▇▇▇▇▇█████████████████████████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▁▂▁▂▃▁▃▂▁▃▃▅▅▆▃▃▃▄▄▃▄▅█
+wandb:              epoch ▁▁▁▁▂▂▂▂▂▂▃▄▄▄▄▄▄▅▅▅▅▅▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇███
+wandb:       epoch_time_s ▁▁▁▂▁▁▂▂▂▂▂▃▂▁█▂▅▄▄▃▃▃▂▅▂▃▂▂▂▂▃▄▃▂▂▃▃▃▂▃
+wandb:       grad_norm_W1 ▂▁▂▂▂▃▄▇▅▆▆▅▅▅▆▄▃▄▇▅▅▃▇▄▃▄█▇▄▅▃▄▄▄▄▅▅▂▆▄
+wandb:       grad_norm_W2 ███▇▅▅▄▃▄▃▃▆▆▂▃▂▂▂▂▂▂▂▃▂▂▂▂▂▂▂▂▂▂▃▂▂▃▁▂▃
+wandb:       grad_norm_a1 ▁▁▁▁▂▂▂▂▁▃▂▃▃▂▁▂▂▁▂▂▆▄▂▂▄█▄▂▂▁▃▂▂▂▆▄▁▂▃▂
+wandb:    hidden_act_mean ▁▂▄▅▇█▇▅▅▅▆▆▇▄▄▄▄▄▄▄▄▄▆▅▅▄▄▄▄▄▄▄▄▄▅▄▄▃▃▃
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.28676
+wandb:       attn1_norm_entropy 0.99993
+wandb:         attn1_same_label 0.82516
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99774
+wandb:         attn2_same_label 0.82567
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 100
+wandb:               ckpt_epoch 45
+wandb:                    epoch 629
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083803-02p4z4ra
+wandb: Find logs at: ./wandb/offline-run-20261224_083803-02p4z4ra/logs
+[ 11.3m] main_gat          seed 9 stop  629 ckpt   45 test 0.835 val 0.822 (48.8s)
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083852-un951rix
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▂▄▄▄▅▅▆▆▆▆▆▇▇▇██▇▇██▇▇████████████▇▇▇█
+wandb: attn1_norm_entropy ██▇▇▆▆▆▆▆▆▅▅▄▃▃▂▁▂▂▂▂▁▂▂▂▂▁▁▁▁▁▁▁▁▁▂▂▂▂▂
+wandb: attn2_norm_entropy ██▄▄▁▃▃▄▅▅▅▆▇▇▇▇████████████████████████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▃▁▂▂▄▁▁▃▃▁▃▁▄▁▃▁▁▅▅█▁▁
+wandb:              epoch ▁▁▁▁▂▂▂▂▂▂▂▃▃▃▄▄▄▄▄▄▄▅▅▅▅▅▅▅▅▆▆▆▆▆▆▇▇▇▇█
+wandb:       epoch_time_s ▃▂▂▄▁▂▂▁▂▂▂▂▂▁▂▃▅▃▂▃▃▃▂▂▂▂▃▅▇▅▄▄▃█▂▇▁▆▃▄
+wandb:       grad_norm_W1 ▁▂▂▄▄▅▄▅▅█▅▃▄▇▅▃▅▃▄▄▄▅▄▇▄▅▅▄▃▅▄▄▄▆▄▄▅▆▇▄
+wandb:       grad_norm_W2 ▁▂▃▃▃▅█▆▅▅▃▃▄▄▅▄▅▂▂▃▃▂▃▂▃▁▂▃▂▂▃▁▃▁▁▁▂▁▁▁
+wandb:       grad_norm_a1 ▁▁▁▁▁▁▂▃▃▃▂▃▄▂▃▅▂▂▃▃▃▄▃▃▃▄▆█▃▆▅▄▃▃▂▅▅▂▄▅
+wandb:    hidden_act_mean ▄▆▇█▄▄▆▇█▇██▇▆▅▇▃▃▇▅▆▄▄▄▄▂▂▅▄▃▁▃▄▃▄▃▄▄▅▂
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.29346
+wandb:       attn1_norm_entropy 0.99967
+wandb:         attn1_same_label 0.82517
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99738
+wandb:         attn2_same_label 0.82554
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 5
+wandb:               ckpt_epoch 105
+wandb:                    epoch 1000
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-abfc57919070e311b/43_gat/wandb/offline-run-20261224_083852-un951rix
+wandb: Find logs at: ./wandb/offline-run-20261224_083852-un951rix/logs
+[ 11.6m] heads1            seed 9 stop 1000 ckpt  105 test 0.831 val 0.818 (17.5s)
+done in 11.6 min
