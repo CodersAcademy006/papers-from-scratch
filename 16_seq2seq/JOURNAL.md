@@ -45,3 +45,8 @@ Reading: reversing the source gives about +0.5 BLEU on the full test set, in the
 at a scale where the loss floor is high, so I will not call it confirmed. Beam 5 helps the forward model (+0.7 on 500) more than the
 reversed one (+0.3). Figure: `figures/reversal_comparison.png`. Raw logs: `logs/train_{forward,reversed}.log`, `logs/test_bleu_*.json`.
 Gradcheck (2 layers, float64): `logs/gradcheck.log`, passes.
+
+
+## Re-verification (2026-12-24, after merge)
+
+These gradchecks were not re-run by me before merging. Re-run from a clean checkout of main: `logs/gradcheck_rerun_1224.log`. All tensors OK (median 1e-9 to 4e-8). The script exited 1 only because sys.exit got a numpy bool; fixed to int.
