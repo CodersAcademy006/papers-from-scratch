@@ -1,0 +1,38 @@
+wandb: Tracking run with wandb version 0.32.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a9ff4478bd771fdb9/35_a3c/wandb/offline-run-20261224_134237-xenlrbmw
+wandb: View this run in the terminal with `wandb leet`
+{"global_step": 10, "wall_s": 0.001, "episodes": 0, "steps_per_s": 16584.832, "lr": 0.001, "theta_norm": 11.707, "rms_g_mean": 0.0, "staleness": 0.0, "rel_step": 0.026, "worker_imbalance": 1.0, "steps_per_s_per_worker": 16584.832, "entropy": 0.693, "value_loss": 10.261, "pg_loss": 2.005, "adv_std": 1.38, "adv_mean": 2.891, "value_mean": -0.034, "explained_var": 0.04, "grad_norm": 6.08}
+{"global_step": 31860, "wall_s": 1.001, "episodes": 350, "steps_per_s": 31832.526, "lr": 0.001, "theta_norm": 18.464, "rms_g_mean": 20.329, "staleness": 0.0, "rel_step": 0.002, "worker_imbalance": 1.0, "steps_per_s_per_worker": 31832.526, "ep_ret_mean50": 124.84, "ep_ret_max50": 322.0, "ep_ret_min50": 14.0, "ep_ret_last": 47.0, "ep_len_mean50": 124.84, "entropy": 0.59, "value_loss": 42.833, "pg_loss": -0.297, "adv_std": 2.263, "adv_mean": -0.274, "value_mean": 41.327, "explained_var": 0.897, "grad_norm": 141.105}
+final eval 20 eps: mean 170.8 std 5.9 min 160.0
+wandb: 
+wandb: Run history:
+wandb:      adv_mean █▁▂
+wandb:       adv_std ▁█▅
+wandb:       entropy █▃▁
+wandb: ep_len_mean50 ▁█
+wandb:   ep_ret_last ▁█
+wandb:  ep_ret_max50 ▁█
+wandb: ep_ret_mean50 ▁█
+wandb:  ep_ret_min50 ▁█
+wandb:      episodes ▁▆█
+wandb: explained_var ▂█▁
+wandb:           +16 ...
+wandb: 
+wandb: Run summary:
+wandb:      adv_mean 0.2652
+wandb:       adv_std 1.85719
+wandb:       entropy 0.54173
+wandb: ep_len_mean50 195.4
+wandb:   ep_ret_last 500
+wandb:  ep_ret_max50 500
+wandb: ep_ret_mean50 195.4
+wandb:  ep_ret_min50 19
+wandb:      episodes 475
+wandb: explained_var -0.17861
+wandb:           +21 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a9ff4478bd771fdb9/35_a3c/wandb/offline-run-20261224_134237-xenlrbmw
+wandb: Find logs at: ./wandb/offline-run-20261224_134237-xenlrbmw/logs
+done local-cartpole-a2c-w2-n5-b0.01-s2 threshold 1.7 s

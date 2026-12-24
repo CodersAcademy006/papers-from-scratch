@@ -1,0 +1,15 @@
+--- sample 0 (temp 1.0, top-k 40)
+PROMPT: erside of the claw of H. americanus is orange or red , while that of H. gammarus is creamy white or very pale red . 
+ = =
+CONTINUATION:  = Bets of an ifstrens cunt of 188 . After the wests a did not reomer , a courneraifky lay groupling post . Beer the water of their hot . Fe , the hinists was countalgraintet , the cover . 
+ In Man , " to turned to the stexbi
+
+--- sample 1 (temp 1.0, top-k 40)
+PROMPT:  McCarty had another notable performance in a 67 – 7 blowout against the South Delta Sun Devils , running for 200 yards and three
+CONTINUATION:  choseing post . Bels to generen fording grewerss lack of les , pororial and solish in 185 , 2007 , to Wartermy . Attic Set , but simthored that the near signed his to " Soezal to Bired 's and NB.. , and the Ma and the steview of
+
+--- sample 2 (temp 0.7, top-k 40)
+PROMPT: erhaps the most enduring legacy of the Mongol invasions was the emergence of Tai @-@ Shan states in mainland Southeast Asia . The Ta
+CONTINUATION:  Delynera Hounting a brod , Ratter to a general . The Clicic Purken to bege of the life . 
+ Apps of the May , the Cys of the sixed , the strukeadns to carmomtal temes to brocing to the cople latoning to majun in the p
+

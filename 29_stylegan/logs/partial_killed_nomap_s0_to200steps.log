@@ -1,0 +1,5 @@
+{"variant": "nomap", "steps": 800, "bs": 32, "lr": 0.001, "map_lrmul": 0.1, "zdim": 32, "n_map": 4, "seed": 0, "eval_every": 200, "deadline_sec": 1000000000.0, "tag": "nomap_s0", "smoke": false, "no_wandb": false, "wandb_project": "papers-from-scratch", "wandb_group": "29_stylegan", "use_map": false, "mix": 0.0, "nG": 45937, "nD": 14561, "clf_test_acc": 0.9548, "paper": "arXiv:1812.04948"}
+clf test acc 0.9548; FD(real train, real test) floor 9.243
+EVAL step      0 FD  743.961 PPL   12102.4 class-entropy 1.935/2.303 conf 0.904 |B| 0.0000 | 18s
+EVAL step    200 FD   49.872 PPL     430.9 class-entropy 1.817/2.303 conf 0.720 |B| 0.0064 | 143s
+step    200 D 0.860 G 0.713 gnD 17.39 gnG 6.12 615ms/step

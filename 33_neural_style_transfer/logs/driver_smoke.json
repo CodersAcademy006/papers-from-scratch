@@ -1,0 +1,14 @@
+{
+ "mode": "smoke",
+ "size": 48,
+ "evals": 12,
+ "status": {
+  "main_starry": 0,
+  "maxpool": 0,
+  "adam_lr2": 0,
+  "init_content": 0,
+  "style_to_conv2_1": 0,
+  "content_conv2_2": 0
+ },
+ "wall_s": 111.04451513290405
+}

@@ -1,0 +1,38 @@
+float64 gradcheck, 50_mae: img16 P4 (N=16), enc D8 x2, dec D8 x1, mask 75% (4 visible), B=3
+41 parameter tensors, 5 random entries each, central differences
+
+[target normalised=True] worst rel err per eps:
+  eps=1e-02  8.978e-03
+  eps=1e-03  8.900e-05
+  eps=1e-04  8.831e-07
+  eps=1e-05  5.607e-07
+  eps=1e-06  1.631e-05
+  eps=1e-07  1.512e-04
+  per-param worst rel err at eps=1e-05: max 5.607e-07  (tol 1e-05)
+    embed.W                5.607e-07
+    mask_token             5.262e-10
+    enc0.attn.U_qkv        7.764e-08
+    dec0.mlp.fc1.W         7.929e-08
+    head.W                 8.555e-10
+    ln_e.gamma             2.397e-08
+
+[target normalised=False] worst rel err per eps:
+  eps=1e-02  1.969e-02
+  eps=1e-03  2.008e-04
+  eps=1e-04  2.005e-06
+  eps=1e-05  2.863e-06
+  eps=1e-06  3.614e-05
+  eps=1e-07  7.515e-05
+  per-param worst rel err at eps=1e-05: max 2.863e-06  (tol 1e-05)
+    embed.W                4.262e-08
+    mask_token             6.995e-10
+    enc0.attn.U_qkv        1.213e-07
+    dec0.mlp.fc1.W         8.833e-08
+    head.W                 1.051e-09
+    ln_e.gamma             7.453e-08
+
+[negative control] gradient from all-patch loss vs numeric of masked loss: worst rel err 1.000e+00, 41/41 params over tol
+
+[invariance] max |encoder(hidden pixels A) - encoder(hidden pixels B)| = 0.0e+00
+
+RESULT: PASS

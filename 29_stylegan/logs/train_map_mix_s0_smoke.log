@@ -1,0 +1,7 @@
+{"variant": "map_mix", "steps": 6, "bs": 32, "lr": 0.001, "map_lrmul": 0.1, "zdim": 32, "n_map": 4, "seed": 0, "eval_every": 3, "deadline_sec": 1000000000.0, "tag": "map_mix_s0_smoke", "smoke": true, "no_wandb": false, "wandb_project": "papers-from-scratch", "wandb_group": "29_stylegan", "use_map": true, "mix": 0.9, "nG": 50161, "nD": 14561, "clf_test_acc": 0.9548, "paper": "arXiv:1812.04948"}
+clf test acc 0.9548; FD(real train, real test) floor 9.243
+EVAL step      0 FD 1838.350 PPL    8258.8 class-entropy 1.437/2.303 conf 0.925 |B| 0.0000 | 40s
+EVAL step      3 FD 1623.192 PPL    7814.7 class-entropy 1.431/2.303 conf 0.930 |B| 0.0015 | 56s
+EVAL step      6 FD 1495.245 PPL    6676.5 class-entropy 1.199/2.303 conf 0.949 |B| 0.0020 | 79s
+FINAL {"tag": "map_mix_s0_smoke", "variant": "map_mix", "seed": 0, "steps": 6, "fd": 1464.9704447961788, "fd_floor": 9.243158639077933, "ppl": 6439.42431640625, "class_entropy": 1.20259393120872, "class_conf": 0.9433359503746033, "class_hist": [0.0672, 0.6646, 0.1042, 0.0052, 0.0262, 0.0028, 0.0342, 0.087, 0.0042, 0.0044], "mixing": {"coarse": {"same_as_A": 0.3649851632047478, "same_as_B": 0.2878338278931751}, "middle": {"same_as_A": 0.4332344213649852, "same_as_B": 0.26409495548961426}, "fine": {"same_as_A": 0.4362017804154303, "same_as_B": 0.27002967359050445}}, "noise_pixel_std": 0.008668370544910431, "stopped_by_deadline": false, "sec": 186.71831798553467, "fd_psi0.7": 1301.8553880319546, "fd_psi0.4": 1225.9825781747554}
+done 292s

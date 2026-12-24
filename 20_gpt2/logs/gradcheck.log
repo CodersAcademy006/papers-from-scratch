@@ -1,0 +1,133 @@
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:112: RuntimeWarning: divide by zero encountered in matmul
+  G["tok"] += dl.T @ xf.reshape(N, -1) if BUG != "tie" else 0; dxf = (dl @ P["tok"]).reshape(B, T, -1)
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:112: RuntimeWarning: overflow encountered in matmul
+  G["tok"] += dl.T @ xf.reshape(N, -1) if BUG != "tie" else 0; dxf = (dl @ P["tok"]).reshape(B, T, -1)
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:112: RuntimeWarning: invalid value encountered in matmul
+  G["tok"] += dl.T @ xf.reshape(N, -1) if BUG != "tie" else 0; dxf = (dl @ P["tok"]).reshape(B, T, -1)
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:69: RuntimeWarning: divide by zero encountered in matmul
+  G[n + ".W2"] += gz.reshape(-1, ff).T @ df.reshape(-1, d); G[n + ".b2"] += df.reshape(-1, d).sum(0)
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:69: RuntimeWarning: overflow encountered in matmul
+  G[n + ".W2"] += gz.reshape(-1, ff).T @ df.reshape(-1, d); G[n + ".b2"] += df.reshape(-1, d).sum(0)
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:69: RuntimeWarning: invalid value encountered in matmul
+  G[n + ".W2"] += gz.reshape(-1, ff).T @ df.reshape(-1, d); G[n + ".b2"] += df.reshape(-1, d).sum(0)
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:71: RuntimeWarning: divide by zero encountered in matmul
+  G[n + ".W1"] += x.reshape(-1, d).T @ dz.reshape(-1, ff); G[n + ".b1"] += dz.reshape(-1, ff).sum(0); return dz @ P[n + ".W1"].T
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:71: RuntimeWarning: overflow encountered in matmul
+  G[n + ".W1"] += x.reshape(-1, d).T @ dz.reshape(-1, ff); G[n + ".b1"] += dz.reshape(-1, ff).sum(0); return dz @ P[n + ".W1"].T
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:71: RuntimeWarning: invalid value encountered in matmul
+  G[n + ".W1"] += x.reshape(-1, d).T @ dz.reshape(-1, ff); G[n + ".b1"] += dz.reshape(-1, ff).sum(0); return dz @ P[n + ".W1"].T
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:53: RuntimeWarning: divide by zero encountered in matmul
+  G[n + ".Wo"] += fl(c).T @ fl(dy); G[n + ".bo"] += fl(dy).sum(0)
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:53: RuntimeWarning: overflow encountered in matmul
+  G[n + ".Wo"] += fl(c).T @ fl(dy); G[n + ".bo"] += fl(dy).sum(0)
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:53: RuntimeWarning: invalid value encountered in matmul
+  G[n + ".Wo"] += fl(c).T @ fl(dy); G[n + ".bo"] += fl(dy).sum(0)
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:62: RuntimeWarning: divide by zero encountered in matmul
+  G[f"{n}.W{w}"] += fl(x).T @ fl(dz); G[f"{n}.b{w}"] += fl(dz).sum(0); dx = dx + dz @ P[f"{n}.W{w}"].T
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:62: RuntimeWarning: overflow encountered in matmul
+  G[f"{n}.W{w}"] += fl(x).T @ fl(dz); G[f"{n}.b{w}"] += fl(dz).sum(0); dx = dx + dz @ P[f"{n}.W{w}"].T
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/gpt2.py:62: RuntimeWarning: invalid value encountered in matmul
+  G[f"{n}.W{w}"] += fl(x).T @ fl(dz); G[f"{n}.b{w}"] += fl(dz).sum(0); dx = dx + dz @ P[f"{n}.W{w}"].T
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/test_gradcheck.py:38: RuntimeWarning: divide by zero encountered in matmul
+  Gd = {k: np.zeros_like(v) for k, v in P.items()}; Gd["tok"] += dl.reshape(7, -1).T @ xf.reshape(7, -1); M.backward(dl @ P["tok"], P, cfg, cache, Gd)
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/test_gradcheck.py:38: RuntimeWarning: overflow encountered in matmul
+  Gd = {k: np.zeros_like(v) for k, v in P.items()}; Gd["tok"] += dl.reshape(7, -1).T @ xf.reshape(7, -1); M.backward(dl @ P["tok"], P, cfg, cache, Gd)
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/test_gradcheck.py:38: RuntimeWarning: invalid value encountered in matmul
+  Gd = {k: np.zeros_like(v) for k, v in P.items()}; Gd["tok"] += dl.reshape(7, -1).T @ xf.reshape(7, -1); M.backward(dl @ P["tok"], P, cfg, cache, Gd)
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/test_gradcheck.py:40: RuntimeWarning: divide by zero encountered in matmul
+  out_side = dl.reshape(7, -1).T @ xf.reshape(7, -1); inp = Gd["tok"] - out_side; worst = max(worst, float(np.abs(inp[i + 1:7]).max())); best_pos = min(best_pos, float(np.abs(inp[:i + 1]).max()))
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/test_gradcheck.py:40: RuntimeWarning: overflow encountered in matmul
+  out_side = dl.reshape(7, -1).T @ xf.reshape(7, -1); inp = Gd["tok"] - out_side; worst = max(worst, float(np.abs(inp[i + 1:7]).max())); best_pos = min(best_pos, float(np.abs(inp[:i + 1]).max()))
+/Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a5528ffc022d354d2/20_gpt2/test_gradcheck.py:40: RuntimeWarning: invalid value encountered in matmul
+  out_side = dl.reshape(7, -1).T @ xf.reshape(7, -1); inp = Gd["tok"] - out_side; worst = max(worst, float(np.abs(inp[i + 1:7]).max())); best_pos = min(best_pos, float(np.abs(inp[:i + 1]).max()))
+== main check, eps=1e-6, ln=pre
+tok          median 1.96e-09 max 5.95e-08 OK
+pos          median 5.03e-09 max 5.24e-07 OK
+l0.Wq        median 9.51e-09 max 1.02e-07 OK
+l0.bq        median 1.06e-08 max 5.73e-08 OK
+l0.Wk        median 8.26e-09 max 1.06e-07 OK
+l0.bk        median 0.00e+00 max 0.00e+00 OK
+l0.Wv        median 6.16e-09 max 3.13e-07 OK
+l0.bv        median 2.72e-09 max 9.48e-07 OK
+l0.Wo        median 3.99e-09 max 4.17e-07 OK
+l0.bo        median 2.91e-09 max 3.36e-08 OK
+l0.ln1.g     median 5.64e-09 max 1.02e-08 OK
+l0.ln1.b     median 4.56e-09 max 1.61e-08 OK
+l0.W1        median 1.13e-08 max 2.11e-06 OK
+l0.b1        median 6.32e-09 max 6.12e-07 OK
+l0.W2        median 1.57e-08 max 6.94e-07 OK
+l0.b2        median 5.24e-09 max 2.38e-08 OK
+l0.ln2.g     median 7.80e-09 max 2.13e-08 OK
+l0.ln2.b     median 3.38e-09 max 3.34e-08 OK
+l1.Wq        median 4.32e-08 max 5.99e-06 OK
+l1.bq        median 7.22e-08 max 8.06e-07 OK
+l1.Wk        median 9.52e-08 max 1.56e-06 OK
+l1.bk        median 0.00e+00 max 0.00e+00 OK
+l1.Wv        median 4.64e-09 max 1.62e-07 OK
+l1.bv        median 3.49e-09 max 1.54e-08 OK
+l1.Wo        median 8.06e-09 max 1.64e-07 OK
+l1.bo        median 5.66e-09 max 2.40e-08 OK
+l1.ln1.g     median 6.38e-09 max 1.62e-07 OK
+l1.ln1.b     median 7.21e-09 max 1.21e-08 OK
+l1.W1        median 2.09e-08 max 1.57e-05 OK
+l1.b1        median 1.86e-08 max 6.59e-07 OK
+l1.W2        median 6.79e-09 max 1.92e-07 OK
+l1.b2        median 3.11e-09 max 1.83e-08 OK
+l1.ln2.g     median 2.48e-08 max 1.15e-07 OK
+l1.ln2.b     median 2.40e-09 max 8.10e-09 OK
+lnf.g        median 1.36e-09 max 9.87e-09 OK
+lnf.b        median 1.16e-09 max 5.67e-09 OK
+36 tensors, worst median 9.52e-08 ALL OK
+== main check, eps=1e-6, ln=post
+tok          median 3.57e-09 max 1.07e-07 OK
+pos          median 5.56e-09 max 1.16e-07 OK
+l0.Wq        median 1.41e-07 max 6.74e-06 OK
+l0.bq        median 3.56e-08 max 6.21e-07 OK
+l0.Wk        median 1.27e-07 max 7.11e-03 OK
+l0.bk        median 0.00e+00 max 0.00e+00 OK
+l0.Wv        median 2.11e-08 max 1.96e-04 OK
+l0.bv        median 1.27e-08 max 7.41e-07 OK
+l0.Wo        median 1.60e-08 max 1.85e-06 OK
+l0.bo        median 3.93e-09 max 1.61e-07 OK
+l0.ln1.g     median 1.63e-08 max 8.86e-08 OK
+l0.ln1.b     median 1.55e-08 max 7.35e-08 OK
+l0.W1        median 1.01e-08 max 2.55e-06 OK
+l0.b1        median 2.35e-08 max 3.87e-07 OK
+l0.W2        median 1.91e-08 max 5.15e-07 OK
+l0.b2        median 2.24e-08 max 3.39e-08 OK
+l0.ln2.g     median 9.63e-09 max 1.76e-08 OK
+l0.ln2.b     median 5.18e-09 max 5.60e-08 OK
+l1.Wq        median 1.11e-07 max 1.92e-06 OK
+l1.bq        median 9.36e-08 max 1.11e-06 OK
+l1.Wk        median 1.41e-07 max 4.24e-06 OK
+l1.bk        median 0.00e+00 max 0.00e+00 OK
+l1.Wv        median 8.65e-09 max 1.15e-07 OK
+l1.bv        median 3.99e-09 max 2.69e-08 OK
+l1.Wo        median 1.04e-08 max 5.62e-07 OK
+l1.bo        median 8.35e-09 max 1.88e-07 OK
+l1.ln1.g     median 4.60e-09 max 2.84e-08 OK
+l1.ln1.b     median 5.07e-09 max 1.03e-07 OK
+l1.W1        median 1.99e-08 max 1.07e-07 OK
+l1.b1        median 1.13e-08 max 2.77e-07 OK
+l1.W2        median 6.63e-09 max 3.34e-06 OK
+l1.b2        median 2.81e-09 max 1.48e-08 OK
+l1.ln2.g     median 6.04e-09 max 2.15e-08 OK
+l1.ln2.b     median 1.80e-09 max 5.99e-09 OK
+lnf.g        median 0.00e+00 max 0.00e+00 OK
+lnf.b        median 0.00e+00 max 0.00e+00 OK
+36 tensors, worst median 1.41e-07 ALL OK
+== noise vs bug: error at several eps (truncation ~eps^2 falls, roundoff ~1/eps rises, a real bug stays flat)
+eps 1e-03: worst median 3.61e-07, median of medians 3.11e-08
+eps 1e-05: worst median 1.13e-08, median of medians 5.16e-10
+eps 1e-07: worst median 1.33e-06, median of medians 5.87e-08
+== negative control BUG=scale: worst median 3.69e-01 caught
+== negative control BUG=gelu: worst median 2.00e-01 caught
+== negative control BUG=tie: worst median 7.56e-01 caught
+== negative control BUG=skip (residual gradient dropped), ln=pre: worst median 1.00e+00 caught
+== negative control BUG=skip (residual gradient dropped), ln=post: worst median 1.00e+00 caught
+== causal mask, no future leakage
+max |logit change| at positions < t when token t changes: 0.0e+00 (must be 0.0); positions >= t change by at least 9.8e-01 (sanity, must be > 0)
+max |d loss_i / d embedding of token at j>i| : 0.0e+00 (must be 0.0); same for j<=i: 4.0e-01 (sanity, must be > 0)
+== negative control BUG=nomask: past change 8.9e-01, future-token grad 1.8e-01 caught
+== byte-level BPE round trip on unicode text: OK (2.53 bytes/token)
+RESULT PASS

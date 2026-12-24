@@ -1,0 +1,2 @@
+baselines (same tokens, val): uniform ppl 1024, unigram ppl 402.9 bpb 3.359, bigram ppl 65.0 bpb 2.337
+pilot: ln=pre scale_init=True steps 400/400 diverged_at None full val ppl 110.02 bpb 2.632

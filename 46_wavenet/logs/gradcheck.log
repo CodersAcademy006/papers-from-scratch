@@ -1,0 +1,26 @@
+n tensors 41 worst tensor Wr_3
+PASS  all tensors: worst median rel err vs central diff          3.432e-08 (< 1e-06)
+eps 1e-01  correct 3.46e-02  bug 3.38e-01
+eps 1e-02  correct 3.37e-03  bug 3.34e-01
+eps 1e-03  correct 9.77e-08  bug 3.24e-01
+eps 1e-04  correct 4.61e-09  bug 3.18e-01
+eps 1e-05  correct 4.18e-08  bug 3.18e-01
+eps 1e-06  correct 3.11e-07  bug 3.18e-01
+eps 1e-07  correct 4.54e-06  bug 3.18e-01
+eps 1e-08  correct 3.73e-05  bug 3.18e-01
+eps 1e-09  correct 3.56e-04  bug 3.20e-01
+eps 1e-10  correct 6.40e-03  bug 3.23e-01
+eps 1e-11  correct 4.76e-02  bug 3.74e-01
+PASS  eps sweep: best correct error                              4.614e-09 (< 1e-07)
+PASS  eps sweep: correct is U-shaped (ends worse than min)       7.496e+06 (> 1e+01)
+PASS  eps sweep: bug curve stays flat (min error)                3.184e-01 (> 1e-03)
+PASS  negative control no_skip_into_z: worst tensor error        1.000e+00 (> 1e-03)
+PASS  negative control no_sigmoid_deriv: worst tensor error      9.975e-01 (> 1e-03)
+PASS  negative control wrong_shift: worst tensor error           9.290e-01 (> 1e-03)
+PASS  causality: logits at t<15 unchanged by a change at t=15    0.000e+00 (< 1e-12)
+receptive field formula 12 empirical 12
+PASS  receptive field empirical == formula (abs diff)            0.000e+00 (< 5e-01)
+PASS  fast step logits vs batch forward (teacher forced, max abs) 1.110e-16 (< 1e-11)
+PASS  fast vs slow generation: max abs logit diff                1.110e-16 (< 1e-11)
+PASS  fast vs slow generation: #differing samples                0.000e+00 (< 5e-01)
+ALL PASSED

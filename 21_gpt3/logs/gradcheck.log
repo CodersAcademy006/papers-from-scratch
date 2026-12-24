@@ -1,0 +1,96 @@
+== main check, eps=1e-6, attn=dense
+36 tensors, worst median 7.92e-08 ALL OK
+== main check, eps=1e-6, attn=alt
+tok          median 1.39e-09 max 1.95e-08 OK
+pos          median 6.05e-10 max 3.41e-08 OK
+l0.Wq        median 1.89e-08 max 1.71e-06 OK
+l0.bq        median 1.37e-08 max 1.14e-07 OK
+l0.Wk        median 1.16e-08 max 1.40e-07 OK
+l0.bk        median 0.00e+00 max 0.00e+00 OK
+l0.Wv        median 5.77e-10 max 2.25e-08 OK
+l0.bv        median 1.10e-09 max 5.67e-09 OK
+l0.Wo        median 4.87e-10 max 2.73e-06 OK
+l0.bo        median 2.23e-10 max 1.09e-09 OK
+l0.ln1.g     median 1.68e-09 max 2.28e-08 OK
+l0.ln1.b     median 1.08e-09 max 4.06e-09 OK
+l0.W1        median 2.51e-09 max 9.71e-08 OK
+l0.b1        median 1.27e-09 max 2.80e-07 OK
+l0.W2        median 2.15e-09 max 2.34e-07 OK
+l0.b2        median 1.91e-10 max 1.32e-08 OK
+l0.ln2.g     median 1.09e-09 max 6.63e-09 OK
+l0.ln2.b     median 1.05e-09 max 1.29e-09 OK
+l1.Wq        median 1.04e-07 max 1.94e-05 OK
+l1.bq        median 6.26e-08 max 5.14e-06 OK
+l1.Wk        median 5.62e-08 max 1.25e-06 OK
+l1.bk        median 0.00e+00 max 0.00e+00 OK
+l1.Wv        median 1.10e-09 max 8.66e-09 OK
+l1.bv        median 4.66e-10 max 5.14e-08 OK
+l1.Wo        median 6.92e-10 max 1.20e-08 OK
+l1.bo        median 6.66e-10 max 1.37e-09 OK
+l1.ln1.g     median 1.12e-09 max 4.54e-09 OK
+l1.ln1.b     median 8.51e-10 max 2.21e-09 OK
+l1.W1        median 3.14e-09 max 6.19e-07 OK
+l1.b1        median 1.23e-09 max 1.75e-08 OK
+l1.W2        median 6.23e-09 max 4.34e-08 OK
+l1.b2        median 4.86e-10 max 8.14e-09 OK
+l1.ln2.g     median 5.00e-10 max 5.44e-09 OK
+l1.ln2.b     median 5.17e-10 max 2.94e-09 OK
+lnf.g        median 4.66e-10 max 1.67e-09 OK
+lnf.b        median 3.82e-10 max 1.31e-09 OK
+36 tensors, worst median 1.04e-07 ALL OK
+== main check, eps=1e-6, attn=band
+tok          median 1.07e-09 max 1.67e-08 OK
+pos          median 1.56e-09 max 2.19e-08 OK
+l0.Wq        median 1.56e-08 max 6.67e-07 OK
+l0.bq        median 1.19e-08 max 3.14e-08 OK
+l0.Wk        median 6.15e-09 max 5.73e-08 OK
+l0.bk        median 0.00e+00 max 0.00e+00 OK
+l0.Wv        median 1.71e-09 max 2.74e-08 OK
+l0.bv        median 5.28e-10 max 2.47e-09 OK
+l0.Wo        median 6.71e-10 max 5.10e-08 OK
+l0.bo        median 3.10e-10 max 1.87e-09 OK
+l0.ln1.g     median 7.68e-10 max 8.10e-08 OK
+l0.ln1.b     median 8.31e-10 max 5.61e-09 OK
+l0.W1        median 2.98e-09 max 9.90e-08 OK
+l0.b1        median 1.49e-09 max 3.68e-08 OK
+l0.W2        median 2.00e-09 max 1.42e-07 OK
+l0.b2        median 3.85e-10 max 1.37e-08 OK
+l0.ln2.g     median 4.62e-10 max 1.35e-08 OK
+l0.ln2.b     median 1.25e-09 max 3.44e-09 OK
+l1.Wq        median 1.40e-07 max 3.45e-06 OK
+l1.bq        median 5.08e-08 max 3.81e-07 OK
+l1.Wk        median 8.05e-08 max 1.25e-06 OK
+l1.bk        median 0.00e+00 max 0.00e+00 OK
+l1.Wv        median 6.74e-10 max 7.77e-09 OK
+l1.bv        median 7.32e-10 max 6.80e-09 OK
+l1.Wo        median 9.22e-10 max 9.27e-09 OK
+l1.bo        median 6.34e-10 max 2.30e-09 OK
+l1.ln1.g     median 1.09e-09 max 7.83e-09 OK
+l1.ln1.b     median 1.16e-09 max 3.58e-09 OK
+l1.W1        median 1.85e-09 max 3.34e-06 OK
+l1.b1        median 8.44e-10 max 3.59e-08 OK
+l1.W2        median 6.00e-09 max 1.15e-07 OK
+l1.b2        median 1.41e-09 max 7.56e-09 OK
+l1.ln2.g     median 4.47e-10 max 9.22e-09 OK
+l1.ln2.b     median 7.02e-10 max 3.92e-09 OK
+lnf.g        median 5.79e-10 max 1.69e-09 OK
+lnf.b        median 3.46e-10 max 7.27e-10 OK
+36 tensors, worst median 1.40e-07 ALL OK
+== noise vs bug (banded attention, attn=alt and band): error at several eps (truncation ~eps^2 falls, roundoff ~1/eps rises, a real bug stays flat)
+eps 1e-03: alt worst median 1.09e-06 (median of medians 3.99e-08) | band worst median 1.26e-06 (median of medians 6.16e-08)
+eps 1e-05: alt worst median 9.54e-09 (median of medians 9.92e-11) | band worst median 1.31e-08 (median of medians 1.32e-10)
+eps 1e-07: alt worst median 1.37e-06 (median of medians 8.69e-09) | band worst median 1.36e-06 (median of medians 1.06e-08)
+== negative control BUG=bandstale attn=alt: worst median 4.51e-01 caught
+== negative control BUG=bandstale attn=band: worst median 3.88e-01 caught
+== negative control BUG=scale attn=alt: worst median 3.41e-01 caught
+== negative control BUG=gelu attn=alt: worst median 2.96e-01 caught
+== negative control BUG=skip attn=alt: worst median 1.00e+00 caught
+== band structure: {'a_outside_band': '0.0e+00', 'row_sum_err': '2.2e-16', 'win_ge_T_vs_dense': '0.0e+00', 'band_vs_dense': '6.5e-01'}
+   attention exactly 0 outside the band, rows sum to 1, win>=T == dense exactly, band != dense: OK
+== receptive field, 1 banded layer(s), win 3 -> reach 2: max change at distance > 2: 0.0e+00 (must be 0.0), min change at distance <= 2: 7.4e-01 (sanity, must be > 0)
+== receptive field, 2 banded layer(s), win 3 -> reach 4: max change at distance > 4: 0.0e+00 (must be 0.0), min change at distance <= 4: 1.7e-02 (sanity, must be > 0)
+== negative control BUG=noband: change beyond the band 1.3e+00 caught
+== causal, attn=dense: max |logit change| at positions < t when token t changes: 0.0e+00 (must be 0.0); at >= t: 5.0e-01 (sanity, > 0)
+== causal, attn=alt: max |logit change| at positions < t when token t changes: 0.0e+00 (must be 0.0); at >= t: 4.8e-01 (sanity, > 0)
+== byte-level BPE round trip on unicode text: OK (2.53 bytes/token)
+RESULT PASS

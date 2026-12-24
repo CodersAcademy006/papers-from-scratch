@@ -1,0 +1,41 @@
+wandb: Tracking run with wandb version 0.32.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a9ff4478bd771fdb9/35_a3c/wandb/offline-run-20261224_134356-2eivry8h
+wandb: View this run in the terminal with `wandb leet`
+{"global_step": 6280, "wall_s": 0.201, "episodes": 157, "steps_per_s": 31281.595, "lr": 0.001, "theta_norm": 15.061, "rms_g_mean": 3.111, "staleness": 0.006, "rel_step": 0.007, "worker_imbalance": 1.026, "steps_per_s_per_worker": 15640.797, "ep_ret_mean50": 50.34, "ep_ret_max50": 157.0, "ep_ret_min50": 11.0, "ep_ret_last": 81.0, "ep_len_mean50": 50.34, "entropy": 0.638, "value_loss": 90.605, "pg_loss": 1.478, "adv_std": 5.599, "adv_mean": 2.642, "value_mean": 20.517, "explained_var": 0.117, "grad_norm": 102.706}
+{"global_step": 41020, "wall_s": 1.222, "episodes": 510, "steps_per_s": 33566.078, "lr": 0.001, "theta_norm": 17.809, "rms_g_mean": 264.622, "staleness": 0.004, "rel_step": 0.003, "worker_imbalance": 1.023, "steps_per_s_per_worker": 16783.039, "ep_ret_mean50": 125.68, "ep_ret_max50": 498.0, "ep_ret_min50": 11.0, "ep_ret_last": 30.0, "ep_len_mean50": 125.68, "entropy": 0.595, "value_loss": 100.061, "pg_loss": 0.388, "adv_std": 3.682, "adv_mean": 1.042, "value_mean": 41.687, "explained_var": 0.18, "grad_norm": 535.98}
+{"global_step": 77660, "wall_s": 2.244, "episodes": 782, "steps_per_s": 34600.855, "lr": 0.0, "theta_norm": 18.65, "rms_g_mean": 393.718, "staleness": 0.007, "rel_step": 0.001, "worker_imbalance": 1.006, "steps_per_s_per_worker": 17300.428, "ep_ret_mean50": 141.68, "ep_ret_max50": 403.0, "ep_ret_min50": 19.0, "ep_ret_last": 133.0, "ep_len_mean50": 141.68, "entropy": 0.58, "value_loss": 143.744, "pg_loss": -0.47, "adv_std": 3.643, "adv_mean": -0.367, "value_mean": 53.455, "explained_var": -0.212, "grad_norm": 721.79}
+{"global_step": 114200, "wall_s": 3.268, "episodes": 990, "steps_per_s": 34948.598, "lr": 0.0, "theta_norm": 19.251, "rms_g_mean": 1407.534, "staleness": 0.0, "rel_step": 0.003, "worker_imbalance": 1.006, "steps_per_s_per_worker": 17474.299, "ep_ret_mean50": 211.66, "ep_ret_max50": 500.0, "ep_ret_min50": 17.0, "ep_ret_last": 393.0, "ep_len_mean50": 211.66, "entropy": 0.593, "value_loss": 112.929, "pg_loss": 0.051, "adv_std": 3.601, "adv_mean": 0.797, "value_mean": 60.238, "explained_var": -0.526, "grad_norm": 1201.473}
+{"global_step": 149100, "wall_s": 4.291, "episodes": 1169, "steps_per_s": 34743.38, "lr": 0.0, "theta_norm": 19.434, "rms_g_mean": 1897.962, "staleness": 0.0, "rel_step": 0.0, "worker_imbalance": 1.009, "steps_per_s_per_worker": 17371.69, "ep_ret_mean50": 183.14, "ep_ret_max50": 500.0, "ep_ret_min50": 18.0, "ep_ret_last": 419.0, "ep_len_mean50": 183.14, "entropy": 0.581, "value_loss": 111.579, "pg_loss": -0.178, "adv_std": 3.381, "adv_mean": 0.878, "value_mean": 62.606, "explained_var": -0.646, "grad_norm": 1077.226}
+final eval 20 eps: mean 155.1 std 3.3 min 149.0
+wandb: 
+wandb: Run history:
+wandb:      adv_mean █▄▁▄▄▁
+wandb:       adv_std █▂▂▂▁▁
+wandb:       entropy █▄▂▃▂▁
+wandb: ep_len_mean50 ▁▄▅█▇▇
+wandb:   ep_ret_last ▂▁▃██▃
+wandb:  ep_ret_max50 ▁█▆███
+wandb: ep_ret_mean50 ▁▄▅█▇▇
+wandb:  ep_ret_min50 ▁▁█▆▇▇
+wandb:      episodes ▁▃▅▇██
+wandb: explained_var ▇█▅▂▁▄
+wandb:           +16 ...
+wandb: 
+wandb: Run summary:
+wandb:      adv_mean -0.20448
+wandb:       adv_std 3.34559
+wandb:       entropy 0.56968
+wandb: ep_len_mean50 190.82
+wandb:   ep_ret_last 138
+wandb:  ep_ret_max50 500
+wandb: ep_ret_mean50 190.82
+wandb:  ep_ret_min50 18
+wandb:      episodes 1174
+wandb: explained_var -0.28697
+wandb:           +21 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a9ff4478bd771fdb9/35_a3c/wandb/offline-run-20261224_134356-2eivry8h
+wandb: Find logs at: ./wandb/offline-run-20261224_134356-2eivry8h/logs
+done local-cartpole-abl-a3c-w2-n20-b0.01-s2 steps 4.5 s

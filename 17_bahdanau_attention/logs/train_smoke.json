@@ -1,0 +1,146 @@
+{
+ "hist": [
+  {
+   "epoch": 1,
+   "train_loss": 8.292867660522461,
+   "val_loss": 8.28984546661377,
+   "val_bleu": 0.0,
+   "secs": 0.9342489242553711,
+   "mean_hyp_len": 13.515625,
+   "wnorm": 79.98729147105182,
+   "att_entropy": 1.964143000580147,
+   "att_peak": 0.1468956323681466,
+   "grad_norm_mean": 0.035013183077927314,
+   "clip_frac": 0.0
+  },
+  {
+   "epoch": 2,
+   "train_loss": 8.288257598876953,
+   "val_loss": 8.284363746643066,
+   "val_bleu": 0.0,
+   "secs": 0.7349879741668701,
+   "mean_hyp_len": 7.5078125,
+   "wnorm": 79.98846657585236,
+   "att_entropy": 1.9641428516408967,
+   "att_peak": 0.14689959145731651,
+   "grad_norm_mean": 0.0393708491513476,
+   "clip_frac": 0.0
+  },
+  {
+   "epoch": 3,
+   "train_loss": 8.281620025634766,
+   "val_loss": 8.27522087097168,
+   "val_bleu": 0.0,
+   "secs": 1.00882887840271,
+   "mean_hyp_len": 1.0,
+   "wnorm": 79.99093271369105,
+   "att_entropy": 1.9641426375918707,
+   "att_peak": 0.14690508685982048,
+   "grad_norm_mean": 0.050122130378322194,
+   "clip_frac": 0.0
+  }
+ ],
+ "examples": [
+  {
+   "src": "danke noch einmal der portugiesischen ratspr\u00e4sidentschaft !",
+   "ref": "thank you again , portuguese presidency .",
+   "hyp": ""
+  },
+  {
+   "src": "sch\u00f6rling ( verts / ale ) , schriftlich .",
+   "ref": "sch\u00f6rling ( verts / ale ) , in writing .",
+   "hyp": ""
+  },
+  {
+   "src": "wie sollen so viele unter einen hut gebracht werden ?",
+   "ref": "how can so many countries be persuaded to agree ?",
+   "hyp": "regarding delayed"
+  },
+  {
+   "src": "wo sind die regierungen ?",
+   "ref": "where are the governments ?",
+   "hyp": "."
+  },
+  {
+   "src": "( der pr\u00e4sident entzieht der rednerin das wort . )",
+   "ref": "( president cut the speaker off )",
+   "hyp": "."
+  },
+  {
+   "src": "herr vidal - quadras roca : 215 stimmen .",
+   "ref": "mr vidal - quadras roca : 215 votes .",
+   "hyp": ""
+  },
+  {
+   "src": "vergessen sie , was ich bisher gesagt habe .",
+   "ref": "forget what i have said so far .",
+   "hyp": ""
+  },
+  {
+   "src": "dem stimme ich voll zu .",
+   "ref": "i fully agree .",
+   "hyp": "objective ."
+  },
+  {
+   "src": "was f\u00fcr eine paradoxe situation !",
+   "ref": "this is a true paradox .",
+   "hyp": "50th reduction fulfil substitute link vice ozone"
+  },
+  {
+   "src": "aber wir m\u00fcssen auch raum f\u00fcr man\u00f6ver haben .",
+   "ref": "however , we must also have room for manoeuvre .",
+   "hyp": ""
+  },
+  {
+   "src": "gesundheit von mensch und tier hat priorit\u00e4t .",
+   "ref": "priority is given to human and animal health .",
+   "hyp": "reduction special ."
+  },
+  {
+   "src": "noch evidenter ist die \u00f6konomische argumentation .",
+   "ref": "the economic argument is even more persuasive .",
+   "hyp": ""
+  },
+  {
+   "src": "das hei\u00dft , da\u00df die garantien nicht ausreichen .",
+   "ref": "that means the guarantees are not complete .",
+   "hyp": "repeat uniformity"
+  },
+  {
+   "src": "dieser ansatz ist bei dieser frage grundlegend .",
+   "ref": "it is absolutely vital to tackle it this way .",
+   "hyp": "stay stay stay medicines"
+  },
+  {
+   "src": "diese probleme haben verschiedene ursachen .",
+   "ref": "these problems have several causes .",
+   "hyp": "."
+  },
+  {
+   "src": "dies gab insgesamt anlass zur sorge .",
+   "ref": "taken together , these factors gave cause for concern .",
+   "hyp": "."
+  },
+  {
+   "src": "der gipfel von feira , mein letztes beispiel .",
+   "ref": "the feira summit is my last example .",
+   "hyp": ""
+  },
+  {
+   "src": "anfang oktober hat meine delegation murmansk besucht .",
+   "ref": "at the beginning of october my delegation visited murmansk .",
+   "hyp": "maat"
+  },
+  {
+   "src": "vielen dank , herr kommissar liikanen .",
+   "ref": "thank you very much , commissioner liikanen .",
+   "hyp": ""
+  },
+  {
+   "src": "zu den \u00fcberschwemmungen in europa .",
+   "ref": "on the floods in europe .",
+   "hyp": ""
+  }
+ ],
+ "best_val_bleu": 0.0
+}

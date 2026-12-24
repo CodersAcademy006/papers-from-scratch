@@ -1,0 +1,16 @@
+--- sample 0 (temp 1.0, top-k 40)
+PROMPT: erside of the claw of H. americanus is orange or red , while that of H. gammarus is creamy white or very pale red . 
+ = =
+CONTINUATION:  
+ Kelridgeband to broytarvidered with much , the noh and pressional coubrants capted battle ( effs ) of Ling tot . Mo ( however ) to lasts of the dy ( the Brighting the Games ( nitiquentipping hurs sk ) of housebreck
+
+--- sample 1 (temp 1.0, top-k 40)
+PROMPT:  McCarty had another notable performance in a 67 – 7 blowout against the South Delta Sun Devils , running for 200 yards and three
+CONTINUATION:  years pers of Ot in 193 , Jangially ° Axic ] was markyporo . This was cuture of 186 , but he was in 185 @.@ 1 , was released with night and 34 , the sentable with a game maked out . Diveseature 's the first two time internheca , sent topic , alling his h
+
+--- sample 2 (temp 0.7, top-k 40)
+PROMPT: erhaps the most enduring legacy of the Mongol invasions was the emergence of Tai @-@ Shan states in mainland Southeast Asia . The Ta
+CONTINUATION:  Fromothascessfully timed the Hamps is drote on the Brothern and The Grier was not noted a nort of Janues of the Clusic , and Mincoorbrandyming the frelish . 
+ The III . 
+ Mham 's nearned as a fewish Roxases reject as Bay ,
+

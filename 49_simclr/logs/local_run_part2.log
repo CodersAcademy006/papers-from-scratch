@@ -1,0 +1,29 @@
+CIFAR-10 (50000, 32, 32, 3) (10000, 32, 32, 3)
+  [aug_crop] 1/150 loss 5.353 ema 5.353 pos 0.95 neg 0.85 top1 0.40 0.35s/step
+  [aug_crop] 25/150 loss 4.235 ema 5.056 pos 0.86 neg 0.02 top1 0.48 0.32s/step
+  [aug_crop] 50/150 loss 3.998 ema 4.673 pos 0.92 neg -0.00 top1 0.71 0.32s/step
+  [aug_crop] 75/150 loss 4.024 ema 4.412 pos 0.88 neg -0.00 top1 0.70 0.32s/step
+  [aug_crop] mid probe {'acc_h': 0.3595, 'train_acc_h': 0.529, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.303, 'train_acc_z': 0.4015, 'h_feat_std': 0.448446124792099, 'step': 75}
+  [aug_crop] 100/150 loss 4.004 ema 4.245 pos 0.88 neg -0.00 top1 0.72 0.32s/step
+  [aug_crop] 125/150 loss 3.969 ema 4.134 pos 0.89 neg -0.00 top1 0.73 0.32s/step
+  [aug_crop] 150/150 loss 3.987 ema 4.067 pos 0.88 neg -0.00 top1 0.72 0.32s/step
+[aug_crop s0] done 150 steps in 1.0 min: probe h 0.3890 z 0.3304
+  [aug_color] 1/150 loss 5.404 ema 5.404 pos 0.92 neg 0.85 top1 0.39 0.35s/step
+  [aug_color] 25/150 loss 4.663 ema 5.222 pos 0.65 neg 0.05 top1 0.29 0.32s/step
+  [aug_color] 50/150 loss 4.134 ema 4.854 pos 0.87 neg -0.00 top1 0.68 0.33s/step
+  [aug_color] 75/150 loss 3.948 ema 4.512 pos 0.93 neg -0.00 top1 0.93 0.33s/step
+  [aug_color] mid probe {'acc_h': 0.3525, 'train_acc_h': 0.547, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.3345, 'train_acc_z': 0.4275, 'h_feat_std': 0.2382650226354599, 'step': 75}
+  [aug_color] 100/150 loss 3.870 ema 4.263 pos 0.94 neg -0.00 top1 0.97 0.34s/step
+  [aug_color] 125/150 loss 3.834 ema 4.094 pos 0.95 neg -0.00 top1 0.98 0.40s/step
+  [aug_color] 150/150 loss 3.822 ema 3.988 pos 0.96 neg -0.01 top1 1.00 0.42s/step
+[aug_color s0] done 150 steps in 1.1 min: probe h 0.3798 z 0.3478
+| config | head | tau | aug | steps | probe h (mean +- std) | probe z | seeds |
+|---|---|---|---|---|---|---|---|
+| random | none | 0.5 | None | 0 | 0.3500 +- 0.0000 | - | 1 |
+| base | mlp | 0.5 | crop_color | 150 | 0.4254 +- 0.0000 | 0.3958 | 1 |
+| tau0.1 | mlp | 0.1 | crop_color | 128 | 0.4140 +- 0.0000 | 0.4078 | 1 |
+| tau1.0 | mlp | 1.0 | crop_color | 144 | 0.4176 +- 0.0000 | 0.3772 | 1 |
+| nohead | none | 0.5 | crop_color | 117 | 0.3964 +- 0.0000 | - | 1 |
+| aug_crop | mlp | 0.5 | crop | 150 | 0.3890 +- 0.0000 | 0.3304 | 1 |
+| aug_color | mlp | 0.5 | color | 150 | 0.3798 +- 0.0000 | 0.3478 | 1 |
+total 2.1 min

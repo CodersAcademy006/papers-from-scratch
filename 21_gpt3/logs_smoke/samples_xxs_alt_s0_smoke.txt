@@ -1,0 +1,13 @@
+--- sample 0 (temp 1.0, top-k 40)
+PROMPT: erside of the claw of H. americanus is orange or red , while that of H. gammarus is creamy white or very pale red . 
+ = =
+CONTINUATION: alth The t the R  g gen the the aenesal G Theic Gypalbbes fthic f of t r hyed  forn t R of that and "f ines with ,aleat ther gat G and and m "n .y .f )ric the with hm for Fth inmp Falr with andinged . tb withen ofer lbedbm
+
+--- sample 1 (temp 1.0, top-k 40)
+PROMPT:  McCarty had another notable performance in a 67 – 7 blowout against the South Delta Sun Devils , running for 200 yards and three
+CONTINUATION:  ) re .es wither and re ,es lthn F  S form . g ic The in "yyedr , )al , t )en Gal ofth S and . with . Fe . of ) a g re re m ) ,edyeyth forialesing re the )en and toreatent g Smth g withesthbb  a aralbingp re er Fal
+
+--- sample 2 (temp 0.7, top-k 40)
+PROMPT: erhaps the most enduring legacy of the Mongol invasions was the emergence of Tai @-@ Shan states in mainland Southeast Asia . The Ta
+CONTINUATION:  g hicr inb for ) thate , them and g the with gm l withr in and andf h h for for the S with withnbicyal )at a f rei ,m h for , sesy t the fm Sal thei lnmmfth t the for andpit with , "f S The that hede f Ther thees lthnp foric " G F for gat
+

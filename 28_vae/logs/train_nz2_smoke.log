@@ -1,0 +1,8 @@
+{"nz": 2, "hidden": 500, "lr": 0.02, "epochs": 1, "batch_size": 100, "n_train": 60000, "binarize": false, "tag": "nz2_smoke", "seed": 0, "eval_every": 3, "deadline_sec": 4500.0, "smoke": true, "no_wandb": false, "wandb_project": "papers-from-scratch", "wandb_group": "28_vae", "n_params": 788788, "steps_per_epoch": 10, "weight_decay": 0.001, "paper": "arXiv:1312.6114", "machine": "numpy CPU"}
+788788 params, 10 steps/epoch
+step      0 samples         0 | train ELBO  -543.521 test ELBO  -543.501 (recon 543.50 kl 0.00) AU 0/2 |    8.0s
+step      3 samples       300 | train ELBO  -464.113 test ELBO  -453.084 (recon 386.50 kl 66.58) AU 2/2 |    9.9s
+step      6 samples       600 | train ELBO  -253.184 test ELBO  -250.532 (recon 212.69 kl 37.85) AU 2/2 |   10.2s
+step      9 samples       900 | train ELBO  -236.807 test ELBO  -235.209 (recon 211.93 kl 23.28) AU 2/2 |   10.5s
+step     10 samples      1000 | train ELBO  -233.971 test ELBO  -230.853 (recon 206.80 kl 24.05) AU 2/2 |   10.7s
+final test ELBO -230.853 nats, 11.3s

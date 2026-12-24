@@ -1,0 +1,4 @@
+kaggle_assoc_ntm_lstm_s0 iters 6000/6000 params 61618 wall 828s gen 2:0.0 4:0.0 6:0.0 8:0.0 10:0.0 14:0.0 20:0.0
+kaggle_assoc_ntm_ff_s0 iters 6000/6000 params 12918 wall 700s gen 2:0.0 4:5.5 6:6.4 8:6.4 10:7.2 14:7.8 20:8.9
+kaggle_assoc_lstm_s0 iters 6000/6000 params 61648 wall 200s gen 2:0.0 4:5.0 6:5.6 8:6.4 10:7.2 14:7.1 20:8.5
+kaggle_assoc_lstm256_s0 iters 6000/6000 params 272902 wall 583s gen 2:0.0 4:4.8 6:5.3 8:6.0 10:7.3 14:7.4 20:8.0
