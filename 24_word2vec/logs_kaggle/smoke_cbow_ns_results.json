@@ -1,0 +1,278 @@
+{
+ "args": {
+  "name": "smoke_cbow_ns",
+  "model": "cbow",
+  "loss": "ns",
+  "dim": 100,
+  "window": 5,
+  "neg": 5,
+  "epochs": 1,
+  "lr": 0.025,
+  "subsample": 0.0001,
+  "min_count": 5,
+  "batch": 2048,
+  "chunk": 400000,
+  "max_tokens": 200000,
+  "deadline": 150.0,
+  "log_every": 50,
+  "restrict": 30000,
+  "seed": 0,
+  "wandb_project": "papers-from-scratch",
+  "wandb_entity": "srjnupadhyay-pune-university",
+  "wandb_group": "24_word2vec",
+  "no_wandb": false,
+  "smoke": true
+ },
+ "steps": 50,
+ "examples": 102227,
+ "train_seconds": 7.913680553436279,
+ "timed_out": false,
+ "vocab": 71290,
+ "tokens": 200000,
+ "final_full": {
+  "sem": {
+   "acc_covered": 0.0,
+   "acc_all": 0.0,
+   "covered": 7416,
+   "total": 8869
+  },
+  "syn": {
+   "acc_covered": 0.0,
+   "acc_all": 0.0,
+   "covered": 10411,
+   "total": 10675
+  },
+  "all": {
+   "acc_covered": 0.0,
+   "acc_all": 0.0,
+   "covered": 17827,
+   "total": 19544
+  },
+  "per_section": {
+   "capital-common-countries": 0.0,
+   "capital-world": 0.0,
+   "currency": 0.0,
+   "city-in-state": 0.0,
+   "family": 0.0,
+   "gram1-adjective-to-adverb": 0.0,
+   "gram2-opposite": 0.0,
+   "gram3-comparative": 0.0,
+   "gram4-superlative": 0.0,
+   "gram5-present-participle": 0.0,
+   "gram6-nationality-adjective": 0.0,
+   "gram7-past-tense": 0.0,
+   "gram8-plural": 0.0,
+   "gram9-plural-verbs": 0.0
+  },
+  "wordsim_rho": -0.016414558024264263,
+  "wordsim_n": 351,
+  "eval_s": 3.725578784942627
+ },
+ "final_top": {
+  "sem": {
+   "acc_covered": 0.0,
+   "acc_all": 0.0,
+   "covered": 4103,
+   "total": 8869
+  },
+  "syn": {
+   "acc_covered": 0.0,
+   "acc_all": 0.0,
+   "covered": 8165,
+   "total": 10675
+  },
+  "all": {
+   "acc_covered": 0.0,
+   "acc_all": 0.0,
+   "covered": 12268,
+   "total": 19544
+  },
+  "per_section": {
+   "capital-common-countries": 0.0,
+   "capital-world": 0.0,
+   "currency": 0.0,
+   "city-in-state": 0.0,
+   "family": 0.0,
+   "gram1-adjective-to-adverb": 0.0,
+   "gram2-opposite": 0.0,
+   "gram3-comparative": 0.0,
+   "gram4-superlative": 0.0,
+   "gram5-present-participle": 0.0,
+   "gram6-nationality-adjective": 0.0,
+   "gram7-past-tense": 0.0,
+   "gram8-plural": 0.0,
+   "gram9-plural-verbs": 0.0
+  },
+  "wordsim_rho": -0.016414558024264263,
+  "wordsim_n": 351,
+  "eval_s": 1.1163978576660156
+ },
+ "neighbors": {
+  "france": [
+   "ontogeny",
+   "veszpr",
+   "tepid",
+   "stellated",
+   "montane",
+   "suffered",
+   "poisonous",
+   "powerup"
+  ],
+  "king": [
+   "lusp",
+   "mailing",
+   "umpires",
+   "schisms",
+   "rasputin",
+   "cognomen",
+   "seeks",
+   "judean"
+  ],
+  "january": [
+   "holles",
+   "fabricated",
+   "morden",
+   "krenz",
+   "obtaining",
+   "donned",
+   "inferno",
+   "offend"
+  ],
+  "dog": [
+   "crawfish",
+   "elinor",
+   "vcds",
+   "aradia",
+   "sheeana",
+   "carniv",
+   "weakness",
+   "abstractions"
+  ],
+  "computer": [
+   "hadiths",
+   "issac",
+   "compels",
+   "nightmarish",
+   "buddhahood",
+   "matsuda",
+   "ifr",
+   "rehearsals"
+  ],
+  "run": [
+   "katakana",
+   "agile",
+   "humphries",
+   "doubtless",
+   "merchandise",
+   "containers",
+   "claremont",
+   "olgivanna"
+  ],
+  "good": [
+   "indonesian",
+   "syrups",
+   "lovers",
+   "bosses",
+   "misunderstandings",
+   "bezier",
+   "brazen",
+   "vixen"
+  ],
+  "paris": [
+   "charbonneau",
+   "prototyping",
+   "demystified",
+   "tertiary",
+   "theoria",
+   "eerily",
+   "rhymed",
+   "costly"
+  ],
+  "two": [
+   "assoc",
+   "montr",
+   "delimiter",
+   "emulsified",
+   "blacki",
+   "polycarp",
+   "diversified",
+   "radon"
+  ],
+  "red": [
+   "repealing",
+   "he",
+   "queuing",
+   "interfaces",
+   "whidbey",
+   "unraveling",
+   "goeldi",
+   "cr"
+  ]
+ },
+ "evals": [
+  {
+   "step": 9,
+   "progress": 0.18030461619728644,
+   "sem": 0.0,
+   "syn": 0.0,
+   "all": 0.0,
+   "rho": -0.016235428562896014
+  },
+  {
+   "step": 17,
+   "progress": 0.3405753861504299,
+   "sem": 0.0,
+   "syn": 0.0,
+   "all": 0.0,
+   "rho": -0.01645715503792813
+  },
+  {
+   "step": 25,
+   "progress": 0.5008461561035734,
+   "sem": 0.0,
+   "syn": 0.0,
+   "all": 0.0,
+   "rho": -0.016089738451016338
+  },
+  {
+   "step": 34,
+   "progress": 0.6811507723008599,
+   "sem": 0.0,
+   "syn": 0.0,
+   "all": 0.0,
+   "rho": -0.016205596778082556
+  },
+  {
+   "step": 42,
+   "progress": 0.8414215422540033,
+   "sem": 0.0,
+   "syn": 0.0,
+   "all": 0.0,
+   "rho": -0.01613400049453026
+  }
+ ],
+ "hist": [
+  {
+   "step": 50,
+   "epoch": 1.0,
+   "progress": 1.0,
+   "lr": 2.5e-06,
+   "loss_per_example": 4.533122865079879,
+   "loss_per_unit": 0.6931437053125632,
+   "p_pos": 0.5000077080726624,
+   "p_neg": 0.4999994534254074,
+   "abs_score": 8.353178025117813e-06,
+   "grad_norm_in": 7.10478212161527e-05,
+   "grad_norm_out": 0.00041340933785757135,
+   "examples_per_s": 12937.558827404055,
+   "examples_seen": 102227,
+   "tokens_seen_raw": 200000,
+   "elapsed_s": 7.90156888961792,
+   "eta_s": 0.0,
+   "rss_mb": 737.492,
+   "win_norm": 0.028837332502007484,
+   "wout_norm": 0.0001975026971194893,
+   "units_per_example": 6.539946666666666
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+args {'name': 'smoke_sg_ns', 'model': 'sg', 'loss': 'ns', 'dim': 100, 'window': 5, 'neg': 5, 'epochs': 1, 'lr': 0.025, 'subsample': 0.0001, 'min_count': 5, 'batch': 2048, 'chunk': 400000, 'max_tokens': 200000, 'deadline': 150.0, 'log_every': 50, 'restrict': 30000, 'seed': 0, 'wandb_project': 'papers-from-scratch', 'wandb_entity': 'srjnupadhyay-pune-university', 'wandb_group': '24_word2vec', 'no_wandb': False, 'smoke': True}
+wandb mode: offline url: None
+[stage] load corpus 0.1s
+tokens 200000  vocab 71290  analogy questions in vocab 17827/19544  expected kept after subsampling 0.511
+training
+step 50 prog 0.167 lr 0.02082 loss/unit 0.6931 p+ 0.500 p- 0.500 ex/s 86884 eta 6s
+[eval] prog 0.17 sem 0.000 syn 0.000 all 0.000 wordsim -0.010 (1.1s)
+step 100 prog 0.334 lr 0.01665 loss/unit 0.6912 p+ 0.501 p- 0.499 ex/s 46544 eta 7s
+[eval] prog 0.33 sem 0.000 syn 0.000 all 0.000 wordsim -0.047 (1.1s)
+step 150 prog 0.501 lr 0.01247 loss/unit 0.6753 p+ 0.494 p- 0.485 ex/s 47713 eta 5s
+[eval] prog 0.50 sem 0.000 syn 0.000 all 0.000 wordsim -0.068 (1.1s)
+step 200 prog 0.668 lr 0.00829 loss/unit 0.6522 p+ 0.481 p- 0.463 ex/s 47792 eta 4s
+[eval] prog 0.67 sem 0.000 syn 0.000 all 0.000 wordsim -0.066 (1.1s)
+step 250 prog 0.835 lr 0.00411 loss/unit 0.6391 p+ 0.470 p- 0.448 ex/s 48099 eta 2s
+[eval] prog 0.84 sem 0.000 syn 0.000 all 0.000 wordsim -0.064 (1.1s)
+step 300 prog 1.000 lr 0.00000 loss/unit 0.6331 p+ 0.465 p- 0.441 ex/s 48413 eta 0s
+training done: 300 steps, 612844 examples, 11.9s, 51527 ex/s
+[stage] final eval 4.9s
+[final full-vocab] sem 0.0001 syn 0.0000 all 0.0001 | counting uncovered as wrong: all 0.0001 | covered 17827/19544 | wordsim rho -0.0668 (n=351)
+[final top-30000] sem 0.0002 syn 0.0000 all 0.0001 | counting uncovered as wrong: all 0.0001 | covered 12268/19544 | wordsim rho -0.0668 (n=351)
+  nn france: an they anarchism as to gore alphabet may
+  nn king: final farm some common novel individual or autistic
+  nn january: africa with dagny an of asia animals african
+  nn dog: union algeria not most land he have an
+  nn computer: that how were but and an as to
+  nn run: it rand apollo then aristotle africa or more
+  nn good: alaska africa apollo have rearden by on she
+  nn paris: in also much by her rearden gold often
+  nn two: africa and the by of alkanes to for
+  nn red: he which states ground often away anthropology final
+total wall 20.6s
