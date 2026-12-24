@@ -44,3 +44,21 @@ Command `python test_gradcheck.py`; log `logs/gradcheck.log`, `logs/gradcheck.js
 ## Entry 5 - Results
 
 Not yet run. To fill after the Kaggle pull: results table (`logs/results_table.md`), `figures/curves.png`, `figures/arms_bits.png`, `figures/spectrograms.png`, `figures/fast_vs_slow.png`, wavs in `samples/`. The run can answer whether receptive field (1024 vs 512 vs 20 at equal depth) changes held-out bits per sample on the same positions, and how far each arm is from the order-1 count baseline. It cannot show that the model produces intelligible speech, or that the ranking holds beyond 2 seeds and 1000 steps.
+
+## Entry 6 - Kaggle run, results (2026-12-24)
+
+Entry 5 above is the superseded placeholder. Deviations first: only 1000 training steps per arm (2 seeds, 360 to 380 s each; the step count, not a deadline, ended every run, `stopped: steps`), 2 blocks of dilations 1..256, 32 residual channels, 270 one-second Speech Commands clips with 30 held out, 8 kHz, unconditional. The notebook as a whole took 864 s, far under its deadline, so the budget was the step count I set, not Kaggle. Logs `logs_kaggle/`, figures `figures_kaggle/`. Gradcheck passed (every tensor about 1e-8 or smaller) and the fast (queue) generation matches the slow one (max logit difference 1.1e-16, 0 differing samples).
+
+Held-out bits per sample (lower is better), positions t >= 1023 so every arm sees full context, mean [min, max] over 2 seeds:
+
+| arm | receptive field | layers | params | held-out bits | next-sample accuracy |
+|---|---|---|---|---|---|
+| undilated | 20 samples (2 ms) | 18 | 169k | 5.131 [5.123, 5.139] | 0.094 |
+| dilated2 | 1024 (128 ms) | 18 | 169k | 5.228 [5.212, 5.244] | 0.092 |
+| dilated1 | 513 (64 ms) | 9 | 103k | 5.343 [5.335, 5.350] | 0.091 |
+
+Baselines on the same samples: uniform 8.000, unigram 7.189, order-1 count model 5.458 bits.
+
+What it shows: all three models beat the order-1 count model by 0.1 to 0.3 bits and the unigram baseline by about 2 bits, so they learned the local waveform statistics. The long receptive field gave NO benefit here: the undilated net with RF 20 is the best (5.131), better than the RF 1024 net (5.228) at the same depth and parameter count, with seed ranges that do not overlap (5.123 to 5.139 vs 5.212 to 5.244). The paper's claim that dilation buys useful long context is not supported at this scale.
+
+What it does not show: that dilation is useless. 1000 steps is too short for the long-range taps to be learned, the data is 270 s of speech and the model is tiny, and the longer-RF nets are likely slower to train. This is a training-budget result. Samples (wav) generated from these models are noise-like babble at best; I did not listen-test them and make no speech-quality claim. Next step if continued: many more steps, then compare again.
