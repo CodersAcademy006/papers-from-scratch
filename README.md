@@ -74,7 +74,7 @@ Implemented so far: 11
 - [x] 45 [CLIP](https://arxiv.org/abs/2103.00020) (2021) — `45_clip/` ([journal](45_clip/JOURNAL.md)) *(code + gradcheck done, Kaggle run pending)*
 - [x] 46 [WaveNet](https://arxiv.org/abs/1609.03499) (2016) — `46_wavenet/`
 - [x] 47 [Tacotron 2](https://arxiv.org/abs/1712.05884) (2017) — `47_tacotron2/` ([journal](47_tacotron2/JOURNAL.md)) *(attention alignment did NOT form: align_corr -0.13, val loss overfits; not a reproduction, see journal)*
-- [ ] 48 [wav2vec 2.0](https://arxiv.org/abs/2006.11477) (2020) — `48_wav2vec2/`
+- [x] 48 [wav2vec 2.0](https://arxiv.org/abs/2006.11477) (2020) — `48_wav2vec2/`
 - [x] 49 [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — `49_simclr/` ([journal](49_simclr/JOURNAL.md)) *(short budget: ~400 of 1200 steps, see journal)*
 - [x] 50 [Masked Autoencoders (MAE)](https://arxiv.org/abs/2111.06377) (2021) — `50_mae/` *(only 2 of 4 mask ratios ran, 50% cut at 2 epochs, see journal)*
 
