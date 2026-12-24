@@ -1,0 +1,431 @@
+{
+ "result": {
+  "name": "noNSP",
+  "nsp": false,
+  "steps_done": 40,
+  "steps_planned": 40,
+  "stopped_early": false,
+  "params": 1867330,
+  "minutes": 2.1988242785135905,
+  "unigram_val_ppl": 667.5305831989479,
+  "unigram_val_acc": 0.07769423558897243,
+  "cfg": {
+   "d": 128,
+   "h": 4,
+   "L": 4,
+   "drop": 0.1
+  },
+  "args": {
+   "name": "noNSP",
+   "smoke": true,
+   "steps": 40,
+   "deadline": 120,
+   "out": "logs_smoke",
+   "cache": "data",
+   "d": 128,
+   "heads": 4,
+   "ff": 512,
+   "layers": 4,
+   "maxlen": 64,
+   "vocab": 8000,
+   "bs": 64,
+   "lr": 0.0007,
+   "warmup": 10,
+   "wd": 0.01,
+   "drop": 0.1,
+   "no_nsp": true,
+   "seed": 0,
+   "wandb": true,
+   "eval_every": 20,
+   "val_n": 128
+  },
+  "data": {
+   "train_paras": 14563,
+   "val_paras": 1563,
+   "train_tokens": 1975395,
+   "vocab": 8000,
+   "unk_rate": 0.0954548330840161,
+   "train_sents": 79878
+  },
+  "final_minutes": 2.161668380101522,
+  "final_val_mlm_loss": 7.4503224892340585,
+  "final_val_mlm_ppl": 1720.4178721662613,
+  "final_val_mlm_acc": 0.07769423558897243,
+  "final_val_acc_mask": 0.07407407407407407,
+  "final_val_acc_random": 0.06756756756756757,
+  "final_val_acc_keep": 0.11842105263157894,
+  "final_val_nsp_acc": 0.5078125
+ },
+ "hist": [
+  {
+   "step": 20,
+   "minutes": 1.0732821822166443,
+   "val_mlm_loss": 7.8751260090437185,
+   "val_mlm_ppl": 2631.017701436561,
+   "val_mlm_acc": 0.07769423558897243,
+   "val_acc_mask": 0.07407407407407407,
+   "val_acc_random": 0.06756756756756757,
+   "val_acc_keep": 0.11842105263157894,
+   "val_nsp_acc": 0.5078125
+  },
+  {
+   "step": 40,
+   "minutes": 2.161668380101522,
+   "val_mlm_loss": 7.4503224892340585,
+   "val_mlm_ppl": 1720.4178721662613,
+   "val_mlm_acc": 0.07769423558897243,
+   "val_acc_mask": 0.07407407407407407,
+   "val_acc_random": 0.06756756756756757,
+   "val_acc_keep": 0.11842105263157894,
+   "val_nsp_acc": 0.5078125
+  }
+ ],
+ "train_hist": [
+  {
+   "step": 10.0,
+   "loss": 8.830398684420931,
+   "mlm_loss": 8.830398684420931,
+   "nsp_loss": 0.6939768218094149,
+   "mlm_acc": 0.028045956114513937,
+   "nsp_acc": 0.49375,
+   "lr": 0.0007,
+   "grad_norm": 1.4584014187041612,
+   "update_norm": 0.6401803784346326,
+   "update_over_w": 0.01420754435757606,
+   "weight_norm": 45.05918562156461,
+   "logit_std": 0.26386650816548923,
+   "cls_norm": 11.329639402180408,
+   "gelu_active_frac": 0.49404096603393555,
+   "attn_entropy_last": 3.8239532668391654,
+   "tokens_per_s": 1018.4253350583623,
+   "step_time": 3.621508836746216,
+   "rss_mb": 1212.776448,
+   "tok_emb_gnorm": 1.2845185995101929,
+   "masked_per_seq": 6.09375,
+   "seq_len": 64.0
+  },
+  {
+   "step": 20.0,
+   "loss": 8.1693605126329,
+   "mlm_loss": 8.1693605126329,
+   "nsp_loss": 0.6933096734545506,
+   "mlm_acc": 0.07683938578058921,
+   "nsp_acc": 0.4859375,
+   "lr": 0.00046666666666666666,
+   "grad_norm": 1.4226881844334607,
+   "update_norm": 0.40014847398875386,
+   "update_over_w": 0.008769630155897011,
+   "weight_norm": 45.62888820569928,
+   "logit_std": 0.44348559223713424,
+   "cls_norm": 11.379558291406378,
+   "gelu_active_frac": 0.49289608001708984,
+   "attn_entropy_last": 3.806314556380525,
+   "tokens_per_s": 1073.8685153625179,
+   "step_time": 2.80562686920166,
+   "rss_mb": 1244.430336,
+   "tok_emb_gnorm": 1.3478474617004395,
+   "masked_per_seq": 6.109375,
+   "seq_len": 64.0
+  },
+  {
+   "step": 30.0,
+   "loss": 7.696575837961747,
+   "mlm_loss": 7.696575837961747,
+   "nsp_loss": 0.6929046681048509,
+   "mlm_acc": 0.06850670606430412,
+   "nsp_acc": 0.509375,
+   "lr": 0.00023333333333333333,
+   "grad_norm": 1.4840425773491726,
+   "update_norm": 0.18285882545364798,
+   "update_over_w": 0.0039648053764009365,
+   "weight_norm": 46.12050481520448,
+   "logit_std": 0.5879555644057021,
+   "cls_norm": 11.385409591193802,
+   "gelu_active_frac": 0.4959707260131836,
+   "attn_entropy_last": 3.8578940999425884,
+   "tokens_per_s": 1042.8112408737463,
+   "step_time": 3.1446521282196045,
+   "rss_mb": 1244.430336,
+   "tok_emb_gnorm": 1.4170453548431396,
+   "masked_per_seq": 6.21875,
+   "seq_len": 64.0
+  },
+  {
+   "step": 40.0,
+   "loss": 7.479136435322175,
+   "mlm_loss": 7.479136435322175,
+   "nsp_loss": 0.6929273771841233,
+   "mlm_acc": 0.06756896265817433,
+   "nsp_acc": 0.509375,
+   "lr": 0.0,
+   "grad_norm": 1.4357163817783478,
+   "update_norm": 0.0,
+   "update_over_w": 0.0,
+   "weight_norm": 46.276162381035896,
+   "logit_std": 0.635866037578101,
+   "cls_norm": 11.384499712154467,
+   "gelu_active_frac": 0.4901890754699707,
+   "attn_entropy_last": 3.9057276017062623,
+   "tokens_per_s": 1023.488653595828,
+   "step_time": 2.6410529613494873,
+   "rss_mb": 1244.430336,
+   "tok_emb_gnorm": 1.386030673980713,
+   "masked_per_seq": 6.625,
+   "seq_len": 64.0
+  }
+ ],
+ "examples": [
+  {
+   "text": "[CLS] 2 squadron , which operated [UNK] [UNK] . [SEP] effect exciting was [UNK] [MASK] for humorous [MASK] \u2212 nme described the effect as giving it a \" [UNK] , charlie [UNK] quality \" \u2014 and bono often acknowledged his younger self on the video [MASK] . [SEP]",
+   "nsp_label": 1,
+   "nsp_pred": 1,
+   "masked": [
+    {
+     "pos": 18,
+     "kind": 1,
+     "truth": "\u2014",
+     "pred": "the"
+    },
+    {
+     "pos": 11,
+     "kind": 1,
+     "truth": "video",
+     "pred": "the"
+    },
+    {
+     "pos": 14,
+     "kind": 0,
+     "truth": "up",
+     "pred": "the"
+    },
+    {
+     "pos": 17,
+     "kind": 0,
+     "truth": "effect",
+     "pred": "the"
+    },
+    {
+     "pos": 10,
+     "kind": 1,
+     "truth": "the",
+     "pred": "the"
+    },
+    {
+     "pos": 45,
+     "kind": 0,
+     "truth": "screens",
+     "pred": "the"
+    }
+   ]
+  },
+  {
+   "text": "[CLS] during a hearing conducted the same day , judge [UNK] [UNK] [MASK] the [UNK] [MASK] district court ruled that [UNK] will be held on [UNK] , with the [MASK] of a [UNK] of [UNK] 4 , 000 , 000 ( [UNK] us serious 200 [MASK] 000 ) , [UNK] ' s [SEP] [UNK] saves [UNK] by [UNK] him with an [UNK] . [SEP]",
+   "nsp_label": 1,
+   "nsp_pred": 1,
+   "masked": [
+    {
+     "pos": 45,
+     "kind": 0,
+     "truth": ",",
+     "pred": "the"
+    },
+    {
+     "pos": 29,
+     "kind": 0,
+     "truth": "possibility",
+     "pred": "the"
+    },
+    {
+     "pos": 15,
+     "kind": 0,
+     "truth": "8",
+     "pred": "the"
+    },
+    {
+     "pos": 13,
+     "kind": 2,
+     "truth": "the",
+     "pred": "the"
+    },
+    {
+     "pos": 12,
+     "kind": 0,
+     "truth": "of",
+     "pred": "the"
+    },
+    {
+     "pos": 44,
+     "kind": 2,
+     "truth": "200",
+     "pred": "the"
+    },
+    {
+     "pos": 43,
+     "kind": 1,
+     "truth": "$",
+     "pred": "the"
+    }
+   ]
+  },
+  {
+   "text": "[CLS] from 1926 to october 1927 , the ship [MASK] s 25 [UNK] [MASK] were replaced with four [UNK] type [UNK] boilers [MASK] [UNK] naval [MASK] . [SEP] [MASK] of her two [UNK] was also removed [MASK] and two large [UNK] frames were [MASK] as part of the second stage of her conversion . [SEP]",
+   "nsp_label": 0,
+   "nsp_pred": 1,
+   "masked": [
+    {
+     "pos": 9,
+     "kind": 0,
+     "truth": "'",
+     "pred": "the"
+    },
+    {
+     "pos": 13,
+     "kind": 0,
+     "truth": "boilers",
+     "pred": "the"
+    },
+    {
+     "pos": 22,
+     "kind": 0,
+     "truth": "at",
+     "pred": "the"
+    },
+    {
+     "pos": 28,
+     "kind": 0,
+     "truth": "one",
+     "pred": "the"
+    },
+    {
+     "pos": 36,
+     "kind": 0,
+     "truth": ",",
+     "pred": "the"
+    },
+    {
+     "pos": 43,
+     "kind": 0,
+     "truth": "installed",
+     "pred": "the"
+    },
+    {
+     "pos": 25,
+     "kind": 0,
+     "truth": "arsenal",
+     "pred": "the"
+    }
+   ]
+  },
+  {
+   "text": "[CLS] [MASK] organization is a member of [MASK] national congress of state games , [MASK] is [UNK] with the u . [SEP] described [MASK] [MASK] knocked mario \" and \" [UNK] \" , the [UNK] struggled to compete [MASK] such strong opposition , and yorkshire scored [MASK] converted tries before a try to [UNK] left the scores [MASK] 9 \u2013 1 at half [SEP]",
+   "nsp_label": 1,
+   "nsp_pred": 1,
+   "masked": [
+    {
+     "pos": 26,
+     "kind": 1,
+     "truth": "about",
+     "pred": "the"
+    },
+    {
+     "pos": 38,
+     "kind": 0,
+     "truth": "against",
+     "pred": "the"
+    },
+    {
+     "pos": 7,
+     "kind": 0,
+     "truth": "the",
+     "pred": "the"
+    },
+    {
+     "pos": 46,
+     "kind": 0,
+     "truth": "three",
+     "pred": "the"
+    },
+    {
+     "pos": 23,
+     "kind": 0,
+     "truth": "as",
+     "pred": "the"
+    },
+    {
+     "pos": 57,
+     "kind": 0,
+     "truth": "at",
+     "pred": "the"
+    },
+    {
+     "pos": 24,
+     "kind": 0,
+     "truth": "\"",
+     "pred": "the"
+    },
+    {
+     "pos": 14,
+     "kind": 0,
+     "truth": "which",
+     "pred": "the"
+    },
+    {
+     "pos": 1,
+     "kind": 0,
+     "truth": "the",
+     "pred": "the"
+    }
+   ]
+  },
+  {
+   "text": "[CLS] [UNK] \u2013 [UNK] ) was [MASK] chinese artist [MASK] [UNK] and publisher . [SEP] [UNK] and native americans . [SEP]",
+   "nsp_label": 1,
+   "nsp_pred": 1,
+   "masked": [
+    {
+     "pos": 9,
+     "kind": 0,
+     "truth": ",",
+     "pred": "the"
+    },
+    {
+     "pos": 6,
+     "kind": 0,
+     "truth": "a",
+     "pred": "the"
+    }
+   ]
+  },
+  {
+   "text": "[CLS] in february [MASK] [MASK] [UNK] became the last [UNK] sentenced in the political assassination plot , after [MASK] months of negotiations with [MASK] [UNK] . [SEP] the temple shrine [UNK] two chambers . [SEP]",
+   "nsp_label": 1,
+   "nsp_pred": 1,
+   "masked": [
+    {
+     "pos": 3,
+     "kind": 0,
+     "truth": "2006",
+     "pred": "the"
+    },
+    {
+     "pos": 23,
+     "kind": 0,
+     "truth": "oregon",
+     "pred": "the"
+    },
+    {
+     "pos": 18,
+     "kind": 0,
+     "truth": "ten",
+     "pred": "the"
+    },
+    {
+     "pos": 4,
+     "kind": 0,
+     "truth": ",",
+     "pred": "the"
+    }
+   ]
+  }
+ ]
+}

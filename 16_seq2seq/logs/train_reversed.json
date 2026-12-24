@@ -1,0 +1,346 @@
+{
+ "hist": [
+  {
+   "epoch": 1,
+   "train_loss": 5.539322853088379,
+   "val_bleu": 0.0,
+   "secs": 23.854660749435425,
+   "mean_hyp_len": 8.198,
+   "wnorm": 92.00997738017328
+  },
+  {
+   "epoch": 2,
+   "train_loss": 4.931463241577148,
+   "val_bleu": 0.0,
+   "secs": 24.38300895690918,
+   "mean_hyp_len": 5.554,
+   "wnorm": 92.56661452705289
+  },
+  {
+   "epoch": 3,
+   "train_loss": 4.74393367767334,
+   "val_bleu": 0.0,
+   "secs": 27.054355144500732,
+   "mean_hyp_len": 7.084,
+   "wnorm": 92.99245496107467
+  },
+  {
+   "epoch": 4,
+   "train_loss": 4.609603404998779,
+   "val_bleu": 0.0,
+   "secs": 31.446388959884644,
+   "mean_hyp_len": 6.552,
+   "wnorm": 93.66857922684106
+  },
+  {
+   "epoch": 5,
+   "train_loss": 4.484023094177246,
+   "val_bleu": 0.0,
+   "secs": 35.80014705657959,
+   "mean_hyp_len": 6.082,
+   "wnorm": 94.2411354004317
+  },
+  {
+   "epoch": 6,
+   "train_loss": 4.401320457458496,
+   "val_bleu": 0.0,
+   "secs": 33.37429094314575,
+   "mean_hyp_len": 6.502,
+   "wnorm": 94.90789120247062
+  },
+  {
+   "epoch": 7,
+   "train_loss": 4.276331901550293,
+   "val_bleu": 0.0,
+   "secs": 33.22573494911194,
+   "mean_hyp_len": 7.6,
+   "wnorm": 95.77049287065145
+  },
+  {
+   "epoch": 8,
+   "train_loss": 4.1432785987854,
+   "val_bleu": 0.0,
+   "secs": 33.84367489814758,
+   "mean_hyp_len": 7.574,
+   "wnorm": 96.72675148646832
+  },
+  {
+   "epoch": 9,
+   "train_loss": 4.027660369873047,
+   "val_bleu": 2.2458539092675642,
+   "secs": 33.10588002204895,
+   "mean_hyp_len": 6.566,
+   "wnorm": 97.71536710645874
+  },
+  {
+   "epoch": 10,
+   "train_loss": 3.9273462295532227,
+   "val_bleu": 2.3462006810227676,
+   "secs": 33.41783094406128,
+   "mean_hyp_len": 7.054,
+   "wnorm": 98.73222248998803
+  },
+  {
+   "epoch": 11,
+   "train_loss": 3.8327670097351074,
+   "val_bleu": 2.576733348691055,
+   "secs": 42.33067297935486,
+   "mean_hyp_len": 7.39,
+   "wnorm": 99.77241681070976
+  },
+  {
+   "epoch": 12,
+   "train_loss": 3.753702163696289,
+   "val_bleu": 2.6874084914564307,
+   "secs": 38.60487484931946,
+   "mean_hyp_len": 7.612,
+   "wnorm": 100.83529074374209
+  },
+  {
+   "epoch": 13,
+   "train_loss": 3.6677815914154053,
+   "val_bleu": 3.640103177806896,
+   "secs": 39.97239804267883,
+   "mean_hyp_len": 7.456,
+   "wnorm": 101.91309199662476
+  },
+  {
+   "epoch": 14,
+   "train_loss": 3.5950989723205566,
+   "val_bleu": 3.0474081759083216,
+   "secs": 56.89727306365967,
+   "mean_hyp_len": 7.056,
+   "wnorm": 103.01690831333224
+  },
+  {
+   "epoch": 15,
+   "train_loss": 3.5256590843200684,
+   "val_bleu": 3.8672328822266433,
+   "secs": 128.71297192573547,
+   "mean_hyp_len": 7.078,
+   "wnorm": 104.13444397448426
+  },
+  {
+   "epoch": 16,
+   "train_loss": 3.4572176933288574,
+   "val_bleu": 4.255318887862293,
+   "secs": 104.10307908058167,
+   "mean_hyp_len": 7.07,
+   "wnorm": 105.25979300491475
+  },
+  {
+   "epoch": 17,
+   "train_loss": 3.3964736461639404,
+   "val_bleu": 3.753371124560077,
+   "secs": 317.93978905677795,
+   "mean_hyp_len": 6.968,
+   "wnorm": 106.40676394883222
+  },
+  {
+   "epoch": 18,
+   "train_loss": 3.3408970832824707,
+   "val_bleu": 4.362621962966854,
+   "secs": 480.2335412502289,
+   "mean_hyp_len": 7.36,
+   "wnorm": 107.58155064444135
+  },
+  {
+   "epoch": 19,
+   "train_loss": 3.283762216567993,
+   "val_bleu": 4.637112404143663,
+   "secs": 316.3638229370117,
+   "mean_hyp_len": 7.258,
+   "wnorm": 108.76146670868778
+  },
+  {
+   "epoch": 20,
+   "train_loss": 3.230931282043457,
+   "val_bleu": 4.978711820121601,
+   "secs": 213.13079500198364,
+   "mean_hyp_len": 7.024,
+   "wnorm": 109.95921207571696
+  },
+  {
+   "epoch": 21,
+   "train_loss": 3.145606756210327,
+   "val_bleu": 5.541377286186476,
+   "secs": 95.47399091720581,
+   "mean_hyp_len": 7.24,
+   "wnorm": 110.51296410093704
+  },
+  {
+   "epoch": 22,
+   "train_loss": 3.117673635482788,
+   "val_bleu": 4.853767719937406,
+   "secs": 56.122599840164185,
+   "mean_hyp_len": 6.996,
+   "wnorm": 111.06934067284274
+  },
+  {
+   "epoch": 23,
+   "train_loss": 3.090040922164917,
+   "val_bleu": 5.118997789229602,
+   "secs": 56.26878523826599,
+   "mean_hyp_len": 7.132,
+   "wnorm": 111.63958733772488
+  },
+  {
+   "epoch": 24,
+   "train_loss": 3.04624342918396,
+   "val_bleu": 5.087520388379886,
+   "secs": 52.56343221664429,
+   "mean_hyp_len": 7.12,
+   "wnorm": 111.91995430607984
+  },
+  {
+   "epoch": 25,
+   "train_loss": 3.0305869579315186,
+   "val_bleu": 5.815263640234316,
+   "secs": 56.943278074264526,
+   "mean_hyp_len": 7.274,
+   "wnorm": 112.20207513260394
+  },
+  {
+   "epoch": 26,
+   "train_loss": 3.0159831047058105,
+   "val_bleu": 5.3216443817469585,
+   "secs": 62.46774101257324,
+   "mean_hyp_len": 7.11,
+   "wnorm": 112.48487745581626
+  },
+  {
+   "epoch": 27,
+   "train_loss": 2.992602586746216,
+   "val_bleu": 4.880055622295159,
+   "secs": 80.66483807563782,
+   "mean_hyp_len": 7.174,
+   "wnorm": 112.62693793421492
+  },
+  {
+   "epoch": 28,
+   "train_loss": 2.984001874923706,
+   "val_bleu": 5.869797751896604,
+   "secs": 210.0753788948059,
+   "mean_hyp_len": 7.152,
+   "wnorm": 112.76668910575943
+  },
+  {
+   "epoch": 29,
+   "train_loss": 2.975818157196045,
+   "val_bleu": 5.5360720274651305,
+   "secs": 308.66726875305176,
+   "mean_hyp_len": 7.086,
+   "wnorm": 112.90765983066649
+  },
+  {
+   "epoch": 30,
+   "train_loss": 2.9632387161254883,
+   "val_bleu": 5.364349406214273,
+   "secs": 178.99767994880676,
+   "mean_hyp_len": 7.144,
+   "wnorm": 112.97813757675641
+  }
+ ],
+ "examples": [
+  {
+   "src": "danke noch einmal der portugiesischen ratspr\u00e4sidentschaft !",
+   "ref": "thank you again , portuguese presidency .",
+   "hyp": "thank you for a <unk> of <unk> ."
+  },
+  {
+   "src": "sch\u00f6rling ( verts / ale ) , schriftlich .",
+   "ref": "sch\u00f6rling ( verts / ale ) , in writing .",
+   "hyp": "<unk> ( ( - <unk> / 2000 ) ."
+  },
+  {
+   "src": "wie sollen so viele unter einen hut gebracht werden ?",
+   "ref": "how can so many countries be persuaded to agree ?",
+   "hyp": "what are there to be a <unk> <unk> ?"
+  },
+  {
+   "src": "wo sind die regierungen ?",
+   "ref": "where are the governments ?",
+   "hyp": "what are the european union ?"
+  },
+  {
+   "src": "( der pr\u00e4sident entzieht der rednerin das wort . )",
+   "ref": "( president cut the speaker off )",
+   "hyp": "( parliament adopted the speaker )"
+  },
+  {
+   "src": "herr vidal - quadras roca : 215 stimmen .",
+   "ref": "mr vidal - quadras roca : 215 votes .",
+   "hyp": "mr <unk> <unk> <unk> <unk> <unk> ."
+  },
+  {
+   "src": "vergessen sie , was ich bisher gesagt habe .",
+   "ref": "forget what i have said so far .",
+   "hyp": "i would like to make two points ."
+  },
+  {
+   "src": "dem stimme ich voll zu .",
+   "ref": "i fully agree .",
+   "hyp": "i am not <unk> ."
+  },
+  {
+   "src": "was f\u00fcr eine paradoxe situation !",
+   "ref": "this is a true paradox .",
+   "hyp": "it is a <unk> !"
+  },
+  {
+   "src": "aber wir m\u00fcssen auch raum f\u00fcr man\u00f6ver haben .",
+   "ref": "however , we must also have room for manoeuvre .",
+   "hyp": "we must be <unk> in the <unk> of europe ."
+  },
+  {
+   "src": "gesundheit von mensch und tier hat priorit\u00e4t .",
+   "ref": "priority is given to human and animal health .",
+   "hyp": "<unk> and <unk> are <unk> ."
+  },
+  {
+   "src": "noch evidenter ist die \u00f6konomische argumentation .",
+   "ref": "the economic argument is even more persuasive .",
+   "hyp": "it is a <unk> <unk> of the <unk> ."
+  },
+  {
+   "src": "das hei\u00dft , da\u00df die garantien nicht ausreichen .",
+   "ref": "that means the guarantees are not complete .",
+   "hyp": "that is not the case of the council ."
+  },
+  {
+   "src": "dieser ansatz ist bei dieser frage grundlegend .",
+   "ref": "it is absolutely vital to tackle it this way .",
+   "hyp": "this is the first of the vote ."
+  },
+  {
+   "src": "diese probleme haben verschiedene ursachen .",
+   "ref": "these problems have several causes .",
+   "hyp": "these are the <unk> of the <unk> ."
+  },
+  {
+   "src": "dies gab insgesamt anlass zur sorge .",
+   "ref": "taken together , these factors gave cause for concern .",
+   "hyp": "this is a very important issue ."
+  },
+  {
+   "src": "der gipfel von feira , mein letztes beispiel .",
+   "ref": "the feira summit is my last example .",
+   "hyp": "the <unk> has already been <unk> ."
+  },
+  {
+   "src": "anfang oktober hat meine delegation murmansk besucht .",
+   "ref": "at the beginning of october my delegation visited murmansk .",
+   "hyp": "the <unk> has already been <unk> ."
+  },
+  {
+   "src": "vielen dank , herr kommissar liikanen .",
+   "ref": "thank you very much , commissioner liikanen .",
+   "hyp": "thank you , commissioner ."
+  },
+  {
+   "src": "zu den \u00fcberschwemmungen in europa .",
+   "ref": "on the floods in europe .",
+   "hyp": "the same applies to <unk> ."
+  }
+ ]
+}
