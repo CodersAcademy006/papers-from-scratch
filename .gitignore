@@ -10,3 +10,4 @@ wandb/
 15_gru/logs/*.npz
 17_bahdanau_attention/logs/**/*.npz
 17_bahdanau_attention/logs/*.npz
+18_transformer/logs/*.npz
