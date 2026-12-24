@@ -1,0 +1,17 @@
+image 32x32, 120 sampled pixels, eps=0.001, float64, real VGG19 weights
+content_only     median 1.88e-10  p90 1.34e-09  max 8.10e-09  PASS
+style_only       median 8.76e-10  p90 6.45e-09  max 8.84e-08  PASS
+total            median 9.29e-10  p90 5.84e-09  max 9.49e-08  PASS
+style_conv1_1    median 6.94e-10  p90 3.04e-09  max 3.29e-08  PASS
+style_conv2_1    median 1.07e-09  p90 6.28e-09  max 8.07e-08  PASS
+style_conv3_1    median 4.63e-10  p90 1.94e-09  max 1.67e-07  PASS
+style_conv4_1    median 8.75e-10  p90 5.51e-09  max 1.91e-06  PASS
+style_conv5_1    median 1.17e-09  p90 6.79e-09  max 1.08e-07  PASS
+total_maxpool    median 1.09e-09  p90 6.48e-09  max 3.35e-02  PASS
+float32 vs float64: loss rel diff 6.59e-08, grad rel diff 2.57e-07  PASS
+eps sweep (median rel err): 0.1:6.5e-04  0.01:1.1e-10  0.001:1.1e-09  0.0001:5.5e-09  1e-05:7.3e-08  1e-06:7.3e-07  1e-07:9.2e-06  1e-08:9.1e-05
+eps sweep U/V shape (both ends worse than the minimum by 10x): PASS
+negative control no_relu_mask     median rel err 9.90e-01  CAUGHT
+negative control flip_kernel      median rel err 1.00e+00  CAUGHT
+negative control wrong_gram_norm  median rel err 1.00e+00  CAUGHT
+OVERALL: PASS  (840s)
