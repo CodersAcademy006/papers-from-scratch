@@ -1,0 +1,89 @@
+data {"V": 1024, "train_tokens": 4240471, "val_tokens": 444096, "val_bytes": 1144248, "bytes_per_token": 2.57657803718115}
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_041007-bwnry7ed
+wandb: View this run in the terminal with `wandb leet`
+noScaleInit: 0.94M params, ln=pre, scale_init=False, steps 5000; val baselines unigram ppl 402.9 bigram ppl 65.0
+step 50 loss 6.393 ppl 597.5 lr 2.50e-04 gn 0.63 resid 0.02->0.59 755 tok/s
+step 100 loss 5.916 ppl 371.0 lr 5.00e-04 gn 0.78 resid 0.03->0.40 744 tok/s
+step 150 loss 5.450 ppl 232.8 lr 7.50e-04 gn 0.74 resid 0.03->0.49 735 tok/s
+step 200 loss 5.147 ppl 171.9 lr 9.93e-04 gn 0.83 resid 0.04->0.57 735 tok/s
+step 250 loss 4.971 ppl 144.2 lr 9.89e-04 gn 0.80 resid 0.04->0.65 737 tok/s
+EVAL {"step": 250, "minutes": 11.618205559253692, "val_loss": 4.924353792680041, "val_ppl": 137.60039452464332, "val_bpb": 2.757277557195436}
+step 300 loss 4.853 ppl 128.1 lr 9.84e-04 gn 0.86 resid 0.05->0.73 727 tok/s
+step 350 loss 4.747 ppl 115.3 lr 9.78e-04 gn 0.72 resid 0.05->0.78 728 tok/s
+step 400 loss 4.651 ppl 104.7 lr 9.71e-04 gn 0.80 resid 0.05->0.84 729 tok/s
+step 450 loss 4.609 ppl 100.4 lr 9.64e-04 gn 0.74 resid 0.05->0.89 730 tok/s
+step 500 loss 4.530 ppl 92.8 lr 9.56e-04 gn 0.74 resid 0.06->0.93 731 tok/s
+EVAL {"step": 500, "minutes": 23.383563375473024, "val_loss": 4.508218774102842, "val_ppl": 90.76001036399397, "val_bpb": 2.524272416664793}
+step 550 loss 4.549 ppl 94.6 lr 9.46e-04 gn 0.81 resid 0.06->0.98 727 tok/s
+step 600 loss 4.502 ppl 90.2 lr 9.36e-04 gn 0.77 resid 0.06->1.02 726 tok/s
+step 650 loss 4.484 ppl 88.6 lr 9.25e-04 gn 0.79 resid 0.06->1.05 726 tok/s
+step 700 loss 4.434 ppl 84.3 lr 9.14e-04 gn 0.82 resid 0.06->1.09 727 tok/s
+step 750 loss 4.420 ppl 83.1 lr 9.02e-04 gn 0.77 resid 0.06->1.11 729 tok/s
+EVAL {"step": 750, "minutes": 35.17638746102651, "val_loss": 4.367028537982236, "val_ppl": 78.80910516613054, "val_bpb": 2.445216222544631}
+step 800 loss 4.412 ppl 82.4 lr 8.88e-04 gn 0.78 resid 0.06->1.15 726 tok/s
+step 850 loss 4.379 ppl 79.8 lr 8.74e-04 gn 0.75 resid 0.06->1.18 726 tok/s
+step 900 loss 4.367 ppl 78.8 lr 8.61e-04 gn 0.78 resid 0.06->1.19 727 tok/s
+step 950 loss 4.323 ppl 75.4 lr 8.46e-04 gn 0.81 resid 0.06->1.21 728 tok/s
+step 1000 loss 4.325 ppl 75.5 lr 8.30e-04 gn 0.87 resid 0.07->1.23 727 tok/s
+EVAL {"step": 1000, "minutes": 46.98772653738658, "val_loss": 4.262203326545169, "val_ppl": 70.96617297555643, "val_bpb": 2.3865217795593745}
+step 1050 loss 4.295 ppl 73.3 lr 8.13e-04 gn 0.82 resid 0.07->1.24 725 tok/s
+step 1100 loss 4.288 ppl 72.8 lr 7.96e-04 gn 0.86 resid 0.07->1.27 725 tok/s
+step 1150 loss 4.256 ppl 70.5 lr 7.79e-04 gn 0.83 resid 0.07->1.25 725 tok/s
+step 1200 loss 4.274 ppl 71.8 lr 7.62e-04 gn 0.84 resid 0.07->1.25 726 tok/s
+step 1250 loss 4.227 ppl 68.5 lr 7.45e-04 gn 0.92 resid 0.07->1.22 728 tok/s
+EVAL {"step": 1250, "minutes": 58.66479804913203, "val_loss": 4.153807925445761, "val_ppl": 63.67601273220034, "val_bpb": 2.3258282917764967}
+step 1300 loss 4.190 ppl 66.0 lr 7.25e-04 gn 0.94 resid 0.07->1.25 726 tok/s
+step 1350 loss 4.246 ppl 69.8 lr 7.07e-04 gn 0.88 resid 0.07->1.23 726 tok/s
+step 1400 loss 4.169 ppl 64.7 lr 6.88e-04 gn 0.88 resid 0.07->1.21 727 tok/s
+step 1450 loss 4.176 ppl 65.1 lr 6.69e-04 gn 0.96 resid 0.07->1.20 727 tok/s
+step 1500 loss 4.160 ppl 64.1 lr 6.49e-04 gn 0.97 resid 0.07->1.20 727 tok/s
+EVAL {"step": 1500, "minutes": 70.42381462256114, "val_loss": 4.053193003530888, "val_ppl": 57.581020231450466, "val_bpb": 2.2694913026415495}
+step 1550 loss 4.113 ppl 61.1 lr 6.28e-04 gn 0.97 resid 0.07->1.22 726 tok/s
+step 1600 loss 4.097 ppl 60.2 lr 6.09e-04 gn 1.00 resid 0.07->1.20 726 tok/s
+step 1650 loss 4.085 ppl 59.4 lr 5.89e-04 gn 1.02 resid 0.07->1.15 727 tok/s
+step 1700 loss 4.117 ppl 61.4 lr 5.69e-04 gn 0.94 resid 0.07->1.17 727 tok/s
+step 1750 loss 4.034 ppl 56.5 lr 5.49e-04 gn 1.00 resid 0.07->1.14 728 tok/s
+EVAL {"step": 1750, "minutes": 82.10980027914047, "val_loss": 3.981534378134754, "val_ppl": 53.59921262489194, "val_bpb": 2.229367719344602}
+step 1800 loss 4.040 ppl 56.8 lr 5.28e-04 gn 1.02 resid 0.07->1.15 727 tok/s
+step 1850 loss 4.082 ppl 59.3 lr 5.07e-04 gn 0.99 resid 0.07->1.13 726 tok/s
+step 1900 loss 4.060 ppl 58.0 lr 4.86e-04 gn 1.06 resid 0.07->1.10 725 tok/s
+step 1950 loss 4.027 ppl 56.1 lr 4.66e-04 gn 1.05 resid 0.07->1.11 725 tok/s
+step 2000 loss 3.974 ppl 53.2 lr 4.46e-04 gn 1.07 resid 0.07->1.10 725 tok/s
+EVAL {"step": 2000, "minutes": 94.21492694218954, "val_loss": 3.91109844238804, "val_ppl": 49.953793211830494, "val_bpb": 2.1899287527246236}
+step 2050 loss 3.992 ppl 54.2 lr 4.26e-04 gn 1.10 resid 0.07->1.09 724 tok/s
+step 2100 loss 4.017 ppl 55.5 lr 4.07e-04 gn 1.03 resid 0.07->1.06 724 tok/s
+step 2150 loss 4.013 ppl 55.3 lr 3.88e-04 gn 1.10 resid 0.07->1.04 725 tok/s
+step 2200 loss 3.982 ppl 53.6 lr 3.69e-04 gn 1.11 resid 0.07->1.04 725 tok/s
+step 2250 loss 3.973 ppl 53.1 lr 3.51e-04 gn 1.21 resid 0.07->1.02 725 tok/s
+EVAL {"step": 2250, "minutes": 105.93913026650746, "val_loss": 3.8629883142632235, "val_ppl": 47.607404899942786, "val_bpb": 2.162990603652244}
+step 2300 loss 3.941 ppl 51.5 lr 3.33e-04 gn 1.10 resid 0.07->1.01 725 tok/s
+step 2350 loss 3.949 ppl 51.9 lr 3.15e-04 gn 1.15 resid 0.07->0.98 725 tok/s
+step 2400 loss 3.920 ppl 50.4 lr 2.98e-04 gn 1.13 resid 0.07->0.99 725 tok/s
+step 2450 loss 3.932 ppl 51.0 lr 2.82e-04 gn 1.08 resid 0.07->0.99 725 tok/s
+step 2500 loss 3.929 ppl 50.9 lr 2.66e-04 gn 1.10 resid 0.07->0.97 726 tok/s
+EVAL {"step": 2500, "minutes": 117.65140223105749, "val_loss": 3.8169681530289985, "val_ppl": 45.46615272745426, "val_bpb": 2.1372226830088765}
+step 2550 loss 3.943 ppl 51.5 lr 2.50e-04 gn 1.16 resid 0.07->0.94 724 tok/s
+step 2600 loss 3.906 ppl 49.7 lr 2.35e-04 gn 1.12 resid 0.07->0.97 724 tok/s
+step 2650 loss 3.926 ppl 50.7 lr 2.21e-04 gn 1.21 resid 0.07->0.95 725 tok/s
+step 2700 loss 3.870 ppl 47.9 lr 2.08e-04 gn 1.17 resid 0.07->0.94 725 tok/s
+step 2750 loss 3.908 ppl 49.8 lr 1.95e-04 gn 1.21 resid 0.07->0.92 725 tok/s
+EVAL {"step": 2750, "minutes": 129.42908973693847, "val_loss": 3.783150111405339, "val_ppl": 43.954284774551134, "val_bpb": 2.118287055894548}
+step 2800 loss 3.884 ppl 48.6 lr 1.82e-04 gn 1.20 resid 0.07->0.92 724 tok/s
+step 2850 loss 3.882 ppl 48.5 lr 1.71e-04 gn 1.18 resid 0.08->0.91 725 tok/s
+step 2900 loss 3.894 ppl 49.1 lr 1.61e-04 gn 1.21 resid 0.07->0.89 725 tok/s
+step 2950 loss 3.909 ppl 49.8 lr 1.51e-04 gn 1.23 resid 0.07->0.90 725 tok/s
+step 3000 loss 3.848 ppl 46.9 lr 1.43e-04 gn 1.13 resid 0.07->0.88 726 tok/s
+EVAL {"step": 3000, "minutes": 141.142045156161, "val_loss": 3.755286391903283, "val_ppl": 42.74646029780382, "val_bpb": 2.102685413186177}
+step 3050 loss 3.851 ppl 47.1 lr 1.34e-04 gn 1.20 resid 0.07->0.87 725 tok/s
+step 3100 loss 3.833 ppl 46.2 lr 1.27e-04 gn 1.18 resid 0.07->0.87 725 tok/s
+step 3150 loss 3.832 ppl 46.2 lr 1.20e-04 gn 1.21 resid 0.07->0.87 725 tok/s
+step 3200 loss 3.840 ppl 46.5 lr 1.15e-04 gn 1.23 resid 0.08->0.85 726 tok/s
+step 3250 loss 3.828 ppl 46.0 lr 1.10e-04 gn 1.23 resid 0.08->0.87 726 tok/s
+EVAL {"step": 3250, "minutes": 152.84705639680226, "val_loss": 3.7368627571946944, "val_ppl": 41.966125502120576, "val_bpb": 2.092369526748555}
+step 3300 loss 3.832 ppl 46.2 lr 1.06e-04 gn 1.24 resid 0.07->0.85 726 tok/s
+step 3350 loss 3.828 ppl 46.0 lr 1.04e-04 gn 1.28 resid 0.08->0.83 726 tok/s
+step 3400 loss 3.839 ppl 46.5 lr 1.01e-04 gn 1.20 resid 0.08->0.83 726 tok/s
+step 3450 loss 3.852 ppl 47.1 lr 1.00e-04 gn 1.19 resid 0.07->0.84 727 tok/s
+EVAL {"step": 3492, "minutes": 164.05463512738547, "val_loss": 3.723904086779856, "val_ppl": 41.42580876752492, "val_bpb": 2.085113620164621}

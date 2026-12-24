@@ -1,0 +1,162 @@
+[
+ {
+  "tag": "cartpole-dqn-s0",
+  "rc": 0,
+  "min": 2.4
+ },
+ {
+  "tag": "cartpole-ddqn-s0",
+  "rc": 0,
+  "min": 2.5
+ },
+ {
+  "tag": "acrobot-dqn-s0",
+  "rc": 0,
+  "min": 3.2
+ },
+ {
+  "tag": "acrobot-ddqn-s0",
+  "rc": 0,
+  "min": 3.2
+ },
+ {
+  "tag": "cartpole-ddqn-s1",
+  "rc": 0,
+  "min": 2.4
+ },
+ {
+  "tag": "cartpole-dqn-s1",
+  "rc": 0,
+  "min": 2.5
+ },
+ {
+  "tag": "acrobot-dqn-s1",
+  "rc": 0,
+  "min": 3.2
+ },
+ {
+  "tag": "acrobot-ddqn-s1",
+  "rc": 0,
+  "min": 3.2
+ },
+ {
+  "tag": "cartpole-dqn-s2",
+  "rc": 0,
+  "min": 2.4
+ },
+ {
+  "tag": "cartpole-ddqn-s2",
+  "rc": 0,
+  "min": 2.4
+ },
+ {
+  "tag": "cartpole-dqn-s3",
+  "rc": 0,
+  "min": 2.4
+ },
+ {
+  "tag": "cartpole-ddqn-s3",
+  "rc": 0,
+  "min": 2.4
+ },
+ {
+  "tag": "acrobot-dqn-s2",
+  "rc": 0,
+  "min": 3.4
+ },
+ {
+  "tag": "acrobot-ddqn-s2",
+  "rc": 0,
+  "min": 3.4
+ },
+ {
+  "tag": "cartpole-dqn-s4",
+  "rc": 0,
+  "min": 2.5
+ },
+ {
+  "tag": "cartpole-ddqn-s4",
+  "rc": 0,
+  "min": 2.4
+ },
+ {
+  "tag": "acrobot-ddqn-s3",
+  "rc": 0,
+  "min": 3.1
+ },
+ {
+  "tag": "acrobot-dqn-s3",
+  "rc": 0,
+  "min": 3.4
+ },
+ {
+  "tag": "cartpole-dqn-s5",
+  "rc": 0,
+  "min": 2.5
+ },
+ {
+  "tag": "acrobot-dqn-s4",
+  "rc": 0,
+  "min": 3.2
+ },
+ {
+  "tag": "cartpole-ddqn-s5",
+  "rc": 0,
+  "min": 2.5
+ },
+ {
+  "tag": "acrobot-ddqn-s4",
+  "rc": 0,
+  "min": 3.3
+ },
+ {
+  "tag": "cartpole-dqn-s6",
+  "rc": 0,
+  "min": 2.4
+ },
+ {
+  "tag": "cartpole-ddqn-s6",
+  "rc": 0,
+  "min": 2.4
+ },
+ {
+  "tag": "acrobot-dqn-s5",
+  "rc": 0,
+  "min": 3.0
+ },
+ {
+  "tag": "acrobot-ddqn-s5",
+  "rc": 0,
+  "min": 3.4
+ },
+ {
+  "tag": "cartpole-dqn-s7",
+  "rc": 0,
+  "min": 2.5
+ },
+ {
+  "tag": "acrobot-dqn-s6",
+  "rc": 0,
+  "min": 3.3
+ },
+ {
+  "tag": "cartpole-ddqn-s7",
+  "rc": 0,
+  "min": 2.4
+ },
+ {
+  "tag": "acrobot-ddqn-s6",
+  "rc": 0,
+  "min": 3.6
+ },
+ {
+  "tag": "acrobot-dqn-s7",
+  "rc": 0,
+  "min": 2.0
+ },
+ {
+  "tag": "acrobot-ddqn-s7",
+  "rc": 0,
+  "min": 2.2
+ }
+]

@@ -1,0 +1,13 @@
+--- sample 0 (temp 1.0, top-k 40)
+PROMPT: erside of the claw of H. americanus is orange or red , while that of H. gammarus is creamy white or very pale red . 
+ = =
+CONTINUATION:  = The sty , but a chight carlat and to directly majypalcient of an furremaxes , and iplature of Dolleges in 193 . Ap , the Range in Cal in the Tradders , Witary 11th ( 7633 – 42 ) and Tretycate to drotherconbl
+
+--- sample 1 (temp 1.0, top-k 40)
+PROMPT:  McCarty had another notable performance in a 67 – 7 blowout against the South Delta Sun Devils , running for 200 yards and three
+CONTINUATION:  charted to Guing " . The Pracessa Peth , which teman and gargerny Recion Pon Wales Rimes of Jar 's city ) , which gight of 2003 , in a covering the Mar , Grish in Retka . Ele to a first general Peba , and the nolemescheeted
+
+--- sample 2 (temp 0.7, top-k 40)
+PROMPT: erhaps the most enduring legacy of the Mongol invasions was the emergence of Tai @-@ Shan states in mainland Southeast Asia . The Ta
+CONTINUATION:  Paryned a governments , and a hists was graining the Somes , Man 's , with Birca and the Caphuiting a bremor , and freiuenditalyfembefline , and grie , which lists and light of the sistancy . The Wluies of the first remed in
+

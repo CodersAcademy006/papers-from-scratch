@@ -1,0 +1,46 @@
+[ntxent alone] tau=0.5: 70 entries, median 1.15e-10, max 3.12e-09, pass=True
+[ntxent alone] tau=0.1: 70 entries, median 5.06e-11, max 1.36e-08, pass=True
+[A] head=mlp tau=0.5: 73 entries over 13 tensors, median rel err 4.38e-11, max 1.38e-09, pass=True
+    0.Conv.W                     max 5.88e-10
+    1.BN.gamma                   max 2.25e-10
+    1.BN.beta                    max 4.88e-10
+    3.Conv.W                     max 3.06e-10
+    4.BN.gamma                   max 1.34e-09
+    4.BN.beta                    max 1.89e-10
+    6.Conv.W                     max 3.48e-10
+    7.BN.gamma                   max 1.16e-10
+    7.BN.beta                    max 1.19e-10
+    0.Linear.W                   max 4.91e-11
+    0.Linear.b                   max 1.25e-10
+    2.Linear.W                   max 1.38e-09
+    2.Linear.b                   max 1.33e-10
+[B] head=mlp tau=0.1: 73 entries over 13 tensors, median rel err 8.32e-11, max 1.79e-09, pass=True
+    0.Conv.W                     max 3.57e-10
+    1.BN.gamma                   max 1.79e-09
+    1.BN.beta                    max 8.23e-10
+    3.Conv.W                     max 7.43e-10
+    4.BN.gamma                   max 5.48e-10
+    4.BN.beta                    max 3.04e-10
+    6.Conv.W                     max 4.34e-10
+    7.BN.gamma                   max 7.51e-10
+    7.BN.beta                    max 4.72e-10
+    0.Linear.W                   max 2.60e-11
+    0.Linear.b                   max 2.88e-10
+    2.Linear.W                   max 3.85e-10
+    2.Linear.b                   max 1.10e-09
+[C] head=None tau=0.5: 50 entries over 9 tensors, median rel err 5.24e-11, max 5.60e-08, pass=True
+    0.Conv.W                     max 1.06e-10
+    1.BN.gamma                   max 4.11e-11
+    1.BN.beta                    max 8.20e-10
+    3.Conv.W                     max 5.60e-08
+    4.BN.gamma                   max 1.28e-10
+    4.BN.beta                    max 1.98e-09
+    6.Conv.W                     max 4.37e-10
+    7.BN.gamma                   max 9.60e-11
+    7.BN.beta                    max 4.69e-09
+eps sweep, median rel error on 12 entries of the first conv weight (real backward)
+  {'1e-01': '1.3e-01', '1e-02': '1.5e-02', '1e-03': '6.0e-04', '1e-04': '6.0e-08', '1e-05': '3.2e-10', '1e-06': '1.3e-10', '1e-07': '1.9e-09', '1e-08': '2.6e-08', '1e-09': '1.9e-07', '1e-10': '2.0e-06'}
+negative control no_transpose_term: best median rel err over eps = 1.43e-01, detected=True {'1e-01': '1.4e-01', '1e-02': '2.6e-01', '1e-03': '2.6e-01', '1e-04': '2.6e-01', '1e-05': '2.6e-01', '1e-06': '2.6e-01', '1e-07': '2.6e-01', '1e-08': '2.6e-01', '1e-09': '2.6e-01', '1e-10': '2.6e-01'}
+negative control no_l2norm_scale: best median rel err over eps = 7.29e-01, detected=True {'1e-01': '7.3e-01', '1e-02': '7.7e-01', '1e-03': '7.7e-01', '1e-04': '7.7e-01', '1e-05': '7.7e-01', '1e-06': '7.7e-01', '1e-07': '7.7e-01', '1e-08': '7.7e-01', '1e-09': '7.7e-01', '1e-10': '7.7e-01'}
+negative control bn_without_mean_terms: best median rel err over eps = 4.31e-01, detected=True {'1e-01': '5.3e-01', '1e-02': '4.5e-01', '1e-03': '4.3e-01', '1e-04': '4.3e-01', '1e-05': '4.3e-01', '1e-06': '4.3e-01', '1e-07': '4.3e-01', '1e-08': '4.3e-01', '1e-09': '4.3e-01', '1e-10': '4.3e-01'}
+ALL PASS

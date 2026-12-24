@@ -1,0 +1,10 @@
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in logs/wandb/offline-run-20261224_003714-m6bec5mg
+wandb: View this run in the terminal with `wandb leet`
+{"epoch": 1, "train_loss": 5.2812604904174805, "val_loss": 4.323094367980957, "val_bleu": 0.0, "secs": 62.6167950630188, "mean_hyp_len": 5.622, "wnorm": 81.75793754469655, "att_entropy": 1.9486001872007628, "att_peak": 0.18167365343102387, "grad_norm_mean": 0.9440690023270027, "clip_frac": 0.0}
+{"epoch": 2, "train_loss": 4.1146321296691895, "val_loss": 3.877711296081543, "val_bleu": 2.7720813688979926, "secs": 100.24877691268921, "mean_hyp_len": 6.374, "wnorm": 83.36135629088727, "att_entropy": 1.954543678681839, "att_peak": 0.16543900318165963, "grad_norm_mean": 0.741396015513018, "clip_frac": 0.0}
+{"epoch": 3, "train_loss": 3.737016201019287, "val_loss": 3.6173744201660156, "val_bleu": 3.6700182549989577, "secs": 72.22842907905579, "mean_hyp_len": 7.32, "wnorm": 84.92807733790104, "att_entropy": 1.955033299658538, "att_peak": 0.15902803664076634, "grad_norm_mean": 0.7487155016365283, "clip_frac": 0.0}
+{"epoch": 4, "train_loss": 3.502190351486206, "val_loss": 3.419391632080078, "val_bleu": 4.96992894467516, "secs": 169.39671325683594, "mean_hyp_len": 6.884, "wnorm": 86.64287784492156, "att_entropy": 1.9459688282939542, "att_peak": 0.17416697196811975, "grad_norm_mean": 0.8204817452783164, "clip_frac": 0.0}
+{"epoch": 5, "train_loss": 3.312166690826416, "val_loss": 3.268411636352539, "val_bleu": 5.459982952946741, "secs": 268.46395802497864, "mean_hyp_len": 6.684, "wnorm": 88.43672426779924, "att_entropy": 1.9371208232269965, "att_peak": 0.1839503055903432, "grad_norm_mean": 0.9001439490234486, "clip_frac": 0.0}
+{"epoch": 6, "train_loss": 3.1580910682678223, "val_loss": 3.1663975715637207, "val_bleu": 6.150660767661245, "secs": 322.7249011993408, "mean_hyp_len": 6.886, "wnorm": 90.33927479403684, "att_entropy": 1.9187428527172066, "att_peak": 0.20117659823782957, "grad_norm_mean": 0.9727582204716144, "clip_frac": 0.0}

@@ -1,0 +1,2 @@
+main_smoke: steps 40 val_mlm_ppl 1722.83 val_mlm_acc 0.0777 val_nsp_acc 0.5078 (unigram ppl 668 acc 0.078)
+noNSP_smoke: steps 40 val_mlm_ppl 1720.42 val_mlm_acc 0.0777 val_nsp_acc 0.5078 (unigram ppl 668 acc 0.078)
