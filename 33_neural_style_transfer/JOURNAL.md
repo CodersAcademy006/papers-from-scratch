@@ -54,3 +54,16 @@ Note: numpy 2 with the macOS BLAS prints spurious "divide by zero / overflow in 
 
 Planned grid at 224 px, 300 function evaluations, seed 0: main_starry, main_wave, beta 1e2 / 1e4 / 1e5 (paper Fig. 3 analogue), max vs avg pooling, Adam lr 2 and 10 against L-BFGS, content layer conv2_2 vs conv4_2 (paper Fig. 1 content reconstruction claim), content-image init vs noise init, style layers up to conv1_1 / 2_1 / 3_1 / 4_1 / all five (paper Fig. 1 style reconstruction claim).
 What the grid can and cannot show: single seed and a single image pair per style, 300 evals may not reach convergence, raw losses across runs with different style layer sets or different pooling are not on a common scale (different networks or different loss definitions), so those comparisons are visual plus within-run curves only. Any quality claim here is a visual judgement on one image; there is no quantitative style-transfer quality metric in this folder.
+
+## Entry 6: Kaggle run, results (2026-12-24)
+
+Entry 5 above is the superseded placeholder. Deviations first: all 14 runs finished (driver exit status 0 for all, no deadline cut, 6,130 s total), at 224 px, seed 0, one content/style pair per style, so every comparison is single-seed and judged by eye. Four runs stopped before 300 evaluations: style_to_conv2_1 (235), style_to_conv3_1 (138) and style_to_conv4_1 (75) ended early when the L-BFGS line search (Armijo only, no Wolfe) could not find a step, and conv1_1 used all 300. Raw losses are not comparable across runs with different style layers, pooling or beta, so the table is only for same-setting runs. Logs: `logs_kaggle/` (`full_results_table.md`, per-run json), figures: `figures_kaggle/`. Gradcheck passed on Kaggle too.
+
+What the figures show (my reading, one image pair):
+- alpha/beta sweep (`full_alpha_beta_sweep.png`): at 1e-2 the tower dominates and the sky keeps noise texture; at 1e-3 and 1e-4 the style (swirls, yellow stars) takes over the sky while the tower stays recognisable; at 1e-5 the tower dissolves into the painting. Same trend as the paper's Fig. 3, and raw style loss falls monotonically from 2.0e7 to 1.5e5 as beta rises while content loss rises 4.4e9 to 2.0e10.
+- style layer depth (`full_style_layer_depth.png`): styles matched only up to conv1_1, conv2_1 or conv3_1 give fine grain or colour change with the photo structure intact; the swirl and star texture appears only once conv4_1 is included. This matches the paper's Fig. 1 claim that deeper style layers capture larger structures.
+- L-BFGS vs Adam: at the same 300 evaluations L-BFGS (main_starry final loss 1.10e10, init_content 1.09e10) beats Adam lr 10 (1.19e10) and lr 2 (1.30e10), a modest gap on one seed.
+- Content init (1.09e10) vs noise init (1.10e10): same final loss. Content layer conv2_2 (1.19e10) vs conv4_2: not comparable by loss; see `full_content_layer.png`, the paper's claim is about reconstruction detail.
+- Max pooling: final loss 9.8e10, about 9x the average-pooling runs; its loss is not on the same scale, so only the image says anything, and the image looks worse than avg pooling. Not quantified.
+
+Not established: seed variance, any numeric quality metric, comparison against the paper's normalised VGG weights (not used), results at the paper's 512 px.
