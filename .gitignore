@@ -8,6 +8,8 @@ wandb/
 */data
 */checkpoints/
 15_gru/logs/*.npz
+17_bahdanau_attention/logs/**/*.npz
+17_bahdanau_attention/logs/*.npz
 16_seq2seq/logs/*.npz
 16_seq2seq/logs/run1_fast_decay/*.npz
 18_transformer/logs/*.npz
