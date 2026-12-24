@@ -1,0 +1,9 @@
+A.L.E: Arcade Learning Environment (version 0.12.1+8a8fafb)
+[Powered by Stella]
+wandb: Tracking run with wandb version 0.32.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-ae4a6531a76c56b5f/34_dqn/wandb/offline-run-20261224_004117-5713y0s6
+wandb: View this run in the terminal with `wandb leet`
+{"step": 2000, "eps": 0.81, "train_ret_mean": -21.0, "train_ret_max": -21.0, "train_ret_min": -21.0, "train_ret_std": 0.0, "ep_len_mean": 903.0, "episodes": 1, "eval_ret_mean": -21.0, "eval_ret_std": 0.0, "avg_max_q": 0.992, "q_mean": 0.952, "q_std": 0.036, "q_gap": 0.084, "loss": 0.011, "td_abs": 0.051, "grad_norm": 0.429, "target_mean": 0.69, "replay_fill": 0.25, "steps_per_s": 15.746, "act_frac_0": 0.155, "act_entropy": 1.789, "elapsed_min": 2.139}
+{"step": 4000, "eps": 0.62, "train_ret_mean": -20.0, "train_ret_max": -18.0, "train_ret_min": -21.0, "train_ret_std": 1.414, "ep_len_mean": 993.333, "episodes": 4, "eval_ret_mean": -21.0, "eval_ret_std": 0.0, "avg_max_q": 0.55, "q_mean": 0.517, "q_std": 0.027, "q_gap": 0.065, "loss": 0.012, "td_abs": 0.047, "grad_norm": 0.43, "target_mean": 0.831, "replay_fill": 0.5, "steps_per_s": 5.126, "act_frac_0": 0.17, "act_entropy": 1.791, "elapsed_min": 8.643}
+{"step": 6000, "eps": 0.43, "train_ret_mean": -19.0, "train_ret_max": -19.0, "train_ret_min": -19.0, "train_ret_std": 0.0, "ep_len_mean": 1036.0, "episodes": 5, "eval_ret_mean": -21.0, "eval_ret_std": 0.0, "avg_max_q": 0.225, "q_mean": 0.199, "q_std": 0.022, "q_gap": 0.054, "loss": 0.011, "td_abs": 0.044, "grad_norm": 0.305, "target_mean": 0.337, "replay_fill": 0.75, "steps_per_s": 5.095, "act_frac_0": 0.174, "act_entropy": 1.789, "elapsed_min": 15.186}

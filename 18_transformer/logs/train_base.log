@@ -1,0 +1,42 @@
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in logs/wandb/offline-run-20261224_004207-in1xhv99
+wandb: View this run in the terminal with `wandb leet`
+base: 1.95M params, 24994 train pairs, cfg {'d': 128, 'h': 4, 'L': 2, 'pe': True, 'drop': 0.1}
+{"epoch": 1, "step": 195, "train_loss": 5.914869829324576, "train_nll": 5.535747322669396, "secs": 351.48830819129944, "val_bleu": 3.1497315637444334, "val_nll": 4.087536779965968, "mean_hyp_len": 6.806, "val_ppl": 59.59292029184411}
+{"epoch": 2, "step": 390, "train_loss": 4.39524322289687, "train_nll": 3.7698805356637024, "secs": 411.9014821052551, "val_bleu": 7.058210803503183, "val_nll": 3.273809497039442, "mean_hyp_len": 7.432, "val_ppl": 26.41176347386346}
+{"epoch": 3, "step": 585, "train_loss": 3.875258954366048, "train_nll": 3.1618703230833396, "secs": 265.5611538887024, "val_bleu": 10.965674118820328, "val_nll": 2.8826695792799053, "mean_hyp_len": 7.132, "val_ppl": 17.861893328779804}
+{"epoch": 4, "step": 780, "train_loss": 3.549564211185162, "train_nll": 2.781416808641874, "secs": 166.33740615844727, "val_bleu": 12.909299377804727, "val_nll": 2.6615052821870484, "mean_hyp_len": 7.262, "val_ppl": 14.317825252926902}
+{"epoch": 5, "step": 911, "train_loss": 3.3236462505719135, "train_nll": 2.5154311165554835, "secs": 89.34003686904907, "val_bleu": 14.789140615015613, "val_nll": 2.583543510106258, "mean_hyp_len": 7.582, "val_ppl": 13.243985304747293}
+deadline/timeout hit, stopping
+TEST {"name": "base", "test_bleu_final": 13.736346261535038, "test_bleu_bestval": 13.736346261535038, "best_val_bleu": 14.789140615015613, "n_test": 2000, "params": 1946624, "steps": 911, "epochs": 5, "train_minutes": 22.3181405822436, "cfg": {"d": 128, "h": 4, "L": 2, "pe": true, "drop": 0.1}, "args": {"name": "base", "smoke": false, "epochs": 30, "deadline": 22.0, "out": "logs", "data": "../15_gru/data", "d": 128, "heads": 4, "ff": 512, "layers": 2, "bs": 128, "warmup": 400, "lrf": 0.5, "drop": 0.1, "ls": 0.1, "no_pe": false, "seed": 0, "wandb": true, "eval_every": 1}}
+wandb: 
+wandb: Run history:
+wandb: cross_attn_entropy █▇████▇▆▅▅▄▃▂▃▃▂▂▂▂▂▁▁▂▂▂▁▂▂▂▂▂▁▁▂▂▂▂▂▁▂
+wandb:        emb_t_gnorm █▇▆▃▂▂▂▁▁▂▁▂▁▁▁▁▁▁▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:   enc_attn_entropy ▇▆██▆▅▅▄▅▄▃▂▁▂▂▃▂▂▂▁▂▁▂▂▂▃▁▂▂▂▁▂▂▃▂▃▃▃▃▃
+wandb:              epoch ▁▃▅▆█
+wandb:    ffn_active_frac ▇▇███▇▇▇▇▇▇▆▆▆▆▅▄▄▄▃▃▃▂▂▁▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁
+wandb:          grad_norm █▆▃▂▅▁▄▃▅▂▃▃▄▄▄▄▃▆▂▂▃▂▃▁▂▃▂▃▃▂▂▃▂▂▂▃▂▂▂▂
+wandb:          logit_std ▁▁▆▇▇▇▇▇▇███▇▇▇█▇█▇███▇▇█▇███▇▇██▇▇▇█▇▇▇
+wandb:               loss █▇▆▅▄▄▄▄▃▃▃▃▃▃▂▂▃▂▂▂▂▂▂▂▂▂▁▂▁▁▁▂▂▁▁▁▁▁▁▁
+wandb:                 lr ▁▂▃▃▃▄▄▄▅▅▆▆▆▆▆▇▇▇████▇▇▇▇▇▆▆▆▆▆▆▆▆▆▆▆▆▅
+wandb:       mean_hyp_len ▁▇▄▅█
+wandb:                +14 ...
+wandb: 
+wandb: Run summary:
+wandb:      best_val_bleu 14.78914
+wandb: cross_attn_entropy 1.09175
+wandb:        emb_t_gnorm 0.37816
+wandb:   enc_attn_entropy 1.57341
+wandb:              epoch 5
+wandb:             epochs 5
+wandb:    ffn_active_frac 0.23394
+wandb:          grad_norm 0.76735
+wandb:          logit_std 1.77329
+wandb:               loss 3.31368
+wandb:                +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync logs/wandb/offline-run-20261224_004207-in1xhv99
+wandb: Find logs at: logs/wandb/offline-run-20261224_004207-in1xhv99/logs
