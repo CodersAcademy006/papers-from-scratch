@@ -65,7 +65,7 @@ Implemented so far: 11
 
 ## I. Memory / graph / structured
 - [ ] 40 [Neural Turing Machines](https://arxiv.org/abs/1410.5401) (2014) — `40_neural_turing_machine/`
-- [ ] 41 [Pointer Networks](https://arxiv.org/abs/1506.03134) (2015) — `41_pointer_networks/`
+- [x] 41 [Pointer Networks](https://arxiv.org/abs/1506.03134) (2015) — `41_pointer_networks/` ([journal](41_pointer_networks/JOURNAL.md))
 - [x] 42 [Graph Convolutional Networks](https://arxiv.org/abs/1609.02907) (2016) — `42_gcn/` ([journal](42_gcn/JOURNAL.md))
 - [ ] 43 [Graph Attention Networks](https://arxiv.org/abs/1710.10903) (2017) — `43_gat/`
 - [x] 44 [Neural Ordinary Differential Equations](https://arxiv.org/abs/1806.07366) (2018) — `44_neural_ode/`
