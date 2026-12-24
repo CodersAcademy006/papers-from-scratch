@@ -1,0 +1,49 @@
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_085244-v9awj4zr
+wandb: View this run in the terminal with `wandb leet`
+{"global_step": 5, "wall_s": 0.002, "episodes": 0, "steps_per_s": 3325.645, "lr": 0.001, "theta_norm": 11.711, "rms_g_mean": 0.0, "staleness": 0.0, "rel_step": 0.037, "worker_imbalance": 1.0, "steps_per_s_per_worker": 3325.645, "entropy": 0.693, "value_loss": 11.1, "pg_loss": 2.096, "adv_std": 1.396, "adv_mean": 3.025, "value_mean": 0.022, "explained_var": -0.026, "grad_norm": 8.558}
+{"global_step": 4990, "wall_s": 1.002, "episodes": 103, "steps_per_s": 4978.83, "lr": 0.001, "theta_norm": 16.483, "rms_g_mean": 15.973, "staleness": 0.0, "rel_step": 0.004, "worker_imbalance": 1.0, "steps_per_s_per_worker": 4978.83, "ep_ret_mean50": 67.84, "ep_ret_max50": 338.0, "ep_ret_min50": 10.0, "ep_ret_last": 145.0, "ep_len_mean50": 67.84, "entropy": 0.606, "value_loss": 10.778, "pg_loss": 0.576, "adv_std": 1.276, "adv_mean": 1.445, "value_mean": 30.732, "explained_var": -0.301, "grad_norm": 87.085}
+{"global_step": 9975, "wall_s": 2.003, "episodes": 156, "steps_per_s": 4980.261, "lr": 0.001, "theta_norm": 17.732, "rms_g_mean": 116.769, "staleness": 0.0, "rel_step": 0.0, "worker_imbalance": 1.0, "steps_per_s_per_worker": 4980.261, "ep_ret_mean50": 93.98, "ep_ret_max50": 226.0, "ep_ret_min50": 15.0, "ep_ret_last": 181.0, "ep_len_mean50": 93.98, "entropy": 0.603, "value_loss": 27.48, "pg_loss": 0.1, "adv_std": 1.509, "adv_mean": 0.878, "value_mean": 42.397, "explained_var": -1.148, "grad_norm": 172.819}
+{"global_step": 15010, "wall_s": 3.004, "episodes": 199, "steps_per_s": 4997.014, "lr": 0.001, "theta_norm": 18.312, "rms_g_mean": 191.516, "staleness": 0.0, "rel_step": 0.001, "worker_imbalance": 1.0, "steps_per_s_per_worker": 4997.014, "ep_ret_mean50": 113.52, "ep_ret_max50": 284.0, "ep_ret_min50": 15.0, "ep_ret_last": 151.0, "ep_len_mean50": 113.52, "entropy": 0.597, "value_loss": 21.914, "pg_loss": 0.008, "adv_std": 1.076, "adv_mean": 0.331, "value_mean": 43.386, "explained_var": -1.424, "grad_norm": 168.038}
+{"global_step": 20010, "wall_s": 4.005, "episodes": 242, "steps_per_s": 4996.574, "lr": 0.001, "theta_norm": 18.679, "rms_g_mean": 187.654, "staleness": 0.0, "rel_step": 0.001, "worker_imbalance": 1.0, "steps_per_s_per_worker": 4996.574, "ep_ret_mean50": 120.7, "ep_ret_max50": 431.0, "ep_ret_min50": 11.0, "ep_ret_last": 88.0, "ep_len_mean50": 120.7, "entropy": 0.578, "value_loss": 43.134, "pg_loss": -0.624, "adv_std": 1.466, "adv_mean": 0.118, "value_mean": 51.572, "explained_var": -2.187, "grad_norm": 229.625}
+{"global_step": 24965, "wall_s": 5.005, "episodes": 279, "steps_per_s": 4987.876, "lr": 0.001, "theta_norm": 18.946, "rms_g_mean": 219.695, "staleness": 0.0, "rel_step": 0.0, "worker_imbalance": 1.0, "steps_per_s_per_worker": 4987.876, "ep_ret_mean50": 135.68, "ep_ret_max50": 450.0, "ep_ret_min50": 17.0, "ep_ret_last": 129.0, "ep_len_mean50": 135.68, "entropy": 0.574, "value_loss": 24.9, "pg_loss": -0.158, "adv_std": 1.095, "adv_mean": -0.018, "value_mean": 48.878, "explained_var": -2.04, "grad_norm": 410.919}
+{"global_step": 29935, "wall_s": 6.005, "episodes": 320, "steps_per_s": 4984.863, "lr": 0.001, "theta_norm": 19.226, "rms_g_mean": 123.042, "staleness": 0.0, "rel_step": 0.001, "worker_imbalance": 1.0, "steps_per_s_per_worker": 4984.863, "ep_ret_mean50": 126.24, "ep_ret_max50": 288.0, "ep_ret_min50": 12.0, "ep_ret_last": 17.0, "ep_len_mean50": 126.24, "entropy": 0.574, "value_loss": 38.845, "pg_loss": -0.244, "adv_std": 1.52, "adv_mean": -0.44, "value_mean": 52.763, "explained_var": -1.72, "grad_norm": 292.391}
+{"global_step": 34725, "wall_s": 7.005, "episodes": 357, "steps_per_s": 4956.89, "lr": 0.001, "theta_norm": 19.419, "rms_g_mean": 494.787, "staleness": 0.0, "rel_step": 0.012, "worker_imbalance": 1.0, "steps_per_s_per_worker": 4956.89, "ep_ret_mean50": 131.16, "ep_ret_max50": 276.0, "ep_ret_min50": 14.0, "ep_ret_last": 31.0, "ep_len_mean50": 131.16, "entropy": 0.547, "value_loss": 138.577, "pg_loss": -4.008, "adv_std": 3.242, "adv_mean": -2.027, "value_mean": 53.543, "explained_var": -0.909, "grad_norm": 364.895}
+{"global_step": 39690, "wall_s": 8.006, "episodes": 384, "steps_per_s": 4957.431, "lr": 0.001, "theta_norm": 19.8, "rms_g_mean": 436.495, "staleness": 0.0, "rel_step": 0.0, "worker_imbalance": 1.0, "steps_per_s_per_worker": 4957.431, "ep_ret_mean50": 157.94, "ep_ret_max50": 500.0, "ep_ret_min50": 21.0, "ep_ret_last": 47.0, "ep_len_mean50": 157.94, "entropy": 0.56, "value_loss": 73.558, "pg_loss": -0.571, "adv_std": 1.536, "adv_mean": -0.638, "value_mean": 63.395, "explained_var": -4.993, "grad_norm": 182.922}
+{"global_step": 44460, "wall_s": 9.007, "episodes": 413, "steps_per_s": 4936.154, "lr": 0.001, "theta_norm": 19.969, "rms_g_mean": 430.761, "staleness": 0.0, "rel_step": 0.0, "worker_imbalance": 1.0, "steps_per_s_per_worker": 4936.154, "ep_ret_mean50": 166.06, "ep_ret_max50": 500.0, "ep_ret_min50": 16.0, "ep_ret_last": 148.0, "ep_len_mean50": 166.06, "entropy": 0.583, "value_loss": 77.033, "pg_loss": -0.037, "adv_std": 1.598, "adv_mean": -0.614, "value_mean": 67.503, "explained_var": -3.989, "grad_norm": 395.732}
+{"global_step": 49445, "wall_s": 10.008, "episodes": 442, "steps_per_s": 4940.67, "lr": 0.001, "theta_norm": 20.192, "rms_g_mean": 154.748, "staleness": 0.0, "rel_step": 0.001, "worker_imbalance": 1.0, "steps_per_s_per_worker": 4940.67, "ep_ret_mean50": 167.9, "ep_ret_max50": 500.0, "ep_ret_min50": 16.0, "ep_ret_last": 191.0, "ep_len_mean50": 167.9, "entropy": 0.545, "value_loss": 6.741, "pg_loss": 0.02, "adv_std": 0.992, "adv_mean": 0.714, "value_mean": 61.059, "explained_var": -5.245, "grad_norm": 198.422}
+{"global_step": 54075, "wall_s": 11.008, "episodes": 466, "steps_per_s": 4912.28, "lr": 0.001, "theta_norm": 20.343, "rms_g_mean": 1169.106, "staleness": 0.0, "rel_step": 0.0, "worker_imbalance": 1.0, "steps_per_s_per_worker": 4912.28, "ep_ret_mean50": 181.16, "ep_ret_max50": 500.0, "ep_ret_min50": 15.0, "ep_ret_last": 211.0, "ep_len_mean50": 181.16, "entropy": 0.6, "value_loss": 42.309, "pg_loss": -0.044, "adv_std": 1.269, "adv_mean": -0.034, "value_mean": 63.622, "explained_var": -1.699, "grad_norm": 707.773}
+{"global_step": 59000, "wall_s": 12.009, "episodes": 493, "steps_per_s": 4912.96, "lr": 0.001, "theta_norm": 20.411, "rms_g_mean": 2408.53, "staleness": 0.0, "rel_step": 0.001, "worker_imbalance": 1.0, "steps_per_s_per_worker": 4912.96, "ep_ret_mean50": 187.66, "ep_ret_max50": 500.0, "ep_ret_min50": 13.0, "ep_ret_last": 166.0, "ep_len_mean50": 187.66, "entropy": 0.533, "value_loss": 62.245, "pg_loss": -0.507, "adv_std": 1.553, "adv_mean": -0.395, "value_mean": 57.495, "explained_var": -4.398, "grad_norm": 1132.974}
+final eval 20 eps: mean 500.0 std 0.0 min 500.0
+wandb: 
+wandb: Run history:
+wandb:      adv_mean █▆▅▄▄▄▃▁▃▃▅▄▃▅
+wandb:       adv_std ▃▂▃▂▃▂▃█▃▃▁▂▃▁
+wandb:       entropy █▄▄▄▃▃▃▂▂▃▂▄▁▄
+wandb: ep_len_mean50 ▁▂▃▄▅▄▄▆▆▆▇██
+wandb:   ep_ret_last ▃▃▃▂▃▁▁▁▃▄▄▃█
+wandb:  ep_ret_max50 ▄▁▂▆▇▃▂██████
+wandb: ep_ret_mean50 ▁▂▃▄▅▄▄▆▆▆▇██
+wandb:  ep_ret_min50 ▁▄▄▂▅▂▄█▅▅▄▃▃
+wandb:      episodes ▁▂▃▄▄▅▆▆▆▇▇███
+wandb: explained_var ██▆▆▅▅▆▇▁▃▁▆▂▁
+wandb:           +16 ...
+wandb: 
+wandb: Run summary:
+wandb:      adv_mean 0.61295
+wandb:       adv_std 0.84387
+wandb:       entropy 0.59022
+wandb: ep_len_mean50 195.86
+wandb:   ep_ret_last 500
+wandb:  ep_ret_max50 500
+wandb: ep_ret_mean50 195.86
+wandb:  ep_ret_min50 13
+wandb:      episodes 496
+wandb: explained_var -5.25304
+wandb:           +21 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_085244-v9awj4zr
+wandb: Find logs at: ./wandb/offline-run-20261224_085244-v9awj4zr/logs
+done cartpole-a2c-w1-n5-b0.01-s3 threshold 12.2 s

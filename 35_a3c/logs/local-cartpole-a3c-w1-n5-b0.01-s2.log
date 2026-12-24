@@ -1,0 +1,41 @@
+wandb: Tracking run with wandb version 0.32.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a9ff4478bd771fdb9/35_a3c/wandb/offline-run-20261224_134222-w4uu3uxd
+wandb: View this run in the terminal with `wandb leet`
+{"global_step": 2385, "wall_s": 0.203, "episodes": 58, "steps_per_s": 11728.034, "lr": 0.001, "theta_norm": 14.915, "rms_g_mean": 0.971, "staleness": 0.0, "rel_step": 0.002, "worker_imbalance": 1.0, "steps_per_s_per_worker": 11728.034, "ep_ret_mean50": 40.78, "ep_ret_max50": 184.0, "ep_ret_min50": 12.0, "ep_ret_last": 36.0, "ep_len_mean50": 40.78, "entropy": 0.641, "value_loss": 15.543, "pg_loss": 0.814, "adv_std": 1.419, "adv_mean": 1.385, "value_mean": 20.823, "explained_var": 0.12, "grad_norm": 39.941}
+{"global_step": 14090, "wall_s": 1.233, "episodes": 173, "steps_per_s": 11425.367, "lr": 0.001, "theta_norm": 18.145, "rms_g_mean": 218.046, "staleness": 0.0, "rel_step": 0.0, "worker_imbalance": 1.0, "steps_per_s_per_worker": 11425.367, "ep_ret_mean50": 123.22, "ep_ret_max50": 429.0, "ep_ret_min50": 13.0, "ep_ret_last": 130.0, "ep_len_mean50": 123.22, "entropy": 0.604, "value_loss": 7.465, "pg_loss": 0.358, "adv_std": 1.057, "adv_mean": 1.072, "value_mean": 45.152, "explained_var": -0.47, "grad_norm": 203.459}
+{"global_step": 27950, "wall_s": 2.255, "episodes": 270, "steps_per_s": 12394.903, "lr": 0.001, "theta_norm": 19.265, "rms_g_mean": 236.006, "staleness": 0.0, "rel_step": 0.0, "worker_imbalance": 1.0, "steps_per_s_per_worker": 12394.903, "ep_ret_mean50": 161.72, "ep_ret_max50": 500.0, "ep_ret_min50": 14.0, "ep_ret_last": 276.0, "ep_len_mean50": 161.72, "entropy": 0.577, "value_loss": 28.056, "pg_loss": -0.048, "adv_std": 1.293, "adv_mean": 0.518, "value_mean": 59.674, "explained_var": -4.427, "grad_norm": 228.768}
+{"global_step": 46475, "wall_s": 3.277, "episodes": 394, "steps_per_s": 14183.335, "lr": 0.001, "theta_norm": 19.79, "rms_g_mean": 363.627, "staleness": 0.0, "rel_step": 0.001, "worker_imbalance": 1.0, "steps_per_s_per_worker": 14183.335, "ep_ret_mean50": 145.84, "ep_ret_max50": 498.0, "ep_ret_min50": 15.0, "ep_ret_last": 116.0, "ep_len_mean50": 145.84, "entropy": 0.59, "value_loss": 24.417, "pg_loss": -0.413, "adv_std": 1.094, "adv_mean": -0.436, "value_mean": 57.925, "explained_var": -1.345, "grad_norm": 349.812}
+{"global_step": 65290, "wall_s": 4.297, "episodes": 499, "steps_per_s": 15194.428, "lr": 0.001, "theta_norm": 20.396, "rms_g_mean": 1098.584, "staleness": 0.0, "rel_step": 0.001, "worker_imbalance": 1.0, "steps_per_s_per_worker": 15194.428, "ep_ret_mean50": 172.62, "ep_ret_max50": 500.0, "ep_ret_min50": 14.0, "ep_ret_last": 417.0, "ep_len_mean50": 172.62, "entropy": 0.53, "value_loss": 19.3, "pg_loss": -0.258, "adv_std": 0.579, "adv_mean": -0.57, "value_mean": 50.19, "explained_var": -1.774, "grad_norm": 1190.536}
+final eval 20 eps: mean 301.8 std 7.2 min 282.0
+wandb: 
+wandb: Run history:
+wandb:      adv_mean █▇▅▁▁▅
+wandb:       adv_std █▅▇▅▁▄
+wandb:       entropy █▆▄▅▁▄
+wandb: ep_len_mean50 ▁▅▆▆▇█
+wandb:   ep_ret_last ▁▃▅▃█▁
+wandb:  ep_ret_max50 ▁▆████
+wandb: ep_ret_mean50 ▁▅▆▆▇█
+wandb:  ep_ret_min50 ▁▃▆█▆▁
+wandb:      episodes ▁▃▄▆██
+wandb: explained_var █▇▁▆▅▁
+wandb:           +16 ...
+wandb: 
+wandb: Run summary:
+wandb:      adv_mean 0.54443
+wandb:       adv_std 0.97276
+wandb:       entropy 0.5829
+wandb: ep_len_mean50 197.8
+wandb:   ep_ret_last 25
+wandb:  ep_ret_max50 500
+wandb: ep_ret_mean50 197.8
+wandb:  ep_ret_min50 12
+wandb:      episodes 514
+wandb: explained_var -4.54475
+wandb:           +21 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a9ff4478bd771fdb9/35_a3c/wandb/offline-run-20261224_134222-w4uu3uxd
+wandb: Find logs at: ./wandb/offline-run-20261224_134222-w4uu3uxd/logs
+done local-cartpole-a3c-w1-n5-b0.01-s2 threshold 4.5 s

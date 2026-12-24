@@ -1,0 +1,26 @@
+{
+ "localac-acrobot-a3c-w1-n5-b0.01-s0": {
+  "rc": 0,
+  "min": 0.8
+ },
+ "localac-acrobot-a2c-w1-n5-b0.01-s0": {
+  "rc": 0,
+  "min": 0.8
+ },
+ "localac-acrobot-a3c-w2-n5-b0.01-s0": {
+  "rc": 0,
+  "min": 0.8
+ },
+ "localac-acrobot-a2c-w2-n5-b0.01-s0": {
+  "rc": 0,
+  "min": 0.8
+ },
+ "localac-acrobot-a3c-w4-n5-b0.01-s0": {
+  "rc": 0,
+  "min": 0.8
+ },
+ "localac-acrobot-a2c-w4-n5-b0.01-s0": {
+  "rc": 0,
+  "min": 0.8
+ }
+}
