@@ -1,0 +1,19 @@
+--- sample 0 (temp 1.0, top-k 40)
+PROMPT: erside of the claw of H. americanus is orange or red , while that of H. gammarus is creamy white or very pale red . 
+ = =
+CONTINUATION:  = Polporge ayly marlates = = As of South of the Bebitority = 
+ The pauation = = Tramy 's Didlys = Saps " , Amm ) = Thural Colker , Acovers = = Haynimong Wamppite = = Raying to falcaper = = 
+ Tonbl
+
+--- sample 1 (temp 1.0, top-k 40)
+PROMPT:  McCarty had another notable performance in a 67 – 7 blowout against the South Delta Sun Devils , running for 200 yards and three
+CONTINUATION:  season in sellly falling critory as around ed with the " was tription dented pened his " . 
+ It was released to his stilled by said the " The songs 's Colved in the bricial 's " bod . 
+ On the good the socally greaty for During the first tiies , , was a livated a book in
+
+--- sample 2 (temp 0.7, top-k 40)
+PROMPT: erhaps the most enduring legacy of the Mongol invasions was the emergence of Tai @-@ Shan states in mainland Southeast Asia . The Ta
+CONTINUATION: ptionaliation , When Ha , sites was the North , Goods and Macnel , Julligine Hoa in the Bills , and Ha , the Polo , Cowererbel , and the Fllla Flught , and Nam . 
+ 
+ The Ways the Mayeoan Cournium , Parket and Din
+

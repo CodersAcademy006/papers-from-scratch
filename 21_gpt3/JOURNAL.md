@@ -58,6 +58,21 @@ B. Word tasks, a miniature of 3.9.2: reversed word (RW), all-but-first-and-last 
 
 Claim rule: a task or probe counts as showing in-context learning only if its interval excludes the chance / zero value AND the k>0 result beats the k=0 result by more than the interval. Everything else is written as "not measurable at this scale".
 
-## Entry 6 — Results
+## Entry 6 - Results, local Mac run (2026-12-24)
 
-Pending the Kaggle run (`tools/kaggle/queue/21_gpt3`, not launched). Nothing is claimed.
+`python3 pipeline.py full 120 2000` on the Mac (offline wandb, single-thread BLAS, jobs in parallel), about 100 min, every job finished (rc 0). Same data as paper 20: byte-level BPE V=1024, 4.24M train tokens, 444k val tokens. 5 sizes (xxs 6.6k to l 671k non-embedding params) x dense vs banded-alternating attention, 2000 steps each, seed 0; seeds 1 and 2 for xxs and xs (alt only). Raw `logs/*.json`, `logs/train_*.log`, samples `logs/samples_*.txt`, fit `logs/ladder_fit.json`, run log `logs_local_full.out`; figures `figures/scaling_law.png`, `alt_vs_dense.png`, `icl.png`; tables `figures/summary.md`. wandb is offline only (not synced). The Kaggle copy was never launched; this local run replaces it.
+
+**Scale and baselines first.** Val loss (nats/token) on the same split: unigram 6.00, bigram 4.17, uniform 6.93. Every model is tiny and trained for 2000 steps; the largest model (4.16 alt, 4.18 dense) only just reaches the bigram baseline. So these are small-scale curves of the paper's laws, not working language models.
+
+| size | non-emb params | val loss alt | val loss dense | alt - dense |
+|---|---|---|---|---|
+| xxs | 6,560 | 5.060 | 5.069 | -0.009 |
+| xs | 25,408 | 4.691 | 4.705 | -0.014 |
+| s | 84,816 | 4.477 | 4.505 | -0.029 |
+| m | 199,936 | 4.335 | 4.377 | -0.041 |
+| l | 671,040 | 4.163 | 4.182 | -0.019 |
+
+- **Loss falls smoothly with size.** Power-law fit loss = a N^-alpha + c: alpha 0.042 (alt) and 0.041 (dense) with c pinned at 0; the bootstrap CI on alt is wide (alpha 0.040 to 0.224, c hit its zero boundary in 77% of redraws). The paper (Kaplan fit) reports alpha about 0.076 for parameters; with five points, one seed and a floor-free fit I cannot claim agreement or disagreement. Replicate-seed spread is about 0.0105 nats (xs alt 4.691/4.684/4.681; xxs alt 5.060/5.084/5.060).
+- **Banded-alternating attention is slightly better than dense at every size** (0.009 to 0.041 nats). Only the m gap (0.041) and s gap (0.029) clearly exceed the 0.0105 seed sigma; the others are within about 1-2 sigma, and dense has no replicate seeds. In-sample, single seed; not a significance claim.
+- **In-context probes are at noise level.** Cloze/copy/few-shot accuracy sits around chance (0.05) to the model-free frequency prior (0.06) for all sizes and shot counts (k=0/1/5). The only measurable trend is the relative cloze gain over random, which rises with size (alt 0.003 to 0.030, dense 0.006 to 0.033, bootstrap CIs exclude 0), meaning slightly better ranking of the right word, not task learning. The paper's few-shot-improves-with-scale result is NOT reproduced here; the models are too small.
+- Gradcheck of banded vs full attention is Entry 3 (re-run on the build before this run, passed).
