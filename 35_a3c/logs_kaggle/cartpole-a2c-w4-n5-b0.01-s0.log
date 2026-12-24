@@ -1,0 +1,41 @@
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_084959-nux4xpk7
+wandb: View this run in the terminal with `wandb leet`
+{"global_step": 20, "wall_s": 0.002, "episodes": 0, "steps_per_s": 8860.894, "lr": 0.001, "theta_norm": 11.704, "rms_g_mean": 0.0, "staleness": 0.0, "rel_step": 0.023, "worker_imbalance": 1.0, "steps_per_s_per_worker": 8860.894, "entropy": 0.693, "value_loss": 10.82, "pg_loss": 2.07, "adv_std": 1.38, "adv_mean": 2.986, "value_mean": -0.034, "explained_var": 0.001, "grad_norm": 6.114}
+{"global_step": 10760, "wall_s": 1.004, "episodes": 237, "steps_per_s": 10720.004, "lr": 0.001, "theta_norm": 16.198, "rms_g_mean": 7.194, "staleness": 0.0, "rel_step": 0.002, "worker_imbalance": 1.0, "steps_per_s_per_worker": 10720.004, "ep_ret_mean50": 92.14, "ep_ret_max50": 243.0, "ep_ret_min50": 11.0, "ep_ret_last": 102.0, "ep_len_mean50": 92.14, "entropy": 0.581, "value_loss": 21.095, "pg_loss": 0.444, "adv_std": 2.648, "adv_mean": 1.108, "value_mean": 31.525, "explained_var": 0.245, "grad_norm": 107.893}
+{"global_step": 22460, "wall_s": 2.004, "episodes": 327, "steps_per_s": 11206.525, "lr": 0.001, "theta_norm": 17.49, "rms_g_mean": 26.411, "staleness": 0.0, "rel_step": 0.002, "worker_imbalance": 1.0, "steps_per_s_per_worker": 11206.525, "ep_ret_mean50": 136.56, "ep_ret_max50": 456.0, "ep_ret_min50": 16.0, "ep_ret_last": 39.0, "ep_len_mean50": 136.56, "entropy": 0.6, "value_loss": 21.708, "pg_loss": 0.214, "adv_std": 2.806, "adv_mean": 0.635, "value_mean": 41.502, "explained_var": 0.666, "grad_norm": 123.51}
+{"global_step": 34140, "wall_s": 3.005, "episodes": 407, "steps_per_s": 11361.057, "lr": 0.001, "theta_norm": 18.142, "rms_g_mean": 17.805, "staleness": 0.0, "rel_step": 0.0, "worker_imbalance": 1.0, "steps_per_s_per_worker": 11361.057, "ep_ret_mean50": 147.6, "ep_ret_max50": 410.0, "ep_ret_min50": 14.0, "ep_ret_last": 206.0, "ep_len_mean50": 147.6, "entropy": 0.575, "value_loss": 16.473, "pg_loss": -0.063, "adv_std": 2.708, "adv_mean": 0.645, "value_mean": 48.111, "explained_var": 0.112, "grad_norm": 124.24}
+{"global_step": 46320, "wall_s": 4.006, "episodes": 481, "steps_per_s": 11562.99, "lr": 0.001, "theta_norm": 18.657, "rms_g_mean": 51.234, "staleness": 0.0, "rel_step": 0.0, "worker_imbalance": 1.0, "steps_per_s_per_worker": 11562.99, "ep_ret_mean50": 166.14, "ep_ret_max50": 500.0, "ep_ret_min50": 15.0, "ep_ret_last": 162.0, "ep_len_mean50": 166.14, "entropy": 0.576, "value_loss": 9.081, "pg_loss": 0.023, "adv_std": 1.955, "adv_mean": 0.488, "value_mean": 53.951, "explained_var": 0.16, "grad_norm": 190.094}
+final eval 20 eps: mean 123.6 std 2.9 min 118.0
+wandb: 
+wandb: Run history:
+wandb:      adv_mean █▃▂▂▂▁
+wandb:       adv_std ▁▆▇▆▃█
+wandb:       entropy █▁▂▁▁▂
+wandb: ep_len_mean50 ▁▄▅▆█
+wandb:   ep_ret_last ▂▁▄▃█
+wandb:  ep_ret_max50 ▁▇▆██
+wandb: ep_ret_mean50 ▁▄▅▆█
+wandb:  ep_ret_min50 ▁█▅▇▂
+wandb:      episodes ▁▄▅▇██
+wandb: explained_var ▁▄█▂▃▆
+wandb:           +16 ...
+wandb: 
+wandb: Run summary:
+wandb:      adv_mean 0.21946
+wandb:       adv_std 3.16799
+wandb:       entropy 0.59707
+wandb: ep_len_mean50 196.9
+wandb:   ep_ret_last 395
+wandb:  ep_ret_max50 500
+wandb: ep_ret_mean50 196.9
+wandb:  ep_ret_min50 12
+wandb:      episodes 514
+wandb: explained_var 0.49752
+wandb:           +21 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_084959-nux4xpk7
+wandb: Find logs at: ./wandb/offline-run-20261224_084959-nux4xpk7/logs
+done cartpole-a2c-w4-n5-b0.01-s0 threshold 4.6 s

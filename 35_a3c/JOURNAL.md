@@ -73,3 +73,27 @@ Local Acrobot speedup run (`logs/localac-*`, 1 seed, 45 s cap per job, so ~0.8M-
 ## What is and is not done
 
 Done and run locally: gradcheck + negative control, CartPole speedup (A3C and A2C, 1/2/4), n-step and entropy ablations, Acrobot throughput. NOT run: Acrobot to threshold, Acrobot ablations, 5 seeds per CartPole arm. Those are in the Kaggle CPU notebook (`tools/kaggle/queue/35_a3c/`, queued, not launched). Hogwild runs are not bit-reproducible by design (1 worker is: see the sanity check).
+
+## Entry 5 - Kaggle run (2026-12-24)
+
+Kaggle CPU `pfs35-a3c-cpu`, 2 seeds on Acrobot, 5 seeds on CartPole, MLP actor-critic with manual backward, Hogwild A3C vs synchronous A2C. Raw per-run json and logs in `logs_kaggle/`, table `logs_kaggle/results_table.md`, figures `figures_kaggle/`. Threshold: mean of last 50 training episodes >= 195 (CartPole), >= -100 (Acrobot). wandb sync was not available on Kaggle. Throughput numbers are from a shared Kaggle CPU with unknown core count, so speedups are indicative only.
+
+**CartPole (5 seeds, every run reaches the threshold):**
+
+| arm | wall-clock to 195 (s) | env steps to 195 | throughput (steps/s) |
+|---|---|---|---|
+| A2C 1 worker | 10.6 +- 1.9 | 51,128 | 4,845 |
+| A2C 2 workers | 6.5 +- 0.9 | 50,658 | 7,820 |
+| A2C 4 workers | 4.9 +- 0.4 | 57,020 | 11,725 |
+| A3C 1 worker | 10.5 +- 1.8 | 51,128 | 4,860 |
+| A3C 2 workers | 6.8 +- 0.7 | 60,933 | 8,837 |
+| A3C 4 workers | 4.6 +- 0.9 | 47,372 | 10,158 |
+
+- A3C and A2C with one worker hit the threshold at the identical step (51,128), as they should (sanity check).
+- Wall-clock to threshold falls about 2.3x going from 1 to 4 workers for both. **A3C gains no wall-clock edge over batched A2C** here; A2C's throughput is actually higher at 4 workers (11.7k vs 10.2k steps/s). The paper's claim is about Atari at scale; this does not support async over sync at this size.
+- n-step (A3C, 2 workers, entropy 0.01): n=1 is best (final50 450 +- 74, steps to threshold about 24k), then n=5 (261, 52k), then n=20 (221, 105k). This is the opposite of the paper's n=5 default being better, and shows 1-step TD works best on CartPole.
+- Entropy bonus: beta 0 / 0.01 / 0.05 reaches 5/5 with final50 311 / 261 / 272, with large seed spread (+- 95 for beta 0). No benefit from the entropy bonus can be claimed.
+
+**Acrobot (2 seeds): essentially unsolved.** No speedup-grid run reached -100 (0/2 for every A2C and A3C arm, final scores around -500, i.e. the episode time limit). Only n=20 reached it in 1 of 2 seeds (after 382k steps; final50 -295 +- 205). The paper-style speedup and ablation conclusions cannot be drawn on Acrobot. The earlier local runs also had A2C reach threshold in 2 tuning tries and A3C in none (Entry 4), so this env needs tuning I did not do.
+
+The table's Acrobot "nan" cells are the tool's statistics over zero successful runs, not missing data.
