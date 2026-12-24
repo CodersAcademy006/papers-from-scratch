@@ -47,3 +47,21 @@ What went wrong on the way: the first run showed relative error 1.0 for every te
 Not run. The only real-data execution so far is the smoke (4 steps, batch 64, 1000 pretraining images, 500/500 probe; logs `logs/smoke_*.json`, figures `figures/smoke_*.png`). It proves every code path executes (training, mid eval, final eval with all 5 zero-shot protocols, probe, figures, wandb) and nothing else: after 4 steps zero-shot is 0.084 (chance 0.10) and the probe equals the random-init probe. These numbers say nothing about CLIP learning.
 Local training trials were stopped on instruction (shared Mac under heavy load); the real run is the notebook `tools/kaggle/queue/45_clip/pfs45-clip-cpu.ipynb`.
 Planned table: zero-shot (5 protocols, top-3) vs linear probe vs random-init probe for base / fixed_tau / one_template, one seed. With one seed no claim about ablation differences below a few points can be made.
+
+## Entry 4 - Kaggle run, results (2026-12-24)
+
+Deviations first. Single seed, 700 steps per config (batch 64, small CIFAR-10 images with their captions, 3 configs plus random-init), about 50 minutes on Kaggle CPU, finished without a deadline cut (`logs_kaggle/`, `figures_kaggle/`). No confidence intervals, so differences under a few points are not established. Entry 3 above is the superseded placeholder.
+
+| config | zero-shot, held-out template ensemble | zero-shot top-3 | linear probe | final tau |
+|---|---|---|---|---|
+| random init | 0.096 | 0.300 | 0.381 | n/a |
+| base (learned temperature) | 0.555 | 0.861 | 0.576 | 0.071 |
+| fixed tau | 0.557 | 0.859 | 0.575 | 0.070 |
+| one template only | 0.571 | 0.870 | 0.594 | 0.071 |
+
+- Zero-shot works: 0.555 vs 0.096 at chance for a random model, from captions alone, on 10 classes. The probe beats the random-init probe by 19 points, so the image tower learned useful features.
+- Learned vs fixed temperature: 0.555 vs 0.557, no difference. The learned tau settled at 0.071, almost the fixed value, so at this scale the temperature ablation shows nothing.
+- Single template vs template ensembles: the one-template config scored higher (0.571) than base (0.555). With one seed this gap is within what seed noise could produce, so the paper's claim that prompt ensembling helps is not shown here. Zero-shot with held-out synonyms was lower for one_template (0.545 vs 0.558), the only column where it loses.
+- Gradcheck: ALL PASS on the notebook run, same as entry 2.
+
+What is not established: scaling, any ablation difference below a few points, behaviour with 400M captions. This is a CIFAR-10 numpy version with templated captions, not the paper's setup.

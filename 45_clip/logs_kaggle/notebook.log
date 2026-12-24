@@ -1,0 +1,406 @@
+[{"stream_name":"stderr","time":8.697913828,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":8.697987271,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":9.973178749,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.973215063,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.973223857,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.973229303,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":10.809891064,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.809927894,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.809933993,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.809938962,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":12.241532303,"data":"RUN /usr/bin/python3 -m pip install -q wandb matplotlib\n"}
+,{"stream_name":"stdout","time":15.869574449,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":15.870919896,"data":"cpus 4\n"}
+,{"stream_name":"stdout","time":15.901844443,"data":"['clip.py', 'layers.py', 'run_experiments.py', 'simclr.py', 'test_gradcheck.py', 'transformer18.py']\n"}
+,{"stream_name":"stdout","time":16.091002413,"data":"no WANDB_API_KEY secret, wandb offline: Connection error trying to communicate with service.\n"}
+,{"stream_name":"stdout","time":16.104607385,"data":"RUN /usr/bin/python3 test_gradcheck.py\n"}
+,{"stream_name":"stdout","time":16.459740944,"data":"[loss alone] 70 entries (zi, zt), median 6.57e-11, max 2.53e-09; d/d(log scale) rel err 4.21e-12; pass=True\n"}
+,{"stream_name":"stdout","time":16.509293535,"data":"downloading https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz\n"}
+,{"stream_name":"stdout","time":16.662578645,"data":"[loss alone] 70 entries (zi, zt), median 6.57e-11, max 2.53e-09; d/d(log scale) rel err 4.21e-12; pass=True\n"}
+,{"stream_name":"stdout","time":16.662613929,"data":"downloading https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz\n"}
+,{"stream_name":"stdout","time":423.072558574,"data":"[full model] 213 entries over 37 tensors, median rel err 5.38e-11, max 9.52e-08, pass=True\n"}
+,{"stream_name":"stdout","time":423.072598366,"data":"    0.Conv.W                     median 7.59e-11 max 9.52e-08\n"}
+,{"stream_name":"stdout","time":423.072904463,"data":"    1.BN.gamma                   median 4.70e-11 max 1.02e-09\n"}
+,{"stream_name":"stdout","time":423.072943758,"data":"    1.BN.beta                    median 1.88e-10 max 3.74e-10\n"}
+,{"stream_name":"stdout","time":423.073069879,"data":"    3.Conv.W                     median 4.63e-11 max 2.00e-10\n"}
+,{"stream_name":"stdout","time":423.073897638,"data":"    4.BN.gamma                   median 2.16e-10 max 9.38e-10\n"}
+,{"stream_name":"stdout","time":423.073921734,"data":"    4.BN.beta                    median 3.64e-11 max 6.86e-10\n"}
+,{"stream_name":"stdout","time":423.07392863,"data":"    6.Conv.W                     median 1.28e-10 max 4.94e-09\n"}
+,{"stream_name":"stdout","time":423.073950703,"data":"    7.BN.gamma                   median 1.38e-11 max 3.51e-11\n"}
+,{"stream_name":"stdout","time":423.07395543,"data":"    7.BN.beta                    median 1.74e-11 max 6.17e-11\n"}
+,{"stream_name":"stdout","time":423.073960303,"data":"    emb                          median 0.00e+00 max 2.72e-10\n"}
+,{"stream_name":"stdout","time":423.073965283,"data":"    t0.sa.Wq                     median 5.66e-11 max 2.71e-10\n"}
+,{"stream_name":"stdout","time":423.073969842,"data":"    t0.sa.Wk                     median 1.16e-10 max 4.94e-09\n"}
+,{"stream_name":"stdout","time":423.073973525,"data":"    t0.sa.Wv                     median 5.12e-11 max 7.45e-11\n"}
+,{"stream_name":"stdout","time":423.073977828,"data":"    t0.sa.Wo                     median 1.21e-10 max 2.26e-10\n"}
+,{"stream_name":"stdout","time":423.074081024,"data":"    t0.ln1.g                     median 8.56e-11 max 1.18e-10\n"}
+,{"stream_name":"stdout","time":423.074221749,"data":"    t0.ln1.b                     median 9.01e-11 max 2.46e-10\n"}
+,{"stream_name":"stdout","time":423.074342916,"data":"    t0.ln2.g                     median 7.16e-11 max 1.30e-10\n"}
+,{"stream_name":"stdout","time":423.074441512,"data":"    t0.ln2.b                     median 5.60e-11 max 3.25e-10\n"}
+,{"stream_name":"stdout","time":423.074564528,"data":"    t0.ff.W1                     median 3.26e-10 max 1.35e-09\n"}
+,{"stream_name":"stdout","time":423.074639629,"data":"    t0.ff.b1                     median 5.26e-11 max 1.62e-10\n"}
+,{"stream_name":"stdout","time":423.074817068,"data":"    t0.ff.W2                     median 8.38e-11 max 2.78e-10\n"}
+,{"stream_name":"stdout","time":423.074885114,"data":"    t0.ff.b2                     median 7.55e-11 max 3.28e-10\n"}
+,{"stream_name":"stdout","time":423.075014079,"data":"    t1.sa.Wq                     median 9.42e-11 max 6.59e-10\n"}
+,{"stream_name":"stdout","time":423.075118661,"data":"    t1.sa.Wk                     median 7.72e-11 max 3.43e-10\n"}
+,{"stream_name":"stdout","time":423.075244739,"data":"    t1.sa.Wv                     median 3.67e-11 max 9.87e-11\n"}
+,{"stream_name":"stdout","time":423.075306311,"data":"    t1.sa.Wo                     median 4.91e-11 max 2.74e-10\n"}
+,{"stream_name":"stdout","time":423.075430722,"data":"    t1.ln1.g                     median 3.46e-11 max 1.58e-10\n"}
+,{"stream_name":"stdout","time":423.075663653,"data":"    t1.ln1.b                     median 1.26e-10 max 3.75e-10\n"}
+,{"stream_name":"stdout","time":423.07567927,"data":"    t1.ln2.g                     median 2.33e-11 max 1.15e-10\n"}
+,{"stream_name":"stdout","time":423.075936138,"data":"    t1.ln2.b                     median 5.26e-11 max 1.23e-10\n"}
+,{"stream_name":"stdout","time":423.075951884,"data":"    t1.ff.W1                     median 5.76e-11 max 1.54e-10\n"}
+,{"stream_name":"stdout","time":423.076048409,"data":"    t1.ff.b1                     median 1.22e-10 max 4.40e-10\n"}
+,{"stream_name":"stdout","time":423.076165573,"data":"    t1.ff.W2                     median 3.35e-12 max 2.50e-10\n"}
+,{"stream_name":"stdout","time":423.076222476,"data":"    t1.ff.b2                     median 1.16e-10 max 7.43e-10\n"}
+,{"stream_name":"stdout","time":423.076338861,"data":"    Wt                           median 3.09e-11 max 9.52e-11\n"}
+,{"stream_name":"stdout","time":423.076426989,"data":"    Wi                           median 4.18e-11 max 2.79e-10\n"}
+,{"stream_name":"stdout","time":423.076576248,"data":"    ls                           median 1.99e-11 max 1.99e-11\n"}
+,{"stream_name":"stdout","time":423.281853216,"data":"[full model] 213 entries over 37 tensors, median rel err 5.38e-11, max 9.52e-08, pass=True\n"}
+,{"stream_name":"stdout","time":423.281895242,"data":"    0.Conv.W                     median 7.59e-11 max 9.52e-08\n"}
+,{"stream_name":"stdout","time":423.281901219,"data":"    1.BN.gamma                   median 4.70e-11 max 1.02e-09\n"}
+,{"stream_name":"stdout","time":423.281905375,"data":"    1.BN.beta                    median 1.88e-10 max 3.74e-10\n"}
+,{"stream_name":"stdout","time":423.281909588,"data":"    3.Conv.W                     median 4.63e-11 max 2.00e-10\n"}
+,{"stream_name":"stdout","time":423.281913628,"data":"    4.BN.gamma                   median 2.16e-10 max 9.38e-10\n"}
+,{"stream_name":"stdout","time":423.281922841,"data":"    4.BN.beta                    median 3.64e-11 max 6.86e-10\n"}
+,{"stream_name":"stdout","time":423.281925853,"data":"    6.Conv.W                     median 1.28e-10 max 4.94e-09\n"}
+,{"stream_name":"stdout","time":423.281928645,"data":"    7.BN.gamma                   median 1.38e-11 max 3.51e-11\n"}
+,{"stream_name":"stdout","time":423.281931348,"data":"    7.BN.beta                    median 1.74e-11 max 6.17e-11\n"}
+,{"stream_name":"stdout","time":423.28193405,"data":"    emb                          median 0.00e+00 max 2.72e-10\n"}
+,{"stream_name":"stdout","time":423.281936708,"data":"    t0.sa.Wq                     median 5.66e-11 max 2.71e-10\n"}
+,{"stream_name":"stdout","time":423.281939333,"data":"    t0.sa.Wk                     median 1.16e-10 max 4.94e-09\n"}
+,{"stream_name":"stdout","time":423.281942022,"data":"    t0.sa.Wv                     median 5.12e-11 max 7.45e-11\n"}
+,{"stream_name":"stdout","time":423.281944758,"data":"    t0.sa.Wo                     median 1.21e-10 max 2.26e-10\n"}
+,{"stream_name":"stdout","time":423.281947426,"data":"    t0.ln1.g                     median 8.56e-11 max 1.18e-10\n"}
+,{"stream_name":"stdout","time":423.281950059,"data":"    t0.ln1.b                     median 9.01e-11 max 2.46e-10\n"}
+,{"stream_name":"stdout","time":423.281953079,"data":"    t0.ln2.g                     median 7.16e-11 max 1.30e-10\n"}
+,{"stream_name":"stdout","time":423.282007843,"data":"    t0.ln2.b                     median 5.60e-11 max 3.25e-10\n"}
+,{"stream_name":"stdout","time":423.28201371,"data":"    t0.ff.W1                     median 3.26e-10 max 1.35e-09\n"}
+,{"stream_name":"stdout","time":423.282017873,"data":"    t0.ff.b1                     median 5.26e-11 max 1.62e-10\n"}
+,{"stream_name":"stdout","time":423.282025848,"data":"    t0.ff.W2                     median 8.38e-11 max 2.78e-10\n"}
+,{"stream_name":"stdout","time":423.282030119,"data":"    t0.ff.b2                     median 7.55e-11 max 3.28e-10\n"}
+,{"stream_name":"stdout","time":423.282034002,"data":"    t1.sa.Wq                     median 9.42e-11 max 6.59e-10\n"}
+,{"stream_name":"stdout","time":423.282038005,"data":"    t1.sa.Wk                     median 7.72e-11 max 3.43e-10\n"}
+,{"stream_name":"stdout","time":423.282042295,"data":"    t1.sa.Wv                     median 3.67e-11 max 9.87e-11\n"}
+,{"stream_name":"stdout","time":423.282051283,"data":"    t1.sa.Wo                     median 4.91e-11 max 2.74e-10\n"}
+,{"stream_name":"stdout","time":423.282054084,"data":"    t1.ln1.g                     median 3.46e-11 max 1.58e-10\n"}
+,{"stream_name":"stdout","time":423.28205716,"data":"    t1.ln1.b                     median 1.26e-10 max 3.75e-10\n"}
+,{"stream_name":"stdout","time":423.28207965,"data":"    t1.ln2.g                     median 2.33e-11 max 1.15e-10\n"}
+,{"stream_name":"stdout","time":423.282084819,"data":"    t1.ln2.b                     median 5.26e-11 max 1.23e-10\n"}
+,{"stream_name":"stdout","time":423.282089578,"data":"    t1.ff.W1                     median 5.76e-11 max 1.54e-10\n"}
+,{"stream_name":"stdout","time":423.28210187,"data":"    t1.ff.b1                     median 1.22e-10 max 4.40e-10\n"}
+,{"stream_name":"stdout","time":423.282106415,"data":"    t1.ff.W2                     median 3.35e-12 max 2.50e-10\n"}
+,{"stream_name":"stdout","time":423.282110744,"data":"    t1.ff.b2                     median 1.16e-10 max 7.43e-10\n"}
+,{"stream_name":"stdout","time":423.28211464,"data":"    Wt                           median 3.09e-11 max 9.52e-11\n"}
+,{"stream_name":"stdout","time":423.282118602,"data":"    Wi                           median 4.18e-11 max 2.79e-10\n"}
+,{"stream_name":"stdout","time":423.282122652,"data":"    ls                           median 1.99e-11 max 1.99e-11\n"}
+,{"stream_name":"stdout","time":424.959257974,"data":"eps sweep real backward (conv): {'1e-01': '7.9e-02', '1e-02': '3.7e-02', '1e-03': '2.3e-02', '1e-04': '1.5e-04', '1e-05': '5.5e-11', '1e-06': '2.4e-10', '1e-07': '1.5e-09', '1e-08': '4.0e-08', '1e-09': '2.2e-07', '1e-10': '2.7e-06'}\n"}
+,{"stream_name":"stdout","time":424.959290034,"data":"eps sweep real backward (text_Wq): {'1e-01': '7.2e-03', '1e-02': '8.8e-06', '1e-03': '4.3e-08', '1e-04': '4.9e-10', '1e-05': '3.5e-10', '1e-06': '2.5e-09', '1e-07': '6.4e-08', '1e-08': '6.8e-07', '1e-09': '3.7e-06', '1e-10': '1.6e-05'}\n"}
+,{"stream_name":"stdout","time":425.162774883,"data":"eps sweep real backward (conv): {'1e-01': '7.9e-02', '1e-02': '3.7e-02', '1e-03': '2.3e-02', '1e-04': '1.5e-04', '1e-05': '5.5e-11', '1e-06': '2.4e-10', '1e-07': '1.5e-09', '1e-08': '4.0e-08', '1e-09': '2.2e-07', '1e-10': '2.7e-06'}\n"}
+,{"stream_name":"stdout","time":425.162820554,"data":"eps sweep real backward (text_Wq): {'1e-01': '7.2e-03', '1e-02': '8.8e-06', '1e-03': '4.3e-08', '1e-04': '4.9e-10', '1e-05': '3.5e-10', '1e-06': '2.5e-09', '1e-07': '6.4e-08', '1e-08': '6.8e-07', '1e-09': '3.7e-06', '1e-10': '1.6e-05'}\n"}
+,{"stream_name":"stdout","time":425.917704315,"data":"negative control no_t2i_term (sweep on conv): best median rel err over eps = 9.95e-01, detected=True {'1e-01': '1.0e+00', '1e-02': '1.0e+00', '1e-03': '1.0e+00', '1e-04': '1.0e+00', '1e-05': '1.0e+00', '1e-06': '1.0e+00', '1e-07': '1.0e+00', '1e-08': '1.0e+00', '1e-09': '1.0e+00', '1e-10': '1.0e+00'}\n"}
+,{"stream_name":"stdout","time":426.12130561,"data":"negative control no_t2i_term (sweep on conv): best median rel err over eps = 9.95e-01, detected=True {'1e-01': '1.0e+00', '1e-02': '1.0e+00', '1e-03': '1.0e+00', '1e-04': '1.0e+00', '1e-05': '1.0e+00', '1e-06': '1.0e+00', '1e-07': '1.0e+00', '1e-08': '1.0e+00', '1e-09': '1.0e+00', '1e-10': '1.0e+00'}\n"}
+,{"stream_name":"stdout","time":426.851504833,"data":"negative control no_l2norm_scale (sweep on conv): best median rel err over eps = 1.09e-01, detected=True {'1e-01': '1.9e-01', '1e-02': '1.1e-01', '1e-03': '1.3e-01', '1e-04': '1.5e-01', '1e-05': '1.4e-01', '1e-06': '1.4e-01', '1e-07': '1.4e-01', '1e-08': '1.4e-01', '1e-09': '1.4e-01', '1e-10': '1.4e-01'}\n"}
+,{"stream_name":"stdout","time":427.054821729,"data":"negative control no_l2norm_scale (sweep on conv): best median rel err over eps = 1.09e-01, detected=True {'1e-01': '1.9e-01', '1e-02': '1.1e-01', '1e-03': '1.3e-01', '1e-04': '1.5e-01', '1e-05': '1.4e-01', '1e-06': '1.4e-01', '1e-07': '1.4e-01', '1e-08': '1.4e-01', '1e-09': '1.4e-01', '1e-10': '1.4e-01'}\n"}
+,{"stream_name":"stdout","time":427.797882556,"data":"negative control bn_without_mean_terms (sweep on conv): best median rel err over eps = 9.25e-02, detected=True {'1e-01': '1.0e-01', '1e-02': '9.2e-02', '1e-03': '1.1e-01', '1e-04': '1.1e-01', '1e-05': '1.2e-01', '1e-06': '1.2e-01', '1e-07': '1.2e-01', '1e-08': '1.2e-01', '1e-09': '1.2e-01', '1e-10': '1.2e-01'}\n"}
+,{"stream_name":"stdout","time":428.002432,"data":"negative control bn_without_mean_terms (sweep on conv): best median rel err over eps = 9.25e-02, detected=True {'1e-01': '1.0e-01', '1e-02': '9.2e-02', '1e-03': '1.1e-01', '1e-04': '1.1e-01', '1e-05': '1.2e-01', '1e-06': '1.2e-01', '1e-07': '1.2e-01', '1e-08': '1.2e-01', '1e-09': '1.2e-01', '1e-10': '1.2e-01'}\n"}
+,{"stream_name":"stdout","time":428.781060935,"data":"negative control attention_without_1_over_sqrt_dk (sweep on text): best median rel err over eps = 5.78e-01, detected=True {'1e-01': '5.8e-01', '1e-02': '5.8e-01', '1e-03': '5.8e-01', '1e-04': '5.8e-01', '1e-05': '5.8e-01', '1e-06': '5.8e-01', '1e-07': '5.8e-01', '1e-08': '5.8e-01', '1e-09': '5.8e-01', '1e-10': '5.8e-01'}\n"}
+,{"stream_name":"stdout","time":428.984835623,"data":"negative control attention_without_1_over_sqrt_dk (sweep on text): best median rel err over eps = 5.78e-01, detected=True {'1e-01': '5.8e-01', '1e-02': '5.8e-01', '1e-03': '5.8e-01', '1e-04': '5.8e-01', '1e-05': '5.8e-01', '1e-06': '5.8e-01', '1e-07': '5.8e-01', '1e-08': '5.8e-01', '1e-09': '5.8e-01', '1e-10': '5.8e-01'}\n"}
+,{"stream_name":"stdout","time":429.723226511,"data":"negative control pool_grad_at_wrong_position (sweep on text): best median rel err over eps = 1.00e+00, detected=True {'1e-01': '1.0e+00', '1e-02': '1.0e+00', '1e-03': '1.0e+00', '1e-04': '1.0e+00', '1e-05': '1.0e+00', '1e-06': '1.0e+00', '1e-07': '1.0e+00', '1e-08': '1.0e+00', '1e-09': '1.0e+00', '1e-10': '1.0e+00'}\n"}
+,{"stream_name":"stdout","time":429.926322693,"data":"negative control pool_grad_at_wrong_position (sweep on text): best median rel err over eps = 1.00e+00, detected=True {'1e-01': '1.0e+00', '1e-02': '1.0e+00', '1e-03': '1.0e+00', '1e-04': '1.0e+00', '1e-05': '1.0e+00', '1e-06': '1.0e+00', '1e-07': '1.0e+00', '1e-08': '1.0e+00', '1e-09': '1.0e+00', '1e-10': '1.0e+00'}\n"}
+,{"stream_name":"stdout","time":431.339296587,"data":"ALL PASS\n"}
+,{"stream_name":"stdout","time":431.542224953,"data":"ALL PASS\n"}
+,{"stream_name":"stdout","time":431.632785507,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":431.646833487,"data":"RUN /usr/bin/python3 run_experiments.py --smoke\n"}
+,{"stream_name":"stdout","time":432.255680469,"data":"CIFAR-10 (50000, 32, 32, 3) (10000, 32, 32, 3) vocab 62\n"}
+,{"stream_name":"stdout","time":432.458307503,"data":"CIFAR-10 (50000, 32, 32, 3) (10000, 32, 32, 3) vocab 62\n"}
+,{"stream_name":"stdout","time":444.082606272,"data":"[random s0] done 0 steps in 0.1 min: zero-shot(held-out ens) 0.0960 plain 0.0980 probe 0.2560\n"}
+,{"stream_name":"stdout","time":444.284987786,"data":"[random s0] done 0 steps in 0.1 min: zero-shot(held-out ens) 0.0960 plain 0.0980 probe 0.2560\n"}
+,{"stream_name":"stdout","time":445.399232587,"data":"  [base] 1/4 loss 4.456 ema 4.456 acc i2t 0.02 t2i 0.02 tau 0.070 0.41s/step\n"}
+,{"stream_name":"stdout","time":445.603007949,"data":"  [base] 1/4 loss 4.456 ema 4.456 acc i2t 0.02 t2i 0.02 tau 0.070 0.41s/step\n"}
+,{"stream_name":"stdout","time":445.801016453,"data":"  [base] 2/4 loss 4.970 ema 4.467 acc i2t 0.02 t2i 0.03 tau 0.070 0.40s/step\n"}
+,{"stream_name":"stdout","time":446.004648135,"data":"  [base] 2/4 loss 4.970 ema 4.467 acc i2t 0.02 t2i 0.03 tau 0.070 0.40s/step\n"}
+,{"stream_name":"stdout","time":457.372508735,"data":"  [base] mid eval {'zs_held_ens': 0.083, 'zs_plain': 0.0785, 'probe_acc': 0.2795, 'probe_train_acc': 0.634, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.24820886552333832, 'step': 2}\n"}
+,{"stream_name":"stdout","time":457.575331499,"data":"  [base] mid eval {'zs_held_ens': 0.083, 'zs_plain': 0.0785, 'probe_acc': 0.2795, 'probe_train_acc': 0.634, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.24820886552333832, 'step': 2}\n"}
+,{"stream_name":"stdout","time":457.776606943,"data":"  [base] 3/4 loss 4.542 ema 4.468 acc i2t 0.00 t2i 0.06 tau 0.070 0.40s/step\n"}
+,{"stream_name":"stdout","time":457.979666442,"data":"  [base] 3/4 loss 4.542 ema 4.468 acc i2t 0.00 t2i 0.06 tau 0.070 0.40s/step\n"}
+,{"stream_name":"stdout","time":458.186055132,"data":"  [base] 4/4 loss 4.354 ema 4.466 acc i2t 0.00 t2i 0.00 tau 0.070 0.41s/step\n"}
+,{"stream_name":"stdout","time":458.388889634,"data":"  [base] 4/4 loss 4.354 ema 4.466 acc i2t 0.00 t2i 0.00 tau 0.070 0.41s/step\n"}
+,{"stream_name":"stdout","time":467.055356173,"data":"[base s0] done 4 steps in 0.4 min: zero-shot(held-out ens) 0.0840 plain 0.0900 probe 0.2560\n"}
+,{"stream_name":"stdout","time":467.260967775,"data":"[base s0] done 4 steps in 0.4 min: zero-shot(held-out ens) 0.0840 plain 0.0900 probe 0.2560\n"}
+,{"stream_name":"stdout","time":468.367623271,"data":"  [fixed_tau] 1/4 loss 4.456 ema 4.456 acc i2t 0.02 t2i 0.02 tau 0.070 0.39s/step\n"}
+,{"stream_name":"stdout","time":468.570674443,"data":"  [fixed_tau] 1/4 loss 4.456 ema 4.456 acc i2t 0.02 t2i 0.02 tau 0.070 0.39s/step\n"}
+,{"stream_name":"stdout","time":468.774631964,"data":"  [fixed_tau] 2/4 loss 4.971 ema 4.467 acc i2t 0.02 t2i 0.03 tau 0.070 0.40s/step\n"}
+,{"stream_name":"stdout","time":468.978189108,"data":"  [fixed_tau] 2/4 loss 4.971 ema 4.467 acc i2t 0.02 t2i 0.03 tau 0.070 0.40s/step\n"}
+,{"stream_name":"stdout","time":480.416586229,"data":"  [fixed_tau] mid eval {'zs_held_ens': 0.083, 'zs_plain': 0.0785, 'probe_acc': 0.2795, 'probe_train_acc': 0.639, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.24820663034915924, 'step': 2}\n"}
+,{"stream_name":"stdout","time":480.619950026,"data":"  [fixed_tau] mid eval {'zs_held_ens': 0.083, 'zs_plain': 0.0785, 'probe_acc': 0.2795, 'probe_train_acc': 0.639, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.24820663034915924, 'step': 2}\n"}
+,{"stream_name":"stdout","time":480.847701076,"data":"  [fixed_tau] 3/4 loss 4.543 ema 4.468 acc i2t 0.00 t2i 0.06 tau 0.070 0.43s/step\n"}
+,{"stream_name":"stdout","time":481.051033598,"data":"  [fixed_tau] 3/4 loss 4.543 ema 4.468 acc i2t 0.00 t2i 0.06 tau 0.070 0.43s/step\n"}
+,{"stream_name":"stdout","time":481.26889828,"data":"  [fixed_tau] 4/4 loss 4.354 ema 4.466 acc i2t 0.02 t2i 0.00 tau 0.070 0.42s/step\n"}
+,{"stream_name":"stdout","time":481.472516063,"data":"  [fixed_tau] 4/4 loss 4.354 ema 4.466 acc i2t 0.02 t2i 0.00 tau 0.070 0.42s/step\n"}
+,{"stream_name":"stdout","time":488.929166899,"data":"[fixed_tau s0] done 4 steps in 0.3 min: zero-shot(held-out ens) 0.0840 plain 0.0900 probe 0.2560\n"}
+,{"stream_name":"stdout","time":489.13211747,"data":"[fixed_tau s0] done 4 steps in 0.3 min: zero-shot(held-out ens) 0.0840 plain 0.0900 probe 0.2560\n"}
+,{"stream_name":"stdout","time":490.327293637,"data":"  [one_template] 1/4 loss 4.448 ema 4.448 acc i2t 0.00 t2i 0.02 tau 0.070 0.42s/step\n"}
+,{"stream_name":"stdout","time":490.530279883,"data":"  [one_template] 1/4 loss 4.448 ema 4.448 acc i2t 0.00 t2i 0.02 tau 0.070 0.42s/step\n"}
+,{"stream_name":"stdout","time":490.755851456,"data":"  [one_template] 2/4 loss 4.877 ema 4.456 acc i2t 0.03 t2i 0.05 tau 0.070 0.43s/step\n"}
+,{"stream_name":"stdout","time":490.959461417,"data":"  [one_template] 2/4 loss 4.877 ema 4.456 acc i2t 0.03 t2i 0.05 tau 0.070 0.43s/step\n"}
+,{"stream_name":"stdout","time":502.617228048,"data":"  [one_template] mid eval {'zs_held_ens': 0.0905, 'zs_plain': 0.0945, 'probe_acc': 0.2735, 'probe_train_acc': 0.613, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.24945244193077087, 'step': 2}\n"}
+,{"stream_name":"stdout","time":502.826159768,"data":"  [one_template] mid eval {'zs_held_ens': 0.0905, 'zs_plain': 0.0945, 'probe_acc': 0.2735, 'probe_train_acc': 0.613, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.24945244193077087, 'step': 2}\n"}
+,{"stream_name":"stdout","time":503.036811354,"data":"  [one_template] 3/4 loss 4.340 ema 4.454 acc i2t 0.02 t2i 0.05 tau 0.070 0.42s/step\n"}
+,{"stream_name":"stdout","time":503.239819026,"data":"  [one_template] 3/4 loss 4.340 ema 4.454 acc i2t 0.02 t2i 0.05 tau 0.070 0.42s/step\n"}
+,{"stream_name":"stdout","time":503.455511573,"data":"  [one_template] 4/4 loss 4.286 ema 4.451 acc i2t 0.00 t2i 0.02 tau 0.070 0.42s/step\n"}
+,{"stream_name":"stdout","time":503.665914915,"data":"  [one_template] 4/4 loss 4.286 ema 4.451 acc i2t 0.00 t2i 0.02 tau 0.070 0.42s/step\n"}
+,{"stream_name":"stdout","time":511.068749479,"data":"[one_template s0] done 4 steps in 0.4 min: zero-shot(held-out ens) 0.0980 plain 0.1000 probe 0.2380\n"}
+,{"stream_name":"stdout","time":511.271889888,"data":"[one_template s0] done 4 steps in 0.4 min: zero-shot(held-out ens) 0.0980 plain 0.1000 probe 0.2380\n"}
+,{"stream_name":"stdout","time":515.021928198,"data":"| config | steps | zs held-out ens | zs 1 held-out template | zs 'a {}.' | zs train ens | zs held-out x synonyms | zs top-3 | linear probe (h) | final tau | seeds |\n"}
+,{"stream_name":"stdout","time":515.021966749,"data":"|---|---|---|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":515.021972507,"data":"| random | 0 | 0.0960 +- 0.0000 | 0.0973 +- 0.0000 | 0.0980 +- 0.0000 | 0.1020 +- 0.0000 | 0.0980 +- 0.0000 | 0.3040 +- 0.0000 | 0.2560 +- 0.0000 | nan | 1 |\n"}
+,{"stream_name":"stdout","time":515.021982355,"data":"| base | 4 | 0.0840 +- 0.0000 | 0.0867 +- 0.0000 | 0.0900 +- 0.0000 | 0.0880 +- 0.0000 | 0.0760 +- 0.0000 | 0.3420 +- 0.0000 | 0.2560 +- 0.0000 | 0.070 | 1 |\n"}
+,{"stream_name":"stdout","time":515.021986632,"data":"| fixed_tau | 4 | 0.0840 +- 0.0000 | 0.0867 +- 0.0000 | 0.0900 +- 0.0000 | 0.0880 +- 0.0000 | 0.0760 +- 0.0000 | 0.3420 +- 0.0000 | 0.2560 +- 0.0000 | 0.070 | 1 |\n"}
+,{"stream_name":"stdout","time":515.021990976,"data":"| one_template | 4 | 0.0980 +- 0.0000 | 0.1050 +- 0.0000 | 0.1000 +- 0.0000 | 0.1020 +- 0.0000 | 0.1060 +- 0.0000 | 0.3700 +- 0.0000 | 0.2380 +- 0.0000 | 0.070 | 1 |\n"}
+,{"stream_name":"stdout","time":515.021995615,"data":"total 1.4 min\n"}
+,{"stream_name":"stdout","time":515.224956249,"data":"| config | steps | zs held-out ens | zs 1 held-out template | zs 'a {}.' | zs train ens | zs held-out x synonyms | zs top-3 | linear probe (h) | final tau | seeds |\n"}
+,{"stream_name":"stdout","time":515.224997854,"data":"|---|---|---|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":515.225003386,"data":"| random | 0 | 0.0960 +- 0.0000 | 0.0973 +- 0.0000 | 0.0980 +- 0.0000 | 0.1020 +- 0.0000 | 0.0980 +- 0.0000 | 0.3040 +- 0.0000 | 0.2560 +- 0.0000 | nan | 1 |\n"}
+,{"stream_name":"stdout","time":515.225008857,"data":"| base | 4 | 0.0840 +- 0.0000 | 0.0867 +- 0.0000 | 0.0900 +- 0.0000 | 0.0880 +- 0.0000 | 0.0760 +- 0.0000 | 0.3420 +- 0.0000 | 0.2560 +- 0.0000 | 0.070 | 1 |\n"}
+,{"stream_name":"stdout","time":515.225013359,"data":"| fixed_tau | 4 | 0.0840 +- 0.0000 | 0.0867 +- 0.0000 | 0.0900 +- 0.0000 | 0.0880 +- 0.0000 | 0.0760 +- 0.0000 | 0.3420 +- 0.0000 | 0.2560 +- 0.0000 | 0.070 | 1 |\n"}
+,{"stream_name":"stdout","time":515.22501777,"data":"| one_template | 4 | 0.0980 +- 0.0000 | 0.1050 +- 0.0000 | 0.1000 +- 0.0000 | 0.1020 +- 0.0000 | 0.1060 +- 0.0000 | 0.3700 +- 0.0000 | 0.2380 +- 0.0000 | 0.070 | 1 |\n"}
+,{"stream_name":"stdout","time":515.225022599,"data":"total 1.4 min\n"}
+,{"stream_name":"stdout","time":515.639157299,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":515.656447047,"data":"RUN /usr/bin/python3 run_experiments.py --tag kaggle --steps 700 --batch 128 --configs random,base,fixed_tau,one_template --eval-every 175 --log-every 25 --deadline-min 111\n"}
+,{"stream_name":"stdout","time":516.237197195,"data":"CIFAR-10 (50000, 32, 32, 3) (10000, 32, 32, 3) vocab 62\n"}
+,{"stream_name":"stdout","time":516.440091658,"data":"CIFAR-10 (50000, 32, 32, 3) (10000, 32, 32, 3) vocab 62\n"}
+,{"stream_name":"stdout","time":657.066030612,"data":"[random s0] done 0 steps in 2.3 min: zero-shot(held-out ens) 0.0958 plain 0.0957 probe 0.3810\n"}
+,{"stream_name":"stdout","time":657.272634125,"data":"[random s0] done 0 steps in 2.3 min: zero-shot(held-out ens) 0.0958 plain 0.0957 probe 0.3810\n"}
+,{"stream_name":"stdout","time":658.834152306,"data":"  [base] 1/700 loss 5.174 ema 5.174 acc i2t 0.01 t2i 0.00 tau 0.070 0.85s/step\n"}
+,{"stream_name":"stdout","time":659.03763008,"data":"  [base] 1/700 loss 5.174 ema 5.174 acc i2t 0.01 t2i 0.00 tau 0.070 0.85s/step\n"}
+,{"stream_name":"stdout","time":679.75299115,"data":"  [base] 25/700 loss 4.828 ema 5.082 acc i2t 0.02 t2i 0.01 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":679.956393549,"data":"  [base] 25/700 loss 4.828 ema 5.082 acc i2t 0.02 t2i 0.01 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":701.351256179,"data":"  [base] 50/700 loss 4.556 ema 4.940 acc i2t 0.02 t2i 0.02 tau 0.071 0.86s/step\n"}
+,{"stream_name":"stdout","time":701.558618695,"data":"  [base] 50/700 loss 4.556 ema 4.940 acc i2t 0.02 t2i 0.02 tau 0.071 0.86s/step\n"}
+,{"stream_name":"stdout","time":723.052082572,"data":"  [base] 75/700 loss 4.410 ema 4.766 acc i2t 0.02 t2i 0.04 tau 0.071 0.86s/step\n"}
+,{"stream_name":"stdout","time":723.255118884,"data":"  [base] 75/700 loss 4.410 ema 4.766 acc i2t 0.02 t2i 0.04 tau 0.071 0.86s/step\n"}
+,{"stream_name":"stdout","time":744.806399637,"data":"  [base] 100/700 loss 4.340 ema 4.605 acc i2t 0.02 t2i 0.04 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":745.01264411,"data":"  [base] 100/700 loss 4.340 ema 4.605 acc i2t 0.02 t2i 0.04 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":766.520866731,"data":"  [base] 125/700 loss 4.203 ema 4.485 acc i2t 0.03 t2i 0.03 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":766.724245501,"data":"  [base] 125/700 loss 4.203 ema 4.485 acc i2t 0.03 t2i 0.03 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":788.159503195,"data":"  [base] 150/700 loss 4.212 ema 4.386 acc i2t 0.04 t2i 0.05 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":788.366255595,"data":"  [base] 150/700 loss 4.212 ema 4.386 acc i2t 0.04 t2i 0.05 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":809.632001473,"data":"  [base] 175/700 loss 4.226 ema 4.300 acc i2t 0.01 t2i 0.02 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":809.834961928,"data":"  [base] 175/700 loss 4.226 ema 4.300 acc i2t 0.01 t2i 0.02 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":823.716915296,"data":"  [base] mid eval {'zs_held_ens': 0.425, 'zs_plain': 0.413, 'probe_acc': 0.4135, 'probe_train_acc': 0.645, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.26221632957458496, 'step': 175}\n"}
+,{"stream_name":"stdout","time":823.928965269,"data":"  [base] mid eval {'zs_held_ens': 0.425, 'zs_plain': 0.413, 'probe_acc': 0.4135, 'probe_train_acc': 0.645, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.26221632957458496, 'step': 175}\n"}
+,{"stream_name":"stdout","time":845.533801355,"data":"  [base] 200/700 loss 4.069 ema 4.242 acc i2t 0.02 t2i 0.05 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":845.737448212,"data":"  [base] 200/700 loss 4.069 ema 4.242 acc i2t 0.02 t2i 0.05 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":867.375376012,"data":"  [base] 225/700 loss 3.996 ema 4.195 acc i2t 0.05 t2i 0.05 tau 0.071 0.84s/step\n"}
+,{"stream_name":"stdout","time":867.582142465,"data":"  [base] 225/700 loss 3.996 ema 4.195 acc i2t 0.05 t2i 0.05 tau 0.071 0.84s/step\n"}
+,{"stream_name":"stdout","time":889.030382503,"data":"  [base] 250/700 loss 4.289 ema 4.151 acc i2t 0.03 t2i 0.05 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":889.233340854,"data":"  [base] 250/700 loss 4.289 ema 4.151 acc i2t 0.03 t2i 0.05 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":910.497539422,"data":"  [base] 275/700 loss 3.993 ema 4.110 acc i2t 0.04 t2i 0.04 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":910.703891913,"data":"  [base] 275/700 loss 3.993 ema 4.110 acc i2t 0.04 t2i 0.04 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":932.082259802,"data":"  [base] 300/700 loss 4.003 ema 4.084 acc i2t 0.02 t2i 0.07 tau 0.072 0.93s/step\n"}
+,{"stream_name":"stdout","time":932.28564728,"data":"  [base] 300/700 loss 4.003 ema 4.084 acc i2t 0.02 t2i 0.07 tau 0.072 0.93s/step\n"}
+,{"stream_name":"stdout","time":953.489954197,"data":"  [base] 325/700 loss 3.955 ema 4.065 acc i2t 0.03 t2i 0.05 tau 0.072 0.84s/step\n"}
+,{"stream_name":"stdout","time":953.697645435,"data":"  [base] 325/700 loss 3.955 ema 4.065 acc i2t 0.03 t2i 0.05 tau 0.072 0.84s/step\n"}
+,{"stream_name":"stdout","time":975.143580919,"data":"  [base] 350/700 loss 4.000 ema 4.026 acc i2t 0.02 t2i 0.07 tau 0.072 0.87s/step\n"}
+,{"stream_name":"stdout","time":975.34733828,"data":"  [base] 350/700 loss 4.000 ema 4.026 acc i2t 0.02 t2i 0.07 tau 0.072 0.87s/step\n"}
+,{"stream_name":"stdout","time":989.073727921,"data":"  [base] mid eval {'zs_held_ens': 0.525, 'zs_plain': 0.518, 'probe_acc': 0.4685, 'probe_train_acc': 0.713, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.24420446157455444, 'step': 350}\n"}
+,{"stream_name":"stdout","time":989.28191566,"data":"  [base] mid eval {'zs_held_ens': 0.525, 'zs_plain': 0.518, 'probe_acc': 0.4685, 'probe_train_acc': 0.713, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.24420446157455444, 'step': 350}\n"}
+,{"stream_name":"stdout","time":1010.752451764,"data":"  [base] 375/700 loss 3.942 ema 3.998 acc i2t 0.04 t2i 0.06 tau 0.072 0.90s/step\n"}
+,{"stream_name":"stdout","time":1010.955175533,"data":"  [base] 375/700 loss 3.942 ema 3.998 acc i2t 0.04 t2i 0.06 tau 0.072 0.90s/step\n"}
+,{"stream_name":"stdout","time":1032.503082879,"data":"  [base] 400/700 loss 3.839 ema 3.981 acc i2t 0.05 t2i 0.05 tau 0.072 0.88s/step\n"}
+,{"stream_name":"stdout","time":1032.710560031,"data":"  [base] 400/700 loss 3.839 ema 3.981 acc i2t 0.05 t2i 0.05 tau 0.072 0.88s/step\n"}
+,{"stream_name":"stdout","time":1053.880162461,"data":"  [base] 425/700 loss 3.856 ema 3.952 acc i2t 0.03 t2i 0.07 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":1054.082801977,"data":"  [base] 425/700 loss 3.856 ema 3.952 acc i2t 0.03 t2i 0.07 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":1075.411509975,"data":"  [base] 450/700 loss 3.663 ema 3.934 acc i2t 0.06 t2i 0.09 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":1075.618863551,"data":"  [base] 450/700 loss 3.663 ema 3.934 acc i2t 0.06 t2i 0.09 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":1097.204268021,"data":"  [base] 475/700 loss 3.877 ema 3.921 acc i2t 0.07 t2i 0.05 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":1097.407400984,"data":"  [base] 475/700 loss 3.877 ema 3.921 acc i2t 0.07 t2i 0.05 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":1119.040067823,"data":"  [base] 500/700 loss 4.012 ema 3.913 acc i2t 0.04 t2i 0.05 tau 0.071 0.88s/step\n"}
+,{"stream_name":"stdout","time":1119.246879525,"data":"  [base] 500/700 loss 4.012 ema 3.913 acc i2t 0.04 t2i 0.05 tau 0.071 0.88s/step\n"}
+,{"stream_name":"stdout","time":1140.868109582,"data":"  [base] 525/700 loss 3.845 ema 3.898 acc i2t 0.02 t2i 0.08 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":1141.071675917,"data":"  [base] 525/700 loss 3.845 ema 3.898 acc i2t 0.02 t2i 0.08 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":1154.80505103,"data":"  [base] mid eval {'zs_held_ens': 0.5415, 'zs_plain': 0.535, 'probe_acc': 0.4885, 'probe_train_acc': 0.7335, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.2369578778743744, 'step': 525}\n"}
+,{"stream_name":"stdout","time":1155.014569788,"data":"  [base] mid eval {'zs_held_ens': 0.5415, 'zs_plain': 0.535, 'probe_acc': 0.4885, 'probe_train_acc': 0.7335, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.2369578778743744, 'step': 525}\n"}
+,{"stream_name":"stdout","time":1176.259519017,"data":"  [base] 550/700 loss 3.778 ema 3.870 acc i2t 0.05 t2i 0.05 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":1176.4630946,"data":"  [base] 550/700 loss 3.778 ema 3.870 acc i2t 0.05 t2i 0.05 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":1197.770509983,"data":"  [base] 575/700 loss 3.837 ema 3.852 acc i2t 0.05 t2i 0.08 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":1197.980228524,"data":"  [base] 575/700 loss 3.837 ema 3.852 acc i2t 0.05 t2i 0.08 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":1219.577997424,"data":"  [base] 600/700 loss 3.817 ema 3.847 acc i2t 0.05 t2i 0.08 tau 0.071 0.83s/step\n"}
+,{"stream_name":"stdout","time":1219.781378946,"data":"  [base] 600/700 loss 3.817 ema 3.847 acc i2t 0.05 t2i 0.08 tau 0.071 0.83s/step\n"}
+,{"stream_name":"stdout","time":1241.323081737,"data":"  [base] 625/700 loss 3.890 ema 3.852 acc i2t 0.04 t2i 0.06 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":1241.535402306,"data":"  [base] 625/700 loss 3.890 ema 3.852 acc i2t 0.04 t2i 0.06 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":1263.32365623,"data":"  [base] 650/700 loss 3.861 ema 3.842 acc i2t 0.02 t2i 0.05 tau 0.071 0.89s/step\n"}
+,{"stream_name":"stdout","time":1263.527650994,"data":"  [base] 650/700 loss 3.861 ema 3.842 acc i2t 0.02 t2i 0.05 tau 0.071 0.89s/step\n"}
+,{"stream_name":"stdout","time":1285.195113808,"data":"  [base] 675/700 loss 3.737 ema 3.846 acc i2t 0.05 t2i 0.07 tau 0.071 0.86s/step\n"}
+,{"stream_name":"stdout","time":1285.402342379,"data":"  [base] 675/700 loss 3.737 ema 3.846 acc i2t 0.05 t2i 0.07 tau 0.071 0.86s/step\n"}
+,{"stream_name":"stdout","time":1306.915825193,"data":"  [base] 700/700 loss 3.915 ema 3.842 acc i2t 0.02 t2i 0.06 tau 0.071 0.86s/step\n"}
+,{"stream_name":"stdout","time":1307.118958518,"data":"  [base] 700/700 loss 3.915 ema 3.842 acc i2t 0.02 t2i 0.06 tau 0.071 0.86s/step\n"}
+,{"stream_name":"stdout","time":1444.884965283,"data":"[base s0] done 700 steps in 13.1 min: zero-shot(held-out ens) 0.5554 plain 0.5484 probe 0.5756\n"}
+,{"stream_name":"stdout","time":1445.09213125,"data":"[base s0] done 700 steps in 13.1 min: zero-shot(held-out ens) 0.5554 plain 0.5484 probe 0.5756\n"}
+,{"stream_name":"stdout","time":1446.746625762,"data":"  [fixed_tau] 1/700 loss 5.174 ema 5.174 acc i2t 0.01 t2i 0.00 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":1446.949599276,"data":"  [fixed_tau] 1/700 loss 5.174 ema 5.174 acc i2t 0.01 t2i 0.00 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":1467.506878995,"data":"  [fixed_tau] 25/700 loss 4.828 ema 5.082 acc i2t 0.02 t2i 0.01 tau 0.070 0.84s/step\n"}
+,{"stream_name":"stdout","time":1467.710020755,"data":"  [fixed_tau] 25/700 loss 4.828 ema 5.082 acc i2t 0.02 t2i 0.01 tau 0.070 0.84s/step\n"}
+,{"stream_name":"stdout","time":1489.13958588,"data":"  [fixed_tau] 50/700 loss 4.557 ema 4.940 acc i2t 0.02 t2i 0.02 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":1489.349709821,"data":"  [fixed_tau] 50/700 loss 4.557 ema 4.940 acc i2t 0.02 t2i 0.02 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":1511.04620155,"data":"  [fixed_tau] 75/700 loss 4.410 ema 4.767 acc i2t 0.02 t2i 0.05 tau 0.070 0.84s/step\n"}
+,{"stream_name":"stdout","time":1511.249010214,"data":"  [fixed_tau] 75/700 loss 4.410 ema 4.767 acc i2t 0.02 t2i 0.05 tau 0.070 0.84s/step\n"}
+,{"stream_name":"stdout","time":1532.693334203,"data":"  [fixed_tau] 100/700 loss 4.344 ema 4.606 acc i2t 0.02 t2i 0.04 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":1532.900814814,"data":"  [fixed_tau] 100/700 loss 4.344 ema 4.606 acc i2t 0.02 t2i 0.04 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":1554.276017437,"data":"  [fixed_tau] 125/700 loss 4.211 ema 4.486 acc i2t 0.02 t2i 0.03 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":1554.479546203,"data":"  [fixed_tau] 125/700 loss 4.211 ema 4.486 acc i2t 0.02 t2i 0.03 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":1575.82665278,"data":"  [fixed_tau] 150/700 loss 4.211 ema 4.387 acc i2t 0.03 t2i 0.05 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":1576.033645256,"data":"  [fixed_tau] 150/700 loss 4.211 ema 4.387 acc i2t 0.03 t2i 0.05 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":1597.655499035,"data":"  [fixed_tau] 175/700 loss 4.234 ema 4.303 acc i2t 0.02 t2i 0.02 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":1597.859764305,"data":"  [fixed_tau] 175/700 loss 4.234 ema 4.303 acc i2t 0.02 t2i 0.02 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":1611.582554078,"data":"  [fixed_tau] mid eval {'zs_held_ens': 0.417, 'zs_plain': 0.413, 'probe_acc': 0.4115, 'probe_train_acc': 0.6445, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.2633401155471802, 'step': 175}\n"}
+,{"stream_name":"stdout","time":1611.789931602,"data":"  [fixed_tau] mid eval {'zs_held_ens': 0.417, 'zs_plain': 0.413, 'probe_acc': 0.4115, 'probe_train_acc': 0.6445, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.2633401155471802, 'step': 175}\n"}
+,{"stream_name":"stdout","time":1633.310733013,"data":"  [fixed_tau] 200/700 loss 4.071 ema 4.245 acc i2t 0.04 t2i 0.05 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":1633.513706318,"data":"  [fixed_tau] 200/700 loss 4.071 ema 4.245 acc i2t 0.04 t2i 0.05 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":1654.735978995,"data":"  [fixed_tau] 225/700 loss 3.990 ema 4.197 acc i2t 0.04 t2i 0.06 tau 0.070 0.85s/step\n"}
+,{"stream_name":"stdout","time":1654.943684788,"data":"  [fixed_tau] 225/700 loss 3.990 ema 4.197 acc i2t 0.04 t2i 0.06 tau 0.070 0.85s/step\n"}
+,{"stream_name":"stdout","time":1676.046454428,"data":"  [fixed_tau] 250/700 loss 4.282 ema 4.153 acc i2t 0.05 t2i 0.05 tau 0.070 0.85s/step\n"}
+,{"stream_name":"stdout","time":1676.249686808,"data":"  [fixed_tau] 250/700 loss 4.282 ema 4.153 acc i2t 0.05 t2i 0.05 tau 0.070 0.85s/step\n"}
+,{"stream_name":"stdout","time":1697.451611562,"data":"  [fixed_tau] 275/700 loss 3.999 ema 4.112 acc i2t 0.04 t2i 0.05 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":1697.663430602,"data":"  [fixed_tau] 275/700 loss 3.999 ema 4.112 acc i2t 0.04 t2i 0.05 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":1718.96982435,"data":"  [fixed_tau] 300/700 loss 4.012 ema 4.087 acc i2t 0.03 t2i 0.06 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":1719.172697456,"data":"  [fixed_tau] 300/700 loss 4.012 ema 4.087 acc i2t 0.03 t2i 0.06 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":1740.431454554,"data":"  [fixed_tau] 325/700 loss 3.963 ema 4.066 acc i2t 0.03 t2i 0.04 tau 0.070 0.83s/step\n"}
+,{"stream_name":"stdout","time":1740.638680179,"data":"  [fixed_tau] 325/700 loss 3.963 ema 4.066 acc i2t 0.03 t2i 0.04 tau 0.070 0.83s/step\n"}
+,{"stream_name":"stdout","time":1762.029526541,"data":"  [fixed_tau] 350/700 loss 3.992 ema 4.027 acc i2t 0.02 t2i 0.06 tau 0.070 0.90s/step\n"}
+,{"stream_name":"stdout","time":1762.232494734,"data":"  [fixed_tau] 350/700 loss 3.992 ema 4.027 acc i2t 0.02 t2i 0.06 tau 0.070 0.90s/step\n"}
+,{"stream_name":"stdout","time":1775.699327575,"data":"  [fixed_tau] mid eval {'zs_held_ens': 0.512, 'zs_plain': 0.5125, 'probe_acc': 0.4665, 'probe_train_acc': 0.715, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.24406126141548157, 'step': 350}\n"}
+,{"stream_name":"stdout","time":1775.907353195,"data":"  [fixed_tau] mid eval {'zs_held_ens': 0.512, 'zs_plain': 0.5125, 'probe_acc': 0.4665, 'probe_train_acc': 0.715, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.24406126141548157, 'step': 350}\n"}
+,{"stream_name":"stdout","time":1796.916084952,"data":"  [fixed_tau] 375/700 loss 3.944 ema 4.002 acc i2t 0.03 t2i 0.05 tau 0.070 0.84s/step\n"}
+,{"stream_name":"stdout","time":1797.119222088,"data":"  [fixed_tau] 375/700 loss 3.944 ema 4.002 acc i2t 0.03 t2i 0.05 tau 0.070 0.84s/step\n"}
+,{"stream_name":"stdout","time":1818.250091201,"data":"  [fixed_tau] 400/700 loss 3.855 ema 3.984 acc i2t 0.05 t2i 0.05 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":1818.45741329,"data":"  [fixed_tau] 400/700 loss 3.855 ema 3.984 acc i2t 0.05 t2i 0.05 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":1839.329234582,"data":"  [fixed_tau] 425/700 loss 3.851 ema 3.955 acc i2t 0.04 t2i 0.07 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":1839.531925286,"data":"  [fixed_tau] 425/700 loss 3.851 ema 3.955 acc i2t 0.04 t2i 0.07 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":1860.624080806,"data":"  [fixed_tau] 450/700 loss 3.656 ema 3.935 acc i2t 0.06 t2i 0.06 tau 0.070 0.85s/step\n"}
+,{"stream_name":"stdout","time":1860.835592007,"data":"  [fixed_tau] 450/700 loss 3.656 ema 3.935 acc i2t 0.06 t2i 0.06 tau 0.070 0.85s/step\n"}
+,{"stream_name":"stdout","time":1882.13508754,"data":"  [fixed_tau] 475/700 loss 3.870 ema 3.921 acc i2t 0.02 t2i 0.06 tau 0.070 0.90s/step\n"}
+,{"stream_name":"stdout","time":1882.337728358,"data":"  [fixed_tau] 475/700 loss 3.870 ema 3.921 acc i2t 0.02 t2i 0.06 tau 0.070 0.90s/step\n"}
+,{"stream_name":"stdout","time":1903.544501306,"data":"  [fixed_tau] 500/700 loss 4.034 ema 3.914 acc i2t 0.04 t2i 0.05 tau 0.070 0.83s/step\n"}
+,{"stream_name":"stdout","time":1903.752530652,"data":"  [fixed_tau] 500/700 loss 4.034 ema 3.914 acc i2t 0.04 t2i 0.05 tau 0.070 0.83s/step\n"}
+,{"stream_name":"stdout","time":1924.824175747,"data":"  [fixed_tau] 525/700 loss 3.839 ema 3.900 acc i2t 0.03 t2i 0.09 tau 0.070 0.85s/step\n"}
+,{"stream_name":"stdout","time":1925.027336595,"data":"  [fixed_tau] 525/700 loss 3.839 ema 3.900 acc i2t 0.03 t2i 0.09 tau 0.070 0.85s/step\n"}
+,{"stream_name":"stdout","time":1938.605267959,"data":"  [fixed_tau] mid eval {'zs_held_ens': 0.539, 'zs_plain': 0.533, 'probe_acc': 0.482, 'probe_train_acc': 0.744, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.23632510006427765, 'step': 525}\n"}
+,{"stream_name":"stdout","time":1938.813001736,"data":"  [fixed_tau] mid eval {'zs_held_ens': 0.539, 'zs_plain': 0.533, 'probe_acc': 0.482, 'probe_train_acc': 0.744, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.23632510006427765, 'step': 525}\n"}
+,{"stream_name":"stdout","time":1960.032263391,"data":"  [fixed_tau] 550/700 loss 3.793 ema 3.873 acc i2t 0.05 t2i 0.08 tau 0.070 0.84s/step\n"}
+,{"stream_name":"stdout","time":1960.235369354,"data":"  [fixed_tau] 550/700 loss 3.793 ema 3.873 acc i2t 0.05 t2i 0.08 tau 0.070 0.84s/step\n"}
+,{"stream_name":"stdout","time":1981.292426463,"data":"  [fixed_tau] 575/700 loss 3.852 ema 3.855 acc i2t 0.04 t2i 0.07 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":1981.500002305,"data":"  [fixed_tau] 575/700 loss 3.852 ema 3.855 acc i2t 0.04 t2i 0.07 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":2002.681776038,"data":"  [fixed_tau] 600/700 loss 3.817 ema 3.849 acc i2t 0.08 t2i 0.08 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":2002.884462216,"data":"  [fixed_tau] 600/700 loss 3.817 ema 3.849 acc i2t 0.08 t2i 0.08 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":2024.03070761,"data":"  [fixed_tau] 625/700 loss 3.887 ema 3.853 acc i2t 0.03 t2i 0.07 tau 0.070 0.85s/step\n"}
+,{"stream_name":"stdout","time":2024.239214279,"data":"  [fixed_tau] 625/700 loss 3.887 ema 3.853 acc i2t 0.03 t2i 0.07 tau 0.070 0.85s/step\n"}
+,{"stream_name":"stdout","time":2045.395712914,"data":"  [fixed_tau] 650/700 loss 3.860 ema 3.845 acc i2t 0.03 t2i 0.09 tau 0.070 0.84s/step\n"}
+,{"stream_name":"stdout","time":2045.599247428,"data":"  [fixed_tau] 650/700 loss 3.860 ema 3.845 acc i2t 0.03 t2i 0.09 tau 0.070 0.84s/step\n"}
+,{"stream_name":"stdout","time":2066.636163671,"data":"  [fixed_tau] 675/700 loss 3.716 ema 3.848 acc i2t 0.05 t2i 0.08 tau 0.070 0.84s/step\n"}
+,{"stream_name":"stdout","time":2066.847909485,"data":"  [fixed_tau] 675/700 loss 3.716 ema 3.848 acc i2t 0.05 t2i 0.08 tau 0.070 0.84s/step\n"}
+,{"stream_name":"stdout","time":2087.975875411,"data":"  [fixed_tau] 700/700 loss 3.922 ema 3.845 acc i2t 0.02 t2i 0.06 tau 0.070 0.83s/step\n"}
+,{"stream_name":"stdout","time":2088.178598704,"data":"  [fixed_tau] 700/700 loss 3.922 ema 3.845 acc i2t 0.02 t2i 0.06 tau 0.070 0.83s/step\n"}
+,{"stream_name":"stdout","time":2225.747857769,"data":"[fixed_tau s0] done 700 steps in 13.0 min: zero-shot(held-out ens) 0.5567 plain 0.5525 probe 0.5748\n"}
+,{"stream_name":"stdout","time":2225.956062069,"data":"[fixed_tau s0] done 700 steps in 13.0 min: zero-shot(held-out ens) 0.5567 plain 0.5525 probe 0.5748\n"}
+,{"stream_name":"stdout","time":2227.599795385,"data":"  [one_template] 1/700 loss 5.142 ema 5.142 acc i2t 0.02 t2i 0.00 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":2227.802506177,"data":"  [one_template] 1/700 loss 5.142 ema 5.142 acc i2t 0.02 t2i 0.00 tau 0.070 0.87s/step\n"}
+,{"stream_name":"stdout","time":2248.127898877,"data":"  [one_template] 25/700 loss 4.574 ema 5.019 acc i2t 0.02 t2i 0.04 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":2248.331311016,"data":"  [one_template] 25/700 loss 4.574 ema 5.019 acc i2t 0.02 t2i 0.04 tau 0.070 0.86s/step\n"}
+,{"stream_name":"stdout","time":2269.334878474,"data":"  [one_template] 50/700 loss 4.371 ema 4.813 acc i2t 0.02 t2i 0.04 tau 0.071 0.84s/step\n"}
+,{"stream_name":"stdout","time":2269.543998258,"data":"  [one_template] 50/700 loss 4.371 ema 4.813 acc i2t 0.02 t2i 0.04 tau 0.071 0.84s/step\n"}
+,{"stream_name":"stdout","time":2290.496887845,"data":"  [one_template] 75/700 loss 4.254 ema 4.626 acc i2t 0.04 t2i 0.05 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":2290.700260338,"data":"  [one_template] 75/700 loss 4.254 ema 4.626 acc i2t 0.04 t2i 0.05 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":2311.780751258,"data":"  [one_template] 100/700 loss 4.236 ema 4.474 acc i2t 0.03 t2i 0.05 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":2311.993307416,"data":"  [one_template] 100/700 loss 4.236 ema 4.474 acc i2t 0.03 t2i 0.05 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":2333.06762486,"data":"  [one_template] 125/700 loss 4.113 ema 4.356 acc i2t 0.05 t2i 0.05 tau 0.071 0.83s/step\n"}
+,{"stream_name":"stdout","time":2333.270461027,"data":"  [one_template] 125/700 loss 4.113 ema 4.356 acc i2t 0.05 t2i 0.05 tau 0.071 0.83s/step\n"}
+,{"stream_name":"stdout","time":2354.564135456,"data":"  [one_template] 150/700 loss 4.097 ema 4.261 acc i2t 0.04 t2i 0.05 tau 0.071 0.84s/step\n"}
+,{"stream_name":"stdout","time":2354.776702756,"data":"  [one_template] 150/700 loss 4.097 ema 4.261 acc i2t 0.04 t2i 0.05 tau 0.071 0.84s/step\n"}
+,{"stream_name":"stdout","time":2375.92318065,"data":"  [one_template] 175/700 loss 4.176 ema 4.192 acc i2t 0.03 t2i 0.05 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":2376.126200653,"data":"  [one_template] 175/700 loss 4.176 ema 4.192 acc i2t 0.03 t2i 0.05 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":2389.615810708,"data":"  [one_template] mid eval {'zs_held_ens': 0.464, 'zs_plain': 0.4535, 'probe_acc': 0.4305, 'probe_train_acc': 0.6675, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.25803983211517334, 'step': 175}\n"}
+,{"stream_name":"stdout","time":2389.829859147,"data":"  [one_template] mid eval {'zs_held_ens': 0.464, 'zs_plain': 0.4535, 'probe_acc': 0.4305, 'probe_train_acc': 0.6675, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.25803983211517334, 'step': 175}\n"}
+,{"stream_name":"stdout","time":2410.866130912,"data":"  [one_template] 200/700 loss 3.979 ema 4.142 acc i2t 0.04 t2i 0.07 tau 0.072 0.87s/step\n"}
+,{"stream_name":"stdout","time":2411.0693349,"data":"  [one_template] 200/700 loss 3.979 ema 4.142 acc i2t 0.04 t2i 0.07 tau 0.072 0.87s/step\n"}
+,{"stream_name":"stdout","time":2431.973165136,"data":"  [one_template] 225/700 loss 3.919 ema 4.108 acc i2t 0.06 t2i 0.07 tau 0.072 0.86s/step\n"}
+,{"stream_name":"stdout","time":2432.182008069,"data":"  [one_template] 225/700 loss 3.919 ema 4.108 acc i2t 0.06 t2i 0.07 tau 0.072 0.86s/step\n"}
+,{"stream_name":"stdout","time":2453.221571463,"data":"  [one_template] 250/700 loss 4.152 ema 4.070 acc i2t 0.05 t2i 0.06 tau 0.072 0.84s/step\n"}
+,{"stream_name":"stdout","time":2453.424538524,"data":"  [one_template] 250/700 loss 4.152 ema 4.070 acc i2t 0.05 t2i 0.06 tau 0.072 0.84s/step\n"}
+,{"stream_name":"stdout","time":2474.42742189,"data":"  [one_template] 275/700 loss 3.992 ema 4.039 acc i2t 0.02 t2i 0.05 tau 0.072 0.82s/step\n"}
+,{"stream_name":"stdout","time":2474.636000551,"data":"  [one_template] 275/700 loss 3.992 ema 4.039 acc i2t 0.02 t2i 0.05 tau 0.072 0.82s/step\n"}
+,{"stream_name":"stdout","time":2495.515068245,"data":"  [one_template] 300/700 loss 4.012 ema 4.023 acc i2t 0.05 t2i 0.07 tau 0.072 0.85s/step\n"}
+,{"stream_name":"stdout","time":2495.717937569,"data":"  [one_template] 300/700 loss 4.012 ema 4.023 acc i2t 0.05 t2i 0.07 tau 0.072 0.85s/step\n"}
+,{"stream_name":"stdout","time":2516.671946004,"data":"  [one_template] 325/700 loss 3.908 ema 4.000 acc i2t 0.08 t2i 0.07 tau 0.072 0.86s/step\n"}
+,{"stream_name":"stdout","time":2516.880999148,"data":"  [one_template] 325/700 loss 3.908 ema 4.000 acc i2t 0.08 t2i 0.07 tau 0.072 0.86s/step\n"}
+,{"stream_name":"stdout","time":2538.041978973,"data":"  [one_template] 350/700 loss 3.966 ema 3.969 acc i2t 0.03 t2i 0.07 tau 0.072 0.89s/step\n"}
+,{"stream_name":"stdout","time":2538.245072156,"data":"  [one_template] 350/700 loss 3.966 ema 3.969 acc i2t 0.03 t2i 0.07 tau 0.072 0.89s/step\n"}
+,{"stream_name":"stdout","time":2551.872802079,"data":"  [one_template] mid eval {'zs_held_ens': 0.536, 'zs_plain': 0.5275, 'probe_acc': 0.4985, 'probe_train_acc': 0.7055, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.24195511639118195, 'step': 350}\n"}
+,{"stream_name":"stdout","time":2552.08053788,"data":"  [one_template] mid eval {'zs_held_ens': 0.536, 'zs_plain': 0.5275, 'probe_acc': 0.4985, 'probe_train_acc': 0.7055, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.24195511639118195, 'step': 350}\n"}
+,{"stream_name":"stdout","time":2573.303643427,"data":"  [one_template] 375/700 loss 3.865 ema 3.949 acc i2t 0.03 t2i 0.05 tau 0.072 0.84s/step\n"}
+,{"stream_name":"stdout","time":2573.507172046,"data":"  [one_template] 375/700 loss 3.865 ema 3.949 acc i2t 0.03 t2i 0.05 tau 0.072 0.84s/step\n"}
+,{"stream_name":"stdout","time":2594.863917884,"data":"  [one_template] 400/700 loss 3.724 ema 3.934 acc i2t 0.05 t2i 0.08 tau 0.072 0.89s/step\n"}
+,{"stream_name":"stdout","time":2595.077646618,"data":"  [one_template] 400/700 loss 3.724 ema 3.934 acc i2t 0.05 t2i 0.08 tau 0.072 0.89s/step\n"}
+,{"stream_name":"stdout","time":2616.227410449,"data":"  [one_template] 425/700 loss 3.839 ema 3.910 acc i2t 0.03 t2i 0.06 tau 0.072 0.85s/step\n"}
+,{"stream_name":"stdout","time":2616.430504791,"data":"  [one_template] 425/700 loss 3.839 ema 3.910 acc i2t 0.03 t2i 0.06 tau 0.072 0.85s/step\n"}
+,{"stream_name":"stdout","time":2637.637885605,"data":"  [one_template] 450/700 loss 3.715 ema 3.889 acc i2t 0.04 t2i 0.07 tau 0.072 0.89s/step\n"}
+,{"stream_name":"stdout","time":2637.851927792,"data":"  [one_template] 450/700 loss 3.715 ema 3.889 acc i2t 0.04 t2i 0.07 tau 0.072 0.89s/step\n"}
+,{"stream_name":"stdout","time":2659.061402994,"data":"  [one_template] 475/700 loss 3.862 ema 3.874 acc i2t 0.04 t2i 0.08 tau 0.072 0.84s/step\n"}
+,{"stream_name":"stdout","time":2659.264393019,"data":"  [one_template] 475/700 loss 3.862 ema 3.874 acc i2t 0.04 t2i 0.08 tau 0.072 0.84s/step\n"}
+,{"stream_name":"stdout","time":2680.262265031,"data":"  [one_template] 500/700 loss 3.900 ema 3.864 acc i2t 0.05 t2i 0.07 tau 0.072 0.85s/step\n"}
+,{"stream_name":"stdout","time":2680.473022386,"data":"  [one_template] 500/700 loss 3.900 ema 3.864 acc i2t 0.05 t2i 0.07 tau 0.072 0.85s/step\n"}
+,{"stream_name":"stdout","time":2701.427603526,"data":"  [one_template] 525/700 loss 3.753 ema 3.846 acc i2t 0.03 t2i 0.07 tau 0.072 0.85s/step\n"}
+,{"stream_name":"stdout","time":2701.630622458,"data":"  [one_template] 525/700 loss 3.753 ema 3.846 acc i2t 0.03 t2i 0.07 tau 0.072 0.85s/step\n"}
+,{"stream_name":"stdout","time":2715.013062914,"data":"  [one_template] mid eval {'zs_held_ens': 0.5595, 'zs_plain': 0.545, 'probe_acc': 0.5135, 'probe_train_acc': 0.7365, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.2348608672618866, 'step': 525}\n"}
+,{"stream_name":"stdout","time":2715.221599386,"data":"  [one_template] mid eval {'zs_held_ens': 0.5595, 'zs_plain': 0.545, 'probe_acc': 0.5135, 'probe_train_acc': 0.7365, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.2348608672618866, 'step': 525}\n"}
+,{"stream_name":"stdout","time":2736.227776254,"data":"  [one_template] 550/700 loss 3.817 ema 3.818 acc i2t 0.03 t2i 0.06 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":2736.430776571,"data":"  [one_template] 550/700 loss 3.817 ema 3.818 acc i2t 0.03 t2i 0.06 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":2757.408191497,"data":"  [one_template] 575/700 loss 3.693 ema 3.802 acc i2t 0.05 t2i 0.06 tau 0.071 0.84s/step\n"}
+,{"stream_name":"stdout","time":2757.618106055,"data":"  [one_template] 575/700 loss 3.693 ema 3.802 acc i2t 0.05 t2i 0.06 tau 0.071 0.84s/step\n"}
+,{"stream_name":"stdout","time":2778.677953083,"data":"  [one_template] 600/700 loss 3.814 ema 3.796 acc i2t 0.05 t2i 0.08 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":2778.881292183,"data":"  [one_template] 600/700 loss 3.814 ema 3.796 acc i2t 0.05 t2i 0.08 tau 0.071 0.85s/step\n"}
+,{"stream_name":"stdout","time":2799.98611213,"data":"  [one_template] 625/700 loss 3.849 ema 3.807 acc i2t 0.04 t2i 0.07 tau 0.071 0.83s/step\n"}
+,{"stream_name":"stdout","time":2800.199341437,"data":"  [one_template] 625/700 loss 3.849 ema 3.807 acc i2t 0.04 t2i 0.07 tau 0.071 0.83s/step\n"}
+,{"stream_name":"stdout","time":2821.266771478,"data":"  [one_template] 650/700 loss 3.845 ema 3.798 acc i2t 0.03 t2i 0.06 tau 0.071 0.84s/step\n"}
+,{"stream_name":"stdout","time":2821.469823616,"data":"  [one_template] 650/700 loss 3.845 ema 3.798 acc i2t 0.03 t2i 0.06 tau 0.071 0.84s/step\n"}
+,{"stream_name":"stdout","time":2842.586762437,"data":"  [one_template] 675/700 loss 3.722 ema 3.800 acc i2t 0.05 t2i 0.07 tau 0.071 0.88s/step\n"}
+,{"stream_name":"stdout","time":2842.796451659,"data":"  [one_template] 675/700 loss 3.722 ema 3.800 acc i2t 0.05 t2i 0.07 tau 0.071 0.88s/step\n"}
+,{"stream_name":"stdout","time":2863.665885605,"data":"  [one_template] 700/700 loss 3.886 ema 3.794 acc i2t 0.02 t2i 0.06 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":2863.869379159,"data":"  [one_template] 700/700 loss 3.886 ema 3.794 acc i2t 0.02 t2i 0.06 tau 0.071 0.87s/step\n"}
+,{"stream_name":"stdout","time":2999.925785976,"data":"[one_template s0] done 700 steps in 12.9 min: zero-shot(held-out ens) 0.5714 plain 0.5601 probe 0.5936\n"}
+,{"stream_name":"stdout","time":3000.135362903,"data":"[one_template s0] done 700 steps in 12.9 min: zero-shot(held-out ens) 0.5714 plain 0.5601 probe 0.5936\n"}
+,{"stream_name":"stdout","time":3003.908820065,"data":"| config | steps | zs held-out ens | zs 1 held-out template | zs 'a {}.' | zs train ens | zs held-out x synonyms | zs top-3 | linear probe (h) | final tau | seeds |\n"}
+,{"stream_name":"stdout","time":3003.908863311,"data":"|---|---|---|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":3003.908868386,"data":"| random | 0 | 0.0958 +- 0.0000 | 0.0949 +- 0.0000 | 0.0957 +- 0.0000 | 0.0936 +- 0.0000 | 0.0974 +- 0.0000 | 0.2995 +- 0.0000 | 0.3810 +- 0.0000 | nan | 1 |\n"}
+,{"stream_name":"stdout","time":3003.908872975,"data":"| base | 700 | 0.5554 +- 0.0000 | 0.5540 +- 0.0000 | 0.5484 +- 0.0000 | 0.5550 +- 0.0000 | 0.5581 +- 0.0000 | 0.8613 +- 0.0000 | 0.5756 +- 0.0000 | 0.071 | 1 |\n"}
+,{"stream_name":"stdout","time":3003.908877653,"data":"| fixed_tau | 700 | 0.5567 +- 0.0000 | 0.5561 +- 0.0000 | 0.5525 +- 0.0000 | 0.5564 +- 0.0000 | 0.5577 +- 0.0000 | 0.8593 +- 0.0000 | 0.5748 +- 0.0000 | 0.070 | 1 |\n"}
+,{"stream_name":"stdout","time":3003.908882316,"data":"| one_template | 700 | 0.5714 +- 0.0000 | 0.5699 +- 0.0000 | 0.5601 +- 0.0000 | 0.5703 +- 0.0000 | 0.5454 +- 0.0000 | 0.8702 +- 0.0000 | 0.5936 +- 0.0000 | 0.071 | 1 |\n"}
+,{"stream_name":"stdout","time":3003.908886999,"data":"total 41.5 min\n"}
+,{"stream_name":"stdout","time":3004.111918249,"data":"| config | steps | zs held-out ens | zs 1 held-out template | zs 'a {}.' | zs train ens | zs held-out x synonyms | zs top-3 | linear probe (h) | final tau | seeds |\n"}
+,{"stream_name":"stdout","time":3004.111960267,"data":"|---|---|---|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":3004.111964256,"data":"| random | 0 | 0.0958 +- 0.0000 | 0.0949 +- 0.0000 | 0.0957 +- 0.0000 | 0.0936 +- 0.0000 | 0.0974 +- 0.0000 | 0.2995 +- 0.0000 | 0.3810 +- 0.0000 | nan | 1 |\n"}
+,{"stream_name":"stdout","time":3004.111967414,"data":"| base | 700 | 0.5554 +- 0.0000 | 0.5540 +- 0.0000 | 0.5484 +- 0.0000 | 0.5550 +- 0.0000 | 0.5581 +- 0.0000 | 0.8613 +- 0.0000 | 0.5756 +- 0.0000 | 0.071 | 1 |\n"}
+,{"stream_name":"stdout","time":3004.111970531,"data":"| fixed_tau | 700 | 0.5567 +- 0.0000 | 0.5561 +- 0.0000 | 0.5525 +- 0.0000 | 0.5564 +- 0.0000 | 0.5577 +- 0.0000 | 0.8593 +- 0.0000 | 0.5748 +- 0.0000 | 0.070 | 1 |\n"}
+,{"stream_name":"stdout","time":3004.111974737,"data":"| one_template | 700 | 0.5714 +- 0.0000 | 0.5699 +- 0.0000 | 0.5601 +- 0.0000 | 0.5703 +- 0.0000 | 0.5454 +- 0.0000 | 0.8702 +- 0.0000 | 0.5936 +- 0.0000 | 0.071 | 1 |\n"}
+,{"stream_name":"stdout","time":3004.11199666,"data":"total 41.5 min\n"}
+,{"stream_name":"stdout","time":3004.436041521,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":3004.461904386,"data":"RUN wandb sync --sync-all\n"}
+,{"stream_name":"stderr","time":3005.619760692,"data":"wandb: WARNING --sync-all is deprecated. It is equivalent to `wandb sync --yes --include-online`.\n"}
+,{"stream_name":"stderr","time":3005.640208866,"data":"Error: No API key configured. Use `wandb login` to log in.\n"}
+,{"stream_name":"stderr","time":3005.822852958,"data":"wandb: WARNING --sync-all is deprecated. It is equivalent to `wandb sync --yes --include-online`.\n"}
+,{"stream_name":"stderr","time":3005.822916856,"data":"Error: No API key configured. Use `wandb login` to log in.\n"}
+,{"stream_name":"stderr","time":3005.822923795,"data":"\n"}
+,{"stream_name":"stderr","time":3005.822928347,"data":"wandb: WARNING --sync-all is deprecated. It is equivalent to `wandb sync --yes --include-online`.\n"}
+,{"stream_name":"stderr","time":3005.822933422,"data":"Error: No API key configured. Use `wandb login` to log in.\n"}
+,{"stream_name":"stdout","time":3005.831685398,"data":"rc 1\n"}
+,{"stream_name":"stdout","time":3006.118642072,"data":"done in 49.9 min\n"}
+,{"stream_name":"stderr","time":3009.645627315,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3009.645664458,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3009.85453881,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3009.854575311,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3010.819377555,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":3010.937681632,"data":"[NbConvertApp] Writing 60598 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":3014.252443343,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3014.916650966,"data":"[NbConvertApp] Writing 341107 bytes to __results__.html\n"}
+]
