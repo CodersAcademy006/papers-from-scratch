@@ -33,9 +33,25 @@ One local run was finished before the rule "no local training" arrived: `local10
 
 The same 100-step run gave this mixing-ownership result: swapping coarse layers: predicted class equals A in 67%, equals B in 4%; fine layers: equals B in 47%. That is the opposite of the paper's coarse-controls-identity picture, but the model is 100 steps old and this is one seed. It is not a finding, only a reason to look at the Kaggle result carefully. If it persists after 2000 steps, suspect instance norm in later layers erasing the coarse signal at this size, or a bug in group assignment; gradcheck covers gradient routing, not that the intended layers are swapped, so check `figures/mixing_*.png` by eye.
 
-## Results (to fill after Kaggle pull)
-Grid: nomap / map / map_mix x seeds 0,1,2, 2000 steps. Files: `logs/results_table.md`, `figures/ablation_all.png`, per-run `figures/{samples,mixing,noise,truncation,training_curve}_<tag>.png`, `logs/final_<tag>.json`, `logs/history_<tag>.json`.
-Claims to test and what they would NOT show: lower FD / PPL for mapping net (3 seeds, one small dataset, a homemade metric, 2000 steps: suggestive at best); noise only changes stochastic detail (`noise_*.png`, `noise_pixel_std`); truncation trades diversity for quality (FD psi 0.7 / 0.4 in final json).
+## Results - Kaggle run (2026-12-24)
+
+Kaggle CPU `pfs29-stylegan-cpu`, the full grid finished in 23.1 min (no deadline cut): 3 variants x 3 seeds x 2000 steps, batch 32, real MNIST at 16x16. Per-run json, histories, training logs and the table in `logs_kaggle/`, figures in `figures_kaggle/` (`ablation_all.png`, per-run samples, mixing, noise, truncation and training curves). wandb sync did not run on Kaggle. **Frechet distance (FD) is computed on features of a small numpy MNIST classifier (test acc 0.955), not Inception, so it is not comparable to published FID.** Floor (real train vs real test, 2000 each): 9.24. Lower is better.
+
+| variant | seeds | FD | FD at truncation 0.7 | class entropy (max 2.303) | style-mix: digit follows B (coarse / middle / fine) |
+|---|---|---|---|---|---|
+| no mapping network | 3 | 12.3 +- 2.6 | 25.6 | 2.228 | 0.22 / 0.23 / 0.06 |
+| mapping network | 3 | 20.3 +- 1.6 | 32.3 | 2.206 | 0.31 / 0.12 / 0.04 |
+| mapping + mixing regularisation | 3 | 145.8 +- 146.5 | 156.4 | 1.399 | not computed (one seed collapsed) |
+
+Per-seed FD: nomap 9.5 / 11.7 / 15.7, map 20.3 / 18.3 / 22.2, map_mix 53.2 / 31.6 / **352.7**.
+
+What it says, deviations and failures included:
+- **The mapping network did NOT help here.** The plain latent-to-AdaIN model (FD 12.3, close to the 9.24 floor) beats the mapped one (20.3) on all three seeds, which is the opposite of the paper's claim that the mapping network improves quality. At 2000 steps, 16x16 and 4 mapping layers with lr multiplier 0.1 the mapping net is probably just undertrained; I did not test longer training or other multipliers, so this is not evidence that the idea fails at scale.
+- **Mixing regularisation is unstable in this setup.** map_mix seed 2 collapsed to a single digit class (class entropy 0.0, FD 352.7, perplexity 8); the other two seeds worked (31.6 and 53.2) but are worse than plain mapping. With 3 seeds I cannot say whether mixing hurts on average or this is one bad initialisation.
+- **Style mixing works in the paper's direction for the mapped model:** with coarse layers taken from B the output digit equals B's in 31% of cases (chance about 10%), middle 12%, fine 4%. This resolves the earlier worry from the 100-step local run, where coarse swaps did not move the class (4% vs 47%); at 2000 steps the coarse styles do carry digit identity. Without a mapping network the coarse and middle swaps are about equal (0.22 / 0.23). Numbers come from the aggregate script on 3 seeds; I did not look at every mixing figure by eye.
+- **Per-pixel noise has almost no effect.** Noise pixel std is 0.001-0.004 for all runs, i.e. the noise inputs change the output by far less than a pixel level; the stochastic-detail claim is not demonstrated at this scale.
+- Truncation (psi 0.7) raises FD in every variant, because it lowers diversity; FD at psi 0.7 should not be read as quality.
+- No progressive growing, equalised lr, R1 or minibatch stddev (see deviations at the top).
 
 ## Bugs and shortcuts along the way
 - Const init ones -> exploding first AdaIN gradient (see deviations), fixed by randn.
