@@ -47,7 +47,7 @@ Implemented so far: 11
 
 ## G. Generative models
 - [x] 26 [Generative Adversarial Networks](https://arxiv.org/abs/1406.2661) (2014) — `26_gan/`
-- [ ] 27 [DCGAN](https://arxiv.org/abs/1511.06434) (2015) — `27_dcgan/`
+- [x] 27 [DCGAN](https://arxiv.org/abs/1511.06434) (2015) — `27_dcgan/` ([journal](27_dcgan/JOURNAL.md))
 - [x] 28 [Auto-Encoding Variational Bayes (VAE)](https://arxiv.org/abs/1312.6114) (2013) — `28_vae/`
 - [x] 29 [StyleGAN](https://arxiv.org/abs/1812.04948) (2018) — `29_stylegan/` ([journal](29_stylegan/JOURNAL.md))
 - [x] 30 [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020) — `30_ddpm/`
