@@ -19,3 +19,29 @@ Read abstract, Sections 1-3.3 headlines, training-detail bullets. Not yet read: 
 - Uses beam search decoding (beam sizes 1 and 2 already capture most of the gain per the paper).
 - Plan: tiny real parallel corpus shared with 15 GRU and 17 Bahdanau so reversal / gating / attention comparisons
   are controlled. Dataset TBD and must be measured before caps are set.
+
+---
+
+## Entry 2 — Runs, the LR schedule deviation, reversal ablation (2026-12-24)
+
+Setup (a deviation from the paper's scale): 2 stacked LSTM layers, 256 cells, 128-dim embeddings, plain SGD lr 0.7, clip 5, batch 64,
+trained on 24,994 Europarl de-en pairs (3-10 words, top-4000 vocab), 30 epochs, single seed. The paper uses 4 layers x 1000 cells on 12M
+WMT'14 sentences, so absolute BLEU here is tiny and only the forward vs reversed comparison means anything.
+
+**LR schedule deviation (run1, discarded).** The paper halves the LR every half epoch from epoch 5 of 7.5. My first run copied that as
+"halve every epoch from epoch 5" on a 30-epoch run, which drove the LR to ~0 by epoch 10. Loss froze at 4.24 and val BLEU ended at 2.0
+(forward) and 0.0 (reversed). Logs are kept in `logs/run1_fast_decay/`. The rerun decays 2x every 3 epochs from epoch 18
+(`--decay_start 18 --decay_every 3`). Only the rerun is reported.
+
+Results (test set, BLEU, the corpus BLEU implemented in train.py):
+
+| | forward | reversed source |
+|---|---|---|
+| greedy, 2000 test pairs | 5.54 | 6.05 |
+| greedy, first 500 | 4.96 | 5.62 |
+| beam 5, first 500 | 5.67 | 5.96 |
+
+Reading: reversing the source gives about +0.5 BLEU on the full test set, in the direction the paper claims, but this is one seed
+at a scale where the loss floor is high, so I will not call it confirmed. Beam 5 helps the forward model (+0.7 on 500) more than the
+reversed one (+0.3). Figure: `figures/reversal_comparison.png`. Raw logs: `logs/train_{forward,reversed}.log`, `logs/test_bleu_*.json`.
+Gradcheck (2 layers, float64): `logs/gradcheck.log`, passes.
