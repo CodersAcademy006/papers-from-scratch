@@ -64,7 +64,7 @@ Implemented so far: 11
 - [x] 39 [Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438) (2015) — `39_gae/`
 
 ## I. Memory / graph / structured
-- [x] 40 [Neural Turing Machines](https://arxiv.org/abs/1410.5401) (2014) — `40_neural_turing_machine/` ([journal](40_neural_turing_machine/JOURNAL.md)) *(code, gradcheck and a 1-seed local copy trial only; Kaggle results pending)*
+- [x] 40 [Neural Turing Machines](https://arxiv.org/abs/1410.5401) (2014) — `40_neural_turing_machine/` ([journal](40_neural_turing_machine/JOURNAL.md)) *(Kaggle results in, seed 0 only; repeat copy not solved, see journal entry 5)*
 - [x] 41 [Pointer Networks](https://arxiv.org/abs/1506.03134) (2015) — `41_pointer_networks/`
 - [x] 42 [Graph Convolutional Networks](https://arxiv.org/abs/1609.02907) (2016) — `42_gcn/` ([journal](42_gcn/JOURNAL.md))
 - [ ] 43 [Graph Attention Networks](https://arxiv.org/abs/1710.10903) (2017) — `43_gat/`
