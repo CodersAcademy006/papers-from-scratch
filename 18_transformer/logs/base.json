@@ -1,0 +1,225 @@
+{
+ "result": {
+  "name": "base",
+  "test_bleu_final": 13.736346261535038,
+  "test_bleu_bestval": 13.736346261535038,
+  "best_val_bleu": 14.789140615015613,
+  "n_test": 2000,
+  "params": 1946624,
+  "steps": 911,
+  "epochs": 5,
+  "train_minutes": 22.3181405822436,
+  "cfg": {
+   "d": 128,
+   "h": 4,
+   "L": 2,
+   "pe": true,
+   "drop": 0.1
+  },
+  "args": {
+   "name": "base",
+   "smoke": false,
+   "epochs": 30,
+   "deadline": 22.0,
+   "out": "logs",
+   "data": "../15_gru/data",
+   "d": 128,
+   "heads": 4,
+   "ff": 512,
+   "layers": 2,
+   "bs": 128,
+   "warmup": 400,
+   "lrf": 0.5,
+   "drop": 0.1,
+   "ls": 0.1,
+   "no_pe": false,
+   "seed": 0,
+   "wandb": true,
+   "eval_every": 1
+  }
+ },
+ "hist": [
+  {
+   "epoch": 1,
+   "step": 195,
+   "train_loss": 5.914869829324576,
+   "train_nll": 5.535747322669396,
+   "secs": 351.48830819129944,
+   "val_bleu": 3.1497315637444334,
+   "val_nll": 4.087536779965968,
+   "mean_hyp_len": 6.806,
+   "val_ppl": 59.59292029184411
+  },
+  {
+   "epoch": 2,
+   "step": 390,
+   "train_loss": 4.39524322289687,
+   "train_nll": 3.7698805356637024,
+   "secs": 411.9014821052551,
+   "val_bleu": 7.058210803503183,
+   "val_nll": 3.273809497039442,
+   "mean_hyp_len": 7.432,
+   "val_ppl": 26.41176347386346
+  },
+  {
+   "epoch": 3,
+   "step": 585,
+   "train_loss": 3.875258954366048,
+   "train_nll": 3.1618703230833396,
+   "secs": 265.5611538887024,
+   "val_bleu": 10.965674118820328,
+   "val_nll": 2.8826695792799053,
+   "mean_hyp_len": 7.132,
+   "val_ppl": 17.861893328779804
+  },
+  {
+   "epoch": 4,
+   "step": 780,
+   "train_loss": 3.549564211185162,
+   "train_nll": 2.781416808641874,
+   "secs": 166.33740615844727,
+   "val_bleu": 12.909299377804727,
+   "val_nll": 2.6615052821870484,
+   "mean_hyp_len": 7.262,
+   "val_ppl": 14.317825252926902
+  },
+  {
+   "epoch": 5,
+   "step": 911,
+   "train_loss": 3.3236462505719135,
+   "train_nll": 2.5154311165554835,
+   "secs": 89.34003686904907,
+   "val_bleu": 14.789140615015613,
+   "val_nll": 2.583543510106258,
+   "mean_hyp_len": 7.582,
+   "val_ppl": 13.243985304747293
+  }
+ ],
+ "examples": [
+  {
+   "src": "dann kann es dort zu unruhen kommen .",
+   "ref": "things could then become unsettled in china .",
+   "hyp": "then there can be <unk> ."
+  },
+  {
+   "src": "gleichwohl hatte alles einen vielversprechenden anfang genommen .",
+   "ref": "yet it all started so promisingly .",
+   "hyp": "but all <unk> a <unk> <unk> <unk> ."
+  },
+  {
+   "src": "sie betr\u00e4gt lediglich 1 % der gesamtsumme .",
+   "ref": "it is only 1 % of the total .",
+   "hyp": "it is only <unk> % of <unk> % ."
+  },
+  {
+   "src": "wen soll man dr\u00e4ngen , menschenrechte zu beachten ?",
+   "ref": "whom should we urge to respect human rights ?",
+   "hyp": "who should be <unk> to human rights ?"
+  },
+  {
+   "src": "unsere zukunft h\u00e4ngt auch davon ab .",
+   "ref": "our future depends on it too .",
+   "hyp": "our future is also in future ."
+  },
+  {
+   "src": "die franz\u00f6sische initiative verdient eine positive aufnahme .",
+   "ref": "the french initiative warrants a favourable welcome .",
+   "hyp": "the initiative must be a positive initiative ."
+  },
+  {
+   "src": "wir haben auch potenzielle l\u00f6sungen gefunden .",
+   "ref": "we have also identified potential solutions .",
+   "hyp": "we have also <unk> the <unk> of solutions ."
+  },
+  {
+   "src": "doch in russland .",
+   "ref": "they are in russia .",
+   "hyp": "but it is a great time ."
+  },
+  {
+   "src": "in anderen l\u00e4ndern werden ebenfalls vorschl\u00e4ge unterbreitet .",
+   "ref": "in other countries there are also suggestions .",
+   "hyp": "other countries are also different proposals ."
+  },
+  {
+   "src": "die abstimmung ist geschlossen .",
+   "ref": "that concludes the vote .",
+   "hyp": "the vote is closed ."
+  },
+  {
+   "src": "wir begr\u00fc\u00dfen sehr herzlich herrn minister hubert v\u00e9drine .",
+   "ref": "we are pleased to welcome mr hubert v\u00e9drine .",
+   "hyp": "we welcome mr <unk> , welcome mr <unk> ."
+  },
+  {
+   "src": "das m\u00f6chte ich im moment zur diskussion stellen .",
+   "ref": "i should like to put this to you now .",
+   "hyp": "i would like to make this ."
+  },
+  {
+   "src": "die verhandlungen sind in vollem gange .",
+   "ref": "negotiations are in full swing .",
+   "hyp": "negotiations are still in the better ."
+  },
+  {
+   "src": "das liegt doch auf der hand !",
+   "ref": "this goes without saying .",
+   "hyp": "that is the right to the right !"
+  },
+  {
+   "src": "besch\u00e4ftigung : leitlinien 2002 / gemeinsamer bericht 2001",
+   "ref": "employment guidelines for 2002 / joint employment report 2001",
+   "hyp": "report : international international international 2002"
+  },
+  {
+   "src": "ganz im gegenteil !",
+   "ref": "in fact , it is doing the opposite .",
+   "hyp": "quite quite quite quite quite quite quite ."
+  },
+  {
+   "src": "denn diesen reformproze\u00df brauchen wir .",
+   "ref": "but we need that reform process .",
+   "hyp": "we need this <unk> our <unk> ."
+  },
+  {
+   "src": "das ist ganz einfach nicht m\u00f6glich .",
+   "ref": "surely this is not acceptable .",
+   "hyp": "that is not possible ."
+  },
+  {
+   "src": "dies gilt auch f\u00fcr tschetschenien .",
+   "ref": "this is also valid for chechnya .",
+   "hyp": "this also applies to chechnya ."
+  },
+  {
+   "src": "terroristen werden nicht durch glauben oder ideale geleitet .",
+   "ref": "terrorists are not nourished by religion or ideology .",
+   "hyp": "it will not be <unk> or <unk> or <unk> ."
+  },
+  {
+   "src": "ich setze hier auf die belgische ratspr\u00e4sidentschaft .",
+   "ref": "i am counting on the belgian presidency here .",
+   "hyp": "i would like to <unk> the presidency ."
+  },
+  {
+   "src": "das mu\u00df gesagt werden !",
+   "ref": "this needs to be said !",
+   "hyp": "that must be taken ."
+  },
+  {
+   "src": "diese tatsache spricht f\u00fcr sich selbst .",
+   "ref": "this fact is , in itself , expressive enough .",
+   "hyp": "this is a good way for the <unk> ."
+  },
+  {
+   "src": "wann werden sie das tun ?",
+   "ref": "when will you do so ?",
+   "hyp": "when will you do that ?"
+  },
+  {
+   "src": "das ist jedoch noch nicht ausreichend .",
+   "ref": "however , this is not sufficient .",
+   "hyp": "but that is not enough ."
+  }
+ ]
+}

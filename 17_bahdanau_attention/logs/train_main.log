@@ -1,0 +1,52 @@
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in logs/wandb/offline-run-20261224_005633-3nqedra2
+wandb: View this run in the terminal with `wandb leet`
+{"epoch": 1, "train_loss": 5.2812604904174805, "val_loss": 4.323094367980957, "val_bleu": 0.0, "secs": 186.48124980926514, "mean_hyp_len": 5.622, "wnorm": 81.75793754469655, "att_entropy": 1.9486001872007628, "att_peak": 0.18167365343102387, "grad_norm_mean": 0.9440690023270027, "clip_frac": 0.0}
+{"epoch": 2, "train_loss": 4.1146321296691895, "val_loss": 3.877711296081543, "val_bleu": 2.7720813688979926, "secs": 136.589684009552, "mean_hyp_len": 6.374, "wnorm": 83.36135629088727, "att_entropy": 1.954543678681839, "att_peak": 0.16543900318165963, "grad_norm_mean": 0.741396015513018, "clip_frac": 0.0}
+{"epoch": 3, "train_loss": 3.737016201019287, "val_loss": 3.6173744201660156, "val_bleu": 3.6700182549989577, "secs": 107.4562599658966, "mean_hyp_len": 7.32, "wnorm": 84.92807733790104, "att_entropy": 1.955033299658538, "att_peak": 0.15902803664076634, "grad_norm_mean": 0.7487155016365283, "clip_frac": 0.0}
+{"epoch": 4, "train_loss": 3.502190351486206, "val_loss": 3.419391632080078, "val_bleu": 4.96992894467516, "secs": 60.0828001499176, "mean_hyp_len": 6.884, "wnorm": 86.64287784492156, "att_entropy": 1.9459688282939542, "att_peak": 0.17416697196811975, "grad_norm_mean": 0.8204817452783164, "clip_frac": 0.0}
+{"epoch": 5, "train_loss": 3.312166690826416, "val_loss": 3.268411636352539, "val_bleu": 5.459982952946741, "secs": 38.2438440322876, "mean_hyp_len": 6.684, "wnorm": 88.43672426779924, "att_entropy": 1.9371208232269965, "att_peak": 0.1839503055903432, "grad_norm_mean": 0.9001439490234486, "clip_frac": 0.0}
+{"epoch": 6, "train_loss": 3.1580910682678223, "val_loss": 3.1663975715637207, "val_bleu": 6.150660767661245, "secs": 37.18123412132263, "mean_hyp_len": 6.886, "wnorm": 90.33927479403684, "att_entropy": 1.9187428527172066, "att_peak": 0.20117659823782957, "grad_norm_mean": 0.9727582204716144, "clip_frac": 0.0}
+{"epoch": 7, "train_loss": 3.029093027114868, "val_loss": 3.099327325820923, "val_bleu": 6.3582846283473575, "secs": 37.45247006416321, "mean_hyp_len": 7.984, "wnorm": 92.31638236588888, "att_entropy": 1.8920160817782508, "att_peak": 0.22285008661497702, "grad_norm_mean": 1.044124759493028, "clip_frac": 0.0}
+{"epoch": 8, "train_loss": 2.9217231273651123, "val_loss": 3.019481658935547, "val_bleu": 6.800250601588728, "secs": 37.599183797836304, "mean_hyp_len": 7.084, "wnorm": 94.39437921891854, "att_entropy": 1.857315259710835, "att_peak": 0.24780483210248333, "grad_norm_mean": 1.118318812157591, "clip_frac": 0.0}
+{"epoch": 9, "train_loss": 2.823354959487915, "val_loss": 2.971078395843506, "val_bleu": 7.213308484878193, "secs": 36.82565093040466, "mean_hyp_len": 7.056, "wnorm": 96.56486647585653, "att_entropy": 1.814316122780338, "att_peak": 0.27399294068760427, "grad_norm_mean": 1.1880517919908362, "clip_frac": 0.0}
+{"epoch": 10, "train_loss": 2.7362658977508545, "val_loss": 2.912783145904541, "val_bleu": 8.452835460735159, "secs": 38.24931716918945, "mean_hyp_len": 7.288, "wnorm": 98.85976889640193, "att_entropy": 1.7639591981188552, "att_peak": 0.30775522555349577, "grad_norm_mean": 1.262320436554916, "clip_frac": 0.0}
+{"epoch": 11, "train_loss": 2.6553242206573486, "val_loss": 2.857813596725464, "val_bleu": 9.000308368426252, "secs": 44.8947319984436, "mean_hyp_len": 7.41, "wnorm": 101.23359242057451, "att_entropy": 1.715813987630669, "att_peak": 0.33601982154594295, "grad_norm_mean": 1.3311965487756352, "clip_frac": 0.0}
+{"epoch": 12, "train_loss": 2.5777430534362793, "val_loss": 2.834374189376831, "val_bleu": 9.741198329557351, "secs": 42.89460802078247, "mean_hyp_len": 7.392, "wnorm": 103.73257572057584, "att_entropy": 1.6466933430285804, "att_peak": 0.3720656201912523, "grad_norm_mean": 1.3982931624619737, "clip_frac": 0.0}
+{"epoch": 13, "train_loss": 2.5020029544830322, "val_loss": 2.8367655277252197, "val_bleu": 9.364003064634224, "secs": 57.13185214996338, "mean_hyp_len": 7.694, "wnorm": 106.32547411280375, "att_entropy": 1.6189260709439697, "att_peak": 0.3852131000298554, "grad_norm_mean": 1.466031290954582, "clip_frac": 0.0}
+{"epoch": 14, "train_loss": 2.4287421703338623, "val_loss": 2.8042526245117188, "val_bleu": 10.420035528904883, "secs": 77.60677695274353, "mean_hyp_len": 7.844, "wnorm": 109.0119555154961, "att_entropy": 1.5406291284910123, "att_peak": 0.4196877575272111, "grad_norm_mean": 1.5373234304059462, "clip_frac": 0.0}
+{"epoch": 15, "train_loss": 2.3594908714294434, "val_loss": 2.806037425994873, "val_bleu": 10.10704998588008, "secs": 163.29107809066772, "mean_hyp_len": 7.476, "wnorm": 111.79275084112118, "att_entropy": 1.5095460998333199, "att_peak": 0.4344488196635025, "grad_norm_mean": 1.6030019478024802, "clip_frac": 0.0}
+{"epoch": 16, "train_loss": 2.290273427963257, "val_loss": 2.786332368850708, "val_bleu": 11.653988222809298, "secs": 208.2549068927765, "mean_hyp_len": 7.574, "wnorm": 114.64061967595735, "att_entropy": 1.4744898124328158, "att_peak": 0.45160911489804684, "grad_norm_mean": 1.6650558481203668, "clip_frac": 0.0}
+{"epoch": 17, "train_loss": 2.211016893386841, "val_loss": 2.8206474781036377, "val_bleu": 11.383301182745084, "secs": 128.20685410499573, "mean_hyp_len": 7.15, "wnorm": 116.79564485138134, "att_entropy": 1.4311185526591008, "att_peak": 0.4699606950544089, "grad_norm_mean": 1.7284484440906633, "clip_frac": 0.0}
+deadline hit
+wandb: 
+wandb: Run history:
+wandb: att_entropy ██████▇▇▆▅▅▄▄▂▂▂▁
+wandb:    att_peak ▂▁▁▁▂▂▂▃▄▄▅▆▆▇▇██
+wandb:   clip_frac ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:  clip_scale ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:       epoch ▁▁▂▂▃▃▄▄▅▅▅▆▆▇▇██
+wandb:   gnorm_att ▆▇▁▂▂▂▂▂▂▃▂▃▃▃▃▃▅▃▃▄▅▃▆▃▃▄▆▄▄▄▄▅▅▆▅▄▆▅█▅
+wandb:   gnorm_dec ▅▁▂▃▄▄▃▂▄▅▄▄▅▅▅▄▄▆▅▅▅▅▅▆▇▅▆▆█▆▆▆▆▇▇▆█▇▇▇
+wandb:   gnorm_enc █▃▁▃▂▂▂▂▂▃▄▄▃▃▃▄▃▃▃▃▅▅▄▅▄▅▄▄▅▅▆▅▅▆█▆▆▅▆▅
+wandb:   gnorm_out ▁█▅▃▄▃▃▃▃▄▄▄▄▅▅▅▅▅▆▅▅▅▅▅▆▆▆▆▆▇▆▆▇▇█▆▇▇▇█
+wandb:   grad_norm ▂▁▂▃▂▁▃▁▂▃▃▃▃▃▃▃▃▃▄▄▅▄▄▄▄▅▅▅▅▅▅▆▆▆▇▇█▇▇█
+wandb:         +11 ...
+wandb: 
+wandb: Run summary:
+wandb:   att_entropy 1.43112
+wandb:      att_peak 0.46996
+wandb: best_val_bleu 11.65399
+wandb:     clip_frac 0
+wandb:    clip_scale 1
+wandb:         epoch 17
+wandb:     gnorm_att 0.082
+wandb:     gnorm_dec 0.46257
+wandb:     gnorm_enc 0.61106
+wandb:     gnorm_out 1.53802
+wandb:           +12 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync logs/wandb/offline-run-20261224_005633-3nqedra2
+wandb: Find logs at: logs/wandb/offline-run-20261224_005633-3nqedra2/logs
