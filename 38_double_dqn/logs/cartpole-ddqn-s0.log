@@ -1,0 +1,38 @@
+wandb: Tracking run with wandb version 0.32.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a96ced0d75842f4c7/38_double_dqn/wandb/offline-run-20261224_083120-zxjsz7be
+wandb: View this run in the terminal with `wandb leet`
+{"step": 400, "eps": 0.981, "train_ret_mean": 19.75, "train_ret_max": 44.0, "train_ret_min": 9.0, "ep_len_mean": 19.75, "episodes": 20, "eval_ret_mean": 10.0, "eval_ret_std": 0.0, "probe_maxq": 5.224, "probe_true_return": 5.797, "probe_bias": -0.573, "probe_bias_std": 5.702, "probe_bias_max": 8.003, "probe_over_frac": 0.5, "probe_n": 6, "avg_max_q": 3.577, "q_mean": 3.166, "q_std": 1.481, "q_gap": 0.822, "loss": 0.342, "td_abs": 0.643, "grad_norm": 1.333, "target_mean": 2.022, "target_gap_dqn_minus_ddqn": 0.009, "replay_fill": 0.8, "steps_per_s": 2801.198, "act_frac_0": 0.54, "act_entropy": 0.69, "elapsed_min": 0.008}
+{"step": 800, "eps": 0.962, "train_ret_mean": 19.6, "train_ret_max": 39.0, "train_ret_min": 9.0, "ep_len_mean": 19.6, "episodes": 40, "eval_ret_mean": 9.0, "eval_ret_std": 0.0, "probe_maxq": 9.772, "probe_true_return": 5.183, "probe_bias": 4.589, "probe_bias_std": 4.631, "probe_bias_max": 12.198, "probe_over_frac": 0.833, "probe_n": 6, "avg_max_q": 8.412, "q_mean": 7.94, "q_std": 1.146, "q_gap": 0.944, "loss": 1.399, "td_abs": 0.966, "grad_norm": 4.582, "target_mean": 5.937, "target_gap_dqn_minus_ddqn": 0.003, "replay_fill": 1.0, "steps_per_s": 1580.39, "act_frac_0": 0.458, "act_entropy": 0.69, "elapsed_min": 0.012}
+wandb: 
+wandb: Run history:
+wandb:   act_entropy █▁
+wandb:    act_frac_0 █▁
+wandb:     avg_max_q ▁█
+wandb:   elapsed_min ▁█
+wandb:   ep_len_mean █▁
+wandb:      episodes ▁█
+wandb:           eps █▁
+wandb: eval_ret_mean █▁
+wandb:  eval_ret_std ▁▁
+wandb:     grad_norm ▁█
+wandb:           +23 ...
+wandb: 
+wandb: Run summary:
+wandb:     act_entropy 0.68953
+wandb:      act_frac_0 0.4575
+wandb:       avg_max_q 8.41163
+wandb:     elapsed_min 0.01249
+wandb:     ep_len_mean 19.6
+wandb:        episodes 40
+wandb:             eps 0.962
+wandb:   eval_ret_mean 9
+wandb:    eval_ret_std 0
+wandb: final_eval_mean 8.66667
+wandb:             +27 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a96ced0d75842f4c7/38_double_dqn/wandb/offline-run-20261224_083120-zxjsz7be
+wandb: Find logs at: ./wandb/offline-run-20261224_083120-zxjsz7be/logs
+final eval 3 eps: mean 8.7 std 0.5 min 8
+done cartpole-ddqn-s0 steps 0.0 min
