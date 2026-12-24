@@ -1,0 +1,39 @@
+wandb: Tracking run with wandb version 0.32.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a9ff4478bd771fdb9/35_a3c/wandb/offline-run-20261224_134233-ii64fi7d
+wandb: View this run in the terminal with `wandb leet`
+{"global_step": 5865, "wall_s": 0.202, "episodes": 131, "steps_per_s": 29014.086, "lr": 0.001, "theta_norm": 16.496, "rms_g_mean": 11.387, "staleness": 0.0, "rel_step": 0.002, "worker_imbalance": 1.022, "steps_per_s_per_worker": 14507.043, "ep_ret_mean50": 61.4, "ep_ret_max50": 288.0, "ep_ret_min50": 12.0, "ep_ret_last": 35.0, "ep_len_mean50": 61.4, "entropy": 0.644, "value_loss": 12.657, "pg_loss": 0.823, "adv_std": 1.219, "adv_mean": 1.522, "value_mean": 30.504, "explained_var": -0.211, "grad_norm": 72.244}
+{"global_step": 33495, "wall_s": 1.225, "episodes": 348, "steps_per_s": 27336.985, "lr": 0.001, "theta_norm": 19.271, "rms_g_mean": 144.629, "staleness": 0.001, "rel_step": 0.001, "worker_imbalance": 1.003, "steps_per_s_per_worker": 13668.493, "ep_ret_mean50": 148.98, "ep_ret_max50": 500.0, "ep_ret_min50": 20.0, "ep_ret_last": 167.0, "ep_len_mean50": 148.98, "entropy": 0.591, "value_loss": 7.111, "pg_loss": 0.162, "adv_std": 0.779, "adv_mean": 0.575, "value_mean": 55.229, "explained_var": -1.049, "grad_norm": 184.443}
+{"global_step": 60135, "wall_s": 2.246, "episodes": 502, "steps_per_s": 26772.13, "lr": 0.001, "theta_norm": 20.358, "rms_g_mean": 837.718, "staleness": 0.0, "rel_step": 0.0, "worker_imbalance": 1.004, "steps_per_s_per_worker": 13386.065, "ep_ret_mean50": 171.66, "ep_ret_max50": 500.0, "ep_ret_min50": 14.0, "ep_ret_last": 47.0, "ep_len_mean50": 171.66, "entropy": 0.554, "value_loss": 7.533, "pg_loss": 0.148, "adv_std": 0.791, "adv_mean": 0.703, "value_mean": 66.365, "explained_var": -2.124, "grad_norm": 436.019}
+final eval 20 eps: mean 500.0 std 0.0 min 500.0
+wandb: 
+wandb: Run history:
+wandb:      adv_mean █▃▄▁
+wandb:       adv_std █▁▁█
+wandb:       entropy █▄▁▄
+wandb: ep_len_mean50 ▁▅▆█
+wandb:   ep_ret_last ▁█▂█
+wandb:  ep_ret_max50 ▁███
+wandb: ep_ret_mean50 ▁▅▆█
+wandb:  ep_ret_min50 ▁█▃▂
+wandb:      episodes ▁▅██
+wandb: explained_var █▇▅▁
+wandb:           +16 ...
+wandb: 
+wandb: Run summary:
+wandb:      adv_mean 0.17926
+wandb:       adv_std 1.20772
+wandb:       entropy 0.59517
+wandb: ep_len_mean50 208.7
+wandb:   ep_ret_last 162
+wandb:  ep_ret_max50 500
+wandb: ep_ret_mean50 208.7
+wandb:  ep_ret_min50 13
+wandb:      episodes 527
+wandb: explained_var -4.15428
+wandb:           +21 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a9ff4478bd771fdb9/35_a3c/wandb/offline-run-20261224_134233-ii64fi7d
+wandb: Find logs at: ./wandb/offline-run-20261224_134233-ii64fi7d/logs
+done local-cartpole-a3c-w2-n5-b0.01-s2 threshold 2.5 s
