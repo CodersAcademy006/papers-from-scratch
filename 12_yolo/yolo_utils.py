@@ -94,7 +94,15 @@ def voc07_ap(recall, precision):
     return ap
 
 
-def evaluate_map(all_dets, gt_list, iou_thr=0.5):
+def voc10_ap(recall, precision):
+    """area under the monotone precision envelope (VOC2010+ devkit); reported next to the 11-point number."""
+    r = np.concatenate([[0.0], recall, [1.0]]); p = np.concatenate([[0.0], precision, [0.0]])
+    p = np.maximum.accumulate(p[::-1])[::-1]
+    i = np.where(r[1:] != r[:-1])[0]
+    return float(((r[i + 1] - r[i]) * p[i + 1]).sum())
+
+
+def evaluate_map(all_dets, gt_list, iou_thr=0.5, ap_fn=None):
     """all_dets: per image list of (x0,y0,x1,y1,score,cls); gt_list: per image (K,6) with difficult flag.
     Returns mAP (over classes with GT) and per-class AP list."""
     aps = []
@@ -125,5 +133,5 @@ def evaluate_map(all_dets, gt_list, iou_thr=0.5):
         tp, fp = np.cumsum(tp), np.cumsum(fp)
         rec = tp / npos
         prec = tp / np.maximum(tp + fp, 1e-12)
-        aps.append(voc07_ap(rec, prec) if len(dl) else 0.0)
+        aps.append((ap_fn or voc07_ap)(rec, prec) if len(dl) else 0.0)
     return float(np.nanmean(aps)), aps

@@ -71,3 +71,28 @@ Consequences for scope (to be confirmed by the smoke run, not assumed):
 - Up to 42 objects in one image vs 98 boxes max; multiple objects in one cell collide
   (paper Section 2.4); need to count how many GT boxes are lost to cell collisions at S=7
   and report it as a measured number.
+
+---
+
+## Entry 4 — Standalone mAP@0.5 evaluation built, not yet run at full size (2026-12-25)
+
+Deviations first:
+- Numbering: Entry 3 (Kaggle training run) lives on branch `paper/12-yolo-kaggle` and is not on main yet. This entry is 4 so the two merge without a renumber. Merge that branch first, or expect a trivial JOURNAL.md conflict.
+- Evaluation is on the VOC 2007 **val** split (2510 images), not test. Test labels are not in the trainval tarball (entry 2). Numbers are therefore not comparable with the paper's 63.4 mAP, which is VOC07+12 test at 448px with ImageNet pretraining.
+- The README line stays unticked until the Kaggle run returns real numbers. Nothing below is a result.
+- The checkpoint is embedded in the notebook as float32 (9 MB) to keep the notebook small. On 150 val images float32 and float64 weights gave an identical mAP (0.0174).
+
+What was already there: `train.py` calls `evaluate_map` every 2 epochs, so the 33-epoch run already logged val mAP@0.5 (0.002 to 0.016, best 0.0165 at epoch 30; epoch 32: 0.0090; `logs/train_main.json`). The new work is a standalone script on the final checkpoint with decode variants, so those numbers get an independent re-check and a breakdown.
+
+Built:
+- `eval_map.py`: loads a checkpoint, one forward pass over val, then scores the cached predictions under: NMS 0.5 / thr 0.01 (default, 11-point AP), area-under-envelope AP, NMS off, score thr 0.05 and 0.001, NMS 0.3; plus a train subset (500 images) for the val-vs-train gap. Writes `logs/<tag>.json`, `figures/<tag>.png`, logs 36 wandb keys (per-class AP x20, per-variant mAP, throughput, prediction stats). Whole run has a deadline checked inside the forward and decode loops.
+- `yolo_utils.py`: `voc10_ap` plus an optional `ap_fn` argument on `evaluate_map` (default unchanged, 11-point).
+- `voc_data.py`: `ensure_voc()` downloads and untars the VOC tarball when the JPEGs are missing (needed on Kaggle).
+- `test_eval.py`: hand-built cases for AP and NMS: perfect, empty detections, wrong place, duplicate, score ordering, difficult-only class, empty image, half recall (6/11), NMS overlap. All pass.
+
+Checks run on the Mac:
+- `test_gradcheck.py` rerun after the edits: PASS, output identical to `logs/gradcheck.log` (median relative error 1e-7 to 1e-6 per tensor).
+- Real-data smoke (150 val + 50 train images, all six variants, 8 s): val mAP 0.0174 at default, 0.0146 area AP, 0.0153 without NMS, 0.0244 at thr 0.001, 0.0026 at thr 0.05; train[:50] 0.0122. The 0.05 threshold keeps 1.3 detections per image, so the model's class scores are tiny (max-confidence mean is in `logs/smoke_eval.json`). The numbers are on 150 images, so differences between variants of a few thousandths are noise.
+- numpy prints "divide by zero / overflow encountered in matmul" on this Mac, including for a plain `rand @ rand` matmul with finite inputs, and the checkpoint and outputs are all finite. It is a platform warning, not a model problem.
+
+What is NOT established: any real mAP on the full val split, whether NMS helps here (the paper claims 2-3 points; at mAP near 0.01 that is unmeasurable), or anything about the model beyond "it barely detects". Expect the full run to land near the training-time numbers.
