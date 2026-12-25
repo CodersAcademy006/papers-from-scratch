@@ -14,3 +14,4 @@ wandb/
 16_seq2seq/logs/run1_fast_decay/*.npz
 18_transformer/logs/*.npz
 41_pointer_networks/logs/*.npz
+!*/report.pdf
