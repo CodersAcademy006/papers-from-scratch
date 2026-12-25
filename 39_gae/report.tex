@@ -1,0 +1,233 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Generalized Advantage Estimation in NumPy with a hand-written backward pass\\[2pt]
+\large Schulman, Moritz, Levine, Jordan and Abbeel, 2015, arXiv:1506.02438}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented Generalized Advantage Estimation (GAE) in NumPy, with hand-written backward passes for the policy and
+value networks, and studied it on two discrete-action control tasks, CartPole-v1 and Acrobot-v1. This is \emph{not} a reproduction of the
+paper's experiments: there is no trust region and there are no 3D locomotion tasks, so absolute returns are not comparable with the paper.
+The three algebraic forms of GAE agree to $3.2\times10^{-14}$, and the network gradients agree with central differences to a worst
+per-tensor median relative error of $1.8\times10^{-10}$ at the best step size. On CartPole, a local sweep with 8 seeds per cell
+shows that $\lambda=0$ is clearly the worst choice (211 to 309 final return against 439 to 500 for $\lambda\ge0.95$ at every $\gamma$; Welch $p<0.02$
+in 11 of the 12 contrasts of $\lambda\ge0.9$ with $\lambda=0$; the exception is $\gamma=0.96,\lambda=0.9$). A separate bias and variance study (one policy, 100 states) shows
+the paper's trade-off: with a rough value function the action-centred bias falls from 2.58 to 0 and the standard deviation rises from 0 to 8.9 as $\lambda$ goes from 0 to 1.
+A 10-seed Kaggle sweep was cut short: only 114 of 360 planned runs finished (3 or 4 seeds per cell, three CartPole cells empty), and the journal's table for it
+mixes truncated runs into means. The Kaggle numbers are direction only. The paper's claim that the best $\lambda$ lies strictly below the best $\gamma$ is not
+confirmed here: on CartPole $\lambda$ between 0.95 and 1 is statistically indistinguishable.
+\end{abstract}
+
+\section{Paper and its claims}
+Policy gradient estimators have the form $g=\mathbb E\big[\sum_t\Psi_t\nabla\log\pi(a_t|s_t)\big]$. The paper treats the discount $\gamma$ as a variance-reduction parameter and builds
+the advantage estimator from the temporal-difference residual
+\begin{align}
+\delta^V_t &= r_t+\gamma V(s_{t+1})-V(s_t),\\
+\hat A^{(k)}_t &= \sum_{l=0}^{k-1}\gamma^l\delta^V_{t+l},\\
+\hat A^{\mathrm{GAE}(\gamma,\lambda)}_t &= (1-\lambda)\sum_{k\ge1}\lambda^{k-1}\hat A^{(k)}_t=\sum_{l\ge0}(\gamma\lambda)^l\,\delta^V_{t+l}.
+\end{align}
+The two limits are $\lambda=0$, which gives $\delta^V_t$ (low variance, biased unless $V=V^{\pi,\gamma}$), and $\lambda=1$, which gives the discounted return minus $V(s_t)$
+(unbiased up to the $\gamma$ discount for any $V$, high variance). The paper argues that $\gamma<1$ always biases the gradient, whereas $\lambda<1$ biases it only when $V$ is
+inaccurate, so the best $\lambda$ is lower than the best $\gamma$ (it reports best values around $\gamma\in[0.99,0.995]$ and $\lambda\in[0.96,0.99]$ on its locomotion tasks).
+It trains the policy with TRPO and fits the value function with a trust-region method. The paper PDF is not read for this report; claims are as summarised in the journal.
+
+This report tests two things: whether the estimator is implemented correctly, and whether the bias and variance trade-off and the interior optimum in $\lambda$ show up in a small, fully-understood setting.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{No trust region.} The policy is updated by vanilla policy gradient, one Adam step per batch (learning rate $10^{-2}$); the value net takes 10 Adam steps per batch (learning rate $10^{-2}$). This isolates the estimator but makes absolute returns incomparable with the paper.
+\item \emph{No 3D locomotion.} The paper's biped, quadruped and stand-up tasks are not attempted. CartPole-v1 (cap 500) and Acrobot-v1 are used, with a categorical policy. Pendulum was skipped (needs a Gaussian head).
+\item \emph{Advantage standardisation.} Advantages are standardised per batch before the policy loss. The paper does not do this. The raw advantage standard deviation is logged. Standardisation removes the advantage scale that grows with $\lambda$, which may reduce the visible cost of large $\lambda$; this was not tested.
+\item \emph{Value target.} The target is the $\lambda=1$ discounted return of the batch (bootstrapped by $V$ at the batch edge and at a CartPole time-limit truncation); the network output is divided by $1/(1-\gamma)$ so the loss is $O(1)$ for every $\gamma$.
+\item \emph{Networks and batches.} Policy 4-32-32-$A$ and value 4-32-32-1, tanh, hand-written backward. Batches of 2000 steps; 40 iterations (CartPole) and 60 (Acrobot) locally, 60 and 100 in the Kaggle run. The return reported is the stochastic training return of the last 5 iterations; there are no separate evaluation episodes.
+\item \emph{Seeds.} 8 seeds (CartPole) and 3 (Acrobot) locally; the Kaggle run planned 10 seeds, and the realised numbers are in Section~5.
+\end{itemize}
+
+\subsection{What was built}
+\texttt{gae.py} contains GAE three ways: a backward recursion $A_t=\delta_t+\gamma\lambda(1-\mathrm{end}_t)A_{t+1}$, the explicit sum of Eq.~(3), and the $(1-\lambda)\sum\lambda^{k-1}\hat A^{(k)}$ mixture
+of Eq.~(2), with the leftover weight placed on the last $k$-step term when an episode ends. A tanh MLP has a hand-written backward pass; Adam, the policy loss and the value loss are written by hand. Two details are easy to
+get wrong and are handled explicitly: $V$ of a terminal state is zero, but a time-limit truncation is not terminal and bootstraps through $V(s_{t+1})$; and the same bootstrap applies at the edge of a rollout batch.
+
+\textbf{Backward derivations.} For the policy loss $L=-\tfrac1N\sum_tA_t\log\pi(a_t|s_t)$ with logits $z$, $p=\mathrm{softmax}(z)$, the gradient is $\partial L/\partial z_t=-\tfrac{A_t}{N}(\mathbf 1_{a_t}-p_t)$.
+For the value loss $\tfrac12\overline{\big((V-V_{\mathrm{tgt}})/v\big)^2}$ with $V=v\cdot\mathrm{out}$ and $v=1/(1-\gamma)$, it is $\partial L/\partial\mathrm{out}_t=(\mathrm{out}_t-V^{\mathrm{tgt}}_t/v)/N$.
+Each tanh layer back-propagates $d_i=(d_{i+1}W_{i+1}^{\top})\odot(1-h_i^2)$, with $\partial L/\partial W_i=h_{i-1}^{\top}d_i$ and $\partial L/\partial b_i=\sum d_i$. Advantages and targets are treated as constants.
+
+\textbf{Estimator study} (\texttt{estimator\_study.py}). Real CartPole physics with the state set through \texttt{env.unwrapped.state}. The policy is a short-trained one (mean episode length 50.3, so no rollout reaches the horizon $H=250$).
+100 states are sampled from the policy; for each state and each of the two actions, $K=40$ continuation rollouts give the mean and variance of $\hat A_0(\gamma,\lambda)$, and $K_{\mathrm{ref}}=80$ independent rollouts give a reference $Q_{\mathrm{ref}}$ (discounted return, no bootstrap)
+and $A_{\mathrm{ref}}=Q_{\mathrm{ref}}(s,a)-\sum_b\pi(b|s)Q_{\mathrm{ref}}(s,b)$. $V$ is fitted to the policy's discounted returns at two qualities, ``rough'' (15 Adam steps) and ``fitted'' (600 steps). Squared biases are corrected for the sampling noise of both means and clipped at zero, so a reported 0.00 means below the noise floor.
+Two bias figures are given: raw bias against $A_{\mathrm{ref}}$ and the action-centred bias (subtract the policy-weighted mean over actions). Any error depending on $s$ alone drops out of the policy gradient, so the centred one is the relevant quantity.
+
+\section{Verification}
+\texttt{test\_gradcheck.py} runs in float64 and writes \texttt{logs/gradcheck.json} and \texttt{logs/gradcheck.log}. (1) For all 18 $(\gamma,\lambda)$ pairs of the sweep, 300 random $\delta$ values with random episode ends (end probability 0.04), the recursion, the direct sum and the $k$-step mixture agree to a worst
+absolute difference of $3.2\times10^{-14}$. $\lambda=0$ equals $\delta$ exactly (difference 0) and $\lambda=1$ equals the discounted return minus $V$ to $1.2\times10^{-14}$. (2) Central differences were applied to $L=L_{\mathrm{policy}}+0.5L_{\mathrm{value}}$ over all 12 tensors of both networks (4-16-16-3 policy, 4-16-16-1 value, $N=24$), 25 random coordinates per tensor, relative error $|g-\hat g|/\max(|g|,|\hat g|,10^{-8})$.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+$\varepsilon$ & worst tensor median rel.\ error & worst single coordinate\\\midrule
+$10^{-2}$ & $6.2\times10^{-5}$ & $4.4\times10^{-3}$\\
+$10^{-3}$ & $5.6\times10^{-7}$ & $4.4\times10^{-5}$\\
+$10^{-4}$ & $4.9\times10^{-9}$ & $4.4\times10^{-7}$\\
+$10^{-5}$ & $1.8\times10^{-10}$ & $1.9\times10^{-8}$\\
+$10^{-6}$ & $1.7\times10^{-9}$ & $6.0\times10^{-7}$\\
+$10^{-7}$ & $2.2\times10^{-8}$ & $2.9\times10^{-6}$\\\bottomrule
+\end{tabular}
+\caption{Step-size sweep. The pass rule was median error below $10^{-6}$ at $\varepsilon\in\{10^{-4},10^{-5},10^{-6}\}$; it passes. Source: \texttt{logs/gradcheck.log}.}
+\label{tab:gc}\end{table}
+
+\textbf{Noise versus bug.} The sweep traces the V shape of a correct gradient: truncation error falls by about two decades per decade of $\varepsilon$ from $10^{-2}$ to $10^{-4}$, flattens to $10^{-5}$, and round-off error rises below it, with the minimum at $\varepsilon=10^{-5}$.
+\textbf{What was not done:} no deliberately injected bug was run through this check, so I cannot say from this folder how large a gradient error the check would detect; the evidence is the V shape and the $10^{-10}$ minimum. The journal also notes that numpy 2.1 with Accelerate on the Mac prints spurious ``divide by zero / overflow in matmul'' warnings from \texttt{h.T @ d}; all gradients are finite, and the warnings were left unsuppressed.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{figures/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Local sweep.} Mac, CPU, NumPy only for the learner, Gymnasium 1.4.0 as the simulator. Grid: $\gamma\in\{0.96,0.99,0.995\}$ times $\lambda\in\{0,0.5,0.9,0.95,0.99,1\}$. CartPole: 40 iterations $\times$ 2000 steps, seeds 0 to 7 (144 runs). Acrobot: 60 iterations, seeds 0 to 2 (54 runs). All 198 runs completed their full iteration count (checked from the \texttt{iter} field of each file). Cell value is the mean of the per-run mean return over the last 5 iterations.
+
+\textbf{Estimator study.} Seed 0, 100 states, one policy, as described above. 27 s wall time.
+
+\textbf{Kaggle sweep (partial).} Notebook \texttt{pfs39-gae-cpu}; CPU; 60 CartPole and 100 Acrobot iterations; seeds 100 to 109; planned $10\times18\times2=360$ runs, with a 120 minute deadline and 4 processes according to the journal. The folder \texttt{logs\_kaggle/} contains 326 per-run files. Of these, 114 completed their iteration count, 3 are truncated (Acrobot seed 103: 32, 32 and 4 of 100 iterations, wall times 113 s, 113 s and 14 s) and 209 contain \emph{zero} iterations with a wall time of a few microseconds.
+Seeds 100 to 103 finished on CartPole except for the three empty $\gamma=0.99$ cells ($\lambda\in\{0.9,0.99,1\}$); Acrobot finished seeds 100 to 102.
+
+\textbf{Is the deadline claim supported?} There is no deadline line, no kernel log and no notebook output in \texttt{logs\_kaggle/}, so the value ``120 minutes'' and ``4 processes'' are unverified from the committed logs; they come from the journal and the queue notebook only. What the logs do show is that the pattern is what the code produces when the deadline fires: in \texttt{train()} the only path
+that ends a run with fewer iterations is the \texttt{break} on \texttt{time.time()>deadline}, and the 209 empty files (zero iterations, microsecond wall time) and the 3 truncated ones are all in the late seeds (CartPole 104 to 109, Acrobot 103 to 109) while seeds 100 to 102 are whole in every cell. The summed wall time of the 117 non-empty runs is 7.36 hours; divided by 4 processes that is 1.84 hours, which is compatible with a 2-hour deadline but does not prove it.
+I therefore treat ``the sweep was cut by a time limit'' as strongly suggested by the file structure and the time value as unverified. The journal's 120 minute figure is not used in any computation here.
+Only seed 100 of every configuration (33 runs) has a \texttt{wandb} flag set in the file; the wandb runs were offline and not synced from this Mac. There is no Kaggle gradcheck or Kaggle estimator log: the Kaggle estimator figures were produced with zero states (the plot title reads ``0 states'') and are empty, so they are not used.
+
+\textbf{Statistic.} Means and standard deviations are over seeds with the \emph{sample} standard deviation ($n-1$). The journal quotes the population standard deviation (for example 114 for CartPole $\gamma=0.96,\lambda=0$ against 122 here), which is smaller by a factor $\sqrt{(n-1)/n}$. Tests are Welch's $t$-test on per-seed values.
+
+\section{Results}
+\subsection{CartPole local sweep, 8 seeds per cell}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccc}\toprule
+$\gamma\backslash\lambda$ & 0 & 0.5 & 0.9 & 0.95 & 0.99 & 1\\\midrule
+0.96 & $211\pm122$ & $277\pm113$ & $294\pm118$ & $449\pm80$ & $439\pm82$ & $462\pm46$\\
+0.99 & $309\pm161$ & $316\pm116$ & $482\pm46$ & $499\pm3$ & $497\pm5$ & $500\pm1$\\
+0.995 & $243\pm121$ & $273\pm140$ & $481\pm36$ & $477\pm64$ & $497\pm8$ & $493\pm17$\\\bottomrule
+\end{tabular}
+\caption{CartPole-v1, 40 iterations of 2000 steps, mean $\pm$ sample std of the last-5-iteration return, $n=8$ (cap 500). Source: 144 files \texttt{logs/local\_cartpole\_g*\_l*\_s*.json}, recomputed.}
+\label{tab:cp}\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/local_cartpole_heatmap.png}
+\caption{CartPole heat maps of final return and area under the learning curve (\texttt{figures/local\_cartpole\_heatmap.png}).}
+\end{figure}
+Welch tests against $\lambda=0$ at the same $\gamma$ (final return): at $\gamma=0.96$, $\lambda=0.95,0.99,1$ are $+238,+228,+252$ ($p=0.0006,0.0008,0.0004$) while $\lambda=0.9$ is $+84$ ($p=0.19$);
+at $\gamma=0.99$ the four contrasts $\lambda\ge0.9$ are $+174$ to $+191$ ($p=0.012$ to $0.018$); at $\gamma=0.995$ they are $+234$ to $+254$ ($p=0.0006$). Between $\lambda=0.95$ and $\lambda=1$ the differences are $-14$, $-1$ and $-16$
+points ($p=0.69,0.31,0.52$): not resolved. With $n=8$ and standard deviations of 40 to 160, differences below about 100 points in the unsaturated cells cannot be resolved; 15 contrasts were run with no multiplicity correction, though the smallest $p$ values are far below any plausible correction.
+
+\subsection{Acrobot local sweep, 3 seeds per cell}
+Acrobot returns lie between $-82$ and $-100$ in every cell (higher is better, $-500$ means the goal was never reached). The only separated edge is $\gamma=0.96,\lambda=0$ ($-100\pm7$ against $-84\pm1$ at $\lambda=0.9$, Welch $p=0.053$, $n=3$), which is not significant at the 5\,\% level. Every other cell differs from its neighbours by only a few points, with cell standard deviations of 0 to 13 at $n=3$, so I make no claim about $\lambda$ on Acrobot. The full table is \texttt{logs/local\_acrobot\_table.md}; the maximum cell standard deviation (sample) is 13.
+
+\subsection{Bias and variance of the estimator}
+\begin{table}[H]\centering\small
+\begin{tabular}{llcccc}\toprule
+$V$ & $\lambda$ & centred bias RMS & raw bias RMS & std & RMSE\\\midrule
+rough & 0 & 2.58 & 3.47 & 0.00 & 2.58\\
+rough & 0.5 & 2.27 & 3.56 & 0.71 & 2.38\\
+rough & 0.9 & 1.74 & 6.69 & 1.79 & 2.50\\
+rough & 0.95 & 1.24 & 9.37 & 2.61 & 2.89\\
+rough & 0.99 & 0.00 & 14.76 & 6.15 & 6.15\\
+rough & 1 & 0.00 & 17.31 & 8.92 & 8.92\\\midrule
+fitted & 0 & 0.00 & 0.35 & 0.00 & 0.00\\
+fitted & 0.5 & 0.00 & 0.00 & 1.05 & 1.05\\
+fitted & 0.9 & 0.00 & 0.72 & 3.40 & 3.40\\
+fitted & 1 & 0.00 & 2.93 & 8.92 & 8.92\\\bottomrule
+\end{tabular}
+\caption{$\gamma=0.99$, CartPole, one policy, 100 states $\times$ 2 actions. Source: \texttt{logs/local\_estimator\_study.json} and \texttt{logs/local\_estimator\_table.md} (all 36 rows). Values below the noise floor are clipped to 0.}
+\label{tab:est}\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/local_estimator_bias_variance.png}
+\caption{Bias, standard deviation and RMSE against $\lambda$ for three $\gamma$ and two value qualities (\texttt{figures/local\_estimator\_bias\_variance.png}).}
+\end{figure}
+Observations (all single policy, single seed):
+(i) With a rough $V$, the centred bias falls from 2.58 at $\lambda=0$ to 0 at $\lambda\ge0.99$ while the standard deviation rises from 0 to 8.92; the RMSE is lowest at $\lambda=0.5$ (2.38 against 2.58 at $\lambda=0$ and 8.92 at $\lambda=1$), so an interior optimum appears in the \emph{estimator}. At $\gamma=0.96$ the RMSE minimum is also at $\lambda=0.5$ (0.90).
+(ii) $\lambda=1$ has centred bias 0 in every row, as the theory says, while its raw bias is non-zero (it carries the state-dependent error $V^\pi(s)-V(s)$, which the policy gradient does not see).
+(iii) The standard deviation at $\lambda=1$ grows with $\gamma$: 2.19, 8.92, 12.25 for $\gamma=0.96,0.99,0.995$.
+(iv) With an accurate $V$ the centred bias is already below the noise floor at $\lambda=0$ (except $\gamma=0.96$, 0.21), so larger $\lambda$ only adds variance and the RMSE-optimal $\lambda$ moves to 0.
+(v) The standard deviation at $\lambda=0$ is exactly 0 because CartPole dynamics and reward are deterministic, so $\delta_0$ depends on $(s,a)$ alone. This is a property of the environment, and it exaggerates the variance advantage of $\lambda=0$ relative to a stochastic task.
+
+\subsection{Training diagnostics}
+The logged value explained variance (computed with the pre-update prediction against the $\lambda=1$ target) is poor on CartPole: at $\gamma=0.99$ its mean over the last 5 iterations and all $\lambda$ and seeds is $-5.3$ (range $-46.8$ to $+0.98$), against a mean of $0.61$ on Acrobot. A value fit worse than a constant predictor on CartPole is consistent with $\lambda=0$ performing worst there, but the link is not tested. \texttt{figures/local\_cartpole\_diagnostics.png} shows the per-run curves.
+
+\subsection{Kaggle sweep, partial}
+Only complete runs are used below (iteration count equal to the plan); truncated Acrobot runs are excluded. The CartPole $\gamma=0.99$ row has three empty cells.
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccc}\toprule
+$\gamma\backslash\lambda$ & 0 & 0.5 & 0.9 & 0.95 & 0.99 & 1\\\midrule
+0.96 & $300\pm157$ & $432\pm72$ & $486\pm23$ & $499\pm2$ & $490\pm20$ & $365\pm169$\\
+0.99 & $278\pm188$ & $347\pm126$ & -- & $500\pm0$ & -- & --\\
+0.995 & $170\pm93$ & $390\pm79$ & $422\pm156$ & $500\pm0$ & $500\pm0$ & $495\pm10$\\\bottomrule
+\end{tabular}
+\caption{Kaggle CartPole, 60 iterations, $n=4$ per cell (seeds 100 to 103), mean $\pm$ sample std. Source: \texttt{logs\_kaggle/kaggle\_cartpole\_g*\_l*\_s10[0-3].json}, recomputed.}
+\label{tab:kcp}\end{table}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccc}\toprule
+$\gamma\backslash\lambda$ & 0 & 0.5 & 0.9 & 0.95 & 0.99 & 1\\\midrule
+0.96 & $-88.5\pm5.2$ & $-225\pm238$ & $-83.5\pm2.0$ & $-90.4\pm6.4$ & $-87.9\pm2.4$ & $-83.7\pm1.0$\\
+0.99 & $-82.2\pm1.9$ & $-90.6\pm4.8$ & $-83.9\pm1.7$ & $-84.6\pm1.3$ & $-82.6\pm1.6$ & $-90.6\pm9.2$\\
+0.995 & $-85.5\pm2.3$ & $-84.9\pm4.0$ & $-82.9\pm1.8$ & $-83.8\pm1.5$ & $-86.6\pm2.7$ & $-84.3\pm3.4$\\\bottomrule
+\end{tabular}
+\caption{Kaggle Acrobot, 100 iterations, $n=3$ per cell (seeds 100 to 102), complete runs only, mean $\pm$ sample std. Source: \texttt{logs\_kaggle/kaggle\_acrobot\_g*\_l*\_s10[0-2].json}.}
+\label{tab:kac}\end{table}
+\textbf{Where the journal and the logs disagree.} The journal's table (and the file \texttt{kaggle\_tables\_\allowbreak recomputed.md}) differ from the raw files in four ways.
+(a) CartPole $\gamma=0.99,\lambda=0.5$ is listed as $500\pm0$ with $n=1$; the raw files hold four complete runs with mean $347\pm126$. (b) CartPole $\gamma=0.99,\lambda=0.95$ is listed as missing; four complete runs exist ($500\pm0$). The journal's statement that ``0.99 is mostly missing'' still holds (three cells empty).
+(c) Acrobot $\gamma=0.96$, $\lambda=0,0.5,0.9$ are listed with $n=4,4,3$ and means $-108,-261,-83$; the fourth seed in the first two is a run truncated at 32 of 100 iterations, so those means mix runs of different lengths. The complete-run values are $-88.5$, $-225$ and $-83.5$. The journal's conclusion that ``lambda 0 / 0.5 at gamma 0.96 are clearly worse'' does not survive: with complete runs only, $\lambda=0$ is $-88.5\pm5.2$, the same as its neighbours, and $\lambda=0.5$ ($-225\pm238$, $n=3$) stays an outlier driven by one seed.
+(d) The journal's stds are population stds. The conclusion ``lambda 0 is clearly worst on CartPole'' is supported by both the local and the Kaggle numbers.
+The Kaggle result for $\gamma=0.96$ that $\lambda=1$ is worse than $\lambda=0.95$ ($365\pm169$ against $499\pm2$) comes from 2 of 4 seeds collapsing (final return 139 and 333); Welch $p=0.21$ at $n=4$, so it is not established, and it disagrees with the local sweep where $\lambda=1$ ($462\pm46$) matched $\lambda=0.95$ ($449\pm80$).
+
+\section{Analysis}
+\textbf{What the numbers support.} (1) $\lambda=0$ is the worst choice on CartPole at all three discounts, in two independent sweeps (local seeds 0 to 7, Kaggle seeds 100 to 103), and the estimator study is consistent with a mechanism: the bias of $\lambda=0$ is large when $V$ is rough, and the logged explained variance says the CartPole value net is poorly fit. The link between the two was not tested on the trained runs. (2) The trade-off of the paper's Section~3 is visible in the estimator: bias falls with $\lambda$, variance rises, RMSE is minimised at an intermediate $\lambda$ when $V$ is rough and at $\lambda=0$ when $V$ is accurate. (3) $\gamma=0.96$ gives the lowest returns at small and intermediate $\lambda$ in the local sweep (for example 294 against 482 at $\lambda=0.9$ and $\gamma=0.99$), consistent with an effective horizon of 25 steps being short for a 500-step task; I did not test this with a $\gamma$ contrast.
+
+\textbf{What they do not support.} The paper's claim that the best $\lambda$ is below the best $\gamma$ is not reproduced: on CartPole all of $\lambda\in\{0.95,0.99,1\}$ give final returns within noise of the cap. The estimator study does show the variance cost of $\lambda=1$ (std 8.9 against 3.4 at $\lambda=0.9$, fitted $V$), but that cost does not appear in the final return.
+Candidate causes, none tested: CartPole is too easy and the return saturates at the cap of 500; the value net is large enough that bias is small; per-batch advantage standardisation removes the scale of the high-variance estimator; vanilla policy gradient with Adam is less sensitive to advantage noise than TRPO.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item No trust region, no locomotion tasks, discrete actions only. Absolute numbers are not comparable with the paper, and the paper's headline results are not tested.
+\item The local Acrobot sweep has $n=3$ and the Kaggle sweep has $n=3$ or 4 with three empty CartPole cells. Neither supports a claim about the optimum in $\lambda$.
+\item The 10-seed Kaggle sweep was not completed: 114 of 360 planned runs finished. The cause is a deadline according to the journal; the logs show the pattern but not the time (Section~4).
+\item The estimator study uses one policy, one seed, 100 states, $K=40$ and $K_{\mathrm{ref}}=80$, a horizon of 250 that is never reached, and an approximate noise correction that assumes the baseline term is independent. No Kaggle replication exists (the Kaggle study produced zero states).
+\item No injected-bug test for the gradcheck. The check passes at $10^{-10}$ but its power was not measured.
+\item Training returns are stochastic returns, not deterministic evaluation, and are averaged over the last 5 iterations only. Advantage standardisation was always on.
+\item The paper PDF is not re-read; the paper's claims are as summarised in the journal.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The three forms of GAE agree to $3.2\times10^{-14}$, and the hand-written gradients of both networks match finite differences to a median relative error of $1.8\times10^{-10}$ at $\varepsilon=10^{-5}$ (Table~\ref{tab:gc}).
+\item On CartPole, $\lambda=0$ gives 211 to 309 final return against 439 to 500 for $\lambda\ge0.95$ at each $\gamma$ ($n=8$, $p<0.02$ in 11 of 12 contrasts listed in Section~5.1; replicated direction on Kaggle with $n=4$).
+\item The estimator shows the bias and variance trade-off: with a rough $V$ at $\gamma=0.99$, the centred bias is 2.58, 1.24, 0 and the std is 0, 2.61, 8.92 for $\lambda=0,0.95,1$ (Table~\ref{tab:est}); one policy, one seed.
+\item The paper's interior optimum for $\lambda$ is visible in the estimator RMSE (best at $\lambda=0.5$ for a rough $V$) but not in the final return on CartPole, where $\lambda\in[0.95,1]$ are indistinguishable at $n=8$.
+\item The Kaggle sweep is partial (114 of 360 runs) and its journal table mixes truncated runs into some cells; use Tables~\ref{tab:kcp} and \ref{tab:kac} instead. Nothing on Acrobot separates the $\lambda$ values.
+\item Open: a trust-region baseline, a continuous-action task, and a run with advantage standardisation off.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+GAE forms agree, gradcheck sweep & \texttt{39\_gae/logs/gradcheck.log}, \texttt{gradcheck.json}\\
+CartPole and Acrobot local tables, Welch tests & 198 files \texttt{39\_gae/logs/local\_*\_g*\_l*\_s*.json}, recomputed\\
+local summary lines & \texttt{39\_gae/logs/local\_train\_summary.log}, \texttt{local\_cartpole\_table.md}, \texttt{local\_acrobot\_table.md}\\
+estimator bias and variance & \texttt{39\_gae/logs/local\_estimator\_study.json}, \texttt{local\_estimator\_table.md}\\
+Kaggle sweep tables, empty and truncated runs, wall times & 326 files \texttt{39\_gae/logs\_kaggle/kaggle\_*\_g*\_l*\_s*.json}, recomputed\\
+journal's Kaggle table (disagrees) & \texttt{39\_gae/logs\_kaggle/kaggle\_tables\_recomputed.md}, \texttt{JOURNAL.md} Entry 4 (second)\\
+figures & \texttt{39\_gae/figures/}; \texttt{figures\_kaggle/} not used (empty cells)\\
+code & \texttt{39\_gae/gae.py}, \texttt{run\_experiment.py}, \texttt{estimator\_study.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+The paper's description of $\gamma$, $\lambda$ and its best values are taken from the journal's notes; the paper PDF was not re-read for this report.
+
+\end{document}
