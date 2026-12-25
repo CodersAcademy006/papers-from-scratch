@@ -34,7 +34,7 @@ def main():
     ap.add_argument("--seeds", type=int, default=10); ap.add_argument("--seed0", type=int, default=0)
     ap.add_argument("--epochs", type=int, default=1000); ap.add_argument("--tag", default="local")
     ap.add_argument("--cfgs", default=",".join(CONFIGS)); ap.add_argument("--deadline-min", type=float, default=1e9)
-    ap.add_argument("--child", action="store_true"); ap.add_argument("--finish-only", action="store_true"); ap.add_argument("--run-timeout", type=int, default=420)
+    ap.add_argument("--child", action="store_true"); ap.add_argument("--finish-only", action="store_true"); ap.add_argument("--run-timeout", type=int, default=150)
     ap.add_argument("--smoke", action="store_true"); ap.add_argument("--no-wandb", action="store_true"); ap.add_argument("--no-figures", action="store_true")
     a = ap.parse_args()
     if a.smoke:
@@ -45,13 +45,14 @@ def main():
         # Kaggle hung twice at the 17th wandb.init/finish of one long process (same run index both times, training itself fine).
         # So the parent trains each (config, seed) in its own child process with a hard timeout; a hung wandb dies with the child
         # and the run is retried once with wandb off.
+        wb_dead = a.no_wandb  # Kaggle v3: after ~26 wandb inits every later child hung to its timeout (7 min each, 8 of 10 seeds never ran). One failure turns wandb off for the rest.
         for seed in range(a.seed0, a.seed0 + a.seeds):
             for cfg in a.cfgs.split(","):
                 if (time.time() - T0) / 60 > a.deadline_min:
                     print("deadline reached, stopping before", cfg, seed, flush=True); break
                 if (HERE / "logs" / f"{a.tag}_{cfg}_s{seed}.json").exists():
                     continue
-                for nw in ([False, True] if not a.no_wandb else [True]):
+                for nw in ([False, True] if not wb_dead else [True]):
                     cmd = [sys.executable, __file__, "--child", "--cfgs", cfg, "--seeds", "1", "--seed0", str(seed), "--epochs", str(a.epochs), "--tag", a.tag,
                            "--no-figures"] + (["--no-wandb"] if nw else [])
                     try:
@@ -59,12 +60,13 @@ def main():
                         break
                     except Exception as e:
                         print(f"child {cfg} seed {seed} no_wandb={nw} failed: {repr(e)[:120]}", flush=True)
+                        wb_dead = wb_dead or not nw
             else:
                 continue
             break
         if not a.no_figures:
             try:
-                subprocess.run([sys.executable, __file__, "--finish-only", "--tag", a.tag] + (["--no-wandb"] if a.no_wandb else []), timeout=400)
+                subprocess.run([sys.executable, __file__, "--finish-only", "--tag", a.tag] + (["--no-wandb"] if wb_dead else []), timeout=400)
             except Exception as e:
                 print("finish step failed:", repr(e)[:120], flush=True)
                 import figures; figures.make(a.tag)  # figures alone, no wandb

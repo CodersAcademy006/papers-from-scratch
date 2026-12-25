@@ -77,3 +77,26 @@ Self-contained CPU notebook, 10 fresh seeds (100-109) on all 8 configs, built wi
 Deviation first: the Kaggle notebook ran twice and did not finish. Both runs printed 16 results (seeds 100 and 101, all 8 configs) and then produced no output for 3.4 hours until the stage timeout (12600 s) raised TimeoutExpired. The stall started at the same run index (17th, main_gat seed 102) in both runs although the clock times differed (1008 s vs 1262 s), so it is not a time budget problem. Training that run alone, wandb off, takes 60 s here, so the training code is fine. The remaining suspect is wandb offline (init/finish repeated in one process); I could not reproduce it on the Mac, so this is the most likely cause, not a proven one. The doubled log lines are in the Kaggle capture of the notebook output (gradcheck prints once locally), not repeated work.
 
 Fix: `run_experiments.py` now trains every (config, seed) in a child process with a 420 s timeout, retries once with wandb off if it fails or hangs, skips runs whose json exists, and does figures plus the wandb summary in a last child. Checked: gradcheck PASS (correct 7.0e-09 vs bugs 6.2e-04 to 9.6e-01), smoke on real data exits 0 in 12 s, and the full notebook run end to end locally on a 2-seed 6-epoch grid, rc 0 on every stage, 16 result jsons. Not checked: the real Kaggle environment.
+
+## Entry 6 - Kaggle result, partial (2026-12-25)
+
+**Deviations first.** The Kaggle kernel (version 3, child process per run) ended with status ERROR and only 42 of the planned 80 runs exist: seeds 100-104 for all 8 configs (40 runs) plus seed 105 for main_gat and uniform. Seeds 106-109 never ran. The results below are valid finished runs; no config was filled in. n per config is in the table. Raw: `logs/kaggle_<cfg>_s<seed>.json`, `logs/kaggle_*_attn.npz` (seed-wise attention), `logs/kaggle_results.json`, `logs/kaggle_summary.md`, `logs/kaggle_run.log` (full notebook log), `logs/gradcheck_kaggle.log`, figures `figures/kaggle_*.png`. The pulled out.zip / figs.zip / wandb zip do not exist (the notebook died before the zip stage); files come from /kaggle/working/src. wandb offline files exist for the first 26 wandb runs only (smoke plus seeds 100-101), they are not committed.
+
+**Cause of the ERROR (from the log, not a guess about training).** Gradcheck passed on Kaggle, smoke exited 0. The first 16 full runs (seeds 100-101) took 25-45 s each. From main_gat seed 102 on, every child that started with wandb hung until its 420 s timeout, in a fresh process each time, and the retry without wandb finished in about 30 s. So each run cost about 7.5 min instead of 40 s, the 198 min deadline arrived after 42 runs, and the final figures/wandb-summary child (wandb again) was cut by the stage timeout (deadline + 600 s): papermill TimeoutExpired, status ERROR, no zips. Why wandb hangs after about 26 inits in a Kaggle session is not established. Fix in `run_experiments.py`: 150 s child timeout, wandb switched off for the rest of the run after the first wandb failure, finish step then runs without wandb, stage timeout deadline + 1200 s. Checked locally with a forced-timeout run (second config skipped the wandb attempt) and a real-data smoke; not checked on Kaggle.
+
+Test accuracy, best checkpoint restored, seeds 100-104/105 (Planetoid fixed split):
+
+| config | dataset | n | test % mean | std | min | max | paper |
+|---|---|---|---|---|---|---|---|
+| GAT 8x8 | Cora | 6 | 82.90 | 0.24 | 82.6 | 83.3 | 83.0 +- 0.7 |
+| uniform 1/deg 8x8 | Cora | 6 | 82.85 | 0.40 | 82.2 | 83.4 | - |
+| GCN weights 8x8 | Cora | 5 | 82.84 | 0.63 | 82.1 | 83.6 | GCN-64: 81.4 +- 0.5 |
+| GAT 1 head x 8 | Cora | 5 | 82.12 | 0.50 | 81.5 | 82.7 | - |
+| GAT 1 head x 64 | Cora | 5 | 82.58 | 0.61 | 81.8 | 83.5 | - |
+| GAT 8x8 | Citeseer | 5 | 71.32 | 0.25 | 71.0 | 71.6 | 72.5 +- 0.7 |
+| uniform 1/deg 8x8 | Citeseer | 5 | 71.34 | 1.00 | 70.1 | 72.7 | - |
+| GCN weights 8x8 | Citeseer | 5 | 72.38 | 1.01 | 71.4 | 74.3 | GCN-64: 70.9 +- 0.5 |
+
+Reading: same picture as the local run on fresh seeds. GAT matches the paper on Cora (82.9 vs 83.0), is 1.2 below on Citeseer (71.3 vs 72.5, n = 5), and uniform or GCN-weight averaging with the same recipe is within one std of GAT on both. Learned attention stays near uniform (normalised entropy of the main GAT 1.000 in layer 1 on both datasets). Heads: 1 head x 8 is 0.8 below 8 heads on Cora, 1 x 64 is 0.3 below; with n = 5-6 and stds of 0.2-0.6 I do not claim an order.
+
+**Not shown.** No 10-seed result (n = 5-6, not 10), no Pubmed or PPI, no explanation of why the attention is near uniform, no wandb record for runs after the 26th. Differences between GAT, uniform and GCN-weights are smaller than the seed spread, so this run does not show an attention gain.
