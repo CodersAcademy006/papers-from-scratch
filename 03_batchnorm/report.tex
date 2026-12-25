@@ -1,0 +1,227 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Batch Normalization in NumPy with a hand-written backward pass\\[2pt]
+\large Ioffe and Szegedy, ICML 2015, arXiv:1502.03167}
+\author{}
+\date{25 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented the batch-normalizing transform of Ioffe and Szegedy in NumPy, with the backward pass written term by term from
+the paper's chain rule, and reproduced the small MNIST experiment of their Section 4.1 (784-100-100-100-10 sigmoid network, 60 examples per
+step, 50\,000 steps). The layer's backward pass agrees with central finite differences to a worst relative error of $1.3\times10^{-9}$
+over 50 entries, and the batch-norm network composed with dense layers to $1.3\times10^{-6}$ over 15 weight entries. At learning rate
+$0.01$ the network with batch normalization reaches $97.57\,\%$ test accuracy against $96.62\,\%$ without, and reaches $95\,\%$ after
+3\,500 steps against 11\,000. At learning rate $0.3$ the network without batch normalization stays at chance ($10.3\,\%$) while the one with it
+reaches $96.98\,\%$. Every comparison is a \emph{single} run per arm (one seed), so no seed-to-seed spread is available and no significance claim is made.
+The paper's Fig.~1(b,c) claim that the input distribution of a sigmoid becomes more stable was not visibly reproduced: in my run the
+distribution without batch normalization is also stable after about 10\,000 steps. The first full run had the batch-normalized network
+\emph{below} the baseline; the journal attributes this to the choice of inference statistics, but the log of that first run was overwritten,
+so that explanation rests on the journal's text alone.
+\end{abstract}
+
+\section{The paper and its claims}
+For a mini-batch $\mathcal B=\{x_1,\dots,x_m\}$ of one scalar activation, the transform (Algorithm~1) is
+\begin{align}
+\mu_{\mathcal B}&=\tfrac1m\sum_i x_i,\qquad \sigma^2_{\mathcal B}=\tfrac1m\sum_i (x_i-\mu_{\mathcal B})^2,\\
+\hat x_i&=\frac{x_i-\mu_{\mathcal B}}{\sqrt{\sigma_{\mathcal B}^2+\epsilon}},\qquad y_i=\gamma\hat x_i+\beta .
+\end{align}
+It is applied to every scalar feature independently, to $Wu$ immediately before the nonlinearity, and the bias $b$ is dropped because
+$\beta$ subsumes it. At inference (Algorithm~2) population statistics replace batch statistics, with the unbiased variance
+$\tfrac{m}{m-1}\mathrm{E}_{\mathcal B}[\sigma^2_{\mathcal B}]$; the paper only says to ``average over'' training mini-batches.
+Section 3 gives the backward pass:
+\begin{align}
+\partial\ell/\partial\hat x_i&=\partial\ell/\partial y_i\,\gamma,\qquad
+\partial\ell/\partial\sigma^2_{\mathcal B}=\textstyle\sum_i \partial\ell/\partial\hat x_i\,(x_i-\mu_{\mathcal B})\cdot(-\tfrac12)(\sigma^2_{\mathcal B}+\epsilon)^{-3/2},\\
+\partial\ell/\partial\mu_{\mathcal B}&=\textstyle\sum_i\partial\ell/\partial\hat x_i\cdot\frac{-1}{\sqrt{\sigma^2_{\mathcal B}+\epsilon}}+\partial\ell/\partial\sigma^2_{\mathcal B}\,\frac{\sum_i-2(x_i-\mu_{\mathcal B})}{m},\\
+\partial\ell/\partial x_i&=\partial\ell/\partial\hat x_i\frac{1}{\sqrt{\sigma^2_{\mathcal B}+\epsilon}}+\partial\ell/\partial\sigma^2_{\mathcal B}\frac{2(x_i-\mu_{\mathcal B})}{m}+\partial\ell/\partial\mu_{\mathcal B}\frac1m,\\
+\partial\ell/\partial\gamma&=\textstyle\sum_i\partial\ell/\partial y_i\,\hat x_i,\qquad \partial\ell/\partial\beta=\sum_i\partial\ell/\partial y_i .
+\end{align}
+The claims tested here are those of Section 4.1 and Section 3.3: on MNIST the batch-normalized network trains faster and reaches higher
+test accuracy (paper Fig.~1a); the input distribution of a typical sigmoid is more stable over training (Fig.~1b,c); and batch
+normalization tolerates much higher learning rates. The paper's text as quoted in the journal gives no accuracy numbers for this MNIST
+experiment and no learning rate for it, so there are no numbers to compare against. The ImageNet/Inception experiments of Section 4.2
+were not attempted. I did not re-read the paper PDF for this report; paper statements are as quoted in \texttt{JOURNAL.md}.
+
+\section{Implementation}
+\subsection{Deviations and choices (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Inference statistics are an exponential moving average} (momentum $0.9$, first batch used to initialise), not the arithmetic
+ average over all batches that the paper's wording suggests and that I implemented first. The change was made after the first full run
+ disagreed with the paper (Section~\ref{sec:ema}).
+\item \emph{Gradients are sums over the mini-batch, not means.} The output gradient is $y-D$ with no division by $m=60$, and
+ \texttt{step} applies $\theta\leftarrow\theta-\eta g$. Every learning rate in this report is therefore in units of a summed gradient: $\eta=0.01$
+ corresponds to $0.6$ and $\eta=0.3$ to $18$ for a loss averaged over the batch. The journal does not mention this. It matters for reading
+ the ``high learning rate'' experiment and for comparing with any paper that quotes mean-gradient rates.
+\item \emph{Learning rate is mine.} The paper gives none for Section 4.1. I chose $0.01$ (main comparison) and $0.3$ (stress test) from a
+ 2\,000-step sweep over $\{0.01,0.05,0.1,0.3,1.0\}$ recorded only in the journal; there is no log of the sweep.
+\item \emph{Plain SGD, no momentum, no weight decay, no learning-rate schedule.} Weights initialised $\mathcal N(0,0.01^2)$, biases (no-BN arm) zero,
+ $\gamma=1$, $\beta=0$, $\epsilon=10^{-5}$.
+\item \emph{Input.} The 28$\times$28 image is thresholded at $0.5$ to $\{0,1\}$ to match the paper's ``binary image''. Test set: the 10\,000 MNIST test images; training set 60\,000. Mini-batches are drawn with replacement.
+\item \emph{BN uses the biased variance in training} ($1/m$, as in Algorithm~1) and the unbiased one in the running statistic.
+\item Batch normalization is placed on every hidden layer, not on the output layer. In the BN arm the hidden-layer biases are removed.
+\end{itemize}
+
+\subsection{Code}
+\texttt{bn\_layer.py} holds \texttt{BatchNorm1d}; \texttt{backward} is a line-for-line transcription of the equations above (not the
+collapsed one-expression form). A separate \texttt{forward\_probe} computes the same batch statistics without touching the running averages;
+it is used only to chart the sigmoid-input percentiles, so that probing cannot contaminate inference statistics. \texttt{mlp.py} composes
+the layers; the softmax with cross-entropy gives output gradient $y-D$. \texttt{run\_experiment.py} runs the four trainings.
+No autodiff library is used.
+
+\section{Verification}
+\textbf{What exists.} The folder has no \texttt{gradcheck.log}. The record is the journal's pasted output and
+\texttt{figures/gradcheck\_summary.png}. I re-ran both test scripts in a scratch copy for this report and obtained the same
+numbers (not committed as a log). \texttt{test\_gradcheck.py}: central differences with $\varepsilon=10^{-5}$, pass rule
+$|a-n|\le10^{-6}+10^{-4}|n|$, on one random batch of $m=8$ examples and $d=5$ features with random $\gamma$, $\beta$ and upstream gradient;
+\emph{every} entry of $\partial x$ (40), $\partial\gamma$ (5) and $\partial\beta$ (5) is checked: worst relative error $1.30\times10^{-9}$.
+The $\partial x$ check is the one that fails if the dependence of $\mu_{\mathcal B}$ and $\sigma^2_{\mathcal B}$ on every $x_i$ is dropped, the error the paper warns about.
+\texttt{test\_mlp\_gradcheck.py}: a 6-5-4-3 network, $m=12$, five randomly chosen entries of each weight matrix (15 in all): worst relative error
+$3.30\times10^{-5}$ without and $1.25\times10^{-6}$ with batch normalization (tolerance $10^{-4}$, so the no-BN case passes by a factor of 3 only; I did not investigate why it is larger, a likely
+but untested reason is small gradient entries at this initialisation).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.7\textwidth]{figures/gradcheck_summary.png}
+\caption{Worst relative error per group for the layer check (\texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\textbf{What was not done.} No $\varepsilon$ sweep and no injected-bug controls, so I cannot separate finite-difference noise from a small
+bug by the V-shape test; the check shows only that the error is far below tolerance at one step size. The network-level check covers weights only, not $\gamma$,
+$\beta$ or biases inside the network (those are covered only by the layer test, for $\gamma,\beta$). The check is in train mode on
+tiny random inputs and does not exercise the inference path.
+
+\section{Experimental setup}
+\textbf{Runs} (all in \texttt{run\_experiment.py}, logs in \texttt{logs/}; evaluation every 500 steps on the full 10\,000-image test set, 101 rows per log):
+no BN and BN at $\eta=0.01$ (\texttt{run\_nobn.log}, \texttt{run\_bn.log}); no BN and BN at $\eta=0.3$ (\texttt{run\_nobn\_stress.log}, \texttt{run\_bn\_stress.log});
+and \texttt{run\_bn\_ema.log}, written by \texttt{attempts/investigate\_inference\_stats.py}.
+\textbf{Seed.} One seed. Initialisation and mini-batch order both use seed 1, and the weight draws do not depend on the arm, so within a pair the two networks start from the same
+weights and see the same batches. This pairs the comparison but gives no estimate of run-to-run variance.
+\textbf{Platform.} CPU, NumPy 2.1.0, a MacBook Air (Apple M5) as stated in the repository README; no timing logs were committed, and the journal's
+per-epoch timings are not used here. \textbf{Failed or partial runs.} None failed. The first full BN run (plain-average inference statistics) was overwritten by the corrected run; see Section~\ref{sec:ema}.
+A subtlety: \texttt{run\_bn\_ema.log} has the same 101 accuracy values as \texttt{run\_bn.log}, as expected since the main code now implements the same EMA and both use seed 1. It is therefore not an independent replication.
+\textbf{Statistic.} Test accuracy on 10\,000 images, so the binomial standard error of a single accuracy near $0.97$ is $0.0017$ (0.17 points); this ignores training randomness.
+
+\section{Results}
+\subsection{Main comparison, $\eta=0.01$}
+\begin{table}[H]\centering\small
+\begin{tabular}{lccccc}\toprule
+step & 500 & 2\,000 & 5\,000 & 10\,000 & 49\,999\\\midrule
+no BN & 0.1032 & 0.3785 & 0.8420 & 0.9422 & 0.9662\\
+BN & 0.8869 & 0.9106 & 0.9588 & 0.9738 & 0.9757\\\bottomrule
+\end{tabular}
+\caption{Test accuracy at selected steps, one run per arm. Source: \texttt{logs/run\_nobn.log}, \texttt{logs/run\_bn.log}.}
+\end{table}
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc|c}\toprule
+& $\ge0.90$ at step & $\ge0.95$ at step & $\ge0.97$ at step & last-20 mean\\\midrule
+no BN & 6\,500 & 11\,000 & never & $0.9662\pm0.0005$\\
+BN & 1\,500 & 3\,500 & 8\,500 & $0.9762\pm0.0011$\\\bottomrule
+\end{tabular}
+\caption{First evaluation step reaching an accuracy (resolution 500 steps), and mean of the last 20 evaluations (steps 40\,000--49\,999) with sample standard deviation ($n=20$ evaluations of one run; these are not independent seeds). Source: same logs.}
+\end{table}
+Batch normalization reaches each accuracy level 3 to 4 times sooner and ends about 1.0 point higher (final value $0.9757$ against $0.9662$,
+or $0.9762$ against $0.9662$ averaged over the last 20 evaluations). The final gap is about five to six binomial standard errors of one test-set
+accuracy, and the late-training fluctuation of the BN trace (std $0.0011$) is a fraction of it, but with one seed per arm the
+run-to-run variance of training is unknown, so I treat the direction as clear and the size as approximate. This agrees qualitatively with Fig.~1(a) of the paper.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.6\textwidth]{figures/fig1a_test_accuracy.png}
+\caption{Test accuracy against step, $\eta=0.01$ (\texttt{figures/fig1a\_test\_accuracy.png}).}
+\end{figure}
+
+\subsection{Learning-rate stress test, $\eta=0.3$}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+& step 500 & step 5\,000 & step 49\,999 & mean of last 20 evaluations\\\midrule
+no BN & 0.0974 & 0.1028 & 0.1032 & $0.1005\pm0.0067$\\
+BN & 0.9017 & 0.9478 & 0.9698 & $0.9689\pm0.0017$\\\bottomrule
+\end{tabular}
+\caption{$\eta=0.3$. Source: \texttt{logs/run\_nobn\_stress.log}, \texttt{logs/run\_bn\_stress.log}.}
+\end{table}
+Without batch normalization the network never leaves chance: by step 500 the probed sigmoid input of unit 0 is $-47.35$ at every percentile
+and stays at exactly that value in all later rows, i.e. the unit is saturated and constant across the probe batch (all three percentiles
+identical to six decimals, for 100 rows). Training did not produce a non-finite output, so it did not diverge in the sense of overflow;
+it collapsed to a constant prediction. This is consistent with the paper's Section 3.3 statement. With batch normalization the same
+step size trains, at $96.98\,\%$ (still below the $97.57\,\%$ of the $\eta=0.01$ BN run), so the high rate is tolerated rather than helpful here.
+Because of the summed gradients (Section~2.1) this ``high'' rate is $\eta=18$ for a mean loss, which makes the contrast sharper than the number $0.3$ suggests.
+The paper's claim is about much higher rates \emph{and} faster training; I did not test whether BN at an intermediate rate trains faster than at $0.01$ (only the sweep, with no log, covered this).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.6\textwidth]{figures/lr_stress_test.png}
+\caption{Test accuracy at $\eta=0.3$ (\texttt{figures/lr\_stress\_test.png}).}
+\end{figure}
+
+\subsection{Distribution of a sigmoid input (paper Fig.~1b,c)}
+I charted the 15th, 50th and 85th percentiles of the input to the last hidden sigmoid, unit 0, on a fixed set of 256 test images (BN arm: normalised with the batch statistics of those 256 images).
+\begin{table}[H]\centering\small
+\begin{tabular}{llcccc}\toprule
+arm & steps & mean p15 & mean p50 & mean p85 & mean p85$-$p15\\\midrule
+no BN & 500--5\,000 & $-3.59$ & $-2.21$ & $-1.31$ & 2.28\\
+no BN & 5\,000--49\,999 & $-3.92$ & $-2.35$ & $-0.92$ & 3.00\\
+BN & 500--5\,000 & $-1.85$ & $-0.61$ & $1.31$ & 3.16\\
+BN & 5\,000--49\,999 & $-2.59$ & $-0.65$ & $1.54$ & 4.13\\\bottomrule
+\end{tabular}
+\caption{Percentile means over evaluation rows. Computed for this report from \texttt{logs/run\_nobn.log} and \texttt{logs/run\_bn.log} (columns p15, p50, p85).}
+\end{table}
+After step 5\,000 the standard deviation over time of the median is $0.09$ without and $0.11$ with BN, and of the 15th percentile $0.32$ and $0.22$.
+So the BN distribution is somewhat less variable at the 15th percentile and not at the median, and its spread grows (width $2.0\to4.1$) because
+the learned $\gamma$ is free to grow. Without BN the distribution settles after about 10\,000 steps. The panels in the figure have different vertical axes.
+This single unit in a single run does not show the strong stabilisation the paper's figure describes; it neither contradicts it nor establishes it.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/fig1bc_activation_percentiles.png}
+\caption{Percentiles of a sigmoid input over training (\texttt{figures/fig1bc\_activation\_percentiles.png}).}
+\end{figure}
+
+\subsection{The first run was backwards, and the inference-statistics fix}\label{sec:ema}
+The journal (Entry 7) reports that the first full run at $\eta=0.01$ with the arithmetic-average inference statistics gave no BN $0.9662$ against BN $0.9651$,
+with BN behind through most of training (for example $0.8951$ against $0.9422$ at step 10\,000) and noisier. A throwaway subclass with an EMA of the batch statistics
+then gave $0.9757$, and the EMA was made the default. What is verifiable: the EMA numbers ($0.9757$, $0.9738$ at step 10\,000, $0.9588$ at step 5\,000) are in the logs; the no BN
+trace is unchanged ($0.9662$). What is \emph{not} verifiable: the plain-average numbers ($0.9651$, $0.8951$, $0.8515$) exist only in the journal and the docstring of
+\texttt{attempts/investigate\_inference\_stats.py}, because the run that produced them was overwritten. The causal story (early, noisy batches weigh as much as late ones in a plain average, which hurts only the inference path) is plausible
+and matches the symptom that only test accuracy suffered, but no direct test of it is on disk. The fix is also not a clean single-factor
+change to a population estimate: an EMA with momentum $0.9$ averages roughly the last ten batches (about 600 examples), so it is a noisy estimate of the \emph{final} activation
+statistics, not of the data population. The journal's caveat that this is empirical, not what the paper meant, is correct.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item One seed per arm; no variance, no significance. Differences of a few tenths of a point would be unresolved.
+\item The paper reports no numbers for this experiment as quoted in the journal, so no numeric comparison to the paper is possible, and the paper PDF was not re-read.
+\item Learning rate was chosen by me; the sweep has no log, and was run at 2\,000 steps only. Summed (not mean) gradients make the quoted rates non-comparable with other work.
+\item The cause of the first-run reversal is supported by the journal text only (Section~\ref{sec:ema}).
+\item Gradient verification: one size of layer, one step size $\varepsilon$, no injected bugs, no inference-path check, weights only at network level.
+\item The Fig.~1(b,c) reproduction uses one unit, 256 images, one run, and does not show stronger stabilisation with BN.
+\item Section 4.2 (Inception/ImageNet), higher momentum, and the paper's other regularisation claims were not attempted.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass is correct to $1.3\times10^{-9}$ for the layer (all 50 entries) and $1.3\times10^{-6}$ for composed weights; the evidence has no injected-bug control or step-size sweep (\texttt{figures/gradcheck\_summary.png}, journal Entries 4--5, re-run for this report).
+\item On the paper's MNIST setup, batch normalization reached $95\,\%$ test accuracy after 3\,500 steps against 11\,000 and finished at $97.57\,\%$ against $96.62\,\%$ (\texttt{logs/run\_bn.log}, \texttt{run\_nobn.log}; one seed).
+\item At a step size of 0.3 (summed-gradient units) the unnormalised network collapsed to chance and the normalised one reached $96.98\,\%$ (\texttt{logs/run\_*\_stress.log}; one seed).
+\item The inference statistic matters: the journal reports that a plain average over all batches left BN behind the baseline, and an EMA fixed it. Only the EMA side is backed by a committed log.
+\item The Fig.~1(b,c) stabilisation effect was not reproduced for the one unit charted.
+\end{enumerate}
+
+\section*{Provenance}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.42\textwidth}p{0.5\textwidth}}\toprule
+claim & source in repository\\\midrule
+layer and network gradcheck errors & \texttt{03\_batchnorm/JOURNAL.md} Entries 4, 5, 7; \texttt{figures/gradcheck\_summary.png}; re-run of \texttt{test\_gradcheck.py}, \texttt{test\_mlp\_gradcheck.py}\\
+accuracy tables, steps to threshold, late mean and std & \texttt{logs/run\_nobn.log}, \texttt{logs/run\_bn.log}\\
+stress test tables & \texttt{logs/run\_nobn\_stress.log}, \texttt{logs/run\_bn\_stress.log}\\
+percentile table & p15, p50, p85 columns of the first four logs, recomputed\\
+EMA diagnostic & \texttt{logs/run\_bn\_ema.log}; script in \texttt{attempts/}\\
+learning-rate sweep, plain-average numbers & journal Entries 6, 7 only (no log)\\
+summed-gradient deviation & \texttt{mlp.py} (\texttt{backward}, \texttt{step})\\\bottomrule
+\end{tabular}
+\end{table}
+\end{document}
