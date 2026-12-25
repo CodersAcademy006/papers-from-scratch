@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing LoRA in NumPy with a hand-written backward pass\\[2pt]
+\large Hu et al., ICLR 2022, arXiv:2106.09685}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented Low-Rank Adaptation (LoRA) in NumPy with a hand-written backward pass and tested it on a much smaller problem than the paper's:
+a 784-256-256-10 MLP pretrained on MNIST (97.24\,\% test accuracy) and adapted to MNIST rotated by 90 degrees (11.74\,\% before adaptation).
+This is a deviation from the paper's setting (transformer attention weights of RoBERTa and GPT-3) and is the main reason none of the paper's numbers can be compared.
+The backward pass matches finite differences (worst per-tensor median relative error $1.4\times10^{-10}$ in float64) and an injected scale bug is caught (error 0.33).
+Merging the update, $W_0+\tfrac{\alpha}{r}BA$, reproduces the unmerged logits to $1.2\times10^{-13}$ in all 20 main runs, with identical predictions.
+Over 5 seeds with 2\,000 adaptation images, test accuracy rises with rank: $83.9\pm1.1$\,\% (r=1), $87.9\pm0.7$ (r=2), $90.2\pm0.7$ (r=4), $91.7\pm0.3$ (r=8), against $92.7\pm0.2$ for full fine-tuning
+(269\,322 parameters) and $90.1\pm0.3$ for training only the last layer (2\,570 parameters), mean $\pm$ sample standard deviation.
+Rank 8 (14\,544 parameters, 5.4\,\% of the full count) is 1.0 point below full fine-tuning (Welch $p=0.001$); rank 4 is indistinguishable from the last-layer-only baseline at the same budget ($+0.1$ point, $p=0.76$).
+Below 2\,000 adaptation images LoRA with $r\ge4$ is clearly ahead of the last-layer baseline, and at 200 images it is level with or slightly above full fine-tuning (3 seeds).
+Original-task accuracy collapses for every method (16 to 55\,\%), so no forgetting advantage of LoRA is shown here. What was not tested: any transformer, the paper's benchmarks, adapters, and more than one pretrained model.
+\end{abstract}
+
+\section{The paper and what is tested}
+For a frozen pretrained weight $W_0\in\mathbb R^{d\times k}$, LoRA learns a low-rank update:
+\begin{equation}
+h=W_0x+\Delta W\,x=W_0x+\frac{\alpha}{r}\,BAx,\qquad B\in\mathbb R^{d\times r},\ A\in\mathbb R^{r\times k},\ r\ll\min(d,k),
+\end{equation}
+with $A$ initialised Gaussian and $B=0$, so $\Delta W=0$ at the start and training begins exactly at the pretrained model. The scale $\alpha/r$ uses $\alpha$ set to the first $r$ tried and not tuned (Section~4.1), so
+changing $r$ needs little learning-rate re-tuning. After training the update is merged, $W=W_0+BA\cdot\alpha/r$, so inference has no extra latency, which is the advantage the paper claims over adapter layers. The paper applies LoRA to $W_q$ and $W_v$ of the attention blocks and argues in Section~7
+that $\Delta W$ has very low intrinsic rank ($r=1$ to 4 already competitive). The journal does not quote the paper's accuracy numbers, and the paper PDF is not in the repository, so nothing below is compared against a paper number; statements about the paper are as recorded in
+\texttt{22\_lora/JOURNAL.md}, Entry 1, and were not re-read.
+
+\textbf{Claims tested here:} (i) the manual backward pass of the LoRA layer is correct; (ii) the merge is exact; (iii) accuracy as a function of rank against full fine-tuning and a last-layer baseline at matched or larger budgets; (iv) dependence on adaptation-set size; (v) sensitivity to $\alpha$ and to the $B=0$ initialisation; (vi) whether the learned $\Delta W$ is low rank.
+The journal's Entry 4 also lists ``LoRA forgets less'' as a paper claim. Entry 1, which records what the paper says, does not list it, and I did not re-read the paper, so I treat the forgetting measurement as an exploratory side measurement and not as a test of a paper claim.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Model and task.} A 3-layer ReLU MLP (784-256-256-10, 269\,322 parameters) instead of a transformer. The pretrained model is trained on MNIST training images 0--44\,999 (8 epochs of Adam at $10^{-3}$, batch 128, one run). The shifted task is the same images rotated by 90 degrees with unchanged labels. The reason is the CPU budget; what is tested is the low-rank update and its merge, not attention.
+\item \emph{Placement.} LoRA is applied to all three weight matrices, not to two attention projections. Biases are frozen under LoRA.
+\item \emph{Scale.} $\alpha=16$ for every rank, so $\alpha/r$ is 16, 8, 4 and 2 for $r=1,2,4,8$. $A\sim\mathcal N(0,1/k)$ per entry. No dropout on the LoRA path.
+\item \emph{Optimiser and schedule.} Adam ($\beta=(0.9,0.999)$), no weight decay, batch 64, 40 epochs, no learning-rate schedule, final-epoch model reported (no checkpoint selection on test).
+\item \emph{Learning rate} per arm from $\{3\times10^{-4},10^{-3},3\times10^{-3},10^{-2},3\times10^{-2}\}$, picked by validation accuracy of a single seed (seed 0) on 2\,000 held-out rotated images. Test images are not used for selection. The same learning rate is reused for the ablation and size sweeps.
+\item \emph{Data split.} Adaptation pool: rotated training images 45\,000--52\,999 (8\,000, disjoint from pretraining); main runs draw $N=2000$ of them. Validation: rotated training images 58\,000--59\,999. Test: the first 10\,000 rotated test images. Original-task test: the same 10\,000 unrotated.
+\item \emph{Arms are not paired.} For a given seed the random stream sets the LoRA initialisation first and the adaptation subset afterwards, so different ranks see different 2\,000-image subsets (full and last-layer, which draw nothing, share one subset). All comparisons below are therefore unpaired Welch tests.
+\item \emph{One pretrained model.} All arms and seeds adapt the same pretrained network, so variability from pretraining is not in any interval.
+\end{itemize}
+
+\subsection{Backward derivation}
+For $y=xW_0^{\top}+b+s\,(xA^{\top})B^{\top}$ with $s=\alpha/r$ and $h=xA^{\top}$, the gradients given $\partial L/\partial y=\delta$ are
+\begin{equation}
+\frac{\partial L}{\partial B}=s\,\delta^{\top}h,\qquad \frac{\partial L}{\partial A}=\big(s\,\delta B\big)^{\top}x,\qquad
+\frac{\partial L}{\partial x}=\delta W_0+\big(s\,\delta B\big)A,
+\end{equation}
+and $\partial L/\partial W_0=\delta^{\top}x$, $\partial L/\partial b=\sum\delta$ are computed only for the arms that train them. Softmax cross-entropy and ReLU are handled in \texttt{lora.py} in the usual way.
+The merged layer is a plain linear layer with weight $W_0+s\,BA$ (\texttt{Lin.merged}).
+
+\section{Verification}
+\texttt{test\_gradcheck.py} runs in float64 on a 7-6-5-4 MLP with $r=3$, $\alpha=6$ ($s=2$), a nonzero $B$ (std 0.5, so $\partial L/\partial A$ is not trivially zero) and a batch of 9. All 12 tensors are checked, including the frozen $W_0$ and $b$,
+using 25 random entries each (15 in the eps sweep) with central differences at $\varepsilon=10^{-5}$ and relative error $|g-n|/\max(10^{-8},|g|+|n|)$; the median per tensor is reported (the log does not print the maximum, so single bad entries would not show).
+\begin{table}[H]\centering\small
+\begin{tabular}{p{0.46\textwidth}p{0.44\textwidth}}\toprule
+check & result\\\midrule
+worst per-tensor median, 12 tensors ($A,B,W,b$ in 3 layers), $\varepsilon=10^{-5}$ & $1.35\times10^{-10}$\\
+input gradient $\partial L/\partial x$, median of 25 entries & $1.36\times10^{-10}$\\
+eps sweep, worst median at $\varepsilon=10^{-2},10^{-3},10^{-4},10^{-5},10^{-6},10^{-7},10^{-9}$ & $2.0\times10^{-5}$, $2.0\times10^{-7}$, $2.0\times10^{-9}$, $9.4\times10^{-11}$, $2.0\times10^{-9}$, $1.5\times10^{-8}$, $8.8\times10^{-7}$\\
+full fine-tune and last-layer modes & $9.4\times10^{-11}$, $7.1\times10^{-11}$\\
+negative control, $\partial L/\partial B$ without the $\alpha/r$ factor & 0.333, check fails as intended\\
+$B=0$ initialisation: $\max|f_{\mathrm{LoRA}}-f_{\mathrm{base}}|$ & exactly 0.0\\
+merged against unmerged logits & $5.3\times10^{-15}$\\
+numerical rank of $\Delta W$ for $r=3$ & 3\\
+trainable parameter count & 99 = $\sum r(\mathrm{in}+\mathrm{out})$\\\bottomrule
+\end{tabular}
+\caption{Gradcheck summary, \texttt{22\_lora/logs/gradcheck.log}, final line \texttt{GRADCHECK PASS}. \texttt{logs/gradcheck\_rerun\_1224.log} is a re-run from a clean checkout and is byte-identical (seeds are fixed), so it confirms that the result reproduces and adds no independent check.}
+\end{table}
+\textbf{Noise versus bug.} The eps sweep is a U: truncation error falls as $\varepsilon^2$ (from $2\times10^{-5}$ at $10^{-2}$ to $9\times10^{-11}$ at $10^{-5}$) and round-off rises as $1/\varepsilon$ (to $8.8\times10^{-7}$ at $10^{-9}$). A flat floor would indicate a bug, and the injected
+scale bug sits at 0.33, about nine orders of magnitude above the minimum. Only one bug was injected (the scale factor in $\partial L/\partial B$); errors in $\partial L/\partial A$ or in the input gradient were not separately injected, although both are checked against finite differences.
+The check is on a tiny network, in float64, while the experiments run in float64 as well (\texttt{mnist\_data.py} loads images as float64), so there is no precision gap between check and use.
+
+\section{Experimental setup}
+\textbf{Platform.} A single Mac, \texttt{python3 run\_experiment.py --mode full --deadline 150}, 33.4 minutes, single-thread BLAS, wandb offline (last line of \texttt{logs/local\_full.out}: \texttt{DONE 33.4 min}; \texttt{results\_full.json} has \texttt{partial: false}).
+The journal mentions a Kaggle copy that was still running when the entry was written; no output from it is in the repository and it is not used. The smoke files (\texttt{results\_smoke.*}, 5\,000 pretraining images, 2 epochs) carry no result.
+
+\textbf{Pretrained model.} 97.24\,\% on the original test images, 11.74\,\% on the rotated test images (chance is 10\,\%). The original-task accuracy peaked at 97.68\,\% in epoch 5 and the final epoch was used.
+
+\textbf{Runs.} Main arms (full, last layer, LoRA $r=1,2,4,8$): 5 seeds at $N=2000$. Ablations at $r=4$ ($\alpha=4$, $\alpha=64$, $B$ initialised $\mathcal N(0,0.1^2)$): 3 seeds. Size sweep $N\in\{200,500,2000,8000\}$ for full, last, $r=1,4,8$: 3 seeds each. The learning-rate sweep is 30 runs of seed 0.
+Seed $s$ fixes the LoRA initialisation, the adaptation subset and the batch order. All numbers below are recomputed from \texttt{logs/results\_full.json}. Means and standard deviations use the sample standard deviation ($n-1$); the journal quotes the population standard deviation, which is smaller by $\sqrt{(n-1)/n}$ (for example 0.0060 against 0.0068 for $r=4$).
+
+\section{Results}
+\subsection{Accuracy against rank}
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrcccc}\toprule
+arm & trainable & \% of full & lr & shifted test acc (\%) & min--max & original-task acc after (\%)\\\midrule
+full fine-tune & 269\,322 & 100.0 & $10^{-3}$ & $92.70\pm0.16$ & 92.5--92.9 & $55.2\pm2.9$\\
+last layer only & 2\,570 & 1.0 & $3\times10^{-3}$ & $90.06\pm0.30$ & 89.7--90.5 & $16.3\pm2.6$\\
+LoRA $r=1$ & 1\,818 & 0.7 & $3\times10^{-3}$ & $83.90\pm1.05$ & 82.3--84.8 & $30.9\pm3.7$\\
+LoRA $r=2$ & 3\,636 & 1.4 & $10^{-3}$ & $87.91\pm0.66$ & 87.2--89.0 & $36.0\pm5.7$\\
+LoRA $r=4$ & 7\,272 & 2.7 & $3\times10^{-3}$ & $90.17\pm0.68$ & 89.0--90.5 & $31.1\pm5.3$\\
+LoRA $r=8$ & 14\,544 & 5.4 & $3\times10^{-3}$ & $91.68\pm0.34$ & 91.2--92.1 & $28.6\pm3.0$\\\bottomrule
+\end{tabular}}
+\caption{Main arms, $N=2000$, 5 seeds, mean $\pm$ sample std over seeds (\texttt{logs/results\_full.json}, \texttt{main}). The pretrained model scores 11.74\,\% (shifted) and 97.24\,\% (original) before adaptation. Trainable counts equal $r\times1818$ for LoRA, with $1818=(784+256)+(256+256)+(256+10)$.}
+\label{tab:main}\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}\toprule
+contrast (test accuracy, points) & difference & Welch $p$ & bootstrap 95\,\% CI\\\midrule
+$r=2$ minus $r=1$ & $+4.01$ & 0.0002 & $[+3.11,+5.04]$\\
+$r=4$ minus $r=2$ & $+2.26$ & 0.0007 & $[+1.45,+2.91]$\\
+$r=8$ minus $r=4$ & $+1.51$ & 0.0044 & $[+1.01,+2.17]$\\
+$r=4$ minus last layer (budget 7\,272 vs 2\,570) & $+0.11$ & 0.76 & $[-0.54,+0.58]$\\
+$r=8$ minus last layer & $+1.62$ & $<10^{-4}$ & $[+1.26,+1.97]$\\
+$r=2$ minus last layer (3\,636 vs 2\,570) & $-2.15$ & 0.0008 & $[-2.68,-1.53]$\\
+$r=8$ minus full fine-tune & $-1.02$ & 0.0010 & $[-1.32,-0.72]$\\
+full fine-tune minus last layer & $+2.64$ & $<10^{-4}$ & $[+2.37,+2.90]$\\\bottomrule
+\end{tabular}
+\caption{Unpaired Welch tests and 10\,000-resample bootstrap intervals on the 5 seeds of Table~\ref{tab:main}. Eight tests are reported; all rank-ladder contrasts remain below 0.0063, the Bonferroni level for 8 tests. With $n=5$ and standard deviations of 0.3 to 1.0 points, differences below about one point are not resolved.}
+\end{table}
+
+Accuracy rises monotonically with rank and each step is resolved ($p<0.005$). Full fine-tuning is best, and $r=8$ trails it by 1.0 point with 5.4\,\% of the trainable parameters, a little more than the journal's ``within 1 point''.
+The comparison that does not favour LoRA is rank 4 against the cheapest baseline: training only the last layer reaches the same accuracy with a third of the parameters (2\,570 against 7\,272), so on this task LoRA at $r=4$ shows no advantage over that baseline at these data sizes.
+Rank 2 is clearly worse than the last-layer baseline, although it has more trainable parameters.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\textwidth]{figures/params_vs_acc_full.png}
+\caption{Test accuracy against trainable parameters, error bars are the population std of the run script (\texttt{figures/params\_vs\_acc\_full.png}). The dotted line is the pretrained model on the rotated test set.}
+\end{figure}
+
+\subsection{Adaptation-set size}
+\begin{table}[H]\centering\small
+\begin{tabular}{rccccc}\toprule
+$N$ & full & last layer & LoRA $r=1$ & LoRA $r=4$ & LoRA $r=8$\\\midrule
+200 & $76.15\pm0.54$ & $70.19\pm0.91$ & $66.47\pm2.39$ & $76.57\pm1.34$ & $78.24\pm0.97$\\
+500 & $85.01\pm0.61$ & $81.84\pm0.32$ & $76.49\pm1.24$ & $85.11\pm0.34$ & $85.81\pm0.74$\\
+2\,000 & $92.75\pm0.20$ & $89.92\pm0.24$ & $83.74\pm1.31$ & $89.96\pm0.87$ & $91.86\pm0.27$\\
+8\,000 & $95.96\pm0.13$ & $92.40\pm0.26$ & $87.93\pm0.61$ & $91.84\pm0.76$ & $94.62\pm0.19$\\\bottomrule
+\end{tabular}
+\caption{Test accuracy (\%), 3 seeds each, mean $\pm$ sample std (\texttt{logs/results\_full.json}, \texttt{nsweep}). The $N=2000$ row is the first three seeds of Table~\ref{tab:main}, so it differs slightly from it. Learning rates are those chosen at $N=2000$.}
+\label{tab:n}\end{table}
+Differences from Welch tests on 3 seeds (unadjusted, 16 contrasts computed, so these are descriptive): $r=4$ minus last layer is $+6.4$ points at $N=200$ ($p=0.004$), $+3.3$ at 500 ($p<0.001$), $+0.04$ at 2\,000 ($p=0.94$) and $-0.56$ at 8\,000 ($p=0.33$).
+So LoRA at $r=4$ is clearly ahead of the last-layer baseline when the adaptation set is small and level with it from $N=2000$. The journal's summary (``$r=4$ only ties last-layer-only'') holds for the main setting and does not mention this advantage at $N\le500$.
+$r=8$ minus full fine-tune is $+2.1$ points at $N=200$ ($p=0.044$, which would not survive a correction for 16 tests), $+0.8$ at 500 ($p=0.23$), $-0.9$ at 2\,000 ($p=0.011$) and $-1.3$ at 8\,000 ($p=0.001$); $r=4$ against full is $+0.4$ at 200 ($p=0.65$) and $+0.1$ at 500 ($p=0.83$).
+The reading that follows is that LoRA matches full fine-tuning when data is scarce and falls behind as data grows, with $r=4$ falling behind sooner than $r=8$. That reading is a description of this MLP. Whether the fall-off at larger $N$ is a capacity limit of the rank (mean train accuracy at $N=8000$ is 97.6\,\% for $r=4$ and 99.5\,\% for $r=8$) or a learning-rate effect (rates were not re-tuned per $N$) was not tested.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\textwidth]{figures/data_sweep_full.png}
+\caption{Test accuracy against adaptation-set size (\texttt{figures/data\_sweep\_full.png}).}
+\end{figure}
+
+\subsection{Ablations at $r=4$}
+\begin{table}[H]\centering\small
+\begin{tabular}{lccp{4.2cm}p{2.4cm}}\toprule
+variant & mean (\%) & std & minus $\alpha=16$ (same 3 seeds) [Welch $p$] & orig.-task acc.\ at epoch 0 (\%)\\\midrule
+$\alpha=16$ ($s=4$), seeds 0--2 & 89.96 & 0.87 & -- & 97.24\\
+$\alpha=4$ ($s=1$) & 90.09 & 0.56 & $+0.13$ [0.84] & 97.24\\
+$\alpha=64$ ($s=16$) & 89.46 & 1.04 & $-0.51$ [0.55] & 97.24\\
+$B\sim\mathcal N(0,0.1^2)$ & 90.45 & 0.15 & $+0.49$ [0.43] & 96.42\\\bottomrule
+\end{tabular}
+\caption{Ablations, 3 seeds each (\texttt{logs/results\_full.json}, \texttt{ablation}). The journal compares these 3-seed means with the 5-seed mean of $r=4$ (90.17); the like-for-like comparison uses the first three seeds of that arm (89.96). All arms use the learning rate $3\times10^{-3}$ chosen for $\alpha=16$.}
+\end{table}
+No variant differs from the default by more than about half a point, with $n=3$ these differences are unresolved (the design cannot separate effects below about 1.5 points). What the $B=0$ initialisation does buy is measured only at epoch 0: the model starts exactly at the pretrained network (original-task accuracy 97.24\,\%, shifted validation 10.30\,\%), whereas
+a nonzero $B$ starts at 96.42\,\% original-task accuracy, 0.8 points below. This reproduces the stated reason for the initialisation, and shows no accuracy benefit at the end of training. Because $\alpha$ rescales the effective step of $\Delta W$ and the learning rate was tuned only at $\alpha=16$, the $\alpha$ ablation mixes two effects and does not test the paper's statement that $\alpha$ need not be tuned.
+
+\subsection{Is the learned update low rank?}
+For the full fine-tune I computed the singular values of $W-W_0$ at the last epoch (mean over 5 seeds of the number of singular directions that carry 90\,\% of the squared Frobenius norm):
+69 in the first layer (256$\times$784), 33 in the second (256$\times$256), 8 in the third (10 rows). For LoRA the rank of $\Delta W$ is at most $r$ by construction (the 90\,\% rank is 1.0 for $r=1$, 2.0 for $r=2$, 3.1 for $r=4$, 3.7 for $r=8$).
+In the second layer of seed 0 the top 8 singular directions of the full fine-tune update carry 62.5\,\% of its energy, against 100\,\% for $r=8$ by construction (Figure~\ref{fig:sv}). The full-FT update on this shift is therefore not low rank by the 90\,\% criterion,
+yet $r=8$ recovers all but one point of its accuracy. The paper's low-intrinsic-rank argument is made for language-model adaptation, and a 90-degree rotation of the input is a large change that need not look like it. I did not test whether other measures
+(for example accuracy of the truncated full-FT update) would give a different picture. The total Frobenius norm of $\Delta W$ is larger for LoRA than for full fine-tuning: 10.9 for full, 26.8 ($r=8$), 39.8 ($r=4$), 109.2 ($r=1$), consistent with the large scales $\alpha/r$ used at small rank (this is an observation; no experiment isolates it).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\textwidth]{figures/delta_spectrum_full.png}
+\caption{Singular values of $\Delta W$ in the second layer, seed 0 (\texttt{figures/delta\_spectrum\_full.png}). The LoRA spectra stop at rank $r$; the values beyond are round-off ($10^{-14}$).}
+\label{fig:sv}\end{figure}
+
+\subsection{Merge and forgetting}
+\textbf{Merge.} For all 20 LoRA main runs the maximum absolute logit difference between the merged and unmerged model on the 10\,000 test images is at most $1.17\times10^{-13}$ (at most $1.28\times10^{-13}$ across the ablation runs as well), predictions are identical in all 20, and the accuracies are identical.
+The merged model has 269\,322 parameters, the same as the base. The inference times in \texttt{results\_full.md} (merged faster in 6 of 7 configurations) were measured on a loaded machine; one configuration shows the merged model slower (103.5 against 94.4 ms for $\alpha=4$). I do not use them, and no latency claim is made.
+
+\textbf{Original task after adaptation} (last column of Table~\ref{tab:main}). Every arm loses most of the original-task accuracy: from 97.2\,\% to between 16\,\% (last layer) and 55\,\% (full fine-tune). LoRA arms lie between at 29 to 36\,\%, with no ordering by rank that exceeds the seed spread (std 3 to 6 points).
+Full fine-tuning keeps the most, so there is no sign here that LoRA forgets less. Rotation conflicts with the original labelling, which makes forgetting nearly unavoidable on this task, and no early stopping was used (the final epoch is reported), so this is a weak test of any forgetting claim.
+
+\subsection{Learning-rate sweep}
+\begin{table}[H]\centering\small
+\begin{tabular}{lccccc}\toprule
+arm & $3\times10^{-4}$ & $10^{-3}$ & $3\times10^{-3}$ & $10^{-2}$ & $3\times10^{-2}$\\\midrule
+full & 95.30 & \textbf{96.25} & 96.15 & 94.80 & 93.85\\
+last layer & 82.15 & 92.60 & \textbf{92.90} & 92.80 & 92.00\\
+LoRA $r=1$ & 87.90 & 88.75 & \textbf{89.40} & 75.25 & 24.95\\
+LoRA $r=2$ & 89.50 & \textbf{93.30} & 91.00 & 88.70 & 9.50\\
+LoRA $r=4$ & 93.00 & 93.55 & \textbf{94.00} & 86.90 & 9.50\\
+LoRA $r=8$ & 93.30 & 94.50 & \textbf{94.90} & 89.65 & 9.50\\\bottomrule
+\end{tabular}
+\caption{Validation accuracy (\%) of one seed on 2\,000 images, so one image is 0.05 points. The selected rate is bold (\texttt{logs/results\_full.json}, \texttt{lr\_sweep}).}
+\end{table}
+At the best rates the gap to the runner-up is a handful of images in several arms (for $r=4$, $94.00$ against $93.55$, nine images), so the selection is partly noise; this affects all arms alike. The rate $3\times10^{-2}$ gives 9.5\,\% validation accuracy for $r=2,4,8$, i.e. the training diverged to a constant prediction, and 24.95\,\% for $r=1$. LoRA is clearly more learning-rate sensitive than full fine-tuning, which stays within 2.4 points across the whole grid.
+The grid step is a factor of about 3, so each arm's best rate is only located to within that factor.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item The setting is an MLP on rotated MNIST. No transformer, attention weight, language model or the paper's benchmarks were used, so no conclusion transfers to the paper's regime and none of its reported numbers is compared.
+\item One pretrained network and one rotation task. Variation from pretraining and from the choice of task is not measured.
+\item $n=5$ seeds (main) and $n=3$ (ablations, size sweep). Differences below about one point (main) or about two points (3-seed comparisons) are not resolved. The 16 size-sweep tests are unadjusted.
+\item Arms see different adaptation subsets for the same seed, so the tests are unpaired and wider than a paired design would be.
+\item The learning rate of each arm was chosen from one seed with a coarse grid; the $\alpha$ ablation reuses the rate tuned at $\alpha=16$.
+\item The paper's claims about adapters (inference latency against adapter layers, accuracy against adapters) and about which attention matrices to adapt were not tested. LoRA was placed on all weights and no adapter baseline was built.
+\item Latency was not measured cleanly. The ``forgets less'' hypothesis was tested only as an exploratory side measurement.
+\item Two statements in the journal are not backed by a committed file: the ``quick local check at real scale'' of Entry 3 (explicitly not saved), and the status of the Kaggle copy. Neither is used here.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written LoRA backward pass is correct against finite differences (worst median relative error $1.35\times10^{-10}$, U-shaped eps sweep, scale-bug control fails at 0.33), $B=0$ gives output identical to the base model, and merging reproduces the unmerged model to $1.2\times10^{-13}$ with identical predictions in 20 of 20 runs.
+\item On a 90-degree-rotated MNIST task, accuracy increases with rank ($83.9\to87.9\to90.2\to91.7$\,\%, each step resolved). Rank 8 reaches 1.0 point below full fine-tuning (92.7\,\%) with 5.4\,\% of the parameters.
+\item At $N=2000$, LoRA $r=4$ ties training only the last layer, which uses fewer parameters (90.2 against 90.1\,\%, $p=0.76$), while below $N=2000$ it is 3 to 6 points better. LoRA is therefore useful in this setting mainly at small adaptation sets, a pattern seen with 3 seeds.
+\item The learned update of full fine-tuning is not low rank by a 90\,\% energy criterion (33 to 69 directions in the hidden layers), yet rank 8 recovers nearly all of its accuracy.
+\item No benefit for original-task retention appears, and $\alpha$ and the $B=0$ initialisation make no measurable difference to final accuracy at this sample size; $B=0$ does preserve the pretrained function exactly at step 0.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck, eps sweep, control, merge, rank & \texttt{22\_lora/logs/gradcheck.log} (identical: \texttt{gradcheck\_rerun\_1224.log})\\
+accuracies, std, tests, bootstrap, size sweep, ablation, spectra, merge diffs, forgetting & recomputed for this report from \texttt{22\_lora/logs/results\_full.json} (aggregates in \texttt{results\_full.md}, population std there)\\
+lr sweep & \texttt{results\_full.json}, key \texttt{lr\_sweep}\\
+runtime 33.4 min, completion & \texttt{22\_lora/logs/local\_full.out}, \texttt{partial: false} in the JSON\\
+pretrained accuracies & \texttt{results\_full.json} keys \texttt{orig\_acc}, \texttt{zero\_shot\_rot}, \texttt{pretrain}\\
+figures & \texttt{22\_lora/figures/*\_full.png}\\
+deviations, history & \texttt{22\_lora/JOURNAL.md}, Entries 1--4 and re-verification note\\
+code & \texttt{22\_lora/lora.py}, \texttt{run\_experiment.py}, \texttt{mnist\_data.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+Paper statements are as recorded in the journal; the paper PDF is not in the repository and was not re-read.
+
+\end{document}
