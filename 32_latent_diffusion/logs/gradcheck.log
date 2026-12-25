@@ -1,0 +1,91 @@
+== autoencoder: every tensor, eps=1e-05, 20 entries each
+  enc.0.Conv.W                       median 8.42e-10 max 9.88e-09
+  enc.1.GN.gamma                     median 4.13e-10 max 6.04e-07
+  enc.1.GN.beta                      median 4.46e-10 max 3.26e-09
+  enc.3.Conv.W                       median 1.75e-09 max 6.02e-07
+  enc.4.GN.gamma                     median 3.87e-10 max 2.42e-07
+  enc.4.GN.beta                      median 7.16e-10 max 3.18e-09
+  enc.6.Conv.W                       median 2.23e-09 max 4.45e-07
+  enc.7.GN.gamma                     median 3.79e-10 max 3.37e-08
+  enc.7.GN.beta                      median 3.27e-10 max 1.65e-09
+  enc.9.Conv.W                       median 3.34e-10 max 3.75e-09
+  dec.0.Conv.W                       median 4.54e-10 max 9.46e-09
+  dec.1.GN.gamma                     median 2.06e-10 max 1.99e-08
+  dec.1.GN.beta                      median 1.89e-10 max 9.12e-10
+  dec.4.Conv.W                       median 6.32e-10 max 5.33e-09
+  dec.5.GN.gamma                     median 1.91e-10 max 5.71e-10
+  dec.5.GN.beta                      median 1.93e-10 max 9.94e-09
+  dec.8.Conv.W                       median 5.06e-10 max 1.11e-08
+  dec.9.GN.gamma                     median 4.77e-11 max 5.03e-10
+  dec.9.GN.beta                      median 6.30e-11 max 1.02e-08
+  dec.11.Conv.W                      median 1.83e-11 max 1.53e-10
+   -> PASS  (20 tensors, worst median 2.23e-09)
+== latent_unet: every tensor, eps=1e-05, 20 entries each
+  0.Linear.W                         median 7.57e-09 max 1.68e-07
+  0.Linear.b                         median 7.79e-09 max 1.19e-07
+  2.Linear.W                         median 1.51e-08 max 2.63e-07
+  2.Linear.b                         median 1.47e-09 max 1.96e-08
+  3.Conv.W                           median 3.97e-10 max 1.88e-09
+  4.GN.gamma                         median 7.28e-10 max 6.00e-07
+  4.GN.beta                          median 7.69e-10 max 2.71e-08
+  6.Conv.W                           median 1.15e-09 max 1.32e-08
+  8.Linear.W                         median 1.59e-08 max 4.45e-07
+  8.Linear.b                         median 6.75e-10 max 3.34e-09
+  9.GN.gamma                         median 6.72e-10 max 7.03e-08
+  9.GN.beta                          median 2.05e-10 max 2.24e-09
+  11.Conv.W                          median 8.15e-10 max 2.49e-08
+  12.Conv.W                          median 5.77e-10 max 3.08e-09
+  13.GN.gamma                        median 3.29e-10 max 1.73e-08
+  13.GN.beta                         median 8.15e-10 max 9.64e-09
+  15.Conv.W                          median 1.36e-09 max 7.88e-09
+  17.Linear.W                        median 1.54e-08 max 1.47e-06
+  17.Linear.b                        median 8.37e-10 max 5.00e-09
+  18.GN.gamma                        median 5.41e-10 max 7.93e-09
+  18.GN.beta                         median 7.02e-10 max 1.30e-07
+  20.Conv.W                          median 1.56e-09 max 2.47e-07
+  21.Conv.W                          median 7.13e-10 max 1.36e-08
+  22.Conv.W                          median 1.53e-09 max 1.54e-05
+  23.GN.gamma                        median 1.79e-09 max 4.40e-08
+  23.GN.beta                         median 1.43e-09 max 6.88e-08
+  25.Conv.W                          median 5.29e-09 max 5.69e-08
+  27.Linear.W                        median 2.10e-08 max 1.96e-06
+  27.Linear.b                        median 1.35e-09 max 1.20e-07
+  28.GN.gamma                        median 1.85e-09 max 8.37e-08
+  28.GN.beta                         median 1.54e-09 max 2.70e-08
+  30.Conv.W                          median 6.06e-09 max 4.51e-07
+  31.GN.gamma                        median 1.31e-09 max 1.55e-08
+  31.GN.beta                         median 1.28e-09 max 2.29e-07
+  33.Conv.W                          median 2.74e-09 max 1.25e-08
+  35.Linear.W                        median 2.07e-08 max 6.22e-07
+  35.Linear.b                        median 1.55e-09 max 3.91e-08
+  36.GN.gamma                        median 4.68e-10 max 9.22e-09
+  36.GN.beta                         median 1.25e-09 max 8.62e-09
+  38.Conv.W                          median 1.47e-09 max 1.57e-08
+  39.Conv.W                          median 9.36e-10 max 5.41e-09
+  40.GN.gamma                        median 2.50e-09 max 1.15e-08
+  40.GN.beta                         median 1.95e-09 max 1.98e-08
+  42.Conv.W                          median 1.10e-09 max 9.50e-09
+  44.Linear.W                        median 1.87e-08 max 8.36e-07
+  44.Linear.b                        median 1.81e-09 max 6.57e-09
+  45.GN.gamma                        median 8.00e-10 max 4.16e-09
+  45.GN.beta                         median 8.43e-10 max 1.59e-08
+  47.Conv.W                          median 9.03e-10 max 1.85e-08
+  48.Conv.W                          median 4.97e-10 max 3.42e-09
+  49.GN.gamma                        median 8.06e-11 max 2.17e-09
+  49.GN.beta                         median 1.33e-10 max 4.26e-09
+  51.Conv.W                          median 1.95e-10 max 3.05e-09
+   -> PASS  (53 tensors, worst median 2.10e-08)
+== eps sweep (median rel error over 8 entries; V shape = healthy)
+  autoencoder:enc.0.Conv.W     5e-03 5e-05 5e-07 5e-09 9e-10 8e-09 6e-08 2e-06 1e-05 4e-05 2e-03   best eps 1e-05
+     V shape: yes
+  autoencoder:dec.0.Conv.W     3e-03 3e-05 3e-07 3e-09 2e-10 9e-09 1e-07 3e-07 5e-06 7e-05 8e-04   best eps 1e-05
+     V shape: yes
+  latent_unet:3.Conv.W         3e-02 3e-04 3e-06 3e-08 4e-10 3e-09 3e-08 1e-07 3e-06 2e-05 2e-04   best eps 1e-05
+     V shape: yes
+  latent_unet:4.GN.gamma       5e-03 5e-05 5e-07 5e-09 1e-09 6e-09 6e-08 6e-07 7e-06 3e-05 1e-03   best eps 1e-05
+     V shape: yes
+== negative controls (each must FAIL the check)
+  GroupNorm backward drops mean term       max rel err 1.99e+00 -> CAUGHT
+  Up2 backward mean instead of sum         max rel err 1.98e+00 -> CAUGHT
+  AE logvar grad misses 0.5                max rel err 1.97e+00 -> CAUGHT
+ALL GRADCHECKS PASSED

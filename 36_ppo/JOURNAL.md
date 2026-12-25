@@ -77,3 +77,9 @@ Reading it:
 - Among clip values, 0.2 is best and 0.3 is worst on Pendulum, matching the paper's trend, but the 0.1 and 0.3 rows have 3 seeds with wide spread (clip0.1 ranges -534 to -169, clip0.3 -673 to -226), so the ordering is not established.
 - CartPole is saturated at 500 for every arm except no clip, so it only separates "stable" from "unstable".
 - wandb sync on the notebook failed (no API key on Kaggle, rc 1). The offline run dirs are in the Kaggle output but not committed.
+
+## Entry 6 - correction after a 300 min rerun (2026-12-25)
+
+Entry 5 said the run deadline cut the Pendulum seeds for clip0.1, clip0.3 and fixed-beta KL. That was wrong. The grid in `run_kaggle.py` defines 3 seeds for those three Pendulum arms by design (5 for every other arm). I re-ran the identical grid as `pfs36-ppo-cpu-long` with a 300 min deadline: 54 of 54 jobs finished, every json has `stop: steps`, no job hit its deadline, and `results_table.md` is identical to Entry 5 to every digit (same seeds, same numbers). The long output is not committed again for that reason; the logs in `logs_kaggle/` are the evidence.
+
+What this changes: the 3-seed rows are a design choice, not an interrupted run, so the Entry 5 caveat about wide spread and a weak ordering still stands, but the cause was the grid, not Kaggle limits. Running 5 seeds for those arms would need a grid change and a new run.
