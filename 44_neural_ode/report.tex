@@ -1,0 +1,272 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{array,booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Neural Ordinary Differential Equations in NumPy with a hand-written backward pass\\[2pt]
+\large Chen, Rubanova, Bettencourt and Duvenaud, NeurIPS 2018, arXiv:1806.07366}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the two gradient paths of a Neural ODE block in NumPy, both derived and coded by hand: the adjoint
+method of the paper's Algorithm~1, and exact backpropagation through an unrolled fixed-step solver (the paper's ``RK-Net'').
+The adjoint agrees with central finite differences of the solver to $1.4\times10^{-9}$ (RK4, 128 steps), the discrete
+backward pass agrees to $6\times10^{-10}$, and two injected bugs (sign of the adjoint dynamics, time labels in the backward solve)
+are separated from the correct code by factors of $6\times10^{8}$ and $5\times10^{7}$. On MNIST (60\,000 train, 10\,000 test, 30 epochs, a small
+MLP-style block rather than the paper's convolutional one) all five models reach mean test accuracies of $97.76$ to $97.96\,\%$, against $99.6\,\%$ in the paper, so the absolute accuracy is
+not a reproduction. The structural claims do reproduce: the adjoint stores $8\,192$ floats per batch whatever the number of solver steps
+(backprop stores $24\,576$ to $4.2\times10^{6}$), the adjoint and exact gradients converge at the solver's order (observed slopes $3.9$ for RK4,
+$0.97$ for Euler), and a 21.6k-parameter ODE block matches a 63.6k-parameter six-block ResNet to within about 0.2 points. At the step counts the networks were
+trained with, the adjoint gradient is a different vector from the true gradient (relative difference $0.20$ for RK4 with 2 steps,
+about $0.35$, interpolated, for Euler with 6 steps), and in 8 of 8 matched seed pairs the adjoint-trained network scored below its backprop twin (mean
+$-0.12$ points); with $n=4$ per solver I treat this as suggestive. The ResNet row of the committed summary includes one run cut at 9 of 30 epochs; this report
+separates it. Adaptive solvers, the tolerance trade-off, convolutional blocks, continuous normalising flows and the latent ODE were not attempted.
+\end{abstract}
+
+\section{The paper and its claims}
+A residual block $z_{k+1}=z_k+f(z_k,\theta_k)$ is replaced by a continuous-depth block. The output is the solution of an initial value problem,
+\begin{equation}
+\frac{dz}{dt}=f(z(t),t;\theta),\qquad z(t_1)=z(t_0)+\int_{t_0}^{t_1}f(z(t),t;\theta)\,dt .
+\end{equation}
+For a scalar loss $L(z(t_1))$ the adjoint $a(t)=\partial L/\partial z(t)$ obeys
+\begin{equation}
+\frac{da}{dt}=-a(t)^{\top}\frac{\partial f(z(t),t;\theta)}{\partial z},\qquad
+\frac{dL}{d\theta}=-\int_{t_1}^{t_0}a(t)^{\top}\frac{\partial f(z(t),t;\theta)}{\partial\theta}\,dt .
+\end{equation}
+Algorithm~1 integrates the augmented state $[z,\,a,\,dL/d\theta]$ backwards from $t_1$ to $t_0$, starting at $[z(t_1),\,\partial L/\partial z(t_1),\,0]$,
+with dynamics $[f,\,-a^\top\partial f/\partial z,\,-a^\top\partial f/\partial\theta]$. The state $z$ is recomputed backwards, so nothing from the forward pass is
+stored. The claims I test are (i) the adjoint gives the gradient of the loss with $O(1)$ memory in the number of solver steps, (ii) its cost is comparable to the
+forward pass, and (iii) an ODE block matches a ResNet on MNIST with fewer parameters. The paper's Table~1 as quoted in my journal (the paper PDF is not in the repository and was not re-read for this report)
+lists test errors of $1.60\,\%$ (one-layer MLP, 0.24M parameters), $0.41\,\%$ (ResNet, 0.60M), $0.47\,\%$ (RK-Net, 0.22M) and $0.42\,\%$ (ODE-Net, 0.22M).
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Solvers.} The paper uses an adaptive implicit Adams solver with tolerances. I use fixed-step Euler and RK4 so that both gradient paths can be derived exactly and
+ the gap between them becomes a clean function of the step size. The number of function evaluations (NFE) is therefore fixed by the step count $K$; the paper's growth of NFE during training and its tolerance trade-off are not reproduced.
+\item \emph{Architecture.} No convolutions. The input is average-pooled $2\times2$ ($784\to196$), a stem Linear$(196,64)$+ReLU, the block, and Linear$(64,10)$.
+ The field is $f(z,t)=W_2\tanh(W_1z+w_{1t}\,t+b_1)+b_2$ with $D=H=64$ and time entering as an extra input to the hidden layer. The ODE block has 8\,384 parameters and the whole network 21\,642.
+\item \emph{ResNet baseline.} Six \emph{untied} residual blocks with the same $f$, step $h=1$, $z\leftarrow z+f_k(z)$: 63\,562 parameters, of which 50\,304 are in the blocks.
+\item \emph{Training.} Adam, learning rate $2\times10^{-3}$ with cosine decay to zero over the planned steps, batch 128, 30 epochs, no augmentation, no weight decay.
+\item \emph{Scale.} 15 epochs and 2 seeds locally, 30 epochs and up to 5 seeds on Kaggle. The paper's absolute error cannot be expected here.
+\end{itemize}
+
+\subsection{What was built}
+Everything is NumPy float64 with no autodiff library. \texttt{odeint.py} holds the field with hand-written vector-Jacobian and Jacobian-vector products, both solvers,
+the adjoint and the backward pass through the solver. \texttt{model.py} holds the stem, the three block modes (\texttt{adjoint}, \texttt{backprop}, \texttt{resnet}), the head and Adam.
+
+\textbf{Field derivatives.} With $h=\tanh(W_1z+w_{1t}t+b_1)$ and upstream vector $a$, let $\delta=(aW_2)\odot(1-h^2)$. Then
+\begin{equation}
+a^\top\tfrac{\partial f}{\partial z}=\delta W_1,\quad
+\tfrac{\partial L}{\partial W_1}=\delta^\top z,\quad \tfrac{\partial L}{\partial w_{1t}}=t\sum\delta,\quad \tfrac{\partial L}{\partial b_1}=\sum\delta,\quad
+\tfrac{\partial L}{\partial W_2}=a^\top h,\quad \tfrac{\partial L}{\partial b_2}=\sum a .
+\end{equation}
+The Jacobian-vector product is the forward-mode dual and is used only to check the vector-Jacobian product through $\langle a,Jv\rangle=\langle J^\top a,v\rangle$.
+
+\textbf{Adjoint.} The reverse-time system of Algorithm~1 is integrated with the \emph{same} solver and the same number of steps $K$ as the forward pass, with a negative step.
+Hence the adjoint and the exact gradient of the discretised network differ only by discretisation error.
+
+\textbf{Backprop through the solver.} For Euler, $a\leftarrow a+hJ^\top a$ per step. For RK4 with stage values $k_1..k_4$ the stage cotangents are
+$g_{k_1}=\tfrac h6a$, $g_{k_2}=g_{k_3}=\tfrac h3a$, $g_{k_4}=\tfrac h6a$, and they are pulled back stage by stage through $y_4=z+hk_3$, $y_3=z+\tfrac h2k_2$,
+$y_2=z+\tfrac h2k_1$; the states $z_k$ at every step are stored, so memory grows as $(K+1)BD$.
+
+\textbf{Cost accounting.} Forward NFE is the number of $f$ evaluations. Backward cost counts $f$ evaluations plus vector-Jacobian products (one costs about one $f$). RK4 backprop is $3f+4\,\mathrm{vjp}=7$ per step,
+RK4 adjoint $4f+4\,\mathrm{vjp}=8$, Euler backprop $1$, Euler adjoint $1f+1\,\mathrm{vjp}=2$. Memory is reported as floats kept between forward and backward, and as peak \texttt{tracemalloc} allocation of one gradient computation.
+
+\section{Verification of the backward passes}
+\texttt{test\_gradcheck.py} runs in float64 on a small random problem ($B=4$, $D=5$, $H=7$, nonzero biases, a loss that is nonlinear in $z(t_1)$) and then on the whole network
+(stem, block, softmax cross-entropy head) at tiny size. Every check has a stated tolerance and all 22 numeric checks pass in both the local log and the Kaggle log, and the two logs agree to round-off (for example the best eps-sweep error is $8.3\times10^{-11}$ locally and $7.8\times10^{-11}$ on Kaggle).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{p{0.52\textwidth}p{0.3\textwidth}c}\toprule
+check & value (Kaggle log) & tolerance\\\midrule
+vjp w.r.t.\ $z$, vjp w.r.t.\ $\theta$ against central differences & $4.6\times10^{-10}$, $2.8\times10^{-10}$ & $10^{-8}$\\
+jvp w.r.t.\ $z$, jvp w.r.t.\ $\theta$ against central differences & $5.0\times10^{-11}$, $3.9\times10^{-11}$ & $10^{-8}$\\
+transpose identity $\langle a,Jv\rangle=\langle J^\top a,v\rangle$ & $1.2\times10^{-16}$ & $10^{-12}$\\
+backprop through Euler ($K=6$), $d\theta$ and $dz_0$ against finite differences & $5.9\times10^{-10}$, $4.7\times10^{-10}$ & $10^{-8}$\\
+backprop through RK4 ($K=6$), $d\theta$ and $dz_0$ against finite differences & $5.3\times10^{-10}$, $5.3\times10^{-10}$ & $10^{-8}$\\
+adjoint against exact backprop, RK4 $K=128$, $d\theta$ and $dz_0$ & $1.8\times10^{-10}$, $1.6\times10^{-10}$ & $10^{-8}$\\
+adjoint against central differences of the solver, RK4 $K=128$ & $1.4\times10^{-9}$ & $10^{-6}$\\
+whole network, worst relative error over 6 sampled entries per tensor: ResNet Euler $K=3$ & $1.2\times10^{-7}$ & $10^{-6}$\\
+\hspace{1em}backprop RK4 $K=3$ / backprop Euler $K=4$ / adjoint RK4 $K=32$ & $1.2\times10^{-8}$ / $3.5\times10^{-8}$ / $2.0\times10^{-7}$ & $10^{-6}$\\\bottomrule
+\end{tabular}
+\caption{Gradient checks. Source: \texttt{logs\_kaggle/gradcheck.json} (identical test, run on Kaggle) and \texttt{logs/gradcheck.json} (local).}
+\label{tab:gc}\end{table}
+
+\textbf{The adjoint is not the discrete gradient.} I first expected the adjoint to match backprop-through-solver to about $10^{-9}$ at small $K$. It does not: the relative difference is $1.0$ for Euler at $K=1$ and $3.6\times10^{-2}$ for RK4 at $K=1$ on the random problem,
+and falls with step size $h=1/K$ at the solver's order. The fitted slopes over $K=4$ to $32$ are $0.97$ for Euler and $3.89$ for RK4 (theory 1 and 4; the checks require $|{\rm slope}-1|<0.3$ and $|{\rm slope}-4|<1$). This is the expected
+behaviour of an optimise-then-discretise method and it matters for the experiments below.
+
+\textbf{Noise versus bug.} Central differences have truncation error that falls as $\varepsilon^2$ and round-off that grows as $1/\varepsilon$, so a correct gradient traces a V in $\varepsilon$, whereas a bug leaves a floor. Sweeping $\varepsilon$ from $10^{-1}$ to $10^{-10}$ (RK4, $K=32$, 25 random parameters, error against exact backprop) gives
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{lcccccccccc}\toprule
+$\varepsilon$ & $10^{-1}$ & $10^{-2}$ & $10^{-3}$ & $10^{-4}$ & $10^{-5}$ & $10^{-6}$ & $10^{-7}$ & $10^{-8}$ & $10^{-9}$ & $10^{-10}$\\
+rel.\ err.\ & $7.7\mathrm{e}{-3}$ & $7.9\mathrm{e}{-5}$ & $7.9\mathrm{e}{-7}$ & $7.9\mathrm{e}{-9}$ & $7.8\mathrm{e}{-11}$ & $4.8\mathrm{e}{-10}$ & $8.1\mathrm{e}{-9}$ & $6.2\mathrm{e}{-8}$ & $6.5\mathrm{e}{-7}$ & $6.4\mathrm{e}{-6}$\\\bottomrule
+\end{tabular}\end{center}
+a factor of 100 per decade on the left (order $\varepsilon^2$), a minimum of $7.8\times10^{-11}$ at $\varepsilon=10^{-5}$ and a rise on the right. Two negative controls were run on the adjoint (RK4, $K=64$, error against exact backprop):
+the correct adjoint gives $2.9\times10^{-9}$, flipping the sign of $-a^\top J$ gives $1.77$, and evaluating the backward solve at un-mirrored time labels gives $0.14$. The ratios to the correct value are $6\times10^{8}$ and $5\times10^{7}$. The wrong-time control is the weaker one because the field depends on $t$ only through $w_{1t}t$; for an autonomous $f$ that bug would be invisible, which is why $f$ takes $t$.
+Not injected: bugs in the RK4 stage pull-back and in the ResNet path were not separately seeded; they are covered only by the finite-difference checks above, which they would fail. Entries of the whole-network check are 6 random entries per tensor, so a single wrong entry could be missed.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/gradcheck_summary.png}
+\caption{Gradient check summary: adjoint against backprop and against finite differences as a function of step size (left), the $\varepsilon$ sweep (middle), the negative controls (right). \texttt{figures/gradcheck\_summary.png}, produced by the local run.}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Data.} MNIST from its original idx files, 60\,000 training and 10\,000 test images, pixel range 0 to 1 (confirmed in \texttt{logs/local\_run.log}), pooled to $196$ inputs. No validation split: the reported number is the test accuracy after the last epoch, with no checkpoint selection and no hyperparameter tuned on test.
+
+\textbf{Models} (five configurations). \texttt{resnet6} (Euler, 6 blocks), \texttt{rknet\_rk4\_K2} and \texttt{rknet\_euler\_K6} (backprop through the solver), \texttt{odenet\_rk4\_K2} and \texttt{odenet\_euler\_K6} (adjoint). The four ODE models share the 8\,384-parameter block shape.
+Models with the same seed share initial weights and mini-batch order (the generator is seeded by the seed alone), so adjoint and backprop twins with the same solver differ only in the gradient method.
+
+\textbf{Platforms.} Local: Mac CPU, seeds 0 and 1, 15 epochs, 10 runs (\texttt{logs/}). Kaggle CPU kernel \texttt{pfs44-node-cpu}, seeds 100 to 104, 30 epochs, whole-run deadline of 120 minutes set in the notebook (\texttt{tools/kaggle/queue/44\_neural\_ode/pfs44-node-cpu.ipynb}); 21 runs completed (\texttt{logs\_kaggle/}). wandb ran offline on Kaggle and the sync step did not run, so the per-run JSON files are the record.
+
+\textbf{Seeds planned and obtained.} Planned: 5 seeds $\times$ 5 configurations $=25$ runs. Obtained: seeds 100 to 103 for all five configurations (20 runs) and seed 104 for \texttt{resnet6} only (1 run). The other four configurations have $n=4$.
+
+\textbf{The seed-104 ResNet run was cut short.} Its file has \texttt{stopped\_early: true} and a history of 9 epochs instead of 30, with the epoch-9 time of 1.3\,s against 7.7\,s for a full epoch, so it stopped inside epoch 9. In \texttt{run\_experiments.py} the only code path that sets this flag is the wall-clock deadline check. The journal states that the deadline dropped the last seed. That statement is consistent with everything I can check but is not directly logged: no kernel log is committed for this run, so there is no ``deadline hit'' line and the deadline value passed to the script is not recorded. Circumstantial support: the 21 runs' wall times sum to $113.2$ minutes, and with the gradcheck and smoke stages that precede them in the notebook this is close to the 120-minute budget; and seed 104 is the only seed with a missing configuration, exactly where the seed loop (outer) and configuration loop (inner) would stop. I therefore record the deadline cause as \emph{probable and unverified from any log}. What is verified is that the run was truncated at 9 of 30 epochs.
+It matters for the headline table: the journal's ``ResNet $97.85\pm0.21$ ($n=5$)'' includes this run, which scored $97.45\,\%$ with the cosine schedule still at a high learning rate, so it is not a converged 30-epoch result. I report the ResNet with and without it.
+
+\textbf{Statistic.} Test accuracy after the last epoch. Means with the \emph{sample} standard deviation ($n-1$). The journal quotes the population standard deviation (for example $0.21$ where the sample value is $0.24$ for its $n=5$ ResNet and $0.09$ against $0.12$ for the local ResNet).
+
+\section{Results}
+\subsection{Accuracy, parameters, memory and cost}
+\begin{table}[H]\centering\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{llccccrrr}\toprule
+model & gradient & $n$ & test acc.\ (\%) mean $\pm$ std & min--max & params & NFE fwd/bwd & floats stored & train s\\\midrule
+ResNet, 6 blocks (Euler) & backprop & 4 & $97.96\pm0.09$ & 97.86--98.07 & 63\,562 & 6 / 6 & 57\,344 & 230\\
+ResNet, incl.\ truncated seed 104 & backprop & 5 & $97.85\pm0.24$ & 97.45--98.07 & 63\,562 & 6 / 6 & 57\,344 & 196\\
+RK-Net, RK4 $K=2$ & backprop & 4 & $97.91\pm0.07$ & 97.84--98.00 & 21\,642 & 8 / 14 & 24\,576 & 378\\
+ODE-Net, RK4 $K=2$ & adjoint & 4 & $97.82\pm0.13$ & 97.66--97.94 & 21\,642 & 8 / 16 & 8\,192 & 419\\
+RK-Net, Euler $K=6$ & backprop & 4 & $97.90\pm0.08$ & 97.77--97.95 & 21\,642 & 6 / 6 & 57\,344 & 220\\
+ODE-Net, Euler $K=6$ & adjoint & 4 & $97.76\pm0.11$ & 97.63--97.87 & 21\,642 & 6 / 12 & 8\,192 & 320\\\bottomrule
+\end{tabular}}
+\caption{MNIST, 30 epochs, Kaggle CPU, seeds 100 to 103 (and 104 for the ResNet row marked). Sample std. NFE backward counts $f$ plus vjp evaluations; floats stored are per batch of 128. Train seconds is the mean pure compute time over completed runs (the 5-run ResNet row includes the 59-second truncated run, as in the journal). Source: the 21 files \texttt{logs\_kaggle/kaggle\_*\_s10*.json}, recomputed for this report. The paper's Table~1 (errors 0.41 to 0.47\,\%) corresponds to about 99.5\,\% accuracy with a convolutional model; here accuracy is 97.8 to 98.0\,\%.}
+\label{tab:main}\end{table}
+
+\textbf{Against the paper.} All five models are about 1.6 to 1.8 points below the paper's roughly $99.6\,\%$. Journal entry 1 predicted $97.7\,\%$ for this architecture before any run. The gap follows from the architecture (a 196-input MLP-style network with no convolution and no augmentation) and says nothing about the quality of the gradient code, so I do not claim to reproduce the paper's accuracies. The parameter ratio does reproduce in direction: $21\,642/63\,562=0.34$ for the ODE models against the paper's $0.22/0.60=0.37$.
+
+\textbf{Memory.} The adjoint keeps $B\times D=128\times64=8\,192$ floats whatever $K$; backprop keeps $(K+1)BD$. A sweep to $K=512$ (RK4, $B=128$, $D=64$) in \texttt{logs\_kaggle/kaggle\_summary.json}: adjoint peak allocation $1.58$\,MB at every $K$ from 2 to 512 (range $1.5764$ to $1.5776$\,MB), backprop $1.26, 1.39, 1.64, 2.14, 3.14, 5.14, 9.15, 17.2, 33.2$\,MB for $K=2,4,\dots,512$, linear in $K$ beyond $K\approx16$. The stored-float counts are exact, $24\,576$ to $4\,202\,496$ for backprop. The adjoint's $O(1)$ is the stored \emph{state}; it still holds 1.58\,MB of augmented-state temporaries, so backprop is cheaper below $K\approx8$ (see Figure~\ref{fig:agree}). The local run gives the same figures to three digits.
+
+\textbf{Cost.} The adjoint needs more evaluations (16 against 14 for RK4, 12 against 6 for Euler) because it recomputes $z$ backwards. Mean training compute time per run: adjoint over backprop is $419/378=1.11$ for RK4 and $320/220=1.45$ for Euler; against the 4-run ResNet ($230$\,s) it is $1.82$ and $1.39$. The journal's ``1.5 to 2 times the training time'' holds loosely against the ResNet and not against the same-solver backprop twin. Timings come from one shared CPU kernel per run; I did not measure run-to-run variation, so differences of 10\,\% (RK4) should not be over-read. The paper's claim that backward NFE is about 0.8 of forward NFE is an adaptive-solver statement and is not reproduced: here backward is $1.0$ to $2.0$ times forward.
+
+\subsection{Comparisons between methods}
+Ten pairwise Welch tests among the configurations (two use the $n=5$ ResNet row) give nominal $p$ from $0.03$ to $0.78$; none survives a Bonferroni threshold of $0.005$. The two that stand out are the following, and neither is confirmed.
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lccc}\toprule
+comparison & difference (points) & Welch $p$ & note\\\midrule
+ResNet ($n=4$) $-$ ODE-Net Euler $K=6$ & $+0.20$ & 0.031 & nominal, uncorrected\\
+ResNet ($n=4$) $-$ RK-Net RK4 $K=2$ & $+0.04$ & 0.49 & \\
+ODE-Net $-$ RK-Net, RK4 $K=2$ (adjoint minus backprop) & $-0.095$ & 0.27 & paired $p=0.072$\\
+ODE-Net $-$ RK-Net, Euler $K=6$ & $-0.138$ & 0.094 & paired $p=0.017$\\\bottomrule
+\end{tabular}}
+\caption{Selected differences in mean accuracy (computed from the 21 run files). Paired values use the shared seed.}
+\end{table}
+Because adjoint and backprop twins share initial weights and batch order, a paired comparison is valid for them. All eight paired differences (two solvers, four seeds each) are negative:
+$-0.01,-0.09,-0.10,-0.18$ for RK4 and $-0.07,-0.13,-0.14,-0.21$ for Euler, mean $-0.116$, standard deviation $0.063$, a two-sided sign test $p=0.0078$ and a one-sample $t$ test $p=0.0013$ (these treat the eight pairs as independent, which is an approximation since four share a solver). On the local 15-epoch runs the four pairs are mixed ($+0.08,-0.02$ for RK4; $-0.20,+0.12$ for Euler), so the effect does not appear there at $n=2$ per solver, where nothing at this size could be resolved. My reading is that adjoint training is probably about 0.1 points worse at these step counts on 30-epoch runs, but the cause (the inexact adjoint gradient of Section~5.3, as opposed to optimisation noise) was not isolated, and the evidence is one platform, one data set and four seeds.
+
+The ResNet row is higher with the truncated run removed ($97.96$ against $97.85$), and then sits above every ODE row's mean, which contradicts the journal sentence that the five rows are within one standard deviation. With the truncated run kept, its inflated spread ($0.24$) hides the ordering. Resolvable difference: with $n=4$ and a standard deviation of about $0.1$, a difference of about $0.17$ points is the smallest that a Welch test would call nominally significant, and a correction for ten tests would need about $0.3$.
+
+\subsection{Adjoint against the exact gradient on trained networks}
+For the four trained adjoint models per solver I recomputed the relative difference between the adjoint gradient and backprop-through-the-solver on 256 test images, for a range of step counts, with the trained weights fixed.
+\begin{table}[H]\centering\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{llccccccc}\toprule
+trained as & gradient solver & $K=1$ & 2 & 4 & 8 & 16 & 32 & 64\\\midrule
+RK4 $K=2$ & RK4 & 0.59 & 0.20 & $1.2\mathrm{e}{-2}$ & $5.5\mathrm{e}{-4}$ & $4.0\mathrm{e}{-5}$ & $2.9\mathrm{e}{-6}$ & $2.0\mathrm{e}{-7}$\\
+RK4 $K=2$ & Euler & 1.15 & 0.67 & 0.42 & 0.26 & 0.16 & 0.087 & 0.046\\
+Euler $K=6$ & RK4 & 0.64 & 0.26 & $2.7\mathrm{e}{-2}$ & $1.1\mathrm{e}{-3}$ & $7.4\mathrm{e}{-5}$ & $5.7\mathrm{e}{-6}$ & $3.9\mathrm{e}{-7}$\\
+Euler $K=6$ & Euler & 1.10 & 0.68 & 0.44 & 0.30 & 0.18 & 0.10 & 0.054\\\bottomrule
+\end{tabular}}
+\caption{Mean over 4 seeds of $\|g_{\rm adj}-g_{\rm bp}\|/\|g_{\rm bp}\|$ for $dL/d\theta$ (the \texttt{agreement} field of each run file). Range over the four seeds for the RK4 solver on RK4-trained nets at $K=2$: $0.096$ to $0.37$.}
+\label{tab:agree}\end{table}
+The RK4 error falls by about 14 to 15 per halving of $h$ for $K\ge8$ (log-log slope $3.8$ between $K=8$ and 64), the Euler error by about 1.6 to 1.9 per halving (slope $0.82$ to $0.84$). The network trained with RK4 $K=2$ is therefore trained on a gradient with a relative error of $0.20$ (seed range $0.10$ to $0.37$); the Euler $K=6$ network on one of roughly $0.35$ (between the measured $0.44$ at $K=4$ and $0.30$ at $K=8$; $K=6$ itself was not evaluated). Training still works, so this is a noisy but useful descent direction.
+The journal says the Euler adjoint error is about $0.2$ at the training $K=6$ and that Euler is ``far worse on trained weights'' ($2.7\times10^{-2}$ at $K=64$) than on the random problem ($8\times10^{-3}$ at $K=128$). The first number comes from the local seed-0 net (15 epochs) and is lower than the 30-epoch Kaggle value; the second compares different step counts. At matched $K=64$ the random problem gives $1.6\times10^{-2}$, so trained weights are about 1.7 times (local) to 3 times (Kaggle, $0.046$ to $0.054$) worse, which is well short of an order of magnitude. Whether the difference reflects trained dynamics being harder for a first-order solver was not tested.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/kaggle_agreement_memory.png}
+\caption{Left: adjoint against backprop-through-solver (solid) and against an RK4 $K=512$ reference (dashed) for the first completed ODE-Net, \texttt{odenet\_rk4\_K2} seed 100. Right: peak allocation against solver steps. \texttt{figures\_kaggle/kaggle\_agreement\_memory.png}.}
+\label{fig:agree}\end{figure}
+
+\subsection{Test-time step count}
+Each trained network was evaluated with a different number of solver steps $K_{\rm test}$ than it was trained with (4 seeds, mean test accuracy in \%; sample std at most $0.21$ except Euler at $K=1$, where it is $0.54$ to $0.67$).
+\begin{table}[H]\centering\small
+\begin{tabular}{lccccccc}\toprule
+trained as & $K_{\rm test}=1$ & 2 & 3 & 4 & 6 & 8 & 16\\\midrule
+RK-Net RK4 $K=2$ & 97.87 & 97.91 & 97.90 & 97.90 & 97.90 & 97.91 & 97.91\\
+ODE-Net RK4 $K=2$ & 97.78 & 97.82 & 97.82 & 97.82 & 97.83 & 97.83 & 97.82\\
+RK-Net Euler $K=6$ & 95.78 & 97.48 & 97.79 & 97.84 & 97.90 & 97.85 & 97.78\\
+ODE-Net Euler $K=6$ & 95.62 & 97.44 & 97.73 & 97.79 & 97.76 & 97.74 & 97.62\\\bottomrule
+\end{tabular}
+\caption{Test accuracy against test-time step count. Source: the \texttt{test\_K\_sweep} field of the run files.}
+\end{table}
+RK4-trained networks lose nothing when the solver is changed from 1 step to 16; Euler-trained networks lose 2.1 points at one step and drift down at 16 steps, so a network trained with Euler $K=6$ is a discrete network tied to its step size, whereas RK4 $K=2$ is close to a continuous flow. This is the fixed-step analogue of the paper's evaluation-tolerance experiment and the only part of it that I reproduce.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/kaggle_accuracy_nfe.png}
+\caption{Left: test accuracy per epoch for the first seed (100) of each configuration. Middle: test-time step count. Right: NFE per batch. \texttt{figures\_kaggle/kaggle\_accuracy\_nfe.png}. The y-axes are truncated.}
+\end{figure}
+
+\subsection{Local run (15 epochs, 2 seeds)}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+model & $n$ & test acc.\ (\%) & pair & train s\\\midrule
+ResNet, 6 blocks & 2 & $97.88\pm0.12$ & 97.79, 97.96 & 8\\
+RK-Net RK4 $K=2$ & 2 & $97.70\pm0.04$ & 97.67, 97.73 & 18\\
+ODE-Net RK4 $K=2$ & 2 & $97.73\pm0.03$ & 97.75, 97.71 & 19\\
+RK-Net Euler $K=6$ & 2 & $97.75\pm0.13$ & 97.84, 97.66 & 10\\
+ODE-Net Euler $K=6$ & 2 & $97.71\pm0.10$ & 97.64, 97.78 & 15\\\bottomrule
+\end{tabular}
+\caption{Local Mac CPU run. Source: \texttt{logs/local\_*.json} and \texttt{logs/local\_summary.md}. The journal quotes population standard deviations ($0.09,0.03,0.02,0.09,0.07$); these are sample values. With two seeds nothing in this table can be ranked.}
+\end{table}
+
+\section{Analysis}
+\textbf{What the numbers say.} The two gradient paths are implemented correctly (Section~3) and behave as the theory predicts: the adjoint converges to the exact gradient at the solver's order, and its memory is flat in $K$. In accuracy at this scale, the ODE models are as good as the six-block ResNet to within about 0.2 points with 34\,\% of the parameters, and the adjoint costs between $1.1$ and $1.5$ times the training time of backprop through the same solver.
+
+\textbf{What the numbers do not say.} They do not show that the adjoint is as accurate as backprop in training. The adjoint gradient is a different vector from the exact one at the training step counts (relative difference $0.2$ to $0.35$), and in matched pairs it scored lower in all 8 cases, by about $0.12$ points. The paper's setting (adaptive solver with a tolerance of $10^{-3}$ to $10^{-5}$) shrinks this discretisation error, which my fixed small $K$ deliberately does not. I did not run the tolerance or large-$K$ training that would show whether the small deficit closes, so it remains untested.
+
+\textbf{The three journal claims that needed adjusting.} (i) The ResNet row mixes one truncated run into $n=5$. (ii) The sentence that rows are within one standard deviation is true only with that run included; without it the ResNet is above all four ODE rows by $0.04$ to $0.20$ points. (iii) The Euler trained-weights comparison used different step counts. None of these changes a gradient-correctness conclusion, and all three change how the accuracy table should be read.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item Accuracy is 1.6 to 1.8 points below the paper because the architecture is a small MLP-style network, unlike the paper's convolutional model; no claim of reproducing the paper's accuracy is made. Paper numbers are as quoted in the journal and were not re-read here.
+\item Fixed-step Euler and RK4 only. The adaptive solver, the tolerance trade-off, the NFE growth over training (the paper's Figure 3), convolutional blocks, continuous normalising flows (Section 4) and the latent ODE (Section 5) were not attempted.
+\item $n=4$ seeds per ODE configuration, $n=2$ locally. Differences under about 0.17 points are not resolved, and none of the accuracy differences survives correction for ten comparisons.
+\item The deadline cause of the truncated run is probable and not verified from a log (Section~4). The remaining three seed-104 configurations were never run.
+\item No online experiment record exists for the Kaggle run (offline wandb, no sync); the committed JSON files are the record.
+\item Timings come from a shared CPU kernel and a single execution each; the cost ratios are indicative only. Memory is measured as numpy allocation peaks and exact stored-float counts and exclude process resident memory.
+\item The effect of the inexact adjoint on training (the $-0.12$ point pairing) is described and not explained. Causes such as a noisier gradient or a different effective learning dynamics were not separated.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item Both hand-written gradient paths are correct: central-difference agreement $\le 6\times10^{-10}$ for the discrete backward pass and $1.4\times10^{-9}$ for the adjoint at $K=128$, with the whole network matching to $2\times10^{-7}$; injected sign and time bugs are separated by factors of $6\times10^8$ and $5\times10^7$ (Table~\ref{tab:gc}).
+\item The adjoint differs from the exact gradient at finite step size and converges to it at the solver's order (fitted slopes $0.97$ and $3.89$ on the random problem; $0.8$ and $3.8$ on trained networks) (Table~\ref{tab:agree}).
+\item The adjoint's stored state is $8\,192$ floats at every step count while backprop's grows linearly, up to $4.2\times10^{6}$ floats at $K=512$; measured peak allocation matches (1.58\,MB flat against 1.26 to 33.2\,MB).
+\item On MNIST the ODE models match a six-block ResNet to within about 0.2 points at $34\,\%$ of the parameters; absolute accuracy is $97.8$ to $98.0\,\%$ and the paper's accuracy is not reproduced.
+\item In 8 of 8 matched pairs the adjoint-trained network scored below its backprop twin (mean $-0.12$); this is suggestive at $n=4$ per solver and the local 15-epoch runs do not show it.
+\item The committed ResNet row ($n=5$) includes a run truncated at 9 of 30 epochs; the likely cause is the run deadline, but no log line confirms it.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.54\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck values, eps sweep, controls, order slopes & \texttt{44\_\allowbreak neural\_\allowbreak ode/\allowbreak logs\_\allowbreak kaggle/\allowbreak gradcheck.json}, \texttt{logs/\allowbreak gradcheck.json}\\
+accuracy, parameters, NFE, stored floats, train time (21 runs) & \texttt{44\_\allowbreak neural\_\allowbreak ode/\allowbreak logs\_\allowbreak kaggle/\allowbreak kaggle\_\allowbreak <config>\_\allowbreak s<seed>.json}\\
+truncated run (epochs, flag, accuracy) & \texttt{44\_\allowbreak neural\_\allowbreak ode/\allowbreak logs\_\allowbreak kaggle/\allowbreak kaggle\_\allowbreak resnet6\_\allowbreak s104.json}\\
+test-time step sweep, adjoint-vs-backprop on trained nets & \texttt{test\_\allowbreak K\_\allowbreak sweep} and \texttt{agreement} fields of the same files\\
+memory sweep & \texttt{logs\_\allowbreak kaggle/\allowbreak kaggle\_\allowbreak summary.json}, \texttt{logs/\allowbreak local\_\allowbreak summary.json}\\
+local run & \texttt{logs/\allowbreak local\_\allowbreak *.json}, \texttt{logs/\allowbreak local\_\allowbreak run.log}, \texttt{logs/\allowbreak local\_\allowbreak summary.md}\\
+Welch, paired and sign tests, ratios, sample std & recomputed from those files for this report\\
+deadline in the Kaggle driver & \texttt{tools/\allowbreak kaggle/\allowbreak queue/\allowbreak 44\_\allowbreak neural\_\allowbreak ode/\allowbreak pfs44-node-cpu.ipynb} (120-minute budget); no kernel log committed\\
+figures & \texttt{44\_\allowbreak neural\_\allowbreak ode/\allowbreak figures/\allowbreak }, \texttt{44\_\allowbreak neural\_\allowbreak ode/\allowbreak figures\_\allowbreak kaggle/\allowbreak }\\
+code & \texttt{odeint.py}, \texttt{model.py}, \texttt{run\_\allowbreak experiments.py}, \texttt{test\_\allowbreak gradcheck.py}, \texttt{mnist\_\allowbreak data.py}\\
+journal & \texttt{44\_\allowbreak neural\_\allowbreak ode/\allowbreak JOURNAL.md}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
