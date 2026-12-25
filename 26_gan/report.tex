@@ -1,0 +1,220 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Generative Adversarial Nets in NumPy with a hand-written backward pass\\[2pt]
+\large Goodfellow et al., NIPS 2014, arXiv:1406.2661}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented the original generative adversarial network (maxout discriminator with dropout, ReLU/sigmoid generator) in NumPy with the backward pass
+written by hand, including the generator gradient that flows through the discriminator, and trained four configurations on MNIST for 60 epochs (30\,000 generator steps) each.
+The backward pass agrees with central finite differences on all 18 parameter tensors checked (largest median relative error $7.8\times10^{-9}$, largest single entry $1.8\times10^{-5}$), on small networks with one step size and no injected-bug control.
+The paper does not give layer sizes, learning rate or initialisation, so every such choice is mine. With the paper's single discriminator step per generator step ($k=1$) and the non-saturating generator loss
+the generator collapses (final Parzen score $-390.0$ nats, 1 of 10 classes in 10\,000 samples). The literal saturating loss of Algorithm~1 never learns ($-458.3$, samples are noise around a faint blob).
+The only run that produces all ten digits with a plausible mix uses $k=2$ (Parzen $+100.9\pm1.8$, 10 classes), and a run with a larger decayed learning rate reaches $+14.4\pm1.6$ and 9 classes.
+The paper reports $225\pm2$ nats; this is not reproduced, and I show that the Parzen metric is not a safe basis for the comparison, since blurred copies of the training images score $236.2$ nats.
+Each configuration was run once, so the ordering of the four runs is an observation and not a tested difference.
+\end{abstract}
+
+\section{The paper and its claims}
+Two networks play a minimax game: a generator $G$ maps noise $z\sim p_z$ to samples, and a discriminator $D$ outputs the probability that its input came from the data.
+\begin{align}
+\min_G\max_D V(D,G) &= \mathbb E_{x\sim p_{\rm data}}[\log D(x)] + \mathbb E_{z\sim p_z}[\log(1-D(G(z)))],\\
+D^{*}(x) &= \frac{p_{\rm data}(x)}{p_{\rm data}(x)+p_g(x)},\qquad C(G)=-\log 4+2\,\mathrm{JSD}(p_{\rm data}\Vert p_g).
+\end{align}
+At the optimum $p_g=p_{\rm data}$ and $D\equiv\tfrac12$, so the discriminator's two-sample loss settles at $2\ln 2=1.386$.
+Algorithm~1 alternates $k$ discriminator steps (ascending the minibatch estimate of $V$) with one generator step descending $\frac1m\sum\log(1-D(G(z)))$; the paper used $k=1$ and momentum.
+Section~3 notes that early in training $\log(1-D(G(z)))$ saturates and suggests maximising $\log D(G(z))$ instead, with the same fixed point and stronger gradients.
+Experiments (Section~5): generator with rectifier and sigmoid units, discriminator with maxout units and dropout, noise only at the generator input; evaluation by a Gaussian Parzen window fitted to generated samples, with the bandwidth $\sigma$ chosen on a validation set.
+Table~1 of the paper reports $225\pm2$ (mean test log-likelihood in nats, standard error over test points) on MNIST for adversarial nets, against $138\pm2$, $121\pm1.6$ and $214\pm1.1$ for the three baselines it lists. I read these from the paper PDF, which is kept locally and is not in the repository.
+The paper itself notes that this estimate ``has somewhat high variance and does not perform well in high dimensional spaces''.
+
+This report tests whether an independent implementation of the stated design trains stably on MNIST, how the choices that the paper leaves open and the two generator losses affect the outcome, and whether the Parzen score can serve as the quality measure.
+
+\section{Implementation}
+\textbf{Code.} \texttt{layers.py} (Linear, Maxout, ReLU, Sigmoid, Dropout, Sequential, each with a hand-written backward), \texttt{gan.py} (builders, both losses with closed-form gradients, SGD with momentum), \texttt{metrics.py}, \texttt{train.py}, \texttt{test\_gradcheck.py}, \texttt{lr\_probe.py}, \texttt{parzen\_baselines.py}. No autodiff library.
+
+\subsection{Deviations and unspecified choices (stated before any result)}
+The paper gives none of the following, and I did not consult the authors' code. All are my choices:
+\begin{itemize}\itemsep0pt
+\item noise $z\in\mathbb R^{100}$, uniform on $(-1,1)$; generator $100\!-\!1200\!-\!1200\!-\!784$ with ReLU, ReLU, sigmoid (2\,503\,984 parameters);
+\item discriminator $784\to$ maxout 240 units with 5 pieces $\to$ maxout 240 $\to 1$ logit (1\,231\,441 parameters), dropout keep probability 0.8 on the input and 0.5 on the hidden layers;
+\item He-style initialisation (standard deviation $\sqrt{2/n_{\rm in}}$), batch size 100, SGD with momentum ramped linearly from 0.5 to 0.7 over the run, learning rate 0.01 (one run 0.02 with decay 0.97 per epoch), no max-norm constraint on the maxout weights;
+\item 60 epochs of 500 iterations (30\,000 generator steps), a length chosen to fit Kaggle CPU time. The paper's iteration count is not given.
+\end{itemize}
+Further: float32 in training (float64 in the gradient check), the discriminator is evaluated in one forward pass on the concatenation of real and fake batches (dropout masks are per row, so this equals two passes), and for $k=2$ each epoch draws every real minibatch twice because the batch index wraps. Whether the original $k=1$ setup would also collapse here is untested: I know only that my version does.
+
+\subsection{Backward pass}
+The discriminator outputs a logit $l$ with $s=\sigma(l)$, and the sigmoid is folded into the loss through softplus so that $\log D$ cannot underflow. With $\log D=-\mathrm{sp}(-l)$ and $\log(1-D)=-\mathrm{sp}(l)$:
+\begin{align}
+L_D&=\tfrac1m\textstyle\sum\mathrm{sp}(-l_{\rm real})+\tfrac1m\sum\mathrm{sp}(l_{\rm fake}), & \partial L_D/\partial l_{\rm real}&=-(1-s)/m,\ \ \partial L_D/\partial l_{\rm fake}=s/m,\\
+L_G^{\rm sat}&=-\tfrac1m\textstyle\sum\mathrm{sp}(l_{\rm fake}), & \partial L_G^{\rm sat}/\partial l_{\rm fake}&=-s/m,\\
+L_G^{\rm nonsat}&=\tfrac1m\textstyle\sum\mathrm{sp}(-l_{\rm fake}), & \partial L_G^{\rm nonsat}/\partial l_{\rm fake}&=-(1-s)/m.
+\end{align}
+The generator step runs $z\to G\to D$ (dropout on, as in discriminator training), backpropagates through $D$ into $G$, discards the discriminator's gradients and updates only $G$. Maxout is one matrix product to $\text{units}\times k$ pieces, a reshape and a maximum over the piece axis; its backward routes the gradient to the arg-max piece only (first maximum on ties). Dropout is inverted, and its mask can be frozen so that finite differences compare the same function.
+
+\section{Verification}
+\textbf{Method} (\texttt{test\_gradcheck.py}, \texttt{logs/gradcheck.log}). Float64, small networks ($z\in\mathbb R^6$, generator hidden sizes 10 and 12, 15 outputs; discriminator maxout 7 and 5 units with 3 pieces; batch of 8), central differences with one step size $\varepsilon=10^{-6}$, 24 randomly chosen entries per tensor (all entries for the smaller tensors), dropout masks frozen.
+Relative error is $|a-n|/\max(|a|,|n|,10^{-6})$; an entry whose analytic and numeric values are both below $10^{-10}$ is scored as 0 (a dead unit). Pass rule: per-tensor median below $10^{-6}$ and maximum below $10^{-4}$.
+Checked: the discriminator loss against all 6 discriminator tensors, and each of the two generator losses against all 6 generator tensors with the gradient flowing through the discriminator. That is 18 tensors.
+
+\textbf{Result.} All 18 pass. Per-tensor medians lie between $6.4\times10^{-12}$ and $7.8\times10^{-9}$. The largest per-tensor maximum is $1.8\times10^{-5}$ (saturating generator loss, last generator weight matrix); the next two are $4.5\times10^{-6}$ and $2.3\times10^{-6}$. Figure~\ref{fig:gc} shows the full set.
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{figures/gradcheck_summary.png}
+\caption{Gradient check summary, median and maximum relative error per tensor (\texttt{figures/gradcheck\_summary.png}, from \texttt{logs/gradcheck.log}).}\label{fig:gc}
+\end{figure}
+\textbf{What this does and does not show.} There is no $\varepsilon$ sweep and no injected-bug control, so I cannot separate finite-difference noise from a small bug in the way a V-shaped sweep would, and I did not show that the check would fail for a wrong gradient. The errors are, however, four to nine orders of magnitude below the tolerance for medians and the largest entry is $1.8\times10^{-5}$, which is much more consistent with rounding near a ReLU or maxout kink than with a wrong derivative (this attribution is not tested). The networks are tiny, so the check does not exercise the full-size layers.
+The journal records that the first run of this check failed with a maximum error of $1.2\times10^{-4}$ on one generator bias, because the checker read analytic gradients lazily and finite-difference evaluations overwrote them; the fix snapshots all analytic gradients first. No log of that failed run is committed, so it rests on the journal alone.
+
+\section{Experimental setup}
+\textbf{Data.} MNIST (60\,000 training and 10\,000 test images, pixels scaled to $[0,1]$, downloaded at run time from a public mirror). Training uses the first 50\,000 training images; the last 10\,000 training images are the validation set for the Parzen bandwidth; the 10\,000 test images are used for scoring.
+
+\textbf{Runs.} Four configurations, each run once with seed 0 (so there is no spread estimate):
+\begin{center}\scriptsize\resizebox{\textwidth}{!}{\begin{tabular}{llllll}\toprule
+run & generator loss & $k$ & learning rate & decay per epoch & kernel tag\\\midrule
+a & non-saturating & 1 & 0.01 & 1.0 & \texttt{gan26-a-nonsat-lr01}\\
+b & saturating (Algorithm~1 literal) & 1 & 0.01 & 1.0 & \texttt{gan26-b-minimax-lr01}\\
+c & non-saturating & 2 & 0.01 & 1.0 & \texttt{gan26-c-nonsat-k2}\\
+d & non-saturating & 1 & 0.02 & 0.97 & \texttt{gan26-d-nonsat-lr02}\\\bottomrule
+\end{tabular}}\end{center}
+\textbf{Platform and budgets.} Kaggle CPU script kernels with a 200-minute whole-run deadline in the arguments. The wall times in the final files are 2\,718, 2\,859, 3\,727 and 2\,691 s (45 to 62 minutes). No run hit the deadline or the divergence guard (\texttt{stopped} is null in all four final files). Weights and Biases ran offline on the kernels; the journal says the runs were synced later, which I could not check, and nothing here depends on it.
+The journal states that each kernel also ran a short real-data smoke stage before the full run; \texttt{logs/train\_smoke.log} is the earlier local smoke run (2 epochs of 30 iterations, learning rate 0.1), which diverged (discriminator loss of order $10^{24}$ in epoch 2). Its final evaluation used 1\,000 samples.
+The learning-rate probe and the Parzen baselines were run locally on the Mac before it was declared too tight for local sweeps; the four training runs were not.
+
+\textbf{Metrics.} Per epoch (2\,000 samples, from \texttt{logs/hist\_*.json}) and at the end (10\,000 samples, \texttt{logs/final\_*.json}):
+\emph{Parzen}: Gaussian kernel density on the generated samples, $\sigma$ chosen from a 20-point log grid on $[0.05,0.6]$ by mean validation log-likelihood, mean log-likelihood on the test images in nats with the standard error over test points; the bandwidth was never at the grid edge in any final evaluation.
+\emph{nn\_ratio}: mean distance from a sample to its nearest training image divided by the same for real test images (4.31); a value near 1 resembles real data, and a value well below 1 would suggest memorisation.
+\emph{Classes and entropy}: a classifier trained on real labels (an own NumPy MLP, 97.84\,\% test accuracy) labels the samples; \texttt{classes} counts those with more than 0.5\,\% share, and entropy is normalised so that 1 is a uniform mix.
+\emph{Pairwise ratio}: mean pairwise sample distance over that of real test images.
+\emph{D accuracy}: discriminator accuracy on 1\,000 real test and 1\,000 generated images with dropout off.
+No test, interval or $p$-value is reported, because $n=1$ per configuration.
+
+\section{Results}
+\subsection{Stability probe}
+A first smoke run at learning rate 0.1 diverged. The probe (\texttt{logs/lr\_probe.json}) ran 400 iterations of the non-saturating configuration with constant momentum 0.5, one seed, each capped at 60 s of wall time, so the iteration counts below are limited by the cap except at 0.1.
+\begin{table}[H]\centering\small
+\begin{tabular}{rrrr}\toprule
+lr & iterations run & final $L_D$ & max $\Vert\nabla_D\Vert$\\\midrule
+0.1 & 67 (loss above $10^4$, stopped) & $1.5\times10^{4}$ & 5\,211\\
+0.05 & 285 & 0.0029 & 29.1\\
+0.02 & 359 & 0.188 & 34.6\\
+0.01 & 354 & 0.840 & 33.2\\
+0.005 & 272 & 0.751 & 27.2\\\bottomrule
+\end{tabular}
+\caption{Learning-rate probe on real MNIST (\texttt{logs/lr\_probe.json}, \texttt{logs/lr\_probe.log}).}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures/lr_probe.png}
+\caption{Discriminator loss and gradient norm for the probe (\texttt{figures/lr\_probe.png}).}
+\end{figure}
+Learning rate 0.1 diverges; 0.05 and 0.02 let the discriminator win within a few hundred steps. The journal's suggestion that the original setup relied on a small initialisation or a max-norm constraint is a guess that I did not test. Learning rate 0.01 looked balanced at 354 iterations (loss 0.84), yet run a at the same rate ended with the discriminator winning, so a probe of a few hundred iterations is a poor predictor of a 30\,000-step outcome.
+
+\subsection{Full runs}
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{llcccccc}\toprule
+run & setup & $L_D$, ep.\ 60 & $D(G(z))$, ep.\ 60 & Parzen test (nats) & nn\_ratio & classes & entropy\\\midrule
+a & nonsat, $k=1$, 0.01 & 0.001 & 0.00 & $-390.0\pm0.6$ & 1.61 & 1 (99.95\,\%) & 0.002\\
+b & saturating, $k=1$, 0.01 & 0.000 & 0.00 & $-458.3\pm0.3$ & 2.50 & 1 & 0.000\\
+c & nonsat, $k=2$, 0.01 & 0.673 & 0.21 & $+100.9\pm1.8$ & 0.95 & 10 & 0.82\\
+d & nonsat, $k=1$, 0.02 decay & 0.590 & 0.18 & $+14.4\pm1.6$ & 1.20 & 9 & 0.92\\\bottomrule
+\end{tabular}}
+\caption{Final evaluation on 10\,000 samples (Parzen, nn\_ratio, classes, entropy: \texttt{logs/final\_*.json}); training statistics are the epoch-60 means in \texttt{logs/hist\_*.json}. Paper (Table~1): $225\pm2$, which is not comparable (Section~\ref{sec:parzen}).}\label{tab:main}
+\end{table}
+No run reached the $2\ln2=1.386$ discriminator loss of the theoretical optimum; the closest, run c, ended at 0.673 and was still rising (0.079 at epoch 10, 0.27 at epoch 1, 0.673 at epoch 60), with $D(G(z))$ rising towards 0.2.
+The discriminator accuracy with dropout off was 1.000 for runs a and b and 0.831 and 0.833 for c and d at the last epoch.
+
+\textbf{Run a (the paper's $k=1$, non-saturating loss).} The 100 fixed noise vectors of the sample sheet (Fig.~\ref{fig:sheets}) produce the same image at every epoch, and the digit changes from epoch to epoch (a blob, then a thin stroke, a ring, a zero, a closed shape at epoch 60). The class histogram is not constant: between epochs 32 and 58 the classifier sees up to 5 classes (14 of 60 epochs have at least 3), then the final model returns to one class (99.95\,\% in the single class at index 0). The generator thus visits partially diverse states and falls back to a single mode, while the discriminator loss decays to 0.001 and the generator loss rises to 15.5. The journal's ``flickers between 1 and 4 classes'' undercounts: the logs show 5 at epochs 35 and 52.
+\textbf{Run b (saturating loss).} The discriminator separates data and samples in the first epoch (accuracy 1.000 with dropout off), the generator loss is $-0.03$ at epoch 1 and about $0$ afterwards, and the generator gradient norm falls from 0.18 to $4\times10^{-3}$. Samples stay noise around a faint circular blob. The Parzen score improves only slowly, from $-534.7$ (epoch 1) to $-466.6$ (epoch 60, 2\,000 samples). This is the saturation described in Section~3 of the paper, here measured, in a configuration whose learning rate and initialisation are mine.
+\textbf{Run c ($k=2$).} Single-mode behaviour (with brief excursions to 2 or 3 classes) lasts roughly until epoch 15; the class count rises through 4 (epoch 16) and 8 (epoch 26), and all ten classes first appear at epoch 33; entropy at the last epoch is 0.83 (0.82 on 10\,000 samples, the shares range from 0.035 to 0.44, with class 1 the largest). The in-training Parzen estimate (2\,000 samples) rises from $-333.5$ (epoch 7, its minimum) to $+54.3$ (epoch 60), and the final 10\,000-sample estimate is $+100.9$.
+\textbf{Run d (learning rate 0.02 with decay).} Four classes appear at epoch 19 and ten at epoch 29, after which the count stays at 9 or 10; the final class count is 9, the samples are described in the journal as blurrier than c's (a reading of the sheet that I did not re-check), and the in-training Parzen estimate ends at $-4.7$ (maximum $+12.9$ at epoch 58) against $+14.4$ for 10\,000 samples. The journal's ``epoch 21 to 31'' does not match the log, which has 4 classes at epoch 19 and 10 at epoch 29.
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/sheet_gan26-a-nonsat-lr01.png}\\[2pt]
+\includegraphics[width=\textwidth]{figures/sheet_gan26-b-minimax-lr01.png}\\[2pt]
+\includegraphics[width=\textwidth]{figures/sheet_gan26-c-nonsat-k2.png}\\[2pt]
+\includegraphics[width=\textwidth]{figures/sheet_gan26-d-nonsat-lr02.png}
+\caption{Samples from the same 100 noise vectors at epochs 1, 2, 3, 5, 10, 20, 30, 45 and 60, runs a to d from top to bottom (\texttt{figures/sheet\_gan26-*.png}). In a and b all 100 samples of a panel are nearly identical.}\label{fig:sheets}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/curves_gan26-c-nonsat-k2.png}
+\caption{Training curves of run c (\texttt{figures/curves\_gan26-c-nonsat-k2.png}); the curves of a, b and d are in \texttt{figures/curves\_*.png}.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/curves_gan26-a-nonsat-lr01.png}
+\caption{Training curves of run a (\texttt{figures/curves\_gan26-a-nonsat-lr01.png}).}
+\end{figure}
+
+\subsection{How far to trust the Parzen score}\label{sec:parzen}
+Six sample sets that are not generative models were scored with the same protocol (2\,000 samples, $\sigma$ by validation, 2\,000 test points; \texttt{logs/parzen\_baselines.json}).
+\begin{table}[H]\centering\small
+\begin{tabular}{lrr}\toprule
+sample set & test log-likelihood (nats) & $\sigma$\\\midrule
+real training images (a memoriser) & $144.6\pm4.7$ & 0.185\\
+real training images shifted by 3 pixels & $-85.2\pm2.2$ & 0.274\\
+real training images, $3\times3$ mean blur & $236.2\pm3.3$ & 0.185\\
+mean image plus Gaussian noise & $-211.3\pm1.2$ & 0.312\\
+pixel-shuffled real images & $-282.8\pm2.3$ & 0.356\\
+uniform noise & $-619.6\pm0.2$ & 0.526\\\bottomrule
+\end{tabular}
+\caption{Parzen baselines (\texttt{logs/parzen\_baselines.log}, \texttt{figures/parzen\_baselines.png}). The blur uses a wrap-around average.}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{figures/parzen_baselines.png}
+\caption{Parzen scores of non-generative sample sets (\texttt{figures/parzen\_baselines.png}).}
+\end{figure}
+Blurred copies of training images beat the training images themselves by 91.6 nats and exceed the paper's 225, so a number in this range cannot be read as sample quality. The estimate also depends on the number of samples (and on the evaluation points, which change with $n$ in my code): run c scores $+54.3$ in the final training epoch with 2\,000 samples and $+100.9$ at the end with 10\,000, and run d $-4.7$ and $+14.4$. The paper does not state its sample count, bandwidth grid or validation split, so my absolute values do not compare with Table 1 even before the metric's flaws are considered.
+For this reason I rely on the class histogram, the nearest-neighbour ratio and the sample sheets as well. Run c's nn\_ratio of 0.95 means its samples are about as close to a training image as test images are; with the bias towards smooth images shown above, I read it as ``no sign of memorisation'' and not as a sign of quality (\texttt{frac\_below\_real\_p1} is 0 in all four runs).
+
+\section{Analysis}
+\textbf{Saturation is real.} Run b shows the failure Section~3 warns about: the discriminator wins at once and the saturating loss gives the generator almost no gradient (norm $4\times10^{-3}$ at the end). The non-saturating loss avoids this (run a's generator gradient norm is between 2.7 and 7.3 at the sampled epochs up to epoch 55, \texttt{logs/hist\_gan26-a-nonsat-lr01.json}), which is why it is the default here. That the literal loss fails here may depend on my learning rate and initialisation, and I did not test the literal loss at other settings.
+\textbf{Balance matters more than the loss.} Run a, with the non-saturating loss, still ends with a discriminator that wins (loss 0.001, accuracy 1.000) and a single-mode generator, whereas run c, differing only in a second discriminator step, keeps the discriminator loss between 0.08 and 0.67 and covers all digits. Run d, a larger learning rate with decay, also leaves the single-mode regime. With one seed each I cannot say that the second discriminator step, and not the seed, caused the difference between a and c, although the size of the difference (1 against 10 classes, $-390$ against $+101$ nats) and the visible trajectories of a (a return to one class after visiting five) make a pure noise explanation unlikely; this is an interpretation and not a tested result.
+\textbf{Runs are not converged.} Runs c and d end while their Parzen scores, $D(G(z))$ and discriminator loss are still moving, so 60 epochs is not a convergence claim and run c may collapse again later.
+\textbf{Comparison with the paper.} The best run is 124 nats below the paper's 225 and below the 214 of Deep GSN; given the baseline table this gap is not evidence about model quality, and the visual samples of run c are recognisable digits with stroke noise, with many ambiguous ones (Fig.~\ref{fig:sheets}).
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item One seed and one run per configuration; no test of the differences between a, c and d. Seed-to-seed variability of GAN training is unknown here.
+\item Architecture, learning rate, momentum, initialisation, dropout, batch size and run length are my choices, and the authors' code was not consulted. The paper's result is therefore not reproduced and I cannot tell whether the original $k=1$ setup would have trained.
+\item The Parzen score of the paper (225) is not reproduced, and the metric is shown to be unreliable (blurred real data at 236, dependence on $n$). No better quality measure (for example a classifier-based score on a conditional variant) was added.
+\item Gradient check: one $\varepsilon$, small networks, no injected bugs, a dead-unit exemption; the failed first run is documented in the journal only.
+\item Maximum norm on the maxout weights was not tried; the explanation of the divergence at learning rate 0.1 is untested.
+\item The learning-rate probe is a 400-iteration, 60-second-capped, single-seed, local experiment. The Kaggle runs have only offline Weights and Biases records here.
+\item The paper's other datasets (TFD, CIFAR-10), its interpolation figure and its theoretical claims (Sections 4.1 and 4.2) were not examined.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass for the discriminator loss and for both generator losses, including the path through the discriminator, matches finite differences (largest median error $7.8\times10^{-9}$, largest entry $1.8\times10^{-5}$, 18 of 18 tensors), with the caveats of Section~3.
+\item The literal saturating loss does not train in my setup (final Parzen $-458.3$, 1 class); the saturation described in the paper is observed directly (generator gradient norm $4\times10^{-3}$).
+\item With the non-saturating loss and $k=1$ the generator ends in a single mode ($-390.0$, 1 class), after passing through states with up to five classes. With $k=2$ it produces all ten digits ($+100.9\pm1.8$, 10 classes), and with a larger decayed learning rate nine ($+14.4\pm1.6$). One seed each.
+\item The paper's 225 nats is not reproduced, and the Parzen metric cannot adjudicate it: blurred training images score 236.2 and the same model scores 54 or 101 depending on the sample count.
+\item The natural next steps are several seeds of runs a, c and d, a test of weight-norm and initialisation choices, and a quality measure other than Parzen.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradient-check errors & \texttt{26\_gan/logs/gradcheck.log}; figure in \texttt{26\_gan/figures/}\\
+learning-rate probe & \texttt{logs/lr\_probe.json}, \texttt{logs/lr\_probe.log}\\
+final Parzen, nn\_ratio, classes, entropy, wall time & \texttt{logs/final\_gan26-*.json}\\
+per-epoch losses, $D(G(z))$, class counts, Parzen, D accuracy & \texttt{logs/hist\_gan26-*.json}, \texttt{logs/train\_gan26-*.log}\\
+Parzen baselines & \texttt{logs/parzen\_baselines.json}, \texttt{logs/parzen\_baselines.log}\\
+smoke run (divergence) & \texttt{logs/train\_smoke.log}, \texttt{logs/final\_smoke.json}\\
+parameter counts, classifier accuracy 0.9784, arguments & first lines of \texttt{logs/train\_gan26-*.log}\\
+paper's Table 1 and statements & paper PDF, read locally (not committed)\\
+failed first gradient check, wandb sync, kernel smoke stage & \texttt{26\_gan/JOURNAL.md} only; no log committed\\
+figures & \texttt{26\_gan/figures/}\\
+code & \texttt{layers.py}, \texttt{gan.py}, \texttt{metrics.py}, \texttt{train.py}, \texttt{test\_gradcheck.py}, \texttt{kaggle/kernels/}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
