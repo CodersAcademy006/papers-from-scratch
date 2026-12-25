@@ -1,0 +1,198 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Tacotron 2 in NumPy with a hand-written backward pass\\[2pt]
+\large Shen et al., ICASSP 2018, arXiv:1712.05884 (spectrogram predictor only)}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the spectrogram-prediction half of Tacotron 2 (character encoder, location-sensitive attention, LSTM decoder with stop token, residual post-net) in NumPy with every backward pass written by hand,
+at about one eighth of the paper's layer widths and on 1\,218 short LJSpeech clips instead of 24.6 hours. The backward pass matches central finite differences on all 31 parameter tensors (median relative error up to $3.5\times10^{-7}$),
+shows the V shape in the step size for eight tensors that cover every path, and catches two injected bugs; the same check found a real bug (a location-filter gradient that was assigned instead of accumulated).
+I then trained the paper's location-sensitive attention and a no-location ablation in parallel for 103 minutes each on a Kaggle CPU (27\,853 and 26\,860 steps, one seed). Neither run learned a text-to-audio alignment:
+the teacher-forced alignment correlation is negative throughout (final $-0.13$ in both arms) and the model overfits, with validation loss lowest at step 1\,800 (0.695) or 2\,200 (0.692) and 1.093 or 1.125 at the end.
+Location features made no measurable difference. This is a negative result at a tiny scale: it does not show that the architecture or gradients are wrong, and it neither supports nor refutes the paper's claim about location-sensitive attention.
+No vocoder (WaveNet) was built; the Griffin-Lim audio files are a pipeline check, not speech.
+\end{abstract}
+
+\section{The paper and its claims}
+Tacotron 2 is a sequence-to-sequence model from characters to mel spectrogram frames, followed by a WaveNet vocoder. The encoder is a stack of convolutions followed by a bidirectional LSTM that yields annotations $\mathbf e_1..\mathbf e_{T_c}$.
+The decoder is an autoregressive LSTM. At step $t$ it computes a query $\mathbf q_t$ from its state and attends with location-sensitive attention, where the cumulative attention weights are convolved and fed into the energy:
+\begin{align}
+\mathbf f_t &= K * \textstyle\sum_{s<t}\boldsymbol\alpha_s,\\
+e_{t,j} &= \mathbf v^{\top}\tanh\!\big(W_q\mathbf q_t + W_m\mathbf e_j + W_l\mathbf f_{t,j}+\mathbf b\big),\qquad \boldsymbol\alpha_t=\operatorname{softmax}(\mathbf e_t),\qquad \mathbf c_t=\textstyle\sum_j\alpha_{t,j}\mathbf e_j .
+\end{align}
+The decoder input is the prenet-transformed previous frame concatenated with the previous context; the output frame and the stop logit are linear in $[\mathbf h_t;\mathbf c_t]$.
+A convolutional post-net adds a residual, and the loss is $L=\mathrm{MSE}(\text{pre})+\mathrm{MSE}(\text{post})+\mathrm{BCE}(\text{stop})$.
+The paper's claims relevant here are that this model, with a modified WaveNet vocoder, trained for a long time on 24.6\,h of one speaker, synthesises natural speech, and that location-sensitive attention helps the alignment stay monotonic.
+The paper PDF is not in the repository, and the paper's own numbers (MOS and others) are not quoted in the journal, so I make no numerical comparison with them.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{table}[H]\centering\small
+\begin{tabular}{p{2.3cm}p{5.6cm}p{6.8cm}}\toprule
+item & paper & this work\\\midrule
+vocoder & modified WaveNet (mixture of logistics) & none; Griffin-Lim (60 iterations, mel to linear by pseudo-inverse) for previews only\\
+data & 24.6\,h, one speaker, internal set & LJSpeech 1.1, utterances with normalised text of at most 50 characters: 1\,218 clips (1\,158 train, 60 validation), median 39 characters and 57 frames\\
+audio & 24\,kHz, 50\,ms window, 12.5\,ms hop, 80 mels & 11\,025\,Hz, 1024-sample window, 512 hop (46\,ms), 40 mels, log magnitude, global mean/std normalisation\\
+encoder & 3 conv (512 ch, BN, dropout) + BiLSTM 256 & 2 conv (64 ch, ReLU, no BN, no dropout) + BiLSTM 64 per direction\\
+attention & 128-d, 32 filters of length 31 & 64-d, 8 filters of length 9\\
+decoder & prenet $2{\times}256$, 2 LSTM 1024, 1 frame per step & prenet $2{\times}64$ (dropout 0.5), 1 LSTM 128, $r=2$ frames per step\\
+post-net & 5 conv, 512 ch & 3 conv, 64 ch (tanh, linear last layer, residual)\\
+regularisation & zoneout 0.1, L2 $10^{-6}$ & none; prenet dropout in training only\\
+optimiser & Adam $10^{-3}$ decaying, batch 64, very long & Adam $10^{-3}$ halved every 4\,000 steps, clip 1.0, batch 16, about 103 min CPU\\\bottomrule
+\end{tabular}
+\caption{Deviations. The paper column is as stated in the project journal. The model has 364\,609 parameters.}
+\end{table}
+Kept from the paper: character input, location-sensitive attention fed with cumulative weights, context concatenated with the prenet output as LSTM input, output projection of $[\mathbf h;\mathbf c]$, stop-token BCE, post-net residual, teacher forcing, and stop-token termination at inference.
+The LSTM, im2col convolutions, attention, prenet dropout, Adam, and every backward pass (\texttt{tacotron2.py}, 158 lines) are NumPy; the mel front end (\texttt{audio.py}) uses NumPy FFT; SciPy is used once, to resample 22\,050 to 11\,025\,Hz in \texttt{prep\_data.py}.
+
+\subsection{Backward pass}
+The decoder backward runs over steps in reverse and carries four recurrent gradients: $d\mathbf h$, $d\mathbf c$ (LSTM), $d\mathbf c_{\text{ctx}}$ (the context fed into the next input) and $d\,\mathrm{cum}$ (the cumulative attention). With $d\mathbf o=d\mathbf y\,W_o^{\top}+ds\,W_s^{\top}$ at step $t$:
+\begin{align}
+d\alpha_j &= \langle d\mathbf c_t,\mathbf e_j\rangle + d\,\mathrm{cum}_j,\qquad d\mathbf e_j \mathrel{+}= \alpha_j\,d\mathbf c_t,\\
+de_j &= \alpha_j\big(d\alpha_j-\textstyle\sum_k\alpha_kd\alpha_k\big),\qquad d\mathbf s_j = de_j\,\mathbf v\odot(1-\mathbf s_j^{2}),\\
+d\mathbf q &=\textstyle\sum_j d\mathbf s_j,\qquad d\mathbf m_j\mathrel{+}=d\mathbf s_j,\qquad d\mathbf f=d\mathbf s\,W_l^{\top},\qquad d\,\mathrm{cum}=d\,\mathrm{cum}_{\text{prev}}+K^{\top}\!*d\mathbf f ,
+\end{align}
+where $\mathbf s_j=\tanh(\dots)$ is the attention hidden vector. The key detail is that the cumulative weights feed back, so $d\mathrm{cum}$ is added into $d\alpha$ at earlier steps; dropping it is the first injected bug below.
+The prenet backward multiplies by the stored dropout mask and the ReLU derivative; padded text and padded frames are masked in the encoder LSTMs, the attention softmax and the losses.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} runs in float64 on a tiny network with padded text and padded frames, fixed prenet-dropout masks, and weights perturbed by $\mathcal N(0,0.3)$ so that gate, attention and stop gradients are above round-off.
+For each of the 31 tensors, 40 random entries are compared with central differences at $\varepsilon=10^{-6}$; the pass bar is a \emph{median} relative error below $10^{-5}$ (with an absolute floor $10^{-8}$ in the denominator).
+All 31 pass. Medians range from 0 (\texttt{p2w}) to $3.5\times10^{-7}$ locally and $3.2\times10^{-7}$ on Kaggle. The largest single entry error is $4.2\times10^{-5}$ (\texttt{lbw}); the bar applies to the median, so a few entries near ReLU kinks above $10^{-5}$ do not fail it. Local and Kaggle logs agree (loss 3.7636165 in both).
+
+\textbf{Noise versus bug.} Table~\ref{tab:eps} sweeps $\varepsilon$ for eight tensors that between them cover attention, location convolution, decoder LSTM, prenet, encoder LSTM, encoder convolution, post-net and stop head. Error falls to a minimum near $10^{-4}$ and rises again toward $10^{-9}$ (float64 round-off) for every tensor,
+the signature of a correct gradient; a bug would leave a floor.
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+$\varepsilon$ & \texttt{Wq} & \texttt{Kf} & \texttt{dw} & \texttt{p1w} & \texttt{c1w} & \texttt{Ws}\\\midrule
+$10^{-2}$ & $3.3\!\times\!10^{-6}$ & $1.9\!\times\!10^{-6}$ & $2.4\!\times\!10^{-7}$ & $1.4\!\times\!10^{-6}$ & $3.1\!\times\!10^{-3}$ & $1.2\!\times\!10^{-7}$\\
+$10^{-4}$ & $2.5\!\times\!10^{-9}$ & $7.7\!\times\!10^{-10}$ & $8.9\!\times\!10^{-10}$ & $1.0\!\times\!10^{-9}$ & $8.8\!\times\!10^{-10}$ & $2.7\!\times\!10^{-11}$\\
+$10^{-6}$ & $2.8\!\times\!10^{-7}$ & $7.3\!\times\!10^{-8}$ & $4.2\!\times\!10^{-8}$ & $7.3\!\times\!10^{-9}$ & $1.4\!\times\!10^{-8}$ & $8.2\!\times\!10^{-10}$\\
+$10^{-9}$ & $2.7\!\times\!10^{-4}$ & $6.7\!\times\!10^{-5}$ & $3.7\!\times\!10^{-5}$ & $3.8\!\times\!10^{-6}$ & $1.4\!\times\!10^{-5}$ & $5.2\!\times\!10^{-7}$\\\bottomrule
+\end{tabular}
+\caption{Median relative error versus step size for six of the eight swept tensors (the other two, \texttt{lfw} and \texttt{n0w}, behave the same). Source: \texttt{logs\_kaggle/gradcheck.log}.}
+\label{tab:eps}\end{table}
+
+\textbf{Negative controls.} Two known backward bugs are injected through \texttt{tacotron2.BUGS}. Dropping the gradient that flows through the cumulative attention weights is caught (worst median relative error $3.4\times10^{-2}$: \texttt{Wq} $1.5\times10^{-2}$, \texttt{va} $3.3\times10^{-2}$). Ignoring the prenet dropout mask in the backward pass is caught (\texttt{p1w} median $1.0$).
+Both sit far above the $10^{-5}$ bar that the correct code meets. Note that \texttt{Kf} itself is not strongly affected by the first bug at this size ($7.3\times10^{-8}$); the check does expose the missing path through \texttt{Wq} and \texttt{va}.
+
+\textbf{A real bug found.} The first version assigned the location-filter gradient inside the decoder loop (\texttt{G["Kf"] = ...}) instead of accumulating, so only the last step counted. The check flagged median relative error 1.0 on \texttt{Kf} only, with every other tensor passing; it was fixed with \texttt{+=}. This is recorded in the journal; no pre-fix log is in the folder.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures\_kaggle/gradcheck\_summary.png}; the local run is \texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Data.} LJSpeech 1.1 streamed from its tar.bz2 archive (random order, so the whole 2.7\,GB must be decoded) and filtered to utterances of at most 50 characters. The Kaggle run extracted all 1\,218 clips (\texttt{saved 1218 frames min/med/max 24 57 190}, 414\,s of preparation, per \texttt{logs\_kaggle/notebook.log}); the split is 60 validation and 1\,158 training clips, as printed by \texttt{logs\_kaggle/run\_main.log}.
+An earlier local download on the Mac stopped at its 900\,s cap with 498 clips (\texttt{logs/prep\_data.log}); that data was used only for a 12-step smoke test.
+
+\textbf{Runs.} Two processes in parallel on one Kaggle CPU notebook, one BLAS thread each: \texttt{main} (location-sensitive attention) and \texttt{noloc} (location features removed). Both use batch 16, $r=2$, seed 0, evaluation every 200 steps, the same split, and a training deadline of 103.1 minutes
+(\texttt{args.deadline} in the result files; the notebook was launched with \texttt{--full 118}, spent 414\,s on data and reported \texttt{DONE 110.2 min}). Single seed per arm, so there is no variance estimate.
+The deadline ended both runs: \texttt{deadline hit} is printed in \texttt{logs\_kaggle/run\_main.log} and \texttt{run\_noloc.log}, and both runs recorded 6\,186.8 and 6\,186.7\,s, matching $103.1\times60=6186$\,s. (The journal calls this ``the 120 min deadline''; the logs show 118 min for the notebook and 103.1 min for training.)
+A 12-step smoke run on 60 real clips ran earlier in the same notebook (exit code 0); its model is untrained and its outputs are not used.
+
+\textbf{Metrics.} Validation loss is $L_{\text{pre}}+L_{\text{post}}+L_{\text{stop}}$ in normalised-mel units on the 60 validation clips (it adds up exactly in the logs). Alignment diagnostics are computed on teacher-forced decoding of the same clips:
+\texttt{align\_corr} is the Pearson correlation between the attention centroid and the decoder step (+1 is a monotonic diagonal), \texttt{align\_diag} is the attention mass within $\pm\max(2,0.15\,T_c)$ characters of the straight line from first to last character
+(a uniform distribution scores about $0.28$ for a 39-character, 30-step example I recomputed; the journal says 0.27), and \texttt{free\_stop\_ratio} is decoder steps before the stop token divided by the true count (1 is right).
+
+\section{Results}
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+arm & steps & best val (step) & final val & \texttt{align\_corr} & \texttt{align\_diag} & stop ratio\\\midrule
+location-sensitive & 27\,853 & 0.695 (1\,800) & 1.093 & $-0.129$ & 0.331 & 0.94\\
+no location & 26\,860 & 0.692 (2\,200) & 1.125 & $-0.135$ & 0.329 & 0.93\\\bottomrule
+\end{tabular}
+\caption{Recomputed from \texttt{logs\_kaggle/train.json} and \texttt{train\_noloc.json}, one seed each; the last three columns are final values. Matches the journal's table. Step counts are 387 and 374 epochs.}
+\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{rrrrrrr}\toprule
+step & val loss & $L_{\text{pre}}$ & $L_{\text{post}}$ & $L_{\text{stop}}$ & \texttt{align\_corr} & \texttt{align\_diag}\\\midrule
+200 & 0.829 & 0.529 & 0.263 & 0.037 & $-0.91$ & 0.208\\
+1\,800 (best) & 0.695 & 0.477 & 0.191 & 0.026 & $-0.85$ & 0.219\\
+5\,000 & 0.789 & 0.502 & 0.194 & 0.094 & $-0.60$ & 0.255\\
+10\,000 & 0.920 & 0.566 & 0.213 & 0.140 & $-0.31$ & 0.292\\
+20\,000 & 1.054 & 0.629 & 0.241 & 0.184 & $-0.16$ & 0.324\\
+27\,853 (end) & 1.093 & 0.644 & 0.247 & 0.201 & $-0.13$ & 0.331\\\bottomrule
+\end{tabular}
+\caption{Trajectory of the location-sensitive run (\texttt{logs\_kaggle/train.json}, \texttt{hist}). Validation $L_{\text{stop}}$ and $L_{\text{pre}}$ rise after step 1\,800 while training loss keeps falling (0.664 at step 1\,800, 0.558 at the end; the training loss includes prenet dropout).}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle/training_curves.png}
+\caption{Training and validation curves for both arms (\texttt{figures\_kaggle/training\_curves.png}).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/alignment_final.png}
+\caption{Final attention maps for six validation utterances, teacher forced (top) and free running (bottom) (\texttt{figures\_kaggle/alignment\_final.png}). There is no diagonal; late in decoding, attention mass collects on the first character, visible as the bright strip along the bottom of most panels.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/alignment_evolution.png}
+\caption{One fixed utterance over training (\texttt{figures\_kaggle/alignment\_evolution.png}).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle/mel_samples.png}
+\caption{Predicted and real mel spectrograms (\texttt{figures\_kaggle/mel\_samples.png}).}
+\end{figure}
+
+\section{Analysis}
+\textbf{Alignment did not form.} A working alignment would give \texttt{align\_corr} near $+1$. It starts at $-0.9$ and drifts up to $-0.13$ as the model overfits, never crossing zero, and \texttt{align\_diag} reaches 0.33 against about 0.28 for uniform attention.
+The final attention entropy is 2.81 nats (location) and 2.88 (no location), against $\ln 39=3.66$ for uniform attention on a 39-character text, and the mean attention peak is 0.26 and 0.23: attention is neither uniform nor sharp. I did not diagnose why the centroid is anticorrelated with the step early in training; the maps suggest early mass at the start of the text but I did not test this.
+
+\textbf{Overfitting.} Validation loss is lowest at 1\,800 to 2\,200 steps (about 25 to 31 epochs) and then rises by about 0.4 while training loss falls, which is what a 365k-parameter model on 1\,158 utterances would do; the rise is concentrated in the stop and pre-net terms. The last validation figures describe an overfit model and are not the model's best.
+
+\textbf{Location features.} The two arms are indistinguishable on every reported metric: best validation 0.695 versus 0.692, final alignment metrics within 0.01 (\texttt{align\_corr} $-0.129$ versus $-0.135$, \texttt{align\_diag} 0.331 versus 0.329).
+Free-running correlation differs more ($-0.18$ versus $-0.25$ in the last five evaluations) but both are far from a monotonic alignment, and with one seed I cannot say whether that gap is anything but run-to-run variation.
+This run therefore gives no evidence for the paper's claim that location-sensitive attention matters; it also gives no evidence against it, since neither arm learned an alignment.
+
+\textbf{Stop token.} The free-running stop ratio is 0.93 to 0.94 at the end (it was 1.05 to 1.11 near the best validation step), so the decoder stops slightly early. With no alignment this reflects predicted length rather than text-following.
+
+\textbf{Audio.} Six Griffin-Lim files are committed in \texttt{logs\_kaggle/audio/} (three predicted, three real, each inverted by the same 60-iteration method). I did not listen to them for this report; the model has not aligned, so they test the mel front end and the inversion, not speech quality.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item Single seed, one data split, no confidence intervals; differences of about 0.003 in validation loss are not resolvable.
+\item The model is far smaller than the paper's (0.36M parameters, 40 mels, 11\,kHz) and sees 1\,158 clips of at most 50 characters; no regularisation (zoneout, L2, dropout in the encoder) was used, which probably makes overfitting worse (untested).
+\item No result tests whether alignment would form with more data or a guided-attention loss; neither was tried.
+\item No vocoder, no listening test, no MOS; the paper's synthesis-quality claim is untouched.
+\item Whether the hand-written gradients are correct at full model size was not checked by finite differences; the check is on a tiny network with the same code.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass is correct: 31 of 31 tensors pass, the error--$\varepsilon$ curve is V-shaped for eight tensors, two injected bugs are caught, and the same check caught a real accumulation bug (\texttt{logs\_kaggle/gradcheck.log}, journal Entry 2).
+\item At this scale no attention alignment emerges in either arm: \texttt{align\_corr} stays between $-0.91$ and $-0.13$ and \texttt{align\_diag} ends at 0.33 (\texttt{logs\_kaggle/train.json}, \texttt{train\_noloc.json}).
+\item Both runs overfit, with best validation loss 0.695 (step 1\,800) and 0.692 (step 2\,200) and final 1.093 and 1.125.
+\item Location-sensitive attention gave no measurable benefit here; with no alignment in either arm, the paper's claim is neither supported nor refuted.
+\item The deadline stop of both runs is verified in the logs, at 103.1 minutes of training, not 120.
+\end{enumerate}
+
+\section*{Provenance}
+\begin{table}[H]\centering\small
+\begin{tabular}{p{6.3cm}p{8.4cm}}\toprule
+claim & file\\\midrule
+gradcheck medians, eps sweep, negative controls & \texttt{logs/gradcheck.log}, \texttt{logs\_kaggle/gradcheck.log}\\
+training and validation curves, alignment metrics & \texttt{logs\_kaggle/train.json}, \texttt{train\_noloc.json}\\
+deadline, step counts, split & \texttt{logs\_kaggle/run\_main.log}, \texttt{run\_noloc.log}\\
+data size, notebook timeline, 110.2 min & \texttt{logs\_kaggle/notebook.log}\\
+local partial download (498 clips) & \texttt{logs/prep\_data.log}\\
+Griffin-Lim audio & \texttt{logs\_kaggle/audio/*.wav}\\
+figures & \texttt{figures\_kaggle/*.png}\\\bottomrule
+\end{tabular}
+\end{table}
+\end{document}
