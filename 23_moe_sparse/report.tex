@@ -1,0 +1,233 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing the Sparsely-Gated Mixture-of-Experts Layer in NumPy with a hand-written backward pass\\[2pt]
+\large Shazeer, Mirhoseini, Maziarz, Davis, Le, Hinton and Dean, ICLR 2017, arXiv:1701.06538}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented the noisy top-$k$ gated mixture-of-experts (MoE) layer, including both balancing losses of the paper's
+Appendix~A, inside a small GRU--MoE--GRU language model in NumPy, with the backward pass derived by hand. The backward pass matches
+central finite differences with a median relative error of at most $8.0\times10^{-9}$ over all 15 parameter tensors, and the check
+flags a deliberately introduced gate-gradient bug. Seven models were trained once each on 24\,994 short English sentences (a
+4\,000-word vocabulary), a dense baseline and 4, 16 and 64 experts with and without the balancing losses. At matched expert compute the
+16-expert MoE reaches test perplexity $33.87$ against $36.30$ for the dense layer ($-2.43$, $6.7\,\%$); 4 and 64 experts reach
+$34.85$ and $34.11$. Without the balancing losses routing collapses and the collapse grows with expert count: at 64 experts two
+experts receive $91\,\%$ of the routed slots and 43 of 64 receive none, against 2 dead experts with the losses. All of this is
+one seed per configuration, on a corpus of about 200\,k tokens, and the compared runs did not get the same training budget
+(balanced runs stopped at a wall-clock deadline, unbalanced runs by early stopping). The paper's headline claims about capacity
+at billion-parameter scale are untouched by this experiment.
+\end{abstract}
+
+\section{The paper and what it claims}
+A sparsely-gated MoE layer holds $n$ expert networks $E_1,\dots,E_n$ and a gating network. For input $x$ the output is
+$y=\sum_{i=1}^{n}G(x)_iE_i(x)$ where $G(x)$ has at most $k$ non-zero entries, so only $k$ experts run per token. The paper's noisy top-$k$ gate
+(its Eqs.\ 3--5) is
+\begin{align}
+H(x)_i &= (x W_g)_i + \mathcal N(0,1)\cdot\mathrm{softplus}\big((xW_n)_i\big),\\
+G(x) &= \mathrm{softmax}\big(\mathrm{KeepTopK}(H(x),k)\big),
+\end{align}
+where \texttt{KeepTopK} sets the entries outside the top $k$ to $-\infty$. Left alone, such a gate converges to a state in which a few experts
+always win. The paper counters this with two auxiliary losses. The importance loss is the squared coefficient of variation of the
+batchwise gate mass,
+\begin{equation}
+\mathrm{Imp}(X)=\sum_{x\in X}G(x),\qquad L_{\mathrm{imp}}=w_{\mathrm{imp}}\,\mathrm{CV}(\mathrm{Imp}(X))^2,
+\end{equation}
+and the load loss uses a smooth estimator of how many tokens each expert receives,
+\begin{align}
+P(x,i)&=\Phi\!\left(\frac{(xW_g)_i-\mathrm{kth\_excluding}(H(x),k,i)}{\mathrm{softplus}((xW_n)_i)}\right),\\
+\mathrm{Load}_i&=\sum_xP(x,i),\qquad L_{\mathrm{load}}=w_{\mathrm{load}}\,\mathrm{CV}(\mathrm{Load})^2 ,
+\end{align}
+with $\Phi$ the standard normal CDF. The paper's central claims are that this layer gives more than a thousandfold capacity
+increase at roughly constant compute and that it improves language-modelling and translation quality at scale. This repository's
+experiment tests only the small-scale, mechanistic part: does top-2 routing over experts of matched compute help a small language model,
+and do the balancing losses prevent collapse. The paper PDF is not in the repository and was not re-read for this report; the
+equations above are reproduced from memory of the paper and from the implementation's docstring, and the journal quotes no numbers from the paper.
+There is therefore no table here comparing against the paper's perplexities.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Scale.} The language model is embedding(64) $\rightarrow$ GRU(64) $\rightarrow$ $h+\mathrm{MoE}(h)$ $\rightarrow$ GRU(64) $\rightarrow$ softmax over 4\,000 words, with 0.57 to 0.84 million parameters, trained on 3 to 10 word English sentences. The paper uses stacked LSTMs and the one-billion-word benchmark with up to thousands of experts.
+\item \emph{Gate initialisation.} $W_g\sim\mathcal N(0,0.01^2)$ and $W_n=0$. The paper initialises both to zero; exact zeros produce ties in the top-$k$ at evaluation time.
+\item \emph{Experts.} Each expert is a ReLU network $64\to32\to64$. The dense baseline is one FFN with 64 hidden units, so expert FFN compute per token equals top-2 of size 32. The gate matmul is extra for MoE and is not charged to the baseline.
+\item \emph{Balancing weights} are $w_{\mathrm{imp}}=w_{\mathrm{load}}=0.1$ for the ``balanced'' runs and zero for the ``nobal'' runs. They were not tuned.
+\item \emph{Training budget.} Every run had a 16-minute wall-clock deadline, patience 3 on validation perplexity, at most 30 epochs, Adam (learning rate $2\times10^{-3}$), gradient-norm clip 1, batch 64 sentences, best-validation checkpoint restored. No run had its budget equalised in steps (Section~\ref{sec:conf}).
+\item \emph{One seed per configuration}, seed 0. There are no error bars of any kind.
+\item MoE sees only real tokens: padding positions are removed before gating, so padding cannot distort importance or load.
+\end{itemize}
+
+\subsection{Code and backward pass}
+\texttt{moe.py} holds the MoE layer, a PyTorch-convention GRU (gates $r,z,n$), the language model and the loss, all with hand-written
+backward passes; \texttt{train.py} is the optimiser and logging loop. The normal CDF uses \texttt{math.erf} element-wise because NumPy has none.
+Expert $i$ processes only the token rows routed to it, and its output is scaled by the gate value before being scattered back.
+
+For the expert path with upstream gradient $dy$, the gate gradient is $\partial L/\partial G_{xi}=\langle dy_x,E_i(x)\rangle$. Through the
+softmax over the kept entries $g$ the gradient with respect to the kept logits is $g\odot(d g-\langle g,dg\rangle)$, scattered into $H$.
+The importance loss adds $w_{\mathrm{imp}}\,\partial\,\mathrm{CV}^2/\partial v_i$ to $dG$ with $v=\sum_xG(x)$ and
+\begin{equation}
+\mathrm{CV}^2(v)=\frac{n\sum_iv_i^2}{(\sum_iv_i)^2}-1,\qquad
+\frac{\partial\mathrm{CV}^2}{\partial v_i}=n\Big(\frac{2v_i}{S_1^2}-\frac{2S_2}{S_1^3}\Big),\ S_1=\sum v,\ S_2=\sum v^2 .
+\end{equation}
+For the load loss, with $u_{xi}=((xW_g)_i-\theta_{xi})/\sigma_{xi}$ and $\sigma=\mathrm{softplus}(xW_n)$, the derivative with respect
+to $u$ is $w_{\mathrm{load}}\,(\partial\mathrm{CV}^2/\partial\mathrm{Load}_i)\,\varphi(u_{xi})$ with $\varphi$ the normal density. It flows
+into $xW_g$ as $\varphi/\sigma$, into $\sigma$ as $-\varphi\,u/\sigma$ and then through $\mathrm{softplus}'=\mathrm{sigmoid}$ into $W_n$,
+and, importantly, into the threshold $\theta$. The threshold is itself one entry of $H(x)$ (the $k$-th largest for experts outside the top-$k$, the $(k{+}1)$-th for experts
+inside), so $-\varphi/\sigma$ must also be added into that entry of $dH$. Treating $\theta$ as a constant is a plausible shortcut and
+is wrong against finite differences; this is the case the negative control below exercises.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} runs in float64 on a tiny model (vocabulary 17, width 6, 5 experts of 4 hidden units, $k=2$, batch of 5 padded
+sequences of length up to 6), with the gate noise fixed so the loss is a deterministic function of the weights, both balancing losses on
+($w_{\mathrm{imp}}=0.7$, $w_{\mathrm{load}}=0.9$) and gate weights perturbed so loads are uneven. For each of the 15 parameter tensors
+(embedding, output matrix and bias, both GRUs, and the expert $W_1,b_1,W_2,b_2$, $W_g$, $W_n$) 30 random entries are compared with central differences
+at $\varepsilon\in\{10^{-3},10^{-5},10^{-7}\}$ using $|g-\nu|/\max(10^{-8},|g|+|\nu|)$, and the median over entries is taken per tensor and per $\varepsilon$.
+The best of the three per tensor is reported, because truncation error falls as $\varepsilon^2$ and round-off grows as $1/\varepsilon$, so the
+minimum is the noise-free reading. The pass rule is a median below $10^{-5}$ for every tensor.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+$\varepsilon$ & largest per-tensor median & tensor\\\midrule
+$10^{-3}$ & $1.5\times10^{-7}$ & output bias\\
+$10^{-5}$ & $1.2\times10^{-8}$ & first-GRU input weights\\
+$10^{-7}$ & $7.8\times10^{-7}$ & second-GRU recurrent weights\\
+best over $\varepsilon$, worst tensor & $8.0\times10^{-9}$ & first-GRU input weights\\\bottomrule
+\end{tabular}
+\caption{Gradient check, float64, 15 tensors with 30 entries each. Recomputed from the eps lines of \texttt{logs/gradcheck.log}.}
+\end{table}
+All 15 tensors pass, with all medians below $10^{-8}$ at the best $\varepsilon$. The error is smallest at $\varepsilon=10^{-5}$ and larger at both
+ends, the V shape that separates finite-difference noise from a wrong gradient. The negative control, \texttt{drop\_thr\_grad=True}, drops the threshold term of the load loss and the
+script confirms that exactly the two gate tensors \texttt{m\_Wg} and \texttt{m\_Wn} exceed the tolerance, so the test can fail. The log records which tensors were flagged but not the size of the errors in the control run.
+Limits of this check: it uses medians over 30 entries, so a single wrong entry would not show, and the worst entry is not logged; the injected-bug set is one bug, not a panel; and
+it exercises one random configuration with five experts, not the 4, 16 and 64 expert models that were trained.
+
+\section{Experimental setup}
+\textbf{Data.} The English side of the shared Europarl tab-separated files from the sibling GRU project, 3 to 10 word sentences, with
+24\,994 training, 2\,000 validation and 2\,000 test sentences and a 4\,000-word vocabulary in which \texttt{<unk>} is an entry and is scored, as stated in the journal.
+The data files are not in this folder, so I did not recount them. As an indirect consistency check, the logged parameter count of the dense model, $573\,856$, equals
+the count implied by a vocabulary of 4\,000 and the architecture above, and each epoch is 390 steps $=\lfloor 24\,994/64\rfloor$. Token counts for the splits were not recorded in the logs.
+The journal calls the corpus about 200\,k tokens; I did not verify that.
+Perplexity is $\exp$ of the mean negative log-likelihood per token including the end-of-sentence token.
+
+\textbf{Configurations.} \texttt{dense}, \texttt{moe4}, \texttt{moe16}, \texttt{moe64} (balanced), and \texttt{moe4\_nobal}, \texttt{moe16\_nobal}, \texttt{moe64\_nobal}. Hyper-parameters as in Section~2.
+
+\textbf{Platform and schedule.} A MacBook, CPU only, one BLAS thread per process. \texttt{run\_all.sh} ran \texttt{dense}, \texttt{moe4}, \texttt{moe16}, \texttt{moe64} concurrently,
+then the three unbalanced runs concurrently. wandb ran offline. An earlier launch of the seven runs crashed at the end (the evaluation stage honoured the training deadline and divided by zero);
+the journal reports it was fixed by giving evaluation its own 180\,s stage limit and all runs were redone. Only the redone runs are reported, and no log of the crashed launch is in the folder.
+
+\textbf{Metrics.} \emph{Importance CV} and \emph{load CV (hard)} are $\mathrm{std}/\mathrm{mean}$ (population, so the square root of the $\mathrm{CV}^2$ of the loss) over the 2\,000 test sentences
+at evaluation time without noise: gate mass per expert, and the share of routed slots per expert. A \emph{dead expert} is one with zero routed slots on the test set. I recomputed the dead counts from the stored per-expert shares.
+
+\section{Results}
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrr}\toprule
+run & params & steps & epochs & stop & val ppl & test ppl & imp.\ CV & load CV & dead\\\midrule
+dense & 573\,856 & 3\,640 & 10 & deadline & 34.01 & 36.30 & -- & -- & --\\
+moe4 & 582\,816 & 3\,483 & 9 & deadline & 32.30 & 34.85 & 0.030 & 0.010 & 0\\
+moe16 & 634\,656 & 3\,348 & 9 & deadline & 31.90 & 33.87 & 0.201 & 0.165 & 0\\
+moe64 & 842\,016 & 2\,931 & 8 & deadline & 32.01 & 34.11 & 0.790 & 0.774 & 2\\\midrule
+moe4\_nobal & 582\,816 & 5\,850 & 15 & patience & 32.47 & 35.55 & 0.855 & 0.668 & 0\\
+moe16\_nobal & 634\,656 & 5\,460 & 14 & patience & 31.77 & 34.09 & 2.882 & 1.964 & 6\\
+moe64\_nobal & 842\,016 & 4\,680 & 12 & patience & 32.46 & 34.54 & 5.086 & 5.095 & 43\\\bottomrule
+\end{tabular}
+\caption{One seed per row. ``Epochs'' is the number of validation rounds, and for deadline runs the last round is a partial epoch (steps divided by 390 gives 9.3, 8.9, 8.6, 7.5 epochs).
+``Deadline'' is \texttt{hit\_deadline=true} (16\,minute limit); ``patience'' is early stopping with \texttt{hit\_deadline=false}. Source: \texttt{logs/*.json}, identical to \texttt{logs/results\_table.md}; dead counts and stop reasons recomputed.}
+\label{tab:main}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/perplexity.png}
+\caption{Validation perplexity per epoch (left) and test perplexity at the best-validation checkpoint (right), \texttt{figures/perplexity.png}. Solid lines are balanced, dashed lines unbalanced.}
+\end{figure}
+
+\subsection{Quality}
+Every MoE model beats the dense model on test perplexity, by $1.45$ (4 experts), $2.43$ (16) and $2.19$ (64) points for the balanced runs, and by $0.75$, $2.21$ and $1.76$ for the unbalanced runs.
+Validation perplexity says the same, $34.01$ for dense against $31.77$ to $32.47$ for the MoE models. 16 experts is the best configuration and 64 is not better than 16 ($34.11$ against $33.87$ balanced,
+$34.54$ against $34.09$ unbalanced); the journal's reading that this corpus is too small to feed 64 experts is a hypothesis, not tested here. The balancing losses move perplexity little:
+$35.55\to34.85$, $34.09\to33.87$, $34.54\to34.11$ for 4, 16 and 64 experts, all in favour of balancing but all at most 0.7 points, which is the size of difference I cannot resolve with one seed
+(the journal's own rule of thumb is that differences below about 1 point should not be read; I did not measure seed variance, so this threshold is a guess).
+The comparison of dense against MoE is larger than that threshold at 16 and 64 experts; at 4 experts it is $1.45$ and I would call it suggestive.
+
+\subsection{Routing and collapse}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccp{3.4cm}}\toprule
+run & max share & top-2 share & dead & smooth load CV (noisy, 256 sentences)\\\midrule
+moe4 & 0.254 & 0.504 & 0 & 0.023\\
+moe16 & 0.089 & 0.167 & 0 & 0.060\\
+moe64 & 0.061 & 0.118 & 2 & 0.115\\\midrule
+moe4\_nobal & 0.464 & 0.791 & 0 & 0.666\\
+moe16\_nobal & 0.428 & 0.751 & 6 & 1.962\\
+moe64\_nobal & 0.477 & 0.910 & 43 & 4.953\\\bottomrule
+\end{tabular}
+\caption{Test-set routing. A uniform router would give each expert $1/n$ of the slots (0.25, 0.0625, 0.0156). With $k=2$ the largest possible share is $0.5$. Source: \texttt{test\_util} and \texttt{test\_load\_cv\_smooth\_noisy} in \texttt{logs/*.json}, recomputed.}
+\end{table}
+Without the losses a single expert reaches almost the ceiling of 0.5 in the 4-expert model (0.464, i.e.\ it is in the top-2 of about 93\,\% of tokens), and in the 64-expert model two experts take 91\,\% of all routed slots while 43 of 64 receive nothing.
+With the losses the same models have importance CV of $0.030$, $0.201$ and $0.790$. The collapse and its relief both grow with expert count. At 64 experts the balanced model is still visibly uneven (largest share $0.061$, about four times uniform; 2 dead experts) after 8 epochs; I did not tune the weight, so I cannot say
+whether a larger weight or longer training would close this. The training-time smooth load estimator, evaluated on 256 test sentences with noise, tracks the hard counts in ordering (0.67, 1.96, 4.95 unbalanced) and is below the hard CV for 16 and 64 experts and above it for 4 experts (0.023 against 0.010), so the two measures are not interchangeable.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\textwidth]{figures/cv_balance.png}
+\caption{Importance CV and hard load CV on the test set, with and without balancing losses, \texttt{figures/cv\_balance.png}.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\textwidth]{figures/utilisation_heatmap.png}
+\caption{Per-expert share of routed slots, experts sorted by use, \texttt{figures/utilisation\_heatmap.png}. White is unused columns for models with fewer experts. \texttt{figures/expert\_utilisation.png} shows the same data per run.}
+\end{figure}
+
+\section{Analysis and confounds}\label{sec:conf}
+\textbf{Unequal training budgets.} The journal says the balanced runs ``got fewer epochs'' because they paid for the erf load estimator and ran on a loaded Mac. The logs show something more specific. All four runs of the first batch (dense and the three balanced runs)
+stopped at the 16-minute deadline with validation perplexity still falling or flat (dense $34.03\to34.01$, moe16 $31.90$ in both of the last two rounds, one of them partial), and they ran four processes at once.
+The three unbalanced runs ran three at once, stopped by patience after 11 to 15 epochs, and were stopped because validation perplexity had started to rise (moe4\_nobal: best at epoch 12 with 32.47, then 32.65 and 33.13 and 33.32).
+They took 4\,680 to 5\,850 steps against 2\,931 to 3\,483 for the balanced MoE runs. The balanced runs therefore reached equal or better test perplexity with 60 to 63\,\% of the optimisation steps, which favours the balancing losses, but it is a
+comparison of different stopping rules rather than a controlled ablation, and one seed. Per-epoch wall time also varies by a factor of two within a run (dense: 83 s, 136 s, 172 s for epochs 1 to 3), so the effect of the extra erf work cannot be separated from machine load; I did not test either.
+
+\textbf{Dense baseline fairness.} The dense layer matches the active FFN compute of top-2 experts (64 hidden units against 2$\times$32), but the MoE models have additional parameters (9\,k to 268\,k more, mostly experts that are not active for a given token)
+and a gating matmul. The comparison is at matched compute, not matched parameters, which is the paper's framing, but it also means the dense model is a one-FFN baseline with no extra capacity alternative such as a wider FFN. That alternative was not run.
+
+\textbf{What the collapse numbers do and do not say.} Importance and load were measured on the held-out set with noise off; the training gate is noisy and the evaluation gate is not, so a collapsed evaluation distribution need not match the training-time one (I expect noise to spread load, but did not test it). The smooth-load numbers above are the only noisy-gate measure in the logs. Per-step training-time gate statistics exist only in the offline wandb runs, which are not in the repository.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item One seed per configuration: seed variance is unmeasured, so no difference in Table~\ref{tab:main} carries a significance statement. I did not run a test.
+\item The training budgets of balanced and unbalanced runs differ (deadline against patience, different step counts, different process concurrency), so balancing versus no balancing is confounded with budget.
+\item The scale is 0.6 to 0.8 million parameters and about 200\,k tokens (journal figure, unverified here). Nothing here speaks to billion-parameter capacity, to the paper's translation results, or to experts on multiple devices.
+\item 64 experts underperforming 16 may reflect too little data or too short training; neither cause was tested.
+\item The balancing weight $0.1$ was not tuned and nothing was run at other values or with only one of the two losses, so the separate roles of importance and load loss are not isolated.
+\item The paper's own perplexities are not compared: they are not quoted in the journal, and the paper is not in the repository.
+\item The data files were not available in this folder to recount; split sizes are the journal's.
+\item The wandb runs are offline and are not in the repository, so the training-time gate statistics cannot be inspected.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass, including the gradient through the load loss threshold, is correct on the tested configuration: best-over-$\varepsilon$ median relative error $\le8.0\times10^{-9}$ on all 15 tensors, and a dropped threshold gradient is detected on exactly the gate tensors.
+\item In this small setting top-2 MoE lowers test perplexity from $36.30$ to $33.87$ ($-2.43$) with 16 experts at matched expert compute; 4 and 64 experts give $34.85$ and $34.11$. One seed, so the 16-versus-64 order is not resolved.
+\item Without balancing losses routing collapses, increasingly with expert count (43 of 64 experts dead, two experts take 91\,\% of slots at 64). With $w=0.1$ the same models have 0 to 2 dead experts and importance CV $0.03$ to $0.79$.
+\item The effect of the balancing losses on perplexity is at most 0.7 points here and cannot be separated from the difference in training budget; their demonstrated effect is balance.
+\item Not shown: seed variance, a budget-matched ablation, a tuned balancing weight, a wider dense baseline, and anything at the paper's scale.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, eps sweep, negative control & \texttt{23\_moe\_sparse/logs/gradcheck.log}, code in \texttt{test\_gradcheck.py}\\
+perplexities, CVs, params, epochs, steps, deadline flag & \texttt{23\_moe\_sparse/logs/<run>.json}, summary in \texttt{logs/results\_table.md}\\
+per-epoch validation perplexity and epoch time & \texttt{history} field of each \texttt{logs/<run>.json}, \texttt{logs/<run>.log}\\
+dead experts, expert shares, smooth load CV & \texttt{test\_util}, \texttt{test\_importance\_share}, \texttt{test\_load\_cv\_smooth\_noisy} in \texttt{logs/<run>.json}\\
+run schedule (4 then 3 concurrent), deadline 16 min & \texttt{23\_moe\_sparse/run\_all.sh}, \texttt{train.py}\\
+data and split sizes, crashed first launch & \texttt{23\_moe\_sparse/JOURNAL.md} (not independently verifiable here)\\
+figures & \texttt{23\_moe\_sparse/figures/}\\
+model, backward pass, training loop & \texttt{23\_moe\_sparse/moe.py}, \texttt{train.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
