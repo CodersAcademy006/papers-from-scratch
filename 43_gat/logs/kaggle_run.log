@@ -1,0 +1,1495 @@
+[{"stream_name":"stderr","time":5.941740084,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":5.941781854,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":6.847063097,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.8471034280000005,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.847108668,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.8471114570000005,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.411354989,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.411394889,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.411399739,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.411403279,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":8.465489828,"data":"RUN /usr/bin/python3 -m pip install -q wandb matplotlib\n"}
+,{"stream_name":"stdout","time":10.786905928,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":10.802605385,"data":"['figures.py', 'gat.py', 'run_experiments.py', 'test_gradcheck.py']\n"}
+,{"stream_name":"stdout","time":11.3059828,"data":"no WANDB_API_KEY secret, wandb offline: Connection error trying to communicate with service.\n"}
+,{"stream_name":"stdout","time":11.317298498,"data":"RUN /usr/bin/python3 test_gradcheck.py\n"}
+,{"stream_name":"stdout","time":12.292764695,"data":"== gradcheck, real Cora, float64, central difference, eps in (1e-4, 1e-5, 1e-6) best-of, 8 sampled entries per parameter tensor ==\n"}
+,{"stream_name":"stdout","time":12.495165608,"data":"== gradcheck, real Cora, float64, central difference, eps in (1e-4, 1e-5, 1e-6) best-of, 8 sampled entries per parameter tensor ==\n"}
+,{"stream_name":"stdout","time":14.109451,"data":"gat      K=8 dropout=0.0 median 3.5e-09 max 2.0e-06 n=61 ok=True {'W1': '2e-06', 'a_src1': '7e-08', 'a_dst1': '2e-08', 'b1': '5e-07', 'W2': '3e-08', 'a_src2': '1e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} \n"}
+,{"stream_name":"stdout","time":14.312147224,"data":"gat      K=8 dropout=0.0 median 3.5e-09 max 2.0e-06 n=61 ok=True {'W1': '2e-06', 'a_src1': '7e-08', 'a_dst1': '2e-08', 'b1': '5e-07', 'W2': '3e-08', 'a_src2': '1e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} \n"}
+,{"stream_name":"stdout","time":14.472829997,"data":"gat      K=1 dropout=0.0 median 6.3e-09 max 4.3e-07 n=61 ok=True {'W1': '6e-08', 'a_src1': '7e-08', 'a_dst1': '4e-07', 'b1': '2e-07', 'W2': '1e-08', 'a_src2': '7e-09', 'a_dst2': '1e-09', 'b2': '8e-08'} \n"}
+,{"stream_name":"stdout","time":14.675495931,"data":"gat      K=1 dropout=0.0 median 6.3e-09 max 4.3e-07 n=61 ok=True {'W1': '6e-08', 'a_src1': '7e-08', 'a_dst1': '4e-07', 'b1': '2e-07', 'W2': '1e-08', 'a_src2': '7e-09', 'a_dst2': '1e-09', 'b2': '8e-08'} \n"}
+,{"stream_name":"stdout","time":16.495420676,"data":"gat      K=8 dropout=0.6 median 6.0e-09 max 3.2e-07 n=61 ok=True {'W1': '3e-07', 'a_src1': '4e-08', 'a_dst1': '2e-08', 'b1': '3e-07', 'W2': '2e-09', 'a_src2': '7e-09', 'a_dst2': '8e-09', 'b2': '2e-08'} (fixed dropout masks)\n"}
+,{"stream_name":"stdout","time":16.69809674,"data":"gat      K=8 dropout=0.6 median 6.0e-09 max 3.2e-07 n=61 ok=True {'W1': '3e-07', 'a_src1': '4e-08', 'a_dst1': '2e-08', 'b1': '3e-07', 'W2': '2e-09', 'a_src2': '7e-09', 'a_dst2': '8e-09', 'b2': '2e-08'} (fixed dropout masks)\n"}
+,{"stream_name":"stdout","time":16.945295983,"data":"gat      K=1 dropout=0.6 median 5.6e-09 max 4.4e-07 n=61 ok=True {'W1': '2e-07', 'a_src1': '3e-07', 'a_dst1': '4e-07', 'b1': '3e-08', 'W2': '3e-09', 'a_src2': '6e-08', 'a_dst2': '6e-09', 'b2': '3e-07'} (fixed dropout masks)\n"}
+,{"stream_name":"stdout","time":17.147758627,"data":"gat      K=1 dropout=0.6 median 5.6e-09 max 4.4e-07 n=61 ok=True {'W1': '2e-07', 'a_src1': '3e-07', 'a_dst1': '4e-07', 'b1': '3e-08', 'W2': '3e-09', 'a_src2': '6e-08', 'a_dst2': '6e-09', 'b2': '3e-07'} (fixed dropout masks)\n"}
+,{"stream_name":"stdout","time":18.350489592,"data":"uniform  K=8 dropout=0.0 median 3.1e-09 max 6.9e-07 n=61 ok=True {'W1': '7e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '3e-07', 'W2': '4e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} \n"}
+,{"stream_name":"stdout","time":18.552620606,"data":"uniform  K=8 dropout=0.0 median 3.1e-09 max 6.9e-07 n=61 ok=True {'W1': '7e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '3e-07', 'W2': '4e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} \n"}
+,{"stream_name":"stdout","time":20.017823312,"data":"uniform  K=8 dropout=0.6 median 2.7e-09 max 1.1e-07 n=61 ok=True {'W1': '1e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '1e-07', 'W2': '8e-09', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} (fixed dropout masks)\n"}
+,{"stream_name":"stdout","time":20.220240876,"data":"uniform  K=8 dropout=0.6 median 2.7e-09 max 1.1e-07 n=61 ok=True {'W1': '1e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '1e-07', 'W2': '8e-09', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} (fixed dropout masks)\n"}
+,{"stream_name":"stdout","time":21.412823184,"data":"gcn      K=8 dropout=0.0 median 2.9e-09 max 3.5e-07 n=61 ok=True {'W1': '3e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '4e-07', 'W2': '1e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} \n"}
+,{"stream_name":"stdout","time":21.615257787,"data":"gcn      K=8 dropout=0.0 median 2.9e-09 max 3.5e-07 n=61 ok=True {'W1': '3e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '4e-07', 'W2': '1e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} \n"}
+,{"stream_name":"stdout","time":23.117412385,"data":"gcn      K=8 dropout=0.6 median 2.6e-09 max 1.1e-07 n=61 ok=True {'W1': '1e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '1e-07', 'W2': '4e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} (fixed dropout masks)\n"}
+,{"stream_name":"stdout","time":23.117437575,"data":"== eps sweep, 8 heads gat, no dropout, entries of a_dst1 and W1 only: correct backward vs injected bugs ==\n"}
+,{"stream_name":"stdout","time":23.319676268,"data":"gcn      K=8 dropout=0.6 median 2.6e-09 max 1.1e-07 n=61 ok=True {'W1': '1e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '1e-07', 'W2': '4e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} (fixed dropout masks)\n"}
+,{"stream_name":"stdout","time":23.319706639,"data":"== eps sweep, 8 heads gat, no dropout, entries of a_dst1 and W1 only: correct backward vs injected bugs ==\n"}
+,{"stream_name":"stdout","time":29.284267377,"data":"correct 4.6e-05 5.5e-06 7.0e-09 7.0e-09 5.4e-08 9.0e-07 8.1e-06 1.4e-04 6.6e-04 3.2e-03 6.9e-02 1.0e+00\n"}
+,{"stream_name":"stdout","time":29.486542121,"data":"correct 4.6e-05 5.5e-06 7.0e-09 7.0e-09 5.4e-08 9.0e-07 8.1e-06 1.4e-04 6.6e-04 3.2e-03 6.9e-02 1.0e+00\n"}
+,{"stream_name":"stdout","time":35.4095752,"data":"no_softmax_term 3.2e-03 3.6e-03 3.7e-03 3.7e-03 3.7e-03 3.7e-03 3.7e-03 3.5e-03 4.1e-03 7.5e-03 6.8e-02 1.0e+00\n"}
+,{"stream_name":"stdout","time":35.611996003,"data":"no_softmax_term 3.2e-03 3.6e-03 3.7e-03 3.7e-03 3.7e-03 3.7e-03 3.7e-03 3.5e-03 4.1e-03 7.5e-03 6.8e-02 1.0e+00\n"}
+,{"stream_name":"stdout","time":41.420859018,"data":"lrelu_slope1 6.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.8e-04 1.6e-03 6.3e-03 5.3e-02 1.0e+00\n"}
+,{"stream_name":"stdout","time":41.624661512,"data":"lrelu_slope1 6.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.8e-04 1.6e-03 6.3e-03 5.3e-02 1.0e+00\n"}
+,{"stream_name":"stdout","time":47.577827023,"data":"no_elu_deriv 3.3e-04 1.4e-04 3.8e-05 1.5e-05 1.5e-05 1.7e-05 1.2e-05 1.6e-04 9.8e-04 1.5e-03 5.0e-02 1.0e+00\n"}
+,{"stream_name":"stdout","time":47.780130337,"data":"no_elu_deriv 3.3e-04 1.4e-04 3.8e-05 1.5e-05 1.5e-05 1.7e-05 1.2e-05 1.6e-04 9.8e-04 1.5e-03 5.0e-02 1.0e+00\n"}
+,{"stream_name":"stdout","time":53.640728729,"data":"no_l2_grad 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 9.6e-01 1.0e+00 1.0e+00\n"}
+,{"stream_name":"stdout","time":53.842878944,"data":"no_l2_grad 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 9.6e-01 1.0e+00 1.0e+00\n"}
+,{"stream_name":"stdout","time":59.898165442,"data":"scale_1pct 2.4e-03 2.4e-03 2.5e-03 2.5e-03 2.5e-03 2.5e-03 2.5e-03 2.3e-03 4.5e-03 5.3e-03 6.9e-02 1.0e+00\n"}
+,{"stream_name":"stdout","time":59.898195522,"data":"min over eps: {'correct': '7.0e-09', 'no_softmax_term': '3.2e-03', 'lrelu_slope1': '6.2e-04', 'no_elu_deriv': '1.2e-05', 'no_l2_grad': '9.6e-01', 'scale_1pct': '2.3e-03'}\n"}
+,{"stream_name":"stdout","time":59.898201612,"data":"PASS\n"}
+,{"stream_name":"stdout","time":60.100809445,"data":"scale_1pct 2.4e-03 2.4e-03 2.5e-03 2.5e-03 2.5e-03 2.5e-03 2.5e-03 2.3e-03 4.5e-03 5.3e-03 6.9e-02 1.0e+00\n"}
+,{"stream_name":"stdout","time":60.100846765,"data":"min over eps: {'correct': '7.0e-09', 'no_softmax_term': '3.2e-03', 'lrelu_slope1': '6.2e-04', 'no_elu_deriv': '1.2e-05', 'no_l2_grad': '9.6e-01', 'scale_1pct': '2.3e-03'}\n"}
+,{"stream_name":"stdout","time":60.100852905,"data":"PASS\n"}
+,{"stream_name":"stdout","time":61.255915662,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":61.267109149,"data":"RUN /usr/bin/python3 run_experiments.py --smoke\n"}
+,{"stream_name":"stdout","time":61.929749578,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":62.132049082,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stderr","time":64.435068426,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":64.445189154,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":64.445431984,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":64.445456774,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195005-qlh4mv7i\n"}
+,{"stream_name":"stderr","time":64.445462574,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":64.63755122,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":64.63759648,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":64.63760383,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":64.63760941,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195005-qlh4mv7i\n"}
+,{"stream_name":"stderr","time":64.63763452,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":64.63763843,"data":"\n"}
+,{"stream_name":"stderr","time":64.63764181,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":64.63764547,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":64.63764856,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":64.63765194,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195005-qlh4mv7i\n"}
+,{"stream_name":"stderr","time":64.6376551,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":66.108405515,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":66.108432964,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":66.108437164,"data":"wandb:     attn1_max_mean █▄▁\n"}
+,{"stream_name":"stderr","time":66.108441564,"data":"wandb: attn1_norm_entropy ▁▅█\n"}
+,{"stream_name":"stderr","time":66.108445255,"data":"wandb: attn2_norm_entropy █▆▁\n"}
+,{"stream_name":"stderr","time":66.108448224,"data":"wandb:          bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":66.108450935,"data":"wandb:              epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":66.108453844,"data":"wandb:       epoch_time_s █▂▁\n"}
+,{"stream_name":"stderr","time":66.108456875,"data":"wandb:       grad_norm_W1 ▄█▁\n"}
+,{"stream_name":"stderr","time":66.108459935,"data":"wandb:       grad_norm_W2 ▁█▁\n"}
+,{"stream_name":"stderr","time":66.108462775,"data":"wandb:       grad_norm_a1 █▆▁\n"}
+,{"stream_name":"stderr","time":66.108465835,"data":"wandb:    hidden_act_mean █▃▁\n"}
+,{"stream_name":"stderr","time":66.108468895,"data":"wandb:                +11 ...\n"}
+,{"stream_name":"stderr","time":66.108472055,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":66.108475275,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":66.108478355,"data":"wandb:           attn1_max_mean 0.27701\n"}
+,{"stream_name":"stderr","time":66.108481275,"data":"wandb:       attn1_norm_entropy 0.99998\n"}
+,{"stream_name":"stderr","time":66.108484404,"data":"wandb:         attn1_same_label 0.82514\n"}
+,{"stream_name":"stderr","time":66.108487544,"data":"wandb: attn1_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":66.108490444,"data":"wandb:       attn2_norm_entropy 0.99999\n"}
+,{"stream_name":"stderr","time":66.108493704,"data":"wandb:         attn2_same_label 0.82519\n"}
+,{"stream_name":"stderr","time":66.108497164,"data":"wandb: attn2_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":66.108500184,"data":"wandb:                bad_count 0\n"}
+,{"stream_name":"stderr","time":66.108503915,"data":"wandb:               ckpt_epoch 1\n"}
+,{"stream_name":"stderr","time":66.108507215,"data":"wandb:                    epoch 3\n"}
+,{"stream_name":"stderr","time":66.108510355,"data":"wandb:                      +22 ...\n"}
+,{"stream_name":"stderr","time":66.108513475,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":66.108672304,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":66.108681655,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195005-qlh4mv7i\n"}
+,{"stream_name":"stderr","time":66.108697424,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195005-qlh4mv7i/logs\n"}
+,{"stream_name":"stdout","time":66.110009414,"data":"[  0.1m] main_gat          seed 0 stop    3 ckpt    1 test 0.246 val 0.210 (0.2s)\n"}
+,{"stream_name":"stdout","time":66.110307484,"data":"done in 0.1 min\n"}
+,{"stream_name":"stderr","time":66.311805168,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":66.311841908,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":66.311846078,"data":"wandb:     attn1_max_mean █▄▁\n"}
+,{"stream_name":"stderr","time":66.311850208,"data":"wandb: attn1_norm_entropy ▁▅█\n"}
+,{"stream_name":"stderr","time":66.311853328,"data":"wandb: attn2_norm_entropy █▆▁\n"}
+,{"stream_name":"stderr","time":66.311856208,"data":"wandb:          bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":66.311858918,"data":"wandb:              epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":66.311861818,"data":"wandb:       epoch_time_s █▂▁\n"}
+,{"stream_name":"stderr","time":66.311864438,"data":"wandb:       grad_norm_W1 ▄█▁\n"}
+,{"stream_name":"stderr","time":66.311866918,"data":"wandb:       grad_norm_W2 ▁█▁\n"}
+,{"stream_name":"stderr","time":66.311869428,"data":"wandb:       grad_norm_a1 █▆▁\n"}
+,{"stream_name":"stderr","time":66.311871888,"data":"wandb:    hidden_act_mean █▃▁\n"}
+,{"stream_name":"stderr","time":66.311874478,"data":"wandb:                +11 ...\n"}
+,{"stream_name":"stderr","time":66.311877038,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":66.311879448,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":66.311881888,"data":"wandb:           attn1_max_mean 0.27701\n"}
+,{"stream_name":"stderr","time":66.311884618,"data":"wandb:       attn1_norm_entropy 0.99998\n"}
+,{"stream_name":"stderr","time":66.311887108,"data":"wandb:         attn1_same_label 0.82514\n"}
+,{"stream_name":"stderr","time":66.311889598,"data":"wandb: attn1_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":66.311892028,"data":"wandb:       attn2_norm_entropy 0.99999\n"}
+,{"stream_name":"stderr","time":66.311894538,"data":"wandb:         attn2_same_label 0.82519\n"}
+,{"stream_name":"stderr","time":66.311897108,"data":"wandb: attn2_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":66.311899878,"data":"wandb:                bad_count 0\n"}
+,{"stream_name":"stderr","time":66.311902328,"data":"wandb:               ckpt_epoch 1\n"}
+,{"stream_name":"stderr","time":66.311905108,"data":"wandb:                    epoch 3\n"}
+,{"stream_name":"stderr","time":66.311907478,"data":"wandb:                      +22 ...\n"}
+,{"stream_name":"stderr","time":66.311909948,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":66.311912408,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":66.311914968,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195005-qlh4mv7i\n"}
+,{"stream_name":"stderr","time":66.311917728,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195005-qlh4mv7i/logs\n"}
+,{"stream_name":"stderr","time":66.311920258,"data":"\n"}
+,{"stream_name":"stderr","time":66.311922868,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":66.311925418,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":66.311928288,"data":"wandb:     attn1_max_mean █▄▁\n"}
+,{"stream_name":"stderr","time":66.311931128,"data":"wandb: attn1_norm_entropy ▁▅█\n"}
+,{"stream_name":"stderr","time":66.311933718,"data":"wandb: attn2_norm_entropy █▆▁\n"}
+,{"stream_name":"stderr","time":66.311952518,"data":"wandb:          bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":66.311955658,"data":"wandb:              epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":66.311958498,"data":"wandb:       epoch_time_s █▂▁\n"}
+,{"stream_name":"stderr","time":66.311960968,"data":"wandb:       grad_norm_W1 ▄█▁\n"}
+,{"stream_name":"stderr","time":66.311963468,"data":"wandb:       grad_norm_W2 ▁█▁\n"}
+,{"stream_name":"stderr","time":66.311966238,"data":"wandb:       grad_norm_a1 █▆▁\n"}
+,{"stream_name":"stderr","time":66.311968728,"data":"wandb:    hidden_act_mean █▃▁\n"}
+,{"stream_name":"stderr","time":66.311971478,"data":"wandb:                +11 ...\n"}
+,{"stream_name":"stderr","time":66.311977048,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":66.311979748,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":66.311982248,"data":"wandb:           attn1_max_mean 0.27701\n"}
+,{"stream_name":"stderr","time":66.311984868,"data":"wandb:       attn1_norm_entropy 0.99998\n"}
+,{"stream_name":"stderr","time":66.311987718,"data":"wandb:         attn1_same_label 0.82514\n"}
+,{"stream_name":"stderr","time":66.311991308,"data":"wandb: attn1_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":66.311993888,"data":"wandb:       attn2_norm_entropy 0.99999\n"}
+,{"stream_name":"stderr","time":66.311996728,"data":"wandb:         attn2_same_label 0.82519\n"}
+,{"stream_name":"stderr","time":66.311999318,"data":"wandb: attn2_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":66.312001868,"data":"wandb:                bad_count 0\n"}
+,{"stream_name":"stderr","time":66.312004598,"data":"wandb:               ckpt_epoch 1\n"}
+,{"stream_name":"stderr","time":66.312007178,"data":"wandb:                    epoch 3\n"}
+,{"stream_name":"stderr","time":66.312010008,"data":"wandb:                      +22 ...\n"}
+,{"stream_name":"stderr","time":66.312013358,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":66.312015728,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":66.312020088,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195005-qlh4mv7i\n"}
+,{"stream_name":"stderr","time":66.312023078,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195005-qlh4mv7i/logs\n"}
+,{"stream_name":"stdout","time":66.312422118,"data":"[  0.1m] main_gat          seed 0 stop    3 ckpt    1 test 0.246 val 0.210 (0.2s)\n"}
+,{"stream_name":"stdout","time":66.312438458,"data":"done in 0.1 min\n"}
+,{"stream_name":"stdout","time":66.821648252,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":67.024686286,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stderr","time":67.680704006,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":67.690294984,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":67.690549073,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":67.690559584,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195009-0yj3swot\n"}
+,{"stream_name":"stderr","time":67.690563653,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":67.88303714,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":67.88309345,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":67.88309859,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":67.88310286,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195009-0yj3swot\n"}
+,{"stream_name":"stderr","time":67.88310657,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":67.88310992,"data":"\n"}
+,{"stream_name":"stderr","time":67.88313775,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":67.88314112,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":67.88314401,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":67.88314727,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195009-0yj3swot\n"}
+,{"stream_name":"stderr","time":67.88315039,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":68.649905255,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":68.649935575,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":68.649940615,"data":"wandb:  attn1_max_mean ▁▁▁\n"}
+,{"stream_name":"stderr","time":68.649944875,"data":"wandb:       bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":68.649948495,"data":"wandb:           epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":68.649952625,"data":"wandb:    epoch_time_s █▇▁\n"}
+,{"stream_name":"stderr","time":68.649956055,"data":"wandb:    grad_norm_W1 ▄█▁\n"}
+,{"stream_name":"stderr","time":68.649959455,"data":"wandb:    grad_norm_W2 ▁█▂\n"}
+,{"stream_name":"stderr","time":68.649962835,"data":"wandb:    grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":68.649966634,"data":"wandb: hidden_act_mean █▃▁\n"}
+,{"stream_name":"stderr","time":68.649970234,"data":"wandb: hidden_frac_neg ██▁\n"}
+,{"stream_name":"stderr","time":68.649973705,"data":"wandb:         l2_term █▄▁\n"}
+,{"stream_name":"stderr","time":68.649977334,"data":"wandb:             +11 ...\n"}
+,{"stream_name":"stderr","time":68.649980965,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":68.649984605,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":68.649988254,"data":"wandb:     attn1_max_mean 0.27532\n"}
+,{"stream_name":"stderr","time":68.649991665,"data":"wandb: attn1_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":68.649994574,"data":"wandb: attn2_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":68.649997605,"data":"wandb:          bad_count 0\n"}
+,{"stream_name":"stderr","time":68.650004494,"data":"wandb:         ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":68.650007625,"data":"wandb:              epoch 3\n"}
+,{"stream_name":"stderr","time":68.650010734,"data":"wandb:       epoch_time_s 0.03764\n"}
+,{"stream_name":"stderr","time":68.650013905,"data":"wandb:       grad_norm_W1 0.05052\n"}
+,{"stream_name":"stderr","time":68.650016865,"data":"wandb:       grad_norm_W2 0.01152\n"}
+,{"stream_name":"stderr","time":68.650019845,"data":"wandb:       grad_norm_a1 0.00375\n"}
+,{"stream_name":"stderr","time":68.650043534,"data":"wandb:                +18 ...\n"}
+,{"stream_name":"stderr","time":68.650047385,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":68.650168525,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":68.650181114,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195009-0yj3swot\n"}
+,{"stream_name":"stderr","time":68.650184905,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195009-0yj3swot/logs\n"}
+,{"stream_name":"stdout","time":68.651133304,"data":"[  0.0m] uniform           seed 0 stop    3 ckpt    3 test 0.236 val 0.204 (0.1s)\n"}
+,{"stream_name":"stdout","time":68.651145964,"data":"done in 0.0 min\n"}
+,{"stream_name":"stderr","time":68.852587558,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":68.852622128,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":68.852626508,"data":"wandb:  attn1_max_mean ▁▁▁\n"}
+,{"stream_name":"stderr","time":68.852630248,"data":"wandb:       bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":68.852633698,"data":"wandb:           epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":68.852637288,"data":"wandb:    epoch_time_s █▇▁\n"}
+,{"stream_name":"stderr","time":68.852640808,"data":"wandb:    grad_norm_W1 ▄█▁\n"}
+,{"stream_name":"stderr","time":68.852643948,"data":"wandb:    grad_norm_W2 ▁█▂\n"}
+,{"stream_name":"stderr","time":68.852647048,"data":"wandb:    grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":68.852649898,"data":"wandb: hidden_act_mean █▃▁\n"}
+,{"stream_name":"stderr","time":68.852652718,"data":"wandb: hidden_frac_neg ██▁\n"}
+,{"stream_name":"stderr","time":68.852655578,"data":"wandb:         l2_term █▄▁\n"}
+,{"stream_name":"stderr","time":68.852659218,"data":"wandb:             +11 ...\n"}
+,{"stream_name":"stderr","time":68.852662298,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":68.852665198,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":68.852668028,"data":"wandb:     attn1_max_mean 0.27532\n"}
+,{"stream_name":"stderr","time":68.852670928,"data":"wandb: attn1_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":68.852673788,"data":"wandb: attn2_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":68.852676498,"data":"wandb:          bad_count 0\n"}
+,{"stream_name":"stderr","time":68.852679268,"data":"wandb:         ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":68.852682048,"data":"wandb:              epoch 3\n"}
+,{"stream_name":"stderr","time":68.852684828,"data":"wandb:       epoch_time_s 0.03764\n"}
+,{"stream_name":"stderr","time":68.852688018,"data":"wandb:       grad_norm_W1 0.05052\n"}
+,{"stream_name":"stderr","time":68.852690698,"data":"wandb:       grad_norm_W2 0.01152\n"}
+,{"stream_name":"stderr","time":68.852693498,"data":"wandb:       grad_norm_a1 0.00375\n"}
+,{"stream_name":"stderr","time":68.852696298,"data":"wandb:                +18 ...\n"}
+,{"stream_name":"stderr","time":68.852699028,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":68.852701768,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":68.852704768,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195009-0yj3swot\n"}
+,{"stream_name":"stderr","time":68.852707718,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195009-0yj3swot/logs\n"}
+,{"stream_name":"stderr","time":68.852710558,"data":"\n"}
+,{"stream_name":"stderr","time":68.852713848,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":68.852716698,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":68.852740218,"data":"wandb:  attn1_max_mean ▁▁▁\n"}
+,{"stream_name":"stderr","time":68.852743748,"data":"wandb:       bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":68.852746848,"data":"wandb:           epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":68.852749708,"data":"wandb:    epoch_time_s █▇▁\n"}
+,{"stream_name":"stderr","time":68.852752548,"data":"wandb:    grad_norm_W1 ▄█▁\n"}
+,{"stream_name":"stderr","time":68.852756578,"data":"wandb:    grad_norm_W2 ▁█▂\n"}
+,{"stream_name":"stderr","time":68.852759448,"data":"wandb:    grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":68.852762448,"data":"wandb: hidden_act_mean █▃▁\n"}
+,{"stream_name":"stderr","time":68.852765598,"data":"wandb: hidden_frac_neg ██▁\n"}
+,{"stream_name":"stderr","time":68.852768588,"data":"wandb:         l2_term █▄▁\n"}
+,{"stream_name":"stderr","time":68.852771568,"data":"wandb:             +11 ...\n"}
+,{"stream_name":"stderr","time":68.852774588,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":68.852777288,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":68.852780268,"data":"wandb:     attn1_max_mean 0.27532\n"}
+,{"stream_name":"stderr","time":68.852782988,"data":"wandb: attn1_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":68.852785948,"data":"wandb: attn2_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":68.852788738,"data":"wandb:          bad_count 0\n"}
+,{"stream_name":"stderr","time":68.852791608,"data":"wandb:         ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":68.852794338,"data":"wandb:              epoch 3\n"}
+,{"stream_name":"stderr","time":68.852797228,"data":"wandb:       epoch_time_s 0.03764\n"}
+,{"stream_name":"stderr","time":68.852800188,"data":"wandb:       grad_norm_W1 0.05052\n"}
+,{"stream_name":"stderr","time":68.852803068,"data":"wandb:       grad_norm_W2 0.01152\n"}
+,{"stream_name":"stderr","time":68.852805838,"data":"wandb:       grad_norm_a1 0.00375\n"}
+,{"stream_name":"stderr","time":68.852808618,"data":"wandb:                +18 ...\n"}
+,{"stream_name":"stderr","time":68.852811388,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":68.852814168,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":68.852817108,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195009-0yj3swot\n"}
+,{"stream_name":"stderr","time":68.852820058,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195009-0yj3swot/logs\n"}
+,{"stream_name":"stdout","time":68.853539668,"data":"[  0.0m] uniform           seed 0 stop    3 ckpt    3 test 0.236 val 0.204 (0.1s)\n"}
+,{"stream_name":"stdout","time":68.853552058,"data":"done in 0.0 min\n"}
+,{"stream_name":"stdout","time":69.2858008,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":69.488132983,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stderr","time":70.133054786,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":70.142107034,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":70.143319114,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":70.143342454,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195011-gqqo9dg4\n"}
+,{"stream_name":"stderr","time":70.143359384,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":70.33502353,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":70.33506294,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":70.33506806,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":70.33507247,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195011-gqqo9dg4\n"}
+,{"stream_name":"stderr","time":70.3350761,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":70.33507953,"data":"\n"}
+,{"stream_name":"stderr","time":70.33508325,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":70.33508697,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":70.33509043,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":70.33509433,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195011-gqqo9dg4\n"}
+,{"stream_name":"stderr","time":70.33509788,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":71.116160662,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":71.116184822,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":71.116189512,"data":"wandb:  attn1_max_mean ▁▁▁\n"}
+,{"stream_name":"stderr","time":71.116193302,"data":"wandb:       bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":71.116196372,"data":"wandb:           epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":71.116199382,"data":"wandb:    epoch_time_s █▁▁\n"}
+,{"stream_name":"stderr","time":71.116202652,"data":"wandb:    grad_norm_W1 ▅█▁\n"}
+,{"stream_name":"stderr","time":71.116205852,"data":"wandb:    grad_norm_W2 ▁█▂\n"}
+,{"stream_name":"stderr","time":71.116209122,"data":"wandb:    grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":71.116212242,"data":"wandb: hidden_act_mean █▄▁\n"}
+,{"stream_name":"stderr","time":71.116215442,"data":"wandb: hidden_frac_neg ▁▆█\n"}
+,{"stream_name":"stderr","time":71.116218352,"data":"wandb:         l2_term █▄▁\n"}
+,{"stream_name":"stderr","time":71.116221762,"data":"wandb:             +11 ...\n"}
+,{"stream_name":"stderr","time":71.116224802,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":71.116228012,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":71.116231152,"data":"wandb:     attn1_max_mean 0.30256\n"}
+,{"stream_name":"stderr","time":71.116234402,"data":"wandb: attn1_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":71.116237752,"data":"wandb: attn2_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":71.116240652,"data":"wandb:          bad_count 0\n"}
+,{"stream_name":"stderr","time":71.116243752,"data":"wandb:         ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":71.116247292,"data":"wandb:              epoch 3\n"}
+,{"stream_name":"stderr","time":71.116250542,"data":"wandb:       epoch_time_s 0.03757\n"}
+,{"stream_name":"stderr","time":71.116254092,"data":"wandb:       grad_norm_W1 0.04943\n"}
+,{"stream_name":"stderr","time":71.116270072,"data":"wandb:       grad_norm_W2 0.01134\n"}
+,{"stream_name":"stderr","time":71.116274092,"data":"wandb:       grad_norm_a1 0.00375\n"}
+,{"stream_name":"stderr","time":71.116277412,"data":"wandb:                +18 ...\n"}
+,{"stream_name":"stderr","time":71.116280872,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":71.116341452,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":71.116348002,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195011-gqqo9dg4\n"}
+,{"stream_name":"stderr","time":71.116351652,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195011-gqqo9dg4/logs\n"}
+,{"stream_name":"stdout","time":71.117352651,"data":"[  0.0m] gcn               seed 0 stop    3 ckpt    3 test 0.191 val 0.164 (0.1s)\n"}
+,{"stream_name":"stdout","time":71.117376402,"data":"done in 0.0 min\n"}
+,{"stream_name":"stderr","time":71.318830785,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":71.318865825,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":71.318870325,"data":"wandb:  attn1_max_mean ▁▁▁\n"}
+,{"stream_name":"stderr","time":71.318874776,"data":"wandb:       bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":71.318878305,"data":"wandb:           epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":71.318881645,"data":"wandb:    epoch_time_s █▁▁\n"}
+,{"stream_name":"stderr","time":71.318885116,"data":"wandb:    grad_norm_W1 ▅█▁\n"}
+,{"stream_name":"stderr","time":71.318888105,"data":"wandb:    grad_norm_W2 ▁█▂\n"}
+,{"stream_name":"stderr","time":71.318891136,"data":"wandb:    grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":71.318893905,"data":"wandb: hidden_act_mean █▄▁\n"}
+,{"stream_name":"stderr","time":71.318897016,"data":"wandb: hidden_frac_neg ▁▆█\n"}
+,{"stream_name":"stderr","time":71.318899996,"data":"wandb:         l2_term █▄▁\n"}
+,{"stream_name":"stderr","time":71.318902976,"data":"wandb:             +11 ...\n"}
+,{"stream_name":"stderr","time":71.318905825,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":71.318908736,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":71.318911965,"data":"wandb:     attn1_max_mean 0.30256\n"}
+,{"stream_name":"stderr","time":71.318914685,"data":"wandb: attn1_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":71.318917465,"data":"wandb: attn2_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":71.318920136,"data":"wandb:          bad_count 0\n"}
+,{"stream_name":"stderr","time":71.318922776,"data":"wandb:         ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":71.318926285,"data":"wandb:              epoch 3\n"}
+,{"stream_name":"stderr","time":71.318929145,"data":"wandb:       epoch_time_s 0.03757\n"}
+,{"stream_name":"stderr","time":71.318932025,"data":"wandb:       grad_norm_W1 0.04943\n"}
+,{"stream_name":"stderr","time":71.318934956,"data":"wandb:       grad_norm_W2 0.01134\n"}
+,{"stream_name":"stderr","time":71.318938016,"data":"wandb:       grad_norm_a1 0.00375\n"}
+,{"stream_name":"stderr","time":71.318940785,"data":"wandb:                +18 ...\n"}
+,{"stream_name":"stderr","time":71.318943696,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":71.318947596,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":71.318950685,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195011-gqqo9dg4\n"}
+,{"stream_name":"stderr","time":71.318953785,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195011-gqqo9dg4/logs\n"}
+,{"stream_name":"stderr","time":71.318976925,"data":"\n"}
+,{"stream_name":"stderr","time":71.318980636,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":71.318984105,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":71.318987125,"data":"wandb:  attn1_max_mean ▁▁▁\n"}
+,{"stream_name":"stderr","time":71.318990025,"data":"wandb:       bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":71.318992925,"data":"wandb:           epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":71.318996116,"data":"wandb:    epoch_time_s █▁▁\n"}
+,{"stream_name":"stderr","time":71.318999076,"data":"wandb:    grad_norm_W1 ▅█▁\n"}
+,{"stream_name":"stderr","time":71.319001825,"data":"wandb:    grad_norm_W2 ▁█▂\n"}
+,{"stream_name":"stderr","time":71.319004456,"data":"wandb:    grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":71.319007816,"data":"wandb: hidden_act_mean █▄▁\n"}
+,{"stream_name":"stderr","time":71.319011125,"data":"wandb: hidden_frac_neg ▁▆█\n"}
+,{"stream_name":"stderr","time":71.319014375,"data":"wandb:         l2_term █▄▁\n"}
+,{"stream_name":"stderr","time":71.319017415,"data":"wandb:             +11 ...\n"}
+,{"stream_name":"stderr","time":71.319020885,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":71.319024085,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":71.319027365,"data":"wandb:     attn1_max_mean 0.30256\n"}
+,{"stream_name":"stderr","time":71.319030745,"data":"wandb: attn1_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":71.319033505,"data":"wandb: attn2_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":71.319036285,"data":"wandb:          bad_count 0\n"}
+,{"stream_name":"stderr","time":71.319039035,"data":"wandb:         ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":71.319041785,"data":"wandb:              epoch 3\n"}
+,{"stream_name":"stderr","time":71.319044435,"data":"wandb:       epoch_time_s 0.03757\n"}
+,{"stream_name":"stderr","time":71.319047655,"data":"wandb:       grad_norm_W1 0.04943\n"}
+,{"stream_name":"stderr","time":71.319050975,"data":"wandb:       grad_norm_W2 0.01134\n"}
+,{"stream_name":"stderr","time":71.319054065,"data":"wandb:       grad_norm_a1 0.00375\n"}
+,{"stream_name":"stderr","time":71.319056755,"data":"wandb:                +18 ...\n"}
+,{"stream_name":"stderr","time":71.319059675,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":71.319062495,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":71.319065795,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195011-gqqo9dg4\n"}
+,{"stream_name":"stderr","time":71.319068455,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195011-gqqo9dg4/logs\n"}
+,{"stream_name":"stdout","time":71.319994705,"data":"[  0.0m] gcn               seed 0 stop    3 ckpt    3 test 0.191 val 0.164 (0.1s)\n"}
+,{"stream_name":"stdout","time":71.320010975,"data":"done in 0.0 min\n"}
+,{"stream_name":"stdout","time":71.785267829,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":71.987733103,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stderr","time":72.626597136,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":72.635861144,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":72.637339604,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":72.637372264,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195014-c2g9v141\n"}
+,{"stream_name":"stderr","time":72.637376584,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":72.828928111,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":72.828962801,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":72.828967541,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":72.828971571,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195014-c2g9v141\n"}
+,{"stream_name":"stderr","time":72.828974991,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":72.828977961,"data":"\n"}
+,{"stream_name":"stderr","time":72.828981081,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":72.828984441,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":72.828987611,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":72.828990971,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195014-c2g9v141\n"}
+,{"stream_name":"stderr","time":72.828994231,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":73.531606181,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":73.531634661,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":73.53163933,"data":"wandb:     attn1_max_mean ▁▃█\n"}
+,{"stream_name":"stderr","time":73.53164383,"data":"wandb: attn1_norm_entropy █▇▁\n"}
+,{"stream_name":"stderr","time":73.531647281,"data":"wandb: attn2_norm_entropy ▁▆█\n"}
+,{"stream_name":"stderr","time":73.531650721,"data":"wandb:          bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":73.53165435,"data":"wandb:              epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":73.531657661,"data":"wandb:       epoch_time_s █▂▁\n"}
+,{"stream_name":"stderr","time":73.53166087,"data":"wandb:       grad_norm_W1 █▁█\n"}
+,{"stream_name":"stderr","time":73.53166461,"data":"wandb:       grad_norm_W2 █▄▁\n"}
+,{"stream_name":"stderr","time":73.53166813,"data":"wandb:       grad_norm_a1 ▁█▅\n"}
+,{"stream_name":"stderr","time":73.53167173,"data":"wandb:    hidden_act_mean █▃▁\n"}
+,{"stream_name":"stderr","time":73.531675241,"data":"wandb:                +11 ...\n"}
+,{"stream_name":"stderr","time":73.531678801,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":73.53168169,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":73.53168493,"data":"wandb:           attn1_max_mean 0.27744\n"}
+,{"stream_name":"stderr","time":73.531688081,"data":"wandb:       attn1_norm_entropy 0.99998\n"}
+,{"stream_name":"stderr","time":73.53169125,"data":"wandb:         attn1_same_label 0.8252\n"}
+,{"stream_name":"stderr","time":73.531694441,"data":"wandb: attn1_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":73.53169761,"data":"wandb:       attn2_norm_entropy 1.0\n"}
+,{"stream_name":"stderr","time":73.531700521,"data":"wandb:         attn2_same_label 0.82516\n"}
+,{"stream_name":"stderr","time":73.53171739,"data":"wandb: attn2_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":73.53172099,"data":"wandb:                bad_count 0\n"}
+,{"stream_name":"stderr","time":73.53172443,"data":"wandb:               ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":73.531727441,"data":"wandb:                    epoch 3\n"}
+,{"stream_name":"stderr","time":73.531730841,"data":"wandb:                      +22 ...\n"}
+,{"stream_name":"stderr","time":73.53173387,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":73.53181425,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":73.53182367,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195014-c2g9v141\n"}
+,{"stream_name":"stderr","time":73.531828481,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195014-c2g9v141/logs\n"}
+,{"stream_name":"stdout","time":73.53298702,"data":"[  0.0m] heads1            seed 0 stop    3 ckpt    3 test 0.279 val 0.268 (0.0s)\n"}
+,{"stream_name":"stdout","time":73.53300525,"data":"done in 0.0 min\n"}
+,{"stream_name":"stderr","time":73.734976274,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":73.735012774,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":73.735017364,"data":"wandb:     attn1_max_mean ▁▃█\n"}
+,{"stream_name":"stderr","time":73.735021874,"data":"wandb: attn1_norm_entropy █▇▁\n"}
+,{"stream_name":"stderr","time":73.735024994,"data":"wandb: attn2_norm_entropy ▁▆█\n"}
+,{"stream_name":"stderr","time":73.735028234,"data":"wandb:          bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":73.735031394,"data":"wandb:              epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":73.735034434,"data":"wandb:       epoch_time_s █▂▁\n"}
+,{"stream_name":"stderr","time":73.735037304,"data":"wandb:       grad_norm_W1 █▁█\n"}
+,{"stream_name":"stderr","time":73.735040204,"data":"wandb:       grad_norm_W2 █▄▁\n"}
+,{"stream_name":"stderr","time":73.735043044,"data":"wandb:       grad_norm_a1 ▁█▅\n"}
+,{"stream_name":"stderr","time":73.735045874,"data":"wandb:    hidden_act_mean █▃▁\n"}
+,{"stream_name":"stderr","time":73.735048684,"data":"wandb:                +11 ...\n"}
+,{"stream_name":"stderr","time":73.735051544,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":73.735054754,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":73.735058104,"data":"wandb:           attn1_max_mean 0.27744\n"}
+,{"stream_name":"stderr","time":73.735060934,"data":"wandb:       attn1_norm_entropy 0.99998\n"}
+,{"stream_name":"stderr","time":73.735063894,"data":"wandb:         attn1_same_label 0.8252\n"}
+,{"stream_name":"stderr","time":73.735066704,"data":"wandb: attn1_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":73.735069594,"data":"wandb:       attn2_norm_entropy 1.0\n"}
+,{"stream_name":"stderr","time":73.735073084,"data":"wandb:         attn2_same_label 0.82516\n"}
+,{"stream_name":"stderr","time":73.735075884,"data":"wandb: attn2_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":73.735077754,"data":"wandb:                bad_count 0\n"}
+,{"stream_name":"stderr","time":73.735079614,"data":"wandb:               ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":73.735081494,"data":"wandb:                    epoch 3\n"}
+,{"stream_name":"stderr","time":73.735083714,"data":"wandb:                      +22 ...\n"}
+,{"stream_name":"stderr","time":73.735086714,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":73.735105204,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":73.735108994,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195014-c2g9v141\n"}
+,{"stream_name":"stderr","time":73.735129144,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195014-c2g9v141/logs\n"}
+,{"stream_name":"stderr","time":73.735133224,"data":"\n"}
+,{"stream_name":"stderr","time":73.735136284,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":73.735139084,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":73.735142034,"data":"wandb:     attn1_max_mean ▁▃█\n"}
+,{"stream_name":"stderr","time":73.735145114,"data":"wandb: attn1_norm_entropy █▇▁\n"}
+,{"stream_name":"stderr","time":73.735148054,"data":"wandb: attn2_norm_entropy ▁▆█\n"}
+,{"stream_name":"stderr","time":73.735150954,"data":"wandb:          bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":73.735153864,"data":"wandb:              epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":73.735156924,"data":"wandb:       epoch_time_s █▂▁\n"}
+,{"stream_name":"stderr","time":73.735159794,"data":"wandb:       grad_norm_W1 █▁█\n"}
+,{"stream_name":"stderr","time":73.735162684,"data":"wandb:       grad_norm_W2 █▄▁\n"}
+,{"stream_name":"stderr","time":73.735165564,"data":"wandb:       grad_norm_a1 ▁█▅\n"}
+,{"stream_name":"stderr","time":73.735168514,"data":"wandb:    hidden_act_mean █▃▁\n"}
+,{"stream_name":"stderr","time":73.735171374,"data":"wandb:                +11 ...\n"}
+,{"stream_name":"stderr","time":73.735174544,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":73.735177644,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":73.73518060399999,"data":"wandb:           attn1_max_mean 0.27744\n"}
+,{"stream_name":"stderr","time":73.735183594,"data":"wandb:       attn1_norm_entropy 0.99998\n"}
+,{"stream_name":"stderr","time":73.735186704,"data":"wandb:         attn1_same_label 0.8252\n"}
+,{"stream_name":"stderr","time":73.735190094,"data":"wandb: attn1_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":73.735191994,"data":"wandb:       attn2_norm_entropy 1.0\n"}
+,{"stream_name":"stderr","time":73.735193904,"data":"wandb:         attn2_same_label 0.82516\n"}
+,{"stream_name":"stderr","time":73.735197024,"data":"wandb: attn2_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":73.735200494,"data":"wandb:                bad_count 0\n"}
+,{"stream_name":"stderr","time":73.735203834,"data":"wandb:               ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":73.735206934,"data":"wandb:                    epoch 3\n"}
+,{"stream_name":"stderr","time":73.735210164,"data":"wandb:                      +22 ...\n"}
+,{"stream_name":"stderr","time":73.735213464,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":73.735224134,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":73.735229414,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195014-c2g9v141\n"}
+,{"stream_name":"stderr","time":73.735233044,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195014-c2g9v141/logs\n"}
+,{"stream_name":"stdout","time":73.735629744,"data":"[  0.0m] heads1            seed 0 stop    3 ckpt    3 test 0.279 val 0.268 (0.0s)\n"}
+,{"stream_name":"stdout","time":73.735638414,"data":"done in 0.0 min\n"}
+,{"stream_name":"stdout","time":74.182682922,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":74.385435466,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stderr","time":75.059702712,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":75.06809521,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":75.070313909,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":75.070346309,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195016-9hj56zsg\n"}
+,{"stream_name":"stderr","time":75.07035134,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":75.262690185,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":75.262725036,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":75.262729005,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":75.262733016,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195016-9hj56zsg\n"}
+,{"stream_name":"stderr","time":75.262736305,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":75.262739356,"data":"\n"}
+,{"stream_name":"stderr","time":75.262742585,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":75.262745905,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":75.262748916,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":75.262752265,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195016-9hj56zsg\n"}
+,{"stream_name":"stderr","time":75.262755456,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":76.108333883,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":76.108371703,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":76.108376053,"data":"wandb:     attn1_max_mean █▇▁\n"}
+,{"stream_name":"stderr","time":76.108380153,"data":"wandb: attn1_norm_entropy ▁▄█\n"}
+,{"stream_name":"stderr","time":76.108382833,"data":"wandb: attn2_norm_entropy █▆▁\n"}
+,{"stream_name":"stderr","time":76.108385803,"data":"wandb:          bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":76.108388663,"data":"wandb:              epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":76.108392183,"data":"wandb:       epoch_time_s █▁▂\n"}
+,{"stream_name":"stderr","time":76.108395223,"data":"wandb:       grad_norm_W1 ▁█▅\n"}
+,{"stream_name":"stderr","time":76.108398303,"data":"wandb:       grad_norm_W2 ▁▁█\n"}
+,{"stream_name":"stderr","time":76.108401483,"data":"wandb:       grad_norm_a1 █▂▁\n"}
+,{"stream_name":"stderr","time":76.108404843,"data":"wandb:    hidden_act_mean ▁▅█\n"}
+,{"stream_name":"stderr","time":76.108408003,"data":"wandb:                +11 ...\n"}
+,{"stream_name":"stderr","time":76.108411143,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":76.108414523,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":76.108417703,"data":"wandb:           attn1_max_mean 0.27717\n"}
+,{"stream_name":"stderr","time":76.108437543,"data":"wandb:       attn1_norm_entropy 0.99998\n"}
+,{"stream_name":"stderr","time":76.108441033,"data":"wandb:         attn1_same_label 0.82513\n"}
+,{"stream_name":"stderr","time":76.108571773,"data":"wandb: attn1_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":76.108580443,"data":"wandb:       attn2_norm_entropy 0.99999\n"}
+,{"stream_name":"stderr","time":76.108583773,"data":"wandb:         attn2_same_label 0.82519\n"}
+,{"stream_name":"stderr","time":76.108586763,"data":"wandb: attn2_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":76.108593603,"data":"wandb:                bad_count 0\n"}
+,{"stream_name":"stderr","time":76.108596863,"data":"wandb:               ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":76.108599803,"data":"wandb:                    epoch 3\n"}
+,{"stream_name":"stderr","time":76.108602553,"data":"wandb:                      +22 ...\n"}
+,{"stream_name":"stderr","time":76.108605453,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":76.108608163,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":76.108611322,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195016-9hj56zsg\n"}
+,{"stream_name":"stderr","time":76.108618982,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195016-9hj56zsg/logs\n"}
+,{"stream_name":"stdout","time":76.109993392,"data":"[  0.0m] heads1_f64        seed 0 stop    3 ckpt    3 test 0.465 val 0.482 (0.1s)\n"}
+,{"stream_name":"stdout","time":76.110033302,"data":"done in 0.0 min\n"}
+,{"stream_name":"stderr","time":76.311973666,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":76.312011066,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":76.312021376,"data":"wandb:     attn1_max_mean █▇▁\n"}
+,{"stream_name":"stderr","time":76.312025526,"data":"wandb: attn1_norm_entropy ▁▄█\n"}
+,{"stream_name":"stderr","time":76.312029096,"data":"wandb: attn2_norm_entropy █▆▁\n"}
+,{"stream_name":"stderr","time":76.312032186,"data":"wandb:          bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":76.312035276,"data":"wandb:              epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":76.312038456,"data":"wandb:       epoch_time_s █▁▂\n"}
+,{"stream_name":"stderr","time":76.312041966,"data":"wandb:       grad_norm_W1 ▁█▅\n"}
+,{"stream_name":"stderr","time":76.312044786,"data":"wandb:       grad_norm_W2 ▁▁█\n"}
+,{"stream_name":"stderr","time":76.312047936,"data":"wandb:       grad_norm_a1 █▂▁\n"}
+,{"stream_name":"stderr","time":76.312050956,"data":"wandb:    hidden_act_mean ▁▅█\n"}
+,{"stream_name":"stderr","time":76.312054156,"data":"wandb:                +11 ...\n"}
+,{"stream_name":"stderr","time":76.312057436,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":76.312060626,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":76.312064156,"data":"wandb:           attn1_max_mean 0.27717\n"}
+,{"stream_name":"stderr","time":76.312067206,"data":"wandb:       attn1_norm_entropy 0.99998\n"}
+,{"stream_name":"stderr","time":76.312069986,"data":"wandb:         attn1_same_label 0.82513\n"}
+,{"stream_name":"stderr","time":76.312072886,"data":"wandb: attn1_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":76.312075696,"data":"wandb:       attn2_norm_entropy 0.99999\n"}
+,{"stream_name":"stderr","time":76.312078746,"data":"wandb:         attn2_same_label 0.82519\n"}
+,{"stream_name":"stderr","time":76.312082186,"data":"wandb: attn2_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":76.312101436,"data":"wandb:                bad_count 0\n"}
+,{"stream_name":"stderr","time":76.312103496,"data":"wandb:               ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":76.312105476,"data":"wandb:                    epoch 3\n"}
+,{"stream_name":"stderr","time":76.312107386,"data":"wandb:                      +22 ...\n"}
+,{"stream_name":"stderr","time":76.312109296,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":76.312135886,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":76.312143716,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195016-9hj56zsg\n"}
+,{"stream_name":"stderr","time":76.312147346,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195016-9hj56zsg/logs\n"}
+,{"stream_name":"stderr","time":76.312150916,"data":"\n"}
+,{"stream_name":"stderr","time":76.312154056,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":76.312157346,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":76.312160786,"data":"wandb:     attn1_max_mean █▇▁\n"}
+,{"stream_name":"stderr","time":76.312164196,"data":"wandb: attn1_norm_entropy ▁▄█\n"}
+,{"stream_name":"stderr","time":76.312167686,"data":"wandb: attn2_norm_entropy █▆▁\n"}
+,{"stream_name":"stderr","time":76.312170886,"data":"wandb:          bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":76.312173966,"data":"wandb:              epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":76.312177516,"data":"wandb:       epoch_time_s █▁▂\n"}
+,{"stream_name":"stderr","time":76.312205506,"data":"wandb:       grad_norm_W1 ▁█▅\n"}
+,{"stream_name":"stderr","time":76.312209606,"data":"wandb:       grad_norm_W2 ▁▁█\n"}
+,{"stream_name":"stderr","time":76.312212826,"data":"wandb:       grad_norm_a1 █▂▁\n"}
+,{"stream_name":"stderr","time":76.312215536,"data":"wandb:    hidden_act_mean ▁▅█\n"}
+,{"stream_name":"stderr","time":76.312218376,"data":"wandb:                +11 ...\n"}
+,{"stream_name":"stderr","time":76.312221186,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":76.312224376,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":76.312227806,"data":"wandb:           attn1_max_mean 0.27717\n"}
+,{"stream_name":"stderr","time":76.312229776,"data":"wandb:       attn1_norm_entropy 0.99998\n"}
+,{"stream_name":"stderr","time":76.312231816,"data":"wandb:         attn1_same_label 0.82513\n"}
+,{"stream_name":"stderr","time":76.312233726,"data":"wandb: attn1_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":76.312235656,"data":"wandb:       attn2_norm_entropy 0.99999\n"}
+,{"stream_name":"stderr","time":76.312237546,"data":"wandb:         attn2_same_label 0.82519\n"}
+,{"stream_name":"stderr","time":76.312239436,"data":"wandb: attn2_same_label_uniform 0.82516\n"}
+,{"stream_name":"stderr","time":76.312241346,"data":"wandb:                bad_count 0\n"}
+,{"stream_name":"stderr","time":76.312243256,"data":"wandb:               ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":76.312245156,"data":"wandb:                    epoch 3\n"}
+,{"stream_name":"stderr","time":76.312247036,"data":"wandb:                      +22 ...\n"}
+,{"stream_name":"stderr","time":76.312250086,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":76.312252956,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":76.312258596,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195016-9hj56zsg\n"}
+,{"stream_name":"stderr","time":76.312262236,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195016-9hj56zsg/logs\n"}
+,{"stream_name":"stdout","time":76.312548836,"data":"[  0.0m] heads1_f64        seed 0 stop    3 ckpt    3 test 0.465 val 0.482 (0.1s)\n"}
+,{"stream_name":"stdout","time":76.312560816,"data":"done in 0.0 min\n"}
+,{"stream_name":"stdout","time":78.878857881,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":79.081252755,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stderr","time":79.710398529,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":79.718151858,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":79.718179088,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":79.718184098,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195021-pc3dq8yh\n"}
+,{"stream_name":"stderr","time":79.718203498,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":79.912991244,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":79.913021524,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":79.913025895,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":79.913030535,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195021-pc3dq8yh\n"}
+,{"stream_name":"stderr","time":79.913034204,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":79.913037635,"data":"\n"}
+,{"stream_name":"stderr","time":79.913041195,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":79.913044975,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":79.913048535,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":79.913052295,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195021-pc3dq8yh\n"}
+,{"stream_name":"stderr","time":79.913055844,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":80.811914259,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":80.811950089,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":80.811954239,"data":"wandb:     attn1_max_mean █▄▁\n"}
+,{"stream_name":"stderr","time":80.811958289,"data":"wandb: attn1_norm_entropy ▁▅█\n"}
+,{"stream_name":"stderr","time":80.811961369,"data":"wandb: attn2_norm_entropy █▇▁\n"}
+,{"stream_name":"stderr","time":80.811964369,"data":"wandb:          bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":80.811967379,"data":"wandb:              epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":80.811970149,"data":"wandb:       epoch_time_s █▁▁\n"}
+,{"stream_name":"stderr","time":80.811972929,"data":"wandb:       grad_norm_W1 █▁▅\n"}
+,{"stream_name":"stderr","time":80.811976599,"data":"wandb:       grad_norm_W2 ▁▄█\n"}
+,{"stream_name":"stderr","time":80.811999939,"data":"wandb:       grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":80.812003439,"data":"wandb:    hidden_act_mean ▁▆█\n"}
+,{"stream_name":"stderr","time":80.812006799,"data":"wandb:                +11 ...\n"}
+,{"stream_name":"stderr","time":80.812009979,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":80.812012999,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":80.812016459,"data":"wandb:           attn1_max_mean 0.36006\n"}
+,{"stream_name":"stderr","time":80.812019519,"data":"wandb:       attn1_norm_entropy 1.0\n"}
+,{"stream_name":"stderr","time":80.812022729,"data":"wandb:         attn1_same_label 0.71659\n"}
+,{"stream_name":"stderr","time":80.812026629,"data":"wandb: attn1_same_label_uniform 0.71659\n"}
+,{"stream_name":"stderr","time":80.812029849,"data":"wandb:       attn2_norm_entropy 1.0\n"}
+,{"stream_name":"stderr","time":80.812032909,"data":"wandb:         attn2_same_label 0.71661\n"}
+,{"stream_name":"stderr","time":80.812035969,"data":"wandb: attn2_same_label_uniform 0.71659\n"}
+,{"stream_name":"stderr","time":80.812039149,"data":"wandb:                bad_count 0\n"}
+,{"stream_name":"stderr","time":80.812042169,"data":"wandb:               ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":80.812045039,"data":"wandb:                    epoch 3\n"}
+,{"stream_name":"stderr","time":80.812048259,"data":"wandb:                      +22 ...\n"}
+,{"stream_name":"stderr","time":80.812051159,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":80.812220379,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":80.812275269,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195021-pc3dq8yh\n"}
+,{"stream_name":"stderr","time":80.812280439,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195021-pc3dq8yh/logs\n"}
+,{"stream_name":"stdout","time":80.813346779,"data":"[  0.1m] citeseer_gat      seed 0 stop    3 ckpt    3 test 0.252 val 0.232 (0.2s)\n"}
+,{"stream_name":"stdout","time":80.813376059,"data":"done in 0.1 min\n"}
+,{"stream_name":"stderr","time":81.014935113,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":81.014969163,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":81.014973723,"data":"wandb:     attn1_max_mean █▄▁\n"}
+,{"stream_name":"stderr","time":81.014978513,"data":"wandb: attn1_norm_entropy ▁▅█\n"}
+,{"stream_name":"stderr","time":81.014981823,"data":"wandb: attn2_norm_entropy █▇▁\n"}
+,{"stream_name":"stderr","time":81.014984963,"data":"wandb:          bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":81.014988053,"data":"wandb:              epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":81.014991073,"data":"wandb:       epoch_time_s █▁▁\n"}
+,{"stream_name":"stderr","time":81.014994123,"data":"wandb:       grad_norm_W1 █▁▅\n"}
+,{"stream_name":"stderr","time":81.014997103,"data":"wandb:       grad_norm_W2 ▁▄█\n"}
+,{"stream_name":"stderr","time":81.015000633,"data":"wandb:       grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":81.015003743,"data":"wandb:    hidden_act_mean ▁▆█\n"}
+,{"stream_name":"stderr","time":81.015006893,"data":"wandb:                +11 ...\n"}
+,{"stream_name":"stderr","time":81.015010343,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":81.015013453,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":81.015016563,"data":"wandb:           attn1_max_mean 0.36006\n"}
+,{"stream_name":"stderr","time":81.015019743,"data":"wandb:       attn1_norm_entropy 1.0\n"}
+,{"stream_name":"stderr","time":81.015041203,"data":"wandb:         attn1_same_label 0.71659\n"}
+,{"stream_name":"stderr","time":81.015045043,"data":"wandb: attn1_same_label_uniform 0.71659\n"}
+,{"stream_name":"stderr","time":81.015048503,"data":"wandb:       attn2_norm_entropy 1.0\n"}
+,{"stream_name":"stderr","time":81.015051583,"data":"wandb:         attn2_same_label 0.71661\n"}
+,{"stream_name":"stderr","time":81.015055123,"data":"wandb: attn2_same_label_uniform 0.71659\n"}
+,{"stream_name":"stderr","time":81.015058573,"data":"wandb:                bad_count 0\n"}
+,{"stream_name":"stderr","time":81.015061903,"data":"wandb:               ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":81.015065303,"data":"wandb:                    epoch 3\n"}
+,{"stream_name":"stderr","time":81.015068543,"data":"wandb:                      +22 ...\n"}
+,{"stream_name":"stderr","time":81.015071903,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":81.015075223,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":81.015078643,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195021-pc3dq8yh\n"}
+,{"stream_name":"stderr","time":81.015081923,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195021-pc3dq8yh/logs\n"}
+,{"stream_name":"stderr","time":81.015085203,"data":"\n"}
+,{"stream_name":"stderr","time":81.015088293,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":81.015091373,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":81.015094543,"data":"wandb:     attn1_max_mean █▄▁\n"}
+,{"stream_name":"stderr","time":81.015097743,"data":"wandb: attn1_norm_entropy ▁▅█\n"}
+,{"stream_name":"stderr","time":81.015100853,"data":"wandb: attn2_norm_entropy █▇▁\n"}
+,{"stream_name":"stderr","time":81.015104063,"data":"wandb:          bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":81.015107273,"data":"wandb:              epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":81.015110873,"data":"wandb:       epoch_time_s █▁▁\n"}
+,{"stream_name":"stderr","time":81.015142823,"data":"wandb:       grad_norm_W1 █▁▅\n"}
+,{"stream_name":"stderr","time":81.015146243,"data":"wandb:       grad_norm_W2 ▁▄█\n"}
+,{"stream_name":"stderr","time":81.015149433,"data":"wandb:       grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":81.015152613,"data":"wandb:    hidden_act_mean ▁▆█\n"}
+,{"stream_name":"stderr","time":81.015155713,"data":"wandb:                +11 ...\n"}
+,{"stream_name":"stderr","time":81.015158853,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":81.015161893,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":81.015164993,"data":"wandb:           attn1_max_mean 0.36006\n"}
+,{"stream_name":"stderr","time":81.015168143,"data":"wandb:       attn1_norm_entropy 1.0\n"}
+,{"stream_name":"stderr","time":81.015171233,"data":"wandb:         attn1_same_label 0.71659\n"}
+,{"stream_name":"stderr","time":81.015174463,"data":"wandb: attn1_same_label_uniform 0.71659\n"}
+,{"stream_name":"stderr","time":81.015177673,"data":"wandb:       attn2_norm_entropy 1.0\n"}
+,{"stream_name":"stderr","time":81.015181003,"data":"wandb:         attn2_same_label 0.71661\n"}
+,{"stream_name":"stderr","time":81.015184123,"data":"wandb: attn2_same_label_uniform 0.71659\n"}
+,{"stream_name":"stderr","time":81.015187453,"data":"wandb:                bad_count 0\n"}
+,{"stream_name":"stderr","time":81.015190833,"data":"wandb:               ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":81.015193753,"data":"wandb:                    epoch 3\n"}
+,{"stream_name":"stderr","time":81.015204563,"data":"wandb:                      +22 ...\n"}
+,{"stream_name":"stderr","time":81.015208343,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":81.015211093,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":81.015216043,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195021-pc3dq8yh\n"}
+,{"stream_name":"stderr","time":81.015219513,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195021-pc3dq8yh/logs\n"}
+,{"stream_name":"stdout","time":81.015560213,"data":"[  0.1m] citeseer_gat      seed 0 stop    3 ckpt    3 test 0.252 val 0.232 (0.2s)\n"}
+,{"stream_name":"stdout","time":81.015570963,"data":"done in 0.1 min\n"}
+,{"stream_name":"stdout","time":81.882959725,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":82.085467939,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stderr","time":82.767886302,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":82.77849132,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":82.77852008,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":82.77852583,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195024-6xlnej0v\n"}
+,{"stream_name":"stderr","time":82.77852932,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":82.970444197,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":82.970490167,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":82.970493947,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":82.970496957,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195024-6xlnej0v\n"}
+,{"stream_name":"stderr","time":82.970499127,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":82.970501197,"data":"\n"}
+,{"stream_name":"stderr","time":82.970503367,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":82.970505537,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":82.970507597,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":82.970509797,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195024-6xlnej0v\n"}
+,{"stream_name":"stderr","time":82.970511827,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":83.758758187,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":83.758783127,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":83.758787267,"data":"wandb:  attn1_max_mean ▁▁▁\n"}
+,{"stream_name":"stderr","time":83.758791097,"data":"wandb:       bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":83.758794417,"data":"wandb:           epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":83.758810557,"data":"wandb:    epoch_time_s █▁▄\n"}
+,{"stream_name":"stderr","time":83.758814537,"data":"wandb:    grad_norm_W1 █▁▅\n"}
+,{"stream_name":"stderr","time":83.758817867,"data":"wandb:    grad_norm_W2 ▁▄█\n"}
+,{"stream_name":"stderr","time":83.758821047,"data":"wandb:    grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":83.758824487,"data":"wandb: hidden_act_mean ▁▆█\n"}
+,{"stream_name":"stderr","time":83.758828027,"data":"wandb: hidden_frac_neg █▂▁\n"}
+,{"stream_name":"stderr","time":83.758831187,"data":"wandb:         l2_term █▄▁\n"}
+,{"stream_name":"stderr","time":83.758834527,"data":"wandb:             +11 ...\n"}
+,{"stream_name":"stderr","time":83.758837737,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":83.758840897,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":83.758843817,"data":"wandb:     attn1_max_mean 0.35947\n"}
+,{"stream_name":"stderr","time":83.758846837,"data":"wandb: attn1_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":83.758849867,"data":"wandb: attn2_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":83.758852767,"data":"wandb:          bad_count 0\n"}
+,{"stream_name":"stderr","time":83.758855867,"data":"wandb:         ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":83.758859177,"data":"wandb:              epoch 3\n"}
+,{"stream_name":"stderr","time":83.758862587,"data":"wandb:       epoch_time_s 0.05\n"}
+,{"stream_name":"stderr","time":83.758865607,"data":"wandb:       grad_norm_W1 0.04721\n"}
+,{"stream_name":"stderr","time":83.758868627,"data":"wandb:       grad_norm_W2 0.01067\n"}
+,{"stream_name":"stderr","time":83.758871647,"data":"wandb:       grad_norm_a1 0.00345\n"}
+,{"stream_name":"stderr","time":83.758874847,"data":"wandb:                +18 ...\n"}
+,{"stream_name":"stderr","time":83.758878237,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":83.758963927,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":83.758970427,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195024-6xlnej0v\n"}
+,{"stream_name":"stderr","time":83.759005107,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195024-6xlnej0v/logs\n"}
+,{"stream_name":"stdout","time":83.760178886,"data":"[  0.0m] citeseer_uniform  seed 0 stop    3 ckpt    3 test 0.245 val 0.232 (0.2s)\n"}
+,{"stream_name":"stdout","time":83.760192797,"data":"done in 0.0 min\n"}
+,{"stream_name":"stderr","time":83.961675471,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":83.961707491,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":83.961711601,"data":"wandb:  attn1_max_mean ▁▁▁\n"}
+,{"stream_name":"stderr","time":83.961715251,"data":"wandb:       bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":83.961718121,"data":"wandb:           epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":83.961721111,"data":"wandb:    epoch_time_s █▁▄\n"}
+,{"stream_name":"stderr","time":83.961723931,"data":"wandb:    grad_norm_W1 █▁▅\n"}
+,{"stream_name":"stderr","time":83.961726871,"data":"wandb:    grad_norm_W2 ▁▄█\n"}
+,{"stream_name":"stderr","time":83.961729741,"data":"wandb:    grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":83.961732551,"data":"wandb: hidden_act_mean ▁▆█\n"}
+,{"stream_name":"stderr","time":83.961735221,"data":"wandb: hidden_frac_neg █▂▁\n"}
+,{"stream_name":"stderr","time":83.961738031,"data":"wandb:         l2_term █▄▁\n"}
+,{"stream_name":"stderr","time":83.961741051,"data":"wandb:             +11 ...\n"}
+,{"stream_name":"stderr","time":83.961773381,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":83.96177645,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":83.961779441,"data":"wandb:     attn1_max_mean 0.35947\n"}
+,{"stream_name":"stderr","time":83.96178237,"data":"wandb: attn1_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":83.961785261,"data":"wandb: attn2_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":83.96178825,"data":"wandb:          bad_count 0\n"}
+,{"stream_name":"stderr","time":83.961791141,"data":"wandb:         ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":83.96179389,"data":"wandb:              epoch 3\n"}
+,{"stream_name":"stderr","time":83.961796681,"data":"wandb:       epoch_time_s 0.05\n"}
+,{"stream_name":"stderr","time":83.96179957,"data":"wandb:       grad_norm_W1 0.04721\n"}
+,{"stream_name":"stderr","time":83.961802561,"data":"wandb:       grad_norm_W2 0.01067\n"}
+,{"stream_name":"stderr","time":83.96180551,"data":"wandb:       grad_norm_a1 0.00345\n"}
+,{"stream_name":"stderr","time":83.961808221,"data":"wandb:                +18 ...\n"}
+,{"stream_name":"stderr","time":83.96181087,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":83.96181387,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":83.961817401,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195024-6xlnej0v\n"}
+,{"stream_name":"stderr","time":83.961820341,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195024-6xlnej0v/logs\n"}
+,{"stream_name":"stderr","time":83.96182327,"data":"\n"}
+,{"stream_name":"stderr","time":83.961826101,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":83.961828821,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":83.96183155,"data":"wandb:  attn1_max_mean ▁▁▁\n"}
+,{"stream_name":"stderr","time":83.961834241,"data":"wandb:       bad_count ▁▁▁\n"}
+,{"stream_name":"stderr","time":83.96183699,"data":"wandb:           epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":83.96183963,"data":"wandb:    epoch_time_s █▁▄\n"}
+,{"stream_name":"stderr","time":83.96184249,"data":"wandb:    grad_norm_W1 █▁▅\n"}
+,{"stream_name":"stderr","time":83.96184541,"data":"wandb:    grad_norm_W2 ▁▄█\n"}
+,{"stream_name":"stderr","time":83.961848261,"data":"wandb:    grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":83.961851041,"data":"wandb: hidden_act_mean ▁▆█\n"}
+,{"stream_name":"stderr","time":83.961853861,"data":"wandb: hidden_frac_neg █▂▁\n"}
+,{"stream_name":"stderr","time":83.961856601,"data":"wandb:         l2_term █▄▁\n"}
+,{"stream_name":"stderr","time":83.961859321,"data":"wandb:             +11 ...\n"}
+,{"stream_name":"stderr","time":83.961862061,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":83.96186483,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":83.96186757,"data":"wandb:     attn1_max_mean 0.35947\n"}
+,{"stream_name":"stderr","time":83.961870401,"data":"wandb: attn1_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":83.961873221,"data":"wandb: attn2_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":83.96187615,"data":"wandb:          bad_count 0\n"}
+,{"stream_name":"stderr","time":83.961878981,"data":"wandb:         ckpt_epoch 3\n"}
+,{"stream_name":"stderr","time":83.961881641,"data":"wandb:              epoch 3\n"}
+,{"stream_name":"stderr","time":83.961884461,"data":"wandb:       epoch_time_s 0.05\n"}
+,{"stream_name":"stderr","time":83.96188719,"data":"wandb:       grad_norm_W1 0.04721\n"}
+,{"stream_name":"stderr","time":83.961894281,"data":"wandb:       grad_norm_W2 0.01067\n"}
+,{"stream_name":"stderr","time":83.961897241,"data":"wandb:       grad_norm_a1 0.00345\n"}
+,{"stream_name":"stderr","time":83.96189999,"data":"wandb:                +18 ...\n"}
+,{"stream_name":"stderr","time":83.961902781,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":83.96190547,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":83.961908521,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195024-6xlnej0v\n"}
+,{"stream_name":"stderr","time":83.96191135,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195024-6xlnej0v/logs\n"}
+,{"stream_name":"stdout","time":83.96247929,"data":"[  0.0m] citeseer_uniform  seed 0 stop    3 ckpt    3 test 0.245 val 0.232 (0.2s)\n"}
+,{"stream_name":"stdout","time":83.96249072,"data":"done in 0.0 min\n"}
+,{"stream_name":"stdout","time":84.728257556,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":84.9306088,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stderr","time":85.558678665,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":85.566822754,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":85.566843784,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":85.566848774,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195027-zwmyllr7\n"}
+,{"stream_name":"stderr","time":85.566852754,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":85.7609434,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":85.76097704,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":85.76098199,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":85.76098589,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195027-zwmyllr7\n"}
+,{"stream_name":"stderr","time":85.76098966,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":85.76099305,"data":"\n"}
+,{"stream_name":"stderr","time":85.76099665,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":85.76100013,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":85.76100362,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":85.76100754,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195027-zwmyllr7\n"}
+,{"stream_name":"stderr","time":85.76101131,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":86.559265078,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":86.559294058,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":86.559297998,"data":"wandb:  attn1_max_mean ▁▁▁\n"}
+,{"stream_name":"stderr","time":86.559314608,"data":"wandb:       bad_count ▁█▁\n"}
+,{"stream_name":"stderr","time":86.559318128,"data":"wandb:           epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":86.559321358,"data":"wandb:    epoch_time_s █▄▁\n"}
+,{"stream_name":"stderr","time":86.559324628,"data":"wandb:    grad_norm_W1 █▁▄\n"}
+,{"stream_name":"stderr","time":86.559328118,"data":"wandb:    grad_norm_W2 ▁▅█\n"}
+,{"stream_name":"stderr","time":86.559331358,"data":"wandb:    grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":86.559334558,"data":"wandb: hidden_act_mean ▁▅█\n"}
+,{"stream_name":"stderr","time":86.559338068,"data":"wandb: hidden_frac_neg █▃▁\n"}
+,{"stream_name":"stderr","time":86.559341448,"data":"wandb:         l2_term █▄▁\n"}
+,{"stream_name":"stderr","time":86.559344848,"data":"wandb:             +11 ...\n"}
+,{"stream_name":"stderr","time":86.559348278,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":86.559351358,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":86.559354318,"data":"wandb:     attn1_max_mean 0.3849\n"}
+,{"stream_name":"stderr","time":86.559357348,"data":"wandb: attn1_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":86.559360928,"data":"wandb: attn2_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":86.559364548,"data":"wandb:          bad_count 0\n"}
+,{"stream_name":"stderr","time":86.559367458,"data":"wandb:         ckpt_epoch 1\n"}
+,{"stream_name":"stderr","time":86.559370098,"data":"wandb:              epoch 3\n"}
+,{"stream_name":"stderr","time":86.559372998,"data":"wandb:       epoch_time_s 0.04318\n"}
+,{"stream_name":"stderr","time":86.559375968,"data":"wandb:       grad_norm_W1 0.04566\n"}
+,{"stream_name":"stderr","time":86.559379088,"data":"wandb:       grad_norm_W2 0.00988\n"}
+,{"stream_name":"stderr","time":86.559382268,"data":"wandb:       grad_norm_a1 0.00345\n"}
+,{"stream_name":"stderr","time":86.559385738,"data":"wandb:                +18 ...\n"}
+,{"stream_name":"stderr","time":86.559389158,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":86.559745888,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":86.559766398,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195027-zwmyllr7\n"}
+,{"stream_name":"stderr","time":86.559770628,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195027-zwmyllr7/logs\n"}
+,{"stream_name":"stdout","time":86.560868217,"data":"[  0.0m] citeseer_gcn      seed 0 stop    3 ckpt    1 test 0.200 val 0.206 (0.2s)\n"}
+,{"stream_name":"stdout","time":86.560883037,"data":"done in 0.0 min\n"}
+,{"stream_name":"stderr","time":86.762608961,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":86.762644661,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":86.762648691,"data":"wandb:  attn1_max_mean ▁▁▁\n"}
+,{"stream_name":"stderr","time":86.762652911,"data":"wandb:       bad_count ▁█▁\n"}
+,{"stream_name":"stderr","time":86.762655761,"data":"wandb:           epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":86.762658961,"data":"wandb:    epoch_time_s █▄▁\n"}
+,{"stream_name":"stderr","time":86.762661681,"data":"wandb:    grad_norm_W1 █▁▄\n"}
+,{"stream_name":"stderr","time":86.762664621,"data":"wandb:    grad_norm_W2 ▁▅█\n"}
+,{"stream_name":"stderr","time":86.762667381,"data":"wandb:    grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":86.762670341,"data":"wandb: hidden_act_mean ▁▅█\n"}
+,{"stream_name":"stderr","time":86.762673161,"data":"wandb: hidden_frac_neg █▃▁\n"}
+,{"stream_name":"stderr","time":86.762691591,"data":"wandb:         l2_term █▄▁\n"}
+,{"stream_name":"stderr","time":86.762694731,"data":"wandb:             +11 ...\n"}
+,{"stream_name":"stderr","time":86.762697601,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":86.762700301,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":86.762703161,"data":"wandb:     attn1_max_mean 0.3849\n"}
+,{"stream_name":"stderr","time":86.762706041,"data":"wandb: attn1_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":86.762710011,"data":"wandb: attn2_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":86.762712831,"data":"wandb:          bad_count 0\n"}
+,{"stream_name":"stderr","time":86.762715591,"data":"wandb:         ckpt_epoch 1\n"}
+,{"stream_name":"stderr","time":86.762718801,"data":"wandb:              epoch 3\n"}
+,{"stream_name":"stderr","time":86.762721691,"data":"wandb:       epoch_time_s 0.04318\n"}
+,{"stream_name":"stderr","time":86.762724441,"data":"wandb:       grad_norm_W1 0.04566\n"}
+,{"stream_name":"stderr","time":86.762727371,"data":"wandb:       grad_norm_W2 0.00988\n"}
+,{"stream_name":"stderr","time":86.762730091,"data":"wandb:       grad_norm_a1 0.00345\n"}
+,{"stream_name":"stderr","time":86.762732901,"data":"wandb:                +18 ...\n"}
+,{"stream_name":"stderr","time":86.762735661,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":86.762738461,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":86.762741371,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195027-zwmyllr7\n"}
+,{"stream_name":"stderr","time":86.762744391,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195027-zwmyllr7/logs\n"}
+,{"stream_name":"stderr","time":86.762747301,"data":"\n"}
+,{"stream_name":"stderr","time":86.762750471,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":86.762753321,"data":"wandb: Run history:\n"}
+,{"stream_name":"stderr","time":86.762756161,"data":"wandb:  attn1_max_mean ▁▁▁\n"}
+,{"stream_name":"stderr","time":86.762759191,"data":"wandb:       bad_count ▁█▁\n"}
+,{"stream_name":"stderr","time":86.762762031,"data":"wandb:           epoch ▁▅█\n"}
+,{"stream_name":"stderr","time":86.762764831,"data":"wandb:    epoch_time_s █▄▁\n"}
+,{"stream_name":"stderr","time":86.762767801,"data":"wandb:    grad_norm_W1 █▁▄\n"}
+,{"stream_name":"stderr","time":86.762770601,"data":"wandb:    grad_norm_W2 ▁▅█\n"}
+,{"stream_name":"stderr","time":86.762773301,"data":"wandb:    grad_norm_a1 █▄▁\n"}
+,{"stream_name":"stderr","time":86.762776121,"data":"wandb: hidden_act_mean ▁▅█\n"}
+,{"stream_name":"stderr","time":86.762778971,"data":"wandb: hidden_frac_neg █▃▁\n"}
+,{"stream_name":"stderr","time":86.762781681,"data":"wandb:         l2_term █▄▁\n"}
+,{"stream_name":"stderr","time":86.762784481,"data":"wandb:             +11 ...\n"}
+,{"stream_name":"stderr","time":86.762787201,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":86.762789981,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":86.762792901,"data":"wandb:     attn1_max_mean 0.3849\n"}
+,{"stream_name":"stderr","time":86.762795851,"data":"wandb: attn1_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":86.762798711,"data":"wandb: attn2_norm_entropy nan\n"}
+,{"stream_name":"stderr","time":86.762801571,"data":"wandb:          bad_count 0\n"}
+,{"stream_name":"stderr","time":86.762804301,"data":"wandb:         ckpt_epoch 1\n"}
+,{"stream_name":"stderr","time":86.762811101,"data":"wandb:              epoch 3\n"}
+,{"stream_name":"stderr","time":86.762814731,"data":"wandb:       epoch_time_s 0.04318\n"}
+,{"stream_name":"stderr","time":86.762817421,"data":"wandb:       grad_norm_W1 0.04566\n"}
+,{"stream_name":"stderr","time":86.762820161,"data":"wandb:       grad_norm_W2 0.00988\n"}
+,{"stream_name":"stderr","time":86.762822951,"data":"wandb:       grad_norm_a1 0.00345\n"}
+,{"stream_name":"stderr","time":86.762825781,"data":"wandb:                +18 ...\n"}
+,{"stream_name":"stderr","time":86.762828561,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":86.762831292,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":86.762834132,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195027-zwmyllr7\n"}
+,{"stream_name":"stderr","time":86.762837101,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195027-zwmyllr7/logs\n"}
+,{"stream_name":"stdout","time":86.763902841,"data":"[  0.0m] citeseer_gcn      seed 0 stop    3 ckpt    1 test 0.200 val 0.206 (0.2s)\n"}
+,{"stream_name":"stdout","time":86.763914081,"data":"done in 0.0 min\n"}
+,{"stream_name":"stderr","time":87.478254918,"data":"/kaggle/working/src/figures.py:54: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.\n"}
+,{"stream_name":"stderr","time":87.478288408,"data":"  plt.tight_layout(); plt.savefig(figs / f\"{tag}_ablations.png\", dpi=120); plt.close()\n"}
+,{"stream_name":"stderr","time":87.680688992,"data":"/kaggle/working/src/figures.py:54: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.\n"}
+,{"stream_name":"stderr","time":87.680726602,"data":"  plt.tight_layout(); plt.savefig(figs / f\"{tag}_ablations.png\", dpi=120); plt.close()\n"}
+,{"stream_name":"stderr","time":87.680731652,"data":"\n"}
+,{"stream_name":"stderr","time":87.680735332,"data":"/kaggle/working/src/figures.py:54: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.\n"}
+,{"stream_name":"stderr","time":87.680739302,"data":"  plt.tight_layout(); plt.savefig(figs / f\"{tag}_ablations.png\", dpi=120); plt.close()\n"}
+,{"stream_name":"stderr","time":91.454511081,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":91.462966029,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":91.463183069,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":91.463193039,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195033-i00s5j1a\n"}
+,{"stream_name":"stderr","time":91.463197009,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":91.663876933,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":91.663907823,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":91.663912733,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":91.663917213,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195033-i00s5j1a\n"}
+,{"stream_name":"stderr","time":91.663920523,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":91.663932703,"data":"\n"}
+,{"stream_name":"stderr","time":91.664485963,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":91.665201963,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":91.665210613,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":91.665214953,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195033-i00s5j1a\n"}
+,{"stream_name":"stderr","time":91.665218823,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":92.304453367,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":92.304479787,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":92.304512717,"data":"wandb:     citeseer_gat_test_mean 25.2\n"}
+,{"stream_name":"stderr","time":92.304516357,"data":"wandb:     citeseer_gcn_test_mean 20\n"}
+,{"stream_name":"stderr","time":92.304519427,"data":"wandb: citeseer_uniform_test_mean 24.5\n"}
+,{"stream_name":"stderr","time":92.304522297,"data":"wandb:              gcn_test_mean 19.1\n"}
+,{"stream_name":"stderr","time":92.30452523700001,"data":"wandb:       heads1_f64_test_mean 46.5\n"}
+,{"stream_name":"stderr","time":92.304528067,"data":"wandb:           heads1_test_mean 27.9\n"}
+,{"stream_name":"stderr","time":92.304530867,"data":"wandb:         main_gat_test_mean 24.6\n"}
+,{"stream_name":"stderr","time":92.304533617,"data":"wandb:          uniform_test_mean 23.6\n"}
+,{"stream_name":"stderr","time":92.304536427,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":92.304661937,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":92.304682077,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195033-i00s5j1a\n"}
+,{"stream_name":"stderr","time":92.304686167,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195033-i00s5j1a/logs\n"}
+,{"stream_name":"stdout","time":92.305181877,"data":"| config | dataset | n | test % mean | std | min | max | val % | stop epoch | test % at stop (no restore) |\n"}
+,{"stream_name":"stdout","time":92.305191727,"data":"|---|---|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":92.305195957,"data":"| GAT 8x8 | cora | 1 | 24.6 | 0.0 | 24.6 | 24.6 | 21.0 | 3.0 | 22.0 |\n"}
+,{"stream_name":"stdout","time":92.305199587,"data":"| uniform 1/deg 8x8 | cora | 1 | 23.6 | 0.0 | 23.6 | 23.6 | 20.4 | 3.0 | 23.6 |\n"}
+,{"stream_name":"stdout","time":92.305202827,"data":"| GCN-weights 8x8 | cora | 1 | 19.1 | 0.0 | 19.1 | 19.1 | 16.4 | 3.0 | 19.1 |\n"}
+,{"stream_name":"stdout","time":92.305206036,"data":"| GAT 1 head x 8 | cora | 1 | 27.9 | 0.0 | 27.9 | 27.9 | 26.8 | 3.0 | 27.9 |\n"}
+,{"stream_name":"stdout","time":92.305209127,"data":"| GAT 1 head x 64 | cora | 1 | 46.5 | 0.0 | 46.5 | 46.5 | 48.2 | 3.0 | 46.5 |\n"}
+,{"stream_name":"stdout","time":92.305261016,"data":"| GAT 8x8 | citeseer | 1 | 25.2 | 0.0 | 25.2 | 25.2 | 23.2 | 3.0 | 25.2 |\n"}
+,{"stream_name":"stdout","time":92.305267016,"data":"| uniform 1/deg 8x8 | citeseer | 1 | 24.5 | 0.0 | 24.5 | 24.5 | 23.2 | 3.0 | 24.5 |\n"}
+,{"stream_name":"stdout","time":92.305270316,"data":"| GCN-weights 8x8 | citeseer | 1 | 20.0 | 0.0 | 20.0 | 20.0 | 20.6 | 3.0 | 10.3 |\n"}
+,{"stream_name":"stdout","time":92.305274267,"data":"\n"}
+,{"stream_name":"stdout","time":92.305277636,"data":"done in 0.1 min\n"}
+,{"stream_name":"stderr","time":92.506711121,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":92.506751911,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":92.506755981,"data":"wandb:     citeseer_gat_test_mean 25.2\n"}
+,{"stream_name":"stderr","time":92.506759051,"data":"wandb:     citeseer_gcn_test_mean 20\n"}
+,{"stream_name":"stderr","time":92.506761881,"data":"wandb: citeseer_uniform_test_mean 24.5\n"}
+,{"stream_name":"stderr","time":92.506764681,"data":"wandb:              gcn_test_mean 19.1\n"}
+,{"stream_name":"stderr","time":92.506767481,"data":"wandb:       heads1_f64_test_mean 46.5\n"}
+,{"stream_name":"stderr","time":92.506770231,"data":"wandb:           heads1_test_mean 27.9\n"}
+,{"stream_name":"stderr","time":92.506772881,"data":"wandb:         main_gat_test_mean 24.6\n"}
+,{"stream_name":"stderr","time":92.506775621,"data":"wandb:          uniform_test_mean 23.6\n"}
+,{"stream_name":"stderr","time":92.506781241,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":92.506784021,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":92.506787171,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195033-i00s5j1a\n"}
+,{"stream_name":"stderr","time":92.506790101,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195033-i00s5j1a/logs\n"}
+,{"stream_name":"stderr","time":92.506797841,"data":"\n"}
+,{"stream_name":"stderr","time":92.506800751,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":92.506803431,"data":"wandb: Run summary:\n"}
+,{"stream_name":"stderr","time":92.506806191,"data":"wandb:     citeseer_gat_test_mean 25.2\n"}
+,{"stream_name":"stderr","time":92.506808791,"data":"wandb:     citeseer_gcn_test_mean 20\n"}
+,{"stream_name":"stderr","time":92.506811611,"data":"wandb: citeseer_uniform_test_mean 24.5\n"}
+,{"stream_name":"stderr","time":92.506814641,"data":"wandb:              gcn_test_mean 19.1\n"}
+,{"stream_name":"stderr","time":92.506817441,"data":"wandb:       heads1_f64_test_mean 46.5\n"}
+,{"stream_name":"stderr","time":92.506820131,"data":"wandb:           heads1_test_mean 27.9\n"}
+,{"stream_name":"stderr","time":92.506822701,"data":"wandb:         main_gat_test_mean 24.6\n"}
+,{"stream_name":"stderr","time":92.506825381,"data":"wandb:          uniform_test_mean 23.6\n"}
+,{"stream_name":"stderr","time":92.506828061,"data":"wandb: \n"}
+,{"stream_name":"stderr","time":92.506830851,"data":"wandb: You can sync this run to the cloud by running:\n"}
+,{"stream_name":"stderr","time":92.506833651,"data":"wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_195033-i00s5j1a\n"}
+,{"stream_name":"stderr","time":92.506836471,"data":"wandb: Find logs at: ./wandb/offline-run-20261224_195033-i00s5j1a/logs\n"}
+,{"stream_name":"stdout","time":92.50743534,"data":"| config | dataset | n | test % mean | std | min | max | val % | stop epoch | test % at stop (no restore) |\n"}
+,{"stream_name":"stdout","time":92.50744582,"data":"|---|---|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":92.50744914,"data":"| GAT 8x8 | cora | 1 | 24.6 | 0.0 | 24.6 | 24.6 | 21.0 | 3.0 | 22.0 |\n"}
+,{"stream_name":"stdout","time":92.507452051,"data":"| uniform 1/deg 8x8 | cora | 1 | 23.6 | 0.0 | 23.6 | 23.6 | 20.4 | 3.0 | 23.6 |\n"}
+,{"stream_name":"stdout","time":92.5074548,"data":"| GCN-weights 8x8 | cora | 1 | 19.1 | 0.0 | 19.1 | 19.1 | 16.4 | 3.0 | 19.1 |\n"}
+,{"stream_name":"stdout","time":92.50745762,"data":"| GAT 1 head x 8 | cora | 1 | 27.9 | 0.0 | 27.9 | 27.9 | 26.8 | 3.0 | 27.9 |\n"}
+,{"stream_name":"stdout","time":92.50746038,"data":"| GAT 1 head x 64 | cora | 1 | 46.5 | 0.0 | 46.5 | 46.5 | 48.2 | 3.0 | 46.5 |\n"}
+,{"stream_name":"stdout","time":92.507479291,"data":"| GAT 8x8 | citeseer | 1 | 25.2 | 0.0 | 25.2 | 25.2 | 23.2 | 3.0 | 25.2 |\n"}
+,{"stream_name":"stdout","time":92.507482471,"data":"| uniform 1/deg 8x8 | citeseer | 1 | 24.5 | 0.0 | 24.5 | 24.5 | 23.2 | 3.0 | 24.5 |\n"}
+,{"stream_name":"stdout","time":92.50748536,"data":"| GCN-weights 8x8 | citeseer | 1 | 20.0 | 0.0 | 20.0 | 20.0 | 20.6 | 3.0 | 10.3 |\n"}
+,{"stream_name":"stdout","time":92.507488271,"data":"\n"}
+,{"stream_name":"stdout","time":92.50749096,"data":"done in 0.1 min\n"}
+,{"stream_name":"stdout","time":92.777145738,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":92.835237255,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":92.835276706,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":92.847912293,"data":"RUN /usr/bin/python3 run_experiments.py --seeds 10 --seed0 100 --tag kaggle --deadline-min 198\n"}
+,{"stream_name":"stdout","time":93.469862051,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":93.672656854,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stderr","time":94.336387883,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":94.344940401,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":94.345006501,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":94.345013671,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195036-b4mejpio\n"}
+,{"stream_name":"stderr","time":94.345017421,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":94.539149307,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":94.539189327,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":94.539193767,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":94.539197787,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195036-b4mejpio\n"}
+,{"stream_name":"stderr","time":94.539201487,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stderr","time":94.539208547,"data":"\n"}
+,{"stream_name":"stderr","time":94.539210767,"data":"wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.\n"}
+,{"stream_name":"stderr","time":94.539213707,"data":"wandb: Tracking run with wandb version 0.28.1\n"}
+,{"stream_name":"stderr","time":94.539217387,"data":"wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.\n"}
+,{"stream_name":"stderr","time":94.539221147,"data":"wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_195036-b4mejpio\n"}
+,{"stream_name":"stderr","time":94.539224357,"data":"wandb: View this run in the terminal with `wandb leet`\n"}
+,{"stream_name":"stdout","time":131.388633453,"data":"[  0.6m] main_gat          seed 100 stop  679 ckpt  285 test 0.826 val 0.816 (36.2s)\n"}
+,{"stream_name":"stdout","time":131.388669623,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":131.594072784,"data":"[  0.6m] main_gat          seed 100 stop  679 ckpt  285 test 0.826 val 0.816 (36.2s)\n"}
+,{"stream_name":"stdout","time":131.594099644,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":132.076558965,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":132.279101187,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":159.429921563,"data":"[  0.5m] uniform           seed 100 stop  678 ckpt  146 test 0.822 val 0.816 (25.6s)\n"}
+,{"stream_name":"stdout","time":159.429961003,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":159.632173694,"data":"[  0.5m] uniform           seed 100 stop  678 ckpt  146 test 0.822 val 0.816 (25.6s)\n"}
+,{"stream_name":"stdout","time":159.632205094,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":160.047782028,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":160.25024538,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":187.900891155,"data":"[  0.5m] gcn               seed 100 stop  678 ckpt  169 test 0.836 val 0.818 (26.2s)\n"}
+,{"stream_name":"stdout","time":187.900942215,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":188.110431187,"data":"[  0.5m] gcn               seed 100 stop  678 ckpt  169 test 0.836 val 0.818 (26.2s)\n"}
+,{"stream_name":"stdout","time":188.110469607,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":188.571475829,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":188.77381305,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":203.882135873,"data":"[  0.3m] heads1            seed 100 stop 1000 ckpt  479 test 0.817 val 0.808 (13.6s)\n"}
+,{"stream_name":"stdout","time":203.882179002,"data":"done in 0.3 min\n"}
+,{"stream_name":"stdout","time":204.084586085,"data":"[  0.3m] heads1            seed 100 stop 1000 ckpt  479 test 0.817 val 0.808 (13.6s)\n"}
+,{"stream_name":"stdout","time":204.084624394,"data":"done in 0.3 min\n"}
+,{"stream_name":"stdout","time":204.501472838,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":204.7037177,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":230.354830614,"data":"[  0.4m] heads1_f64        seed 100 stop  612 ckpt   57 test 0.818 val 0.822 (24.2s)\n"}
+,{"stream_name":"stdout","time":230.354868064,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":230.561984536,"data":"[  0.4m] heads1_f64        seed 100 stop  612 ckpt   57 test 0.818 val 0.822 (24.2s)\n"}
+,{"stream_name":"stdout","time":230.562013266,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":231.398184513,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":231.600907845,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":278.605978331,"data":"[  0.8m] citeseer_gat      seed 100 stop  711 ckpt  109 test 0.710 val 0.726 (45.4s)\n"}
+,{"stream_name":"stdout","time":278.60603263,"data":"done in 0.8 min\n"}
+,{"stream_name":"stdout","time":278.811887861,"data":"[  0.8m] citeseer_gat      seed 100 stop  711 ckpt  109 test 0.710 val 0.726 (45.4s)\n"}
+,{"stream_name":"stdout","time":278.811919471,"data":"done in 0.8 min\n"}
+,{"stream_name":"stdout","time":279.641610124,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":279.844009285,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":315.852914936,"data":"[  0.6m] citeseer_uniform  seed 100 stop  711 ckpt  128 test 0.706 val 0.732 (34.5s)\n"}
+,{"stream_name":"stdout","time":315.853150225,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":316.058551407,"data":"[  0.6m] citeseer_uniform  seed 100 stop  711 ckpt  128 test 0.706 val 0.732 (34.5s)\n"}
+,{"stream_name":"stdout","time":316.058581696,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":316.902026989,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":317.10450679,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":356.26387662,"data":"[  0.7m] citeseer_gcn      seed 100 stop  781 ckpt  131 test 0.717 val 0.740 (37.7s)\n"}
+,{"stream_name":"stdout","time":356.26392182,"data":"done in 0.7 min\n"}
+,{"stream_name":"stdout","time":356.469741931,"data":"[  0.7m] citeseer_gcn      seed 100 stop  781 ckpt  131 test 0.717 val 0.740 (37.7s)\n"}
+,{"stream_name":"stdout","time":356.469769461,"data":"done in 0.7 min\n"}
+,{"stream_name":"stdout","time":356.925302881,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":357.127719292,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":393.749246818,"data":"[  0.6m] main_gat          seed 101 stop  651 ckpt  550 test 0.827 val 0.824 (35.0s)\n"}
+,{"stream_name":"stdout","time":393.749277558,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":393.955388317,"data":"[  0.6m] main_gat          seed 101 stop  651 ckpt  550 test 0.827 val 0.824 (35.0s)\n"}
+,{"stream_name":"stdout","time":393.955417667,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":394.363946715,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":394.566603713,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":420.461184846,"data":"[  0.4m] uniform           seed 101 stop  650 ckpt  549 test 0.832 val 0.822 (24.4s)\n"}
+,{"stream_name":"stdout","time":420.461225696,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":420.663413794,"data":"[  0.4m] uniform           seed 101 stop  650 ckpt  549 test 0.832 val 0.822 (24.4s)\n"}
+,{"stream_name":"stdout","time":420.663445354,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":421.149930125,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":421.352573124,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":447.493624845,"data":"[  0.4m] gcn               seed 101 stop  649 ckpt  549 test 0.825 val 0.818 (24.6s)\n"}
+,{"stream_name":"stdout","time":447.493660425,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":447.699508446,"data":"[  0.4m] gcn               seed 101 stop  649 ckpt  549 test 0.825 val 0.818 (24.6s)\n"}
+,{"stream_name":"stdout","time":447.699536806,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":448.103080097,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":448.305322328,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":463.211025916,"data":"[  0.3m] heads1            seed 101 stop 1000 ckpt  804 test 0.827 val 0.822 (13.4s)\n"}
+,{"stream_name":"stdout","time":463.211064436,"data":"done in 0.3 min\n"}
+,{"stream_name":"stdout","time":463.413557677,"data":"[  0.3m] heads1            seed 101 stop 1000 ckpt  804 test 0.827 val 0.822 (13.4s)\n"}
+,{"stream_name":"stdout","time":463.413598607,"data":"done in 0.3 min\n"}
+,{"stream_name":"stdout","time":463.881944055,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":464.084267226,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":491.126311752,"data":"[  0.5m] heads1_f64        seed 101 stop  633 ckpt  372 test 0.820 val 0.824 (25.5s)\n"}
+,{"stream_name":"stdout","time":491.126518601,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":491.334319712,"data":"[  0.5m] heads1_f64        seed 101 stop  633 ckpt  372 test 0.820 val 0.824 (25.5s)\n"}
+,{"stream_name":"stdout","time":491.334345262,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":492.172611203,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":492.374964973,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":538.566965131,"data":"[  0.8m] citeseer_gat      seed 101 stop  685 ckpt   11 test 0.716 val 0.740 (44.6s)\n"}
+,{"stream_name":"stdout","time":538.566999271,"data":"done in 0.8 min\n"}
+,{"stream_name":"stdout","time":538.773209522,"data":"[  0.8m] citeseer_gat      seed 101 stop  685 ckpt   11 test 0.716 val 0.740 (44.6s)\n"}
+,{"stream_name":"stdout","time":538.773266331,"data":"done in 0.8 min\n"}
+,{"stream_name":"stdout","time":539.544968656,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":539.747381586,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":575.435343401,"data":"[  0.6m] citeseer_uniform  seed 101 stop  685 ckpt   12 test 0.701 val 0.734 (34.1s)\n"}
+,{"stream_name":"stdout","time":575.435376431,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":575.640895934,"data":"[  0.6m] citeseer_uniform  seed 101 stop  685 ckpt   12 test 0.701 val 0.734 (34.1s)\n"}
+,{"stream_name":"stdout","time":575.640933794,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":576.42347646,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":576.626061504,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":611.965793393,"data":"[  0.6m] citeseer_gcn      seed 101 stop  685 ckpt  100 test 0.723 val 0.734 (33.8s)\n"}
+,{"stream_name":"stdout","time":611.965844903,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":612.171900827,"data":"[  0.6m] citeseer_gcn      seed 101 stop  685 ckpt  100 test 0.723 val 0.734 (33.8s)\n"}
+,{"stream_name":"stdout","time":612.171929037,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":612.664313582,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":612.866917595,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":1032.282647449,"data":"child main_gat seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'main_gat', '--seeds'\n"}
+,{"stream_name":"stdout","time":1032.491202532,"data":"child main_gat seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'main_gat', '--seeds'\n"}
+,{"stream_name":"stdout","time":1032.671980964,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":1032.874309086,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":1068.288421506,"data":"[  0.6m] main_gat          seed 102 stop  702 ckpt   16 test 0.833 val 0.824 (35.6s)\n"}
+,{"stream_name":"stdout","time":1068.288454126,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":1068.494074127,"data":"[  0.6m] main_gat          seed 102 stop  702 ckpt   16 test 0.833 val 0.824 (35.6s)\n"}
+,{"stream_name":"stdout","time":1068.494134417,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":1068.75269046,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":1068.954947162,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":1488.376441596,"data":"child uniform seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'uniform', '--seeds',\n"}
+,{"stream_name":"stdout","time":1488.585721083,"data":"child uniform seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'uniform', '--seeds',\n"}
+,{"stream_name":"stdout","time":1488.77018342,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":1488.972764866,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":1514.349674566,"data":"[  0.4m] uniform           seed 102 stop  701 ckpt   16 test 0.834 val 0.822 (25.6s)\n"}
+,{"stream_name":"stdout","time":1514.349706326,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":1514.551698702,"data":"[  0.4m] uniform           seed 102 stop  701 ckpt   16 test 0.834 val 0.822 (25.6s)\n"}
+,{"stream_name":"stdout","time":1514.551751282,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":1514.800604828,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":1515.002884024,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":1934.441863687,"data":"child gcn seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'gcn', '--seeds', '1'\n"}
+,{"stream_name":"stdout","time":1934.648480293,"data":"child gcn seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'gcn', '--seeds', '1'\n"}
+,{"stream_name":"stdout","time":1934.839251216,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":1935.04177995,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":1960.529286488,"data":"[  0.4m] gcn               seed 102 stop  701 ckpt  142 test 0.824 val 0.812 (25.7s)\n"}
+,{"stream_name":"stdout","time":1960.529327038,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":1960.731482932,"data":"[  0.4m] gcn               seed 102 stop  701 ckpt  142 test 0.824 val 0.812 (25.7s)\n"}
+,{"stream_name":"stdout","time":1960.731519712,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":1960.982435367,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":1961.184493361,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":2380.612830305,"data":"child heads1 seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'heads1', '--seeds', \n"}
+,{"stream_name":"stdout","time":2380.818772536,"data":"child heads1 seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'heads1', '--seeds', \n"}
+,{"stream_name":"stdout","time":2381.001191217,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":2381.203435827,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":2392.945974719,"data":"[  0.2m] heads1            seed 102 stop 1000 ckpt  421 test 0.820 val 0.818 (11.9s)\n"}
+,{"stream_name":"stdout","time":2392.946030999,"data":"done in 0.2 min\n"}
+,{"stream_name":"stdout","time":2393.148192979,"data":"[  0.2m] heads1            seed 102 stop 1000 ckpt  421 test 0.820 val 0.818 (11.9s)\n"}
+,{"stream_name":"stdout","time":2393.14823425,"data":"done in 0.2 min\n"}
+,{"stream_name":"stdout","time":2393.39846567,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":2393.600643381,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":2813.027296919,"data":"child heads1_f64 seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'heads1_f64', '--seed\n"}
+,{"stream_name":"stdout","time":2813.23703147,"data":"child heads1_f64 seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'heads1_f64', '--seed\n"}
+,{"stream_name":"stdout","time":2813.432424601,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":2813.635062772,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":2840.275949996,"data":"[  0.4m] heads1_f64        seed 102 stop  742 ckpt  303 test 0.828 val 0.814 (26.8s)\n"}
+,{"stream_name":"stdout","time":2840.275983107,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":2840.478464338,"data":"[  0.4m] heads1_f64        seed 102 stop  742 ckpt  303 test 0.828 val 0.814 (26.8s)\n"}
+,{"stream_name":"stdout","time":2840.478500938,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":2841.05401886,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":2841.256323412,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":3260.339799365,"data":"child citeseer_gat seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_gat', '--se\n"}
+,{"stream_name":"stdout","time":3260.549503294,"data":"child citeseer_gat seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_gat', '--se\n"}
+,{"stream_name":"stdout","time":3261.07610407,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":3261.278705708,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":3304.944460269,"data":"[  0.7m] citeseer_gat      seed 102 stop  725 ckpt  226 test 0.713 val 0.738 (43.8s)\n"}
+,{"stream_name":"stdout","time":3304.944506349,"data":"done in 0.7 min\n"}
+,{"stream_name":"stdout","time":3305.150951838,"data":"[  0.7m] citeseer_gat      seed 102 stop  725 ckpt  226 test 0.713 val 0.738 (43.8s)\n"}
+,{"stream_name":"stdout","time":3305.150976448,"data":"done in 0.7 min\n"}
+,{"stream_name":"stdout","time":3305.724306404,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":3305.926680292,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":3725.017943837,"data":"child citeseer_uniform seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_uniform', '\n"}
+,{"stream_name":"stdout","time":3725.228306355,"data":"child citeseer_uniform seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_uniform', '\n"}
+,{"stream_name":"stdout","time":3725.771877841,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":3725.97465447,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":3762.696717425,"data":"[  0.6m] citeseer_uniform  seed 102 stop  724 ckpt   53 test 0.727 val 0.744 (36.9s)\n"}
+,{"stream_name":"stdout","time":3762.696755825,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":3762.907138312,"data":"[  0.6m] citeseer_uniform  seed 102 stop  724 ckpt   53 test 0.727 val 0.744 (36.9s)\n"}
+,{"stream_name":"stdout","time":3762.907169772,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":3763.546829011,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":3763.749656587,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":4182.783313342,"data":"child citeseer_gcn seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_gcn', '--se\n"}
+,{"stream_name":"stdout","time":4182.990044588,"data":"child citeseer_gcn seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_gcn', '--se\n"}
+,{"stream_name":"stdout","time":4183.526078878,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":4183.728431045,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":4216.741541738,"data":"[  0.6m] citeseer_gcn      seed 102 stop  726 ckpt   52 test 0.743 val 0.740 (33.2s)\n"}
+,{"stream_name":"stdout","time":4216.741591247,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":4216.948040914,"data":"[  0.6m] citeseer_gcn      seed 102 stop  726 ckpt   52 test 0.743 val 0.740 (33.2s)\n"}
+,{"stream_name":"stdout","time":4216.948065134,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":4217.19078132,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":4217.392802037,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":4636.817989979,"data":"child main_gat seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'main_gat', '--seeds'\n"}
+,{"stream_name":"stdout","time":4637.028178003,"data":"child main_gat seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'main_gat', '--seeds'\n"}
+,{"stream_name":"stdout","time":4637.205090058,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":4637.407571352,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":4668.84253361,"data":"[  0.5m] main_gat          seed 103 stop  630 ckpt  249 test 0.828 val 0.812 (31.6s)\n"}
+,{"stream_name":"stdout","time":4668.8425728,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":4669.049452004,"data":"[  0.5m] main_gat          seed 103 stop  630 ckpt  249 test 0.828 val 0.812 (31.6s)\n"}
+,{"stream_name":"stdout","time":4669.049480364,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":4669.268418648,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":4669.470743372,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":5088.898028347,"data":"child uniform seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'uniform', '--seeds',\n"}
+,{"stream_name":"stdout","time":5089.104736655,"data":"child uniform seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'uniform', '--seeds',\n"}
+,{"stream_name":"stdout","time":5089.288223473,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":5089.490530291,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":5111.631266546,"data":"[  0.4m] uniform           seed 103 stop  630 ckpt   97 test 0.826 val 0.812 (22.3s)\n"}
+,{"stream_name":"stdout","time":5111.631303766,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":5111.833672973,"data":"[  0.4m] uniform           seed 103 stop  630 ckpt   97 test 0.826 val 0.812 (22.3s)\n"}
+,{"stream_name":"stdout","time":5111.833707394,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":5112.081806501,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":5112.283813039,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":5531.700805996,"data":"child gcn seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'gcn', '--seeds', '1'\n"}
+,{"stream_name":"stdout","time":5531.907459644,"data":"child gcn seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'gcn', '--seeds', '1'\n"}
+,{"stream_name":"stdout","time":5532.087023982,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":5532.28930501,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":5554.88647207,"data":"[  0.4m] gcn               seed 103 stop  631 ckpt   79 test 0.821 val 0.812 (22.8s)\n"}
+,{"stream_name":"stdout","time":5554.88650328,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":5555.088457097,"data":"[  0.4m] gcn               seed 103 stop  631 ckpt   79 test 0.821 val 0.812 (22.8s)\n"}
+,{"stream_name":"stdout","time":5555.088487037,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":5555.315193425,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":5555.517104483,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":5974.952571671,"data":"child heads1 seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'heads1', '--seeds', \n"}
+,{"stream_name":"stdout","time":5975.163081331,"data":"child heads1 seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'heads1', '--seeds', \n"}
+,{"stream_name":"stdout","time":5975.33395769,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":5975.536386179,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":5987.469177513,"data":"[  0.2m] heads1            seed 103 stop 1000 ckpt  600 test 0.827 val 0.822 (12.1s)\n"}
+,{"stream_name":"stdout","time":5987.469209723,"data":"done in 0.2 min\n"}
+,{"stream_name":"stdout","time":5987.671452083,"data":"[  0.2m] heads1            seed 103 stop 1000 ckpt  600 test 0.827 val 0.822 (12.1s)\n"}
+,{"stream_name":"stdout","time":5987.671489612,"data":"done in 0.2 min\n"}
+,{"stream_name":"stdout","time":5987.944559891,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":5988.146578701,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":6407.565971559,"data":"child heads1_f64 seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'heads1_f64', '--seed\n"}
+,{"stream_name":"stdout","time":6407.777429708,"data":"child heads1_f64 seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'heads1_f64', '--seed\n"}
+,{"stream_name":"stdout","time":6407.950291878,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":6408.152921807,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":6439.789159031,"data":"[  0.5m] heads1_f64        seed 103 stop  854 ckpt  137 test 0.828 val 0.814 (31.8s)\n"}
+,{"stream_name":"stdout","time":6439.789221391,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":6439.99652883,"data":"[  0.5m] heads1_f64        seed 103 stop  854 ckpt  137 test 0.828 val 0.814 (31.8s)\n"}
+,{"stream_name":"stdout","time":6439.99665581,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":6440.581623889,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":6440.783830238,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":6859.850371212,"data":"child citeseer_gat seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_gat', '--se\n"}
+,{"stream_name":"stdout","time":6860.05774645,"data":"child citeseer_gat seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_gat', '--se\n"}
+,{"stream_name":"stdout","time":6860.590775927,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":6860.793090046,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":6898.14030745,"data":"[  0.6m] citeseer_gat      seed 103 stop  608 ckpt  182 test 0.716 val 0.730 (37.5s)\n"}
+,{"stream_name":"stdout","time":6898.14036791,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":6898.348094709,"data":"[  0.6m] citeseer_gat      seed 103 stop  608 ckpt  182 test 0.716 val 0.730 (37.5s)\n"}
+,{"stream_name":"stdout","time":6898.348144519,"data":"done in 0.6 min\n"}
+,{"stream_name":"stdout","time":6898.942241635,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":6899.144511694,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":7318.208516819,"data":"child citeseer_uniform seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_uniform', '\n"}
+,{"stream_name":"stdout","time":7318.420184358,"data":"child citeseer_uniform seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_uniform', '\n"}
+,{"stream_name":"stdout","time":7318.951063204,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":7319.153483913,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":7346.794793931,"data":"[  0.5m] citeseer_uniform  seed 103 stop  608 ckpt  100 test 0.723 val 0.732 (27.8s)\n"}
+,{"stream_name":"stdout","time":7346.794826351,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":7346.99705921,"data":"[  0.5m] citeseer_uniform  seed 103 stop  608 ckpt  100 test 0.723 val 0.732 (27.8s)\n"}
+,{"stream_name":"stdout","time":7346.99709371,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":7347.607871936,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":7347.810207975,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":7766.87551422,"data":"child citeseer_gcn seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_gcn', '--se\n"}
+,{"stream_name":"stdout","time":7767.082714669,"data":"child citeseer_gcn seed 103 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_gcn', '--se\n"}
+,{"stream_name":"stdout","time":7767.615637185,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":7767.817768334,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":7795.145820124,"data":"[  0.5m] citeseer_gcn      seed 103 stop  609 ckpt  269 test 0.722 val 0.732 (27.5s)\n"}
+,{"stream_name":"stdout","time":7795.145860914,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":7795.348185563,"data":"[  0.5m] citeseer_gcn      seed 103 stop  609 ckpt  269 test 0.722 val 0.732 (27.5s)\n"}
+,{"stream_name":"stdout","time":7795.348241923,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":7795.625517541,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":7795.82798762,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":8215.241352735,"data":"child main_gat seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'main_gat', '--seeds'\n"}
+,{"stream_name":"stdout","time":8215.452912104,"data":"child main_gat seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'main_gat', '--seeds'\n"}
+,{"stream_name":"stdout","time":8215.634162653,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":8215.836429361,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":8243.126951716,"data":"[  0.5m] main_gat          seed 104 stop  546 ckpt   75 test 0.831 val 0.826 (27.4s)\n"}
+,{"stream_name":"stdout","time":8243.126981006,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":8243.329181944,"data":"[  0.5m] main_gat          seed 104 stop  546 ckpt   75 test 0.831 val 0.826 (27.4s)\n"}
+,{"stream_name":"stdout","time":8243.329226574,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":8243.585786802,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":8243.787889151,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":8663.210216722,"data":"child uniform seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'uniform', '--seeds',\n"}
+,{"stream_name":"stdout","time":8663.422648209,"data":"child uniform seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'uniform', '--seeds',\n"}
+,{"stream_name":"stdout","time":8663.605981257,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":8663.808439316,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":8682.986966121,"data":"[  0.3m] uniform           seed 104 stop  545 ckpt   71 test 0.830 val 0.814 (19.4s)\n"}
+,{"stream_name":"stdout","time":8682.987002592,"data":"done in 0.3 min\n"}
+,{"stream_name":"stdout","time":8683.18916631,"data":"[  0.3m] uniform           seed 104 stop  545 ckpt   71 test 0.830 val 0.814 (19.4s)\n"}
+,{"stream_name":"stdout","time":8683.18920167,"data":"done in 0.3 min\n"}
+,{"stream_name":"stdout","time":8683.423851318,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":8683.625962587,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":9103.048417503,"data":"child gcn seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'gcn', '--seeds', '1'\n"}
+,{"stream_name":"stdout","time":9103.260700851,"data":"child gcn seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'gcn', '--seeds', '1'\n"}
+,{"stream_name":"stdout","time":9103.450316558,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":9103.652862626,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":9123.976396631,"data":"[  0.3m] gcn               seed 104 stop  545 ckpt   68 test 0.836 val 0.830 (20.5s)\n"}
+,{"stream_name":"stdout","time":9123.976450841,"data":"done in 0.3 min\n"}
+,{"stream_name":"stdout","time":9124.178947249,"data":"[  0.3m] gcn               seed 104 stop  545 ckpt   68 test 0.836 val 0.830 (20.5s)\n"}
+,{"stream_name":"stdout","time":9124.179001869,"data":"done in 0.3 min\n"}
+,{"stream_name":"stdout","time":9124.422728716,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":9124.625692184,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":9544.046639611,"data":"child heads1 seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'heads1', '--seeds', \n"}
+,{"stream_name":"stdout","time":9544.254827908,"data":"child heads1 seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'heads1', '--seeds', \n"}
+,{"stream_name":"stdout","time":9544.450008446,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":9544.652633283,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":9556.771155513,"data":"[  0.2m] heads1            seed 104 stop 1000 ckpt  186 test 0.815 val 0.812 (12.3s)\n"}
+,{"stream_name":"stdout","time":9556.771200584,"data":"done in 0.2 min\n"}
+,{"stream_name":"stdout","time":9556.973918491,"data":"[  0.2m] heads1            seed 104 stop 1000 ckpt  186 test 0.815 val 0.812 (12.3s)\n"}
+,{"stream_name":"stdout","time":9556.973959051,"data":"done in 0.2 min\n"}
+,{"stream_name":"stdout","time":9557.260921668,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":9557.463468566,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":9976.86536431,"data":"child heads1_f64 seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'heads1_f64', '--seed\n"}
+,{"stream_name":"stdout","time":9977.072962908,"data":"child heads1_f64 seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'heads1_f64', '--seed\n"}
+,{"stream_name":"stdout","time":9977.254864256,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":9977.457049435,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":10002.54481169,"data":"[  0.4m] heads1_f64        seed 104 stop  678 ckpt   77 test 0.835 val 0.820 (25.3s)\n"}
+,{"stream_name":"stdout","time":10002.54485421,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":10002.747420218,"data":"[  0.4m] heads1_f64        seed 104 stop  678 ckpt   77 test 0.835 val 0.820 (25.3s)\n"}
+,{"stream_name":"stdout","time":10002.747456118,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":10003.364339442,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":10003.566857331,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":10422.629845788,"data":"child citeseer_gat seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_gat', '--se\n"}
+,{"stream_name":"stdout","time":10422.837817407,"data":"child citeseer_gat seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_gat', '--se\n"}
+,{"stream_name":"stdout","time":10423.381378132,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":10423.58378807,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":10464.350717245,"data":"[  0.7m] citeseer_gat      seed 104 stop  667 ckpt  469 test 0.711 val 0.728 (40.9s)\n"}
+,{"stream_name":"stdout","time":10464.350760245,"data":"done in 0.7 min\n"}
+,{"stream_name":"stdout","time":10464.558947904,"data":"[  0.7m] citeseer_gat      seed 104 stop  667 ckpt  469 test 0.711 val 0.728 (40.9s)\n"}
+,{"stream_name":"stdout","time":10464.558978484,"data":"done in 0.7 min\n"}
+,{"stream_name":"stdout","time":10465.124360869,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":10465.326684007,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":10884.399922204,"data":"child citeseer_uniform seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_uniform', '\n"}
+,{"stream_name":"stdout","time":10884.607938623,"data":"child citeseer_uniform seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_uniform', '\n"}
+,{"stream_name":"stdout","time":10885.148481898,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":10885.350522406,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":10916.344190199,"data":"[  0.5m] citeseer_uniform  seed 104 stop  667 ckpt  469 test 0.710 val 0.730 (31.2s)\n"}
+,{"stream_name":"stdout","time":10916.344236828,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":10916.552152847,"data":"[  0.5m] citeseer_uniform  seed 104 stop  667 ckpt  469 test 0.710 val 0.730 (31.2s)\n"}
+,{"stream_name":"stdout","time":10916.552184916,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":10917.167568781,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":10917.369891459,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":11336.441268775,"data":"child citeseer_gcn seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_gcn', '--se\n"}
+,{"stream_name":"stdout","time":11336.649940153,"data":"child citeseer_gcn seed 104 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'citeseer_gcn', '--se\n"}
+,{"stream_name":"stdout","time":11337.190852079,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":11337.393356037,"data":"citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]\n"}
+,{"stream_name":"stdout","time":11368.824751798,"data":"[  0.5m] citeseer_gcn      seed 104 stop  668 ckpt  309 test 0.714 val 0.742 (31.6s)\n"}
+,{"stream_name":"stdout","time":11368.824787769,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":11369.032907587,"data":"[  0.5m] citeseer_gcn      seed 104 stop  668 ckpt  309 test 0.714 val 0.742 (31.6s)\n"}
+,{"stream_name":"stdout","time":11369.032941847,"data":"done in 0.5 min\n"}
+,{"stream_name":"stdout","time":11369.311750084,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":11369.514057003,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":11788.928940503,"data":"child main_gat seed 105 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'main_gat', '--seeds'\n"}
+,{"stream_name":"stdout","time":11789.141683802,"data":"child main_gat seed 105 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'main_gat', '--seeds'\n"}
+,{"stream_name":"stdout","time":11789.33117889,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":11789.533507728,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":11832.904664145,"data":"[  0.7m] main_gat          seed 105 stop  829 ckpt  404 test 0.829 val 0.814 (43.5s)\n"}
+,{"stream_name":"stdout","time":11832.904700455,"data":"done in 0.7 min\n"}
+,{"stream_name":"stdout","time":11833.118197723,"data":"[  0.7m] main_gat          seed 105 stop  829 ckpt  404 test 0.829 val 0.814 (43.5s)\n"}
+,{"stream_name":"stdout","time":11833.118223803,"data":"done in 0.7 min\n"}
+,{"stream_name":"stdout","time":11833.384224951,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":11833.58677007,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":12253.006820866,"data":"child uniform seed 105 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'uniform', '--seeds',\n"}
+,{"stream_name":"stdout","time":12253.220543614,"data":"child uniform seed 105 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'uniform', '--seeds',\n"}
+,{"stream_name":"stdout","time":12253.408740493,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":12253.611482411,"data":"cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]\n"}
+,{"stream_name":"stdout","time":12274.38673402,"data":"[  0.4m] uniform           seed 105 stop  549 ckpt  404 test 0.827 val 0.810 (21.0s)\n"}
+,{"stream_name":"stdout","time":12274.386767689,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":12274.449704349,"data":"deadline reached, stopping before gcn 105\n"}
+,{"stream_name":"stdout","time":12274.589257638,"data":"[  0.4m] uniform           seed 105 stop  549 ckpt  404 test 0.827 val 0.810 (21.0s)\n"}
+,{"stream_name":"stdout","time":12274.589292888,"data":"done in 0.4 min\n"}
+,{"stream_name":"stdout","time":12274.589298378,"data":"deadline reached, stopping before gcn 105\n"}
+,{"stream_name":"stderr","time":12608.212744215,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":12608.213273905,"data":"  File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":12608.213287245,"data":"    import sys;import papermill as pm;pm.execute_notebook(\"__notebook__.ipynb\",\"__notebook__.ipynb\",progress_bar=False,log_output=True,stdout_file=sys.stdout,stderr_file=sys.stderr,allow_errors=False,timeout=43200)\n"}
+,{"stream_name":"stderr","time":12608.213294785,"data":"                                      ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":12608.213299425,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 131, in execute_notebook\n"}
+,{"stream_name":"stderr","time":12608.213303895,"data":"    raise_for_execution_errors(nb, output_path)\n"}
+,{"stream_name":"stderr","time":12608.213307725,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":12608.213311685,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 251, in raise_for_execution_errors\n"}
+,{"stream_name":"stderr","time":12608.213345265,"data":"    raise error\n"}
+,{"stream_name":"stderr","time":12608.214241675,"data":"papermill.exceptions.PapermillExecutionError: \n"}
+,{"stream_name":"stderr","time":12608.214252245,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":12608.214255695,"data":"Exception encountered at \"In [6]\":\n"}
+,{"stream_name":"stderr","time":12608.214258945,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":12608.214261925,"data":"TimeoutExpired                            Traceback (most recent call last)\n"}
+,{"stream_name":"stderr","time":12608.214265075,"data":"/tmp/ipykernel_16/1592627052.py in \u003ccell line: 0\u003e()\n"}
+,{"stream_name":"stderr","time":12608.214268425,"data":"      1 left = max(10, DEADLINE_MIN - (time.time() - T0) / 60)\n"}
+,{"stream_name":"stderr","time":12608.214271515,"data":"----\u003e 2 run(sys.executable + ' run_experiments.py --seeds 10 --seed0 100 --tag kaggle --deadline-min DEADLINE'.replace('DEADLINE', str(int(left))), int(left * 60 + 600))\n"}
+,{"stream_name":"stderr","time":12608.214274935,"data":"\n"}
+,{"stream_name":"stderr","time":12608.214278575,"data":"/tmp/ipykernel_16/1447013923.py in run(cmd, timeout)\n"}
+,{"stream_name":"stderr","time":12608.214281495,"data":"      3 T0 = time.time(); DEADLINE_MIN = 200\n"}
+,{"stream_name":"stderr","time":12608.214284485,"data":"      4 def run(cmd, timeout):\n"}
+,{"stream_name":"stderr","time":12608.214287435,"data":"----\u003e 5     print('RUN', cmd, flush=True); r = subprocess.run(cmd, shell=True, timeout=timeout); print('rc', r.returncode, flush=True); return r.returncode\n"}
+,{"stream_name":"stderr","time":12608.214290775,"data":"      6 run(sys.executable + ' -m pip install -q wandb matplotlib', 600)\n"}
+,{"stream_name":"stderr","time":12608.214293865,"data":"\n"}
+,{"stream_name":"stderr","time":12608.214296645,"data":"/usr/lib/python3.13/subprocess.py in run(input, capture_output, timeout, check, *popenargs, **kwargs)\n"}
+,{"stream_name":"stderr","time":12608.214299785,"data":"    555     with Popen(*popenargs, **kwargs) as process:\n"}
+,{"stream_name":"stderr","time":12608.214302695,"data":"    556         try:\n"}
+,{"stream_name":"stderr","time":12608.214305625,"data":"--\u003e 557             stdout, stderr = process.communicate(input, timeout=timeout)\n"}
+,{"stream_name":"stderr","time":12608.214308695,"data":"    558         except TimeoutExpired as exc:\n"}
+,{"stream_name":"stderr","time":12608.214311675,"data":"    559             process.kill()\n"}
+,{"stream_name":"stderr","time":12608.214314575,"data":"\n"}
+,{"stream_name":"stderr","time":12608.214317365,"data":"/usr/lib/python3.13/subprocess.py in communicate(self, input, timeout)\n"}
+,{"stream_name":"stderr","time":12608.214320355,"data":"   1221 \n"}
+,{"stream_name":"stderr","time":12608.214323165,"data":"   1222             try:\n"}
+,{"stream_name":"stderr","time":12608.214326265,"data":"-\u003e 1223                 stdout, stderr = self._communicate(input, endtime, timeout)\n"}
+,{"stream_name":"stderr","time":12608.214329385,"data":"   1224             except KeyboardInterrupt:\n"}
+,{"stream_name":"stderr","time":12608.214332295,"data":"   1225                 # https://bugs.python.org/issue25942\n"}
+,{"stream_name":"stderr","time":12608.214335225,"data":"\n"}
+,{"stream_name":"stderr","time":12608.214337955,"data":"/usr/lib/python3.13/subprocess.py in _communicate(self, input, endtime, orig_timeout)\n"}
+,{"stream_name":"stderr","time":12608.214341005,"data":"   2179                             self._fileobj2output[key.fileobj].append(data)\n"}
+,{"stream_name":"stderr","time":12608.214367105,"data":"   2180             try:\n"}
+,{"stream_name":"stderr","time":12608.214370155,"data":"-\u003e 2181                 self.wait(timeout=self._remaining_time(endtime))\n"}
+,{"stream_name":"stderr","time":12608.214373675,"data":"   2182             except TimeoutExpired as exc:\n"}
+,{"stream_name":"stderr","time":12608.214376765,"data":"   2183                 exc.timeout = orig_timeout\n"}
+,{"stream_name":"stderr","time":12608.214379725,"data":"\n"}
+,{"stream_name":"stderr","time":12608.214382925,"data":"/usr/lib/python3.13/subprocess.py in wait(self, timeout)\n"}
+,{"stream_name":"stderr","time":12608.214386505,"data":"   1279             endtime = _time() + timeout\n"}
+,{"stream_name":"stderr","time":12608.214389605,"data":"   1280         try:\n"}
+,{"stream_name":"stderr","time":12608.214392355,"data":"-\u003e 1281             return self._wait(timeout=timeout)\n"}
+,{"stream_name":"stderr","time":12608.214395405,"data":"   1282         except KeyboardInterrupt:\n"}
+,{"stream_name":"stderr","time":12608.214398245,"data":"   1283             # https://bugs.python.org/issue25942\n"}
+,{"stream_name":"stderr","time":12608.214401195,"data":"\n"}
+,{"stream_name":"stderr","time":12608.214403955,"data":"/usr/lib/python3.13/subprocess.py in _wait(self, timeout)\n"}
+,{"stream_name":"stderr","time":12608.214406875,"data":"   2076                     remaining = self._remaining_time(endtime)\n"}
+,{"stream_name":"stderr","time":12608.214410035,"data":"   2077                     if remaining \u003c= 0:\n"}
+,{"stream_name":"stderr","time":12608.214412955,"data":"-\u003e 2078                         raise TimeoutExpired(self.args, timeout)\n"}
+,{"stream_name":"stderr","time":12608.214416135,"data":"   2079                     delay = min(delay * 2, remaining, .05)\n"}
+,{"stream_name":"stderr","time":12608.214419095,"data":"   2080                     time.sleep(delay)\n"}
+,{"stream_name":"stderr","time":12608.214422115,"data":"\n"}
+,{"stream_name":"stderr","time":12608.214424865,"data":"TimeoutExpired: Command '/usr/bin/python3 run_experiments.py --seeds 10 --seed0 100 --tag kaggle --deadline-min 198' timed out after 12515 seconds\n"}
+,{"stream_name":"stderr","time":12608.214428145,"data":"\n"}
+,{"stream_name":"stderr","time":12610.575021006,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":12610.575057846,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":12610.723749524,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":12610.723779304,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":12611.373656409,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":12611.466804758,"data":"[NbConvertApp] Writing 78402 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":12614.084773866,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":12614.573703122,"data":"[NbConvertApp] Writing 355753 bytes to __results__.html\n"}
+]

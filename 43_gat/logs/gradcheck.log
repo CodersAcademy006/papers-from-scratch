@@ -1,0 +1,18 @@
+== gradcheck, real Cora, float64, central difference, eps in (1e-4, 1e-5, 1e-6) best-of, 8 sampled entries per parameter tensor ==
+gat      K=8 dropout=0.0 median 3.5e-09 max 2.0e-06 n=61 ok=True {'W1': '2e-06', 'a_src1': '7e-08', 'a_dst1': '2e-08', 'b1': '5e-07', 'W2': '3e-08', 'a_src2': '3e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} 
+gat      K=1 dropout=0.0 median 6.1e-09 max 4.3e-07 n=61 ok=True {'W1': '6e-08', 'a_src1': '7e-08', 'a_dst1': '4e-07', 'b1': '2e-07', 'W2': '7e-09', 'a_src2': '7e-09', 'a_dst2': '1e-09', 'b2': '8e-08'} 
+gat      K=8 dropout=0.6 median 4.2e-09 max 3.2e-07 n=61 ok=True {'W1': '3e-07', 'a_src1': '3e-07', 'a_dst1': '2e-08', 'b1': '3e-07', 'W2': '2e-09', 'a_src2': '7e-09', 'a_dst2': '8e-09', 'b2': '2e-08'} (fixed dropout masks)
+gat      K=1 dropout=0.6 median 5.6e-09 max 4.4e-07 n=61 ok=True {'W1': '2e-07', 'a_src1': '3e-07', 'a_dst1': '4e-07', 'b1': '3e-08', 'W2': '3e-09', 'a_src2': '6e-08', 'a_dst2': '6e-09', 'b2': '3e-07'} (fixed dropout masks)
+uniform  K=8 dropout=0.0 median 3.1e-09 max 6.9e-07 n=61 ok=True {'W1': '7e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '3e-07', 'W2': '4e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} 
+uniform  K=8 dropout=0.6 median 2.7e-09 max 1.1e-07 n=61 ok=True {'W1': '1e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '1e-07', 'W2': '8e-09', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} (fixed dropout masks)
+gcn      K=8 dropout=0.0 median 2.9e-09 max 3.5e-07 n=61 ok=True {'W1': '3e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '4e-07', 'W2': '1e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} 
+gcn      K=8 dropout=0.6 median 2.6e-09 max 1.1e-07 n=61 ok=True {'W1': '1e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '1e-07', 'W2': '4e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} (fixed dropout masks)
+== eps sweep, 8 heads gat, no dropout, entries of a_dst1 and W1 only: correct backward vs injected bugs ==
+correct 4.6e-05 5.5e-06 7.0e-09 9.7e-09 5.4e-08 9.0e-07 8.1e-06 1.2e-04 6.6e-04 3.2e-03 8.5e-02 1.0e+00
+no_softmax_term 3.2e-03 3.6e-03 3.7e-03 3.7e-03 3.7e-03 3.7e-03 3.7e-03 3.5e-03 4.1e-03 7.5e-03 9.8e-02 1.0e+00
+lrelu_slope1 6.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.8e-04 1.6e-03 6.3e-03 6.0e-02 1.0e+00
+no_elu_deriv 3.3e-04 1.4e-04 3.8e-05 1.5e-05 1.5e-05 1.7e-05 1.2e-05 1.6e-04 9.8e-04 1.5e-03 5.9e-02 1.0e+00
+no_l2_grad 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 9.6e-01 1.0e+00 1.0e+00
+scale_1pct 2.4e-03 2.4e-03 2.5e-03 2.5e-03 2.5e-03 2.5e-03 2.5e-03 2.3e-03 4.5e-03 5.3e-03 8.5e-02 1.0e+00
+min over eps: {'correct': '7.0e-09', 'no_softmax_term': '3.2e-03', 'lrelu_slope1': '6.2e-04', 'no_elu_deriv': '1.2e-05', 'no_l2_grad': '9.6e-01', 'scale_1pct': '2.3e-03'}
+PASS
