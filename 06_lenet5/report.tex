@@ -1,0 +1,166 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing LeNet-5 in NumPy with a hand-written backward pass\\[2pt]
+\large LeCun, Bottou, Bengio and Haffner, Proceedings of the IEEE, 1998 (no arXiv id)}
+\author{}
+\date{25 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I rebuilt the LeNet-5 convolutional network from scratch in NumPy (im2col convolution, the paper's irregular C3 connection table, the paper's trainable
+sub-sampling layers, hand-derived backward pass) and trained it on MNIST. Every layer and the composed network match finite differences; the worst relative
+error in the full network is $1.26\times10^{-3}$ on one parameter group (C3 weights), which passes only through the absolute-difference clause of the check and which I could not explain
+(the journal's explanation is untested). A single 20-epoch run with Adam reaches $1.17$\,\% test error on the 10\,000-image MNIST test set, against the paper's $0.95$\,\% without
+distortion: the paper's number is \emph{not} matched. The gap is $0.22$ points, about $2.0$ binomial standard errors of one test evaluation ($0.11$ points), and there is one seed, so run-to-run variance is unmeasured.
+Three deliberate substitutions (softmax and cross-entropy for the RBF output layer, Adam for Stochastic Diagonal Levenberg-Marquardt, no distortion augmentation to compare on) mean this is a reproduction
+of the architecture and not of the paper's training recipe. The paper's $0.8$\,\% distorted-data result and everything from Section IV on were not attempted.
+\end{abstract}
+
+\section{Scope and what the paper claims}
+LeNet-5 has seven trainable layers on a $32\times32$ input: C1 (6 maps, $5\times5$), S2 (sub-sampling), C3 (16 maps, partially connected), S4, C5 (120 maps, $5\times5$ over a $5\times5$ input, i.e.\ fully connected), F6 (84 units) and an output layer.
+Every unit up to F6 uses the scaled tanh
+\begin{equation}
+f(a)=A\tanh(Sa),\qquad A=1.7159,\ S=\tfrac23,\qquad f(\pm1)=\pm1,
+\end{equation}
+and weights start uniform in $[-2.4/F_i,\,2.4/F_i]$ with $F_i$ the fan-in. Sub-sampling is not plain average pooling: each map computes $a=c\cdot\mathrm{mean}_{2\times2}(x)+b$ with one trainable scalar $c$ and one bias $b$ per map, then $f(a)$.
+C3 takes each of its 16 maps from a subset of the 6 S2 maps given by the paper's Table I. The paper's output layer is ten Euclidean RBF units with fixed $\pm1$ bitmap prototypes, trained with a mean-squared or discriminative criterion by Stochastic Diagonal
+Levenberg-Marquardt over 20 passes, and it reports test error $0.95$\,\% without and $0.8$\,\% with distorted training data (Figs.\ 5 to 7).
+The paper PDF is not in the repository; paper quantities below are as quoted in the journal and were not re-read. Sections IV to X (graph transformer networks, check reading) are out of scope.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated first)}
+\begin{itemize}\itemsep0pt
+\item \emph{Output layer.} An ordinary $84\to10$ linear layer with softmax and cross-entropy replaces the ten fixed-prototype RBF units. This layer has $850$ trainable parameters, not the RBF layer's fixed $840$.
+\item \emph{Optimiser.} Adam, learning rate $10^{-3}$, $\beta=(0.9,0.999)$, batch size 128, no schedule, instead of Stochastic Diagonal Levenberg-Marquardt with its hand-set rate schedule.
+\item \emph{No distortion augmentation.} Only the undistorted comparison ($0.95$\,\%) can be made.
+\item \emph{Data.} The standard 60\,000/10\,000 MNIST files, downloaded at run time. Images are padded to $32\times32$ with value $-0.1$ for background and $1.175$ for full foreground, as the paper states. The journal's remark that this equals the paper's own NIST-derived data is an assumption I did not check.
+\item \emph{Seed and repeats.} One run, network seed 0 and data-order seed 0. No repeats.
+\item Test error is evaluated after every epoch and the reported figure is the final (20th) epoch; nothing was selected on the test set.
+\end{itemize}
+
+\subsection{Code}
+\texttt{conv2d.py}: valid, stride-1 convolution via im2col/col2im. A boolean $(C_{out},C_{in})$ mask multiplies the weight tensor on every forward pass, so unconnected slices stay at zero
+(initialised to zero and gradient-masked), and the C3 table needs no special case in the backward pass. The mask-aware fan-in is used for the $\pm2.4/F_i$ initialisation. \texttt{subsample.py} is the scale-and-bias layer;
+its backward pass is $\partial L/\partial c=\sum(\delta\odot f'(a)\odot\bar x)$, $\partial L/\partial b=\sum\delta\odot f'(a)$, and the input gradient is $\delta f'(a)\,c$ spread evenly ($\tfrac14$ each) over the $2\times2$ window.
+\texttt{squash.py} holds $f$ and $f'(a)=AS\,(1-\tanh^2 Sa)$. \texttt{lenet5.py} composes the layers; \texttt{optimizer.py} is a copy of the repository's Adam. No autodiff library is used.
+Counting only connected C3 weights, the trainable parameters are $156+12+1516+32+48\,120+10\,164+850=60\,850$ (journal's per-layer counts, which match the paper's for C1 to F6; the C3 and C5 counts were checked by the journal's arithmetic, and I recomputed the C3 mask: 60 connected input-map pairs, $60\cdot25+16=1516$).
+
+\section{Verification}
+\textbf{What exists.} This folder has no \texttt{gradcheck.log}. The record is the output of two test scripts (re-run for this report, seeded, output identical to the journal) and \texttt{figures/gradcheck\_\allowbreak summary.png}. There is no $\varepsilon$ sweep and no injected-bug study.
+The journal records no bug in these layers; I cannot say how sensitive the check is to one.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{p{3.6cm}p{6.2cm}p{4.0cm}}\toprule
+check & setting & worst relative error\\\midrule
+Conv2D, full connectivity & $2\times3\times9\times9$ input, 3 in and 4 out maps, $5\times5$; $\varepsilon=10^{-5}$, 12 sampled weights, 10 inputs & $dW$ $3.29\times10^{-11}$, $db$ $1.32\times10^{-11}$, $dx$ $3.47\times10^{-8}$\\
+Conv2D, C3-style sparse mask & $2\times3\times8\times8$ input, 3 in and 3 out maps, $3\times3$ kernel, 8 sampled weights, plus assertion that masked weights are exactly 0 after init and backward & $dW$ $2.23\times10^{-11}$\\
+SubsampleLayer & 4 maps; 4 coefficients, 4 biases sampled & $dc$ $8.60\times10^{-12}$, $db$ $9.38\times10^{-11}$, $dx$ $1.02\times10^{-9}$\\\bottomrule
+\end{tabular}
+\caption{Layer-level checks (\texttt{test\_gradcheck.py}, relative tolerance $10^{-4}$ or absolute $10^{-5}$). Re-run output; figure \texttt{figures/gradcheck\_summary.png}.}
+\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lclc}\toprule
+parameter & worst rel.\ err. & parameter & worst rel.\ err.\\\midrule
+C1.W & $4.70\times10^{-6}$ & C5.W & $5.09\times10^{-6}$\\
+C1.b & $3.52\times10^{-6}$ & C5.b & $6.99\times10^{-9}$\\
+S2.coeff & $1.42\times10^{-5}$ & F6.W & $7.24\times10^{-6}$\\
+S2.bias & $3.67\times10^{-7}$ & F6.b & $1.36\times10^{-9}$\\
+\textbf{C3.W} & $\mathbf{1.26\times10^{-3}}$ & out.W & $2.47\times10^{-6}$\\
+C3.b & $1.35\times10^{-7}$ & out.b & $6.08\times10^{-10}$\\
+S4.coeff & $2.13\times10^{-5}$ & S4.bias & $2.27\times10^{-8}$\\\bottomrule
+\end{tabular}
+\caption{Whole-network check (\texttt{test\_lenet5\_gradcheck.py}): batch of 3 random $32\times32$ inputs scaled by $0.3$, $\varepsilon=10^{-4}$, six randomly sampled entries per parameter group, relative error $|a-n|/(|a|+|n|)$.
+Pass rule: relative error $<10^{-3}$ \emph{or} absolute difference $<10^{-4}$.}
+\end{table}
+
+\textbf{The C3.W exception.} The C3 weight group exceeds the relative tolerance ($1.26\times10^{-3}>10^{-3}$) and passes only on the absolute clause. This is two or more orders of magnitude worse than every other group. The journal attributes it to finite-difference error compounding along a long chain of tanh layers.
+I did not test that. The relative measure $|a-n|/(|a|+|n|)$ is large when both gradients are tiny, which is a competing explanation (also untested), and with only six sampled entries per group and one batch the check is a sample, not a proof for C3. The C3 gradient is
+also the only one passing through a connection mask, but the layer-level sparse test is clean at $2\times10^{-11}$. A direct way to settle it is an $\varepsilon$ sweep on the C3 entries in float64 with the offending index printed; this was not done.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\textwidth]{figures/gradcheck_summary.png}
+\caption{Layer-level gradcheck summary (\texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Data.} MNIST, 60\,000 training and 10\,000 test images, all 60\,000 used (no validation split, no subset). \textbf{Training.} 20 epochs, batch size 128 ($469$ steps per epoch), Adam $\alpha=10^{-3}$, shuffling each epoch, mean cross-entropy loss.
+\textbf{Platform.} CPU, NumPy, float64, about $31$ to $36$ s per epoch ($644$ s total, summed from the log). The run is a single process; no GPU, no wandb. The first launch stalled on a partially downloaded data file (journal Entry 6); it was killed, the file re-downloaded and the run restarted from scratch, after which, per the journal, the run completed (the log has all 20 epochs).
+\textbf{Statistics.} One run, so there is no across-seed standard deviation. The only uncertainty I can attach is the binomial sampling error of the test set, $\sqrt{p(1-p)/10^4}=0.11$ points at $p=1.17$\,\%, which says nothing about initialisation or data-order variance.
+
+\section{Results}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+epoch (0-indexed) & 0 & 4 & 8 & 19 (final)\\\midrule
+train NLL (mean over epoch) & 0.6463 & 0.0623 & 0.0293 & 0.0066\\
+test error (\%) & 7.78 & 1.63 & 1.32 & 1.17\\\bottomrule
+\end{tabular}
+\caption{Selected epochs. Source: \texttt{logs/run\_lenet5.log}, 20 rows, recomputed for this report.}
+\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{p{7.0cm}p{4.0cm}p{3.0cm}}\toprule
+quantity & this run & paper (as quoted in the journal)\\\midrule
+final test error, undistorted training & 1.17\,\% & 0.95\,\%\\
+test error over epochs 8 to 19: mean, sample std ($n=12$), range & 1.31\,\%, 0.12, 1.17 to 1.51\,\% & --\\
+final test error, distorted training & not run & 0.8\,\%\\\bottomrule
+\end{tabular}
+\caption{The epochs-8-to-19 summary is serial correlation within one run, so the 0.12 is the epoch-to-epoch wobble of a single training trajectory, not a standard deviation across independent runs.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures/fig5_training_curve.png}
+\caption{Training NLL (left, log scale) and test error (right) with the paper's $0.95$\,\% line (\texttt{figures/fig5\_training\_curve.png}).}
+\end{figure}
+
+\subsection{Reading the result}
+\textbf{Against the paper.} The final error of $1.17$\,\% is $0.22$ points above $0.95$\,\%. Counting only the test-set sampling error ($0.11$ points) that is a $2.0$-sigma gap; an independent re-run could land elsewhere by more than that, so the data neither
+prove a real shortfall nor show agreement. The conclusion I draw is that the architecture trains to the 1 to 1.5\,\% range quickly (below $1.7$\,\% from epoch 4 on) and that the paper's number is approached but not matched under my substitutions.
+
+\textbf{Shape of the curve.} Test error falls from $7.78$ to $1.63$\,\% in five epochs and then wanders between $1.17$ and $1.51$\,\% over the remaining twelve; it is not monotone (for example $1.32\to1.39\to1.51\to1.51\to1.34\to1.19$ over epochs 8 to 13, and $1.19\to1.23\to1.39$ over epochs 13 to 15), so the journal's phrase ``noisy-but-monotonic tail'' applies only to the training NLL. Training NLL
+is $0.0066$ at the end and still falling, so the model is not at a training-loss floor; the test error is nearly flat while the training loss improves by 4.4 times between epochs 8 and 19, an indication of a generalisation plateau that I did not probe (no weight decay, dropout or augmentation was used, no validation split).
+
+\textbf{Why the gap.} The journal lists the three substitutions as reasons. They are the obvious candidates, but none was isolated: no run restored the RBF output, the second-order optimiser or the paper's data. The journal's statement that every other component was ``checked against the paper'' is true of the parameter
+counts and the connection table, not of the training behaviour. I make no causal claim.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item One seed, one run. The $0.22$-point gap to the paper may or may not be within seed variance; this was not measured.
+\item The C3 gradient check has an unexplained $1.26\times10^{-3}$ relative error in a six-entry sample, and no $\varepsilon$ sweep or bug-injection control exists to show how sensitive the check is.
+\item The optimiser, output layer and (possibly) data differ from the paper; the architecture is reproduced, the training recipe is not. The distorted-data result ($0.8$\,\%) was not attempted.
+\item Paper numbers are as quoted in the journal; the PDF is not in the repository and was not re-read.
+\item No timing comparison with the paper's hardware, no layer-wise activation or feature-map analysis, no confusion matrix.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written convolution (full and C3-sparse), the trainable sub-sampling layer and the composed network have correct gradients to within $3\times10^{-5}$ relative error for every parameter group except C3.W, where $1.26\times10^{-3}$ passes only on the absolute clause and is unexplained.
+\item LeNet-5 with softmax output and Adam reaches $1.17$\,\% test error after 20 epochs in one run, $0.22$ points above the paper's $0.95$\,\%. This is an approximate, not an exact, reproduction of the paper's figure.
+\item The result supports the architecture training well from scratch in pure NumPy (about 11 minutes on a CPU). It does not support any claim about why the paper's number is lower, or about the effect of the paper's output layer, optimiser or distortions.
+\item The next steps that would convert this into a measurement are five or more seeds, a C3 $\varepsilon$ sweep, and a run with the distorted data.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+layer-level gradient errors & \texttt{06\_lenet5/test\_gradcheck.py} (re-run), journal Entry 4, \texttt{figures/gradcheck\_summary.png}\\
+whole-network gradient errors, C3.W $1.26\times10^{-3}$ & \texttt{06\_lenet5/test\_lenet5\_gradcheck.py} (re-run), journal Entry 5\\
+per-epoch train NLL, test error, epoch time (644 s total) & \texttt{06\_lenet5/logs/run\_lenet5.log}\\
+binomial s.e.\ $0.11$, $2.0$ sigma, epochs 8 to 19 statistics & computed from that log for this report\\
+architecture, parameter counts, init, data padding, optimiser & \texttt{lenet5.py}, \texttt{conv2d.py}, \texttt{subsample.py}, \texttt{squash.py}, \texttt{mnist\_data.py}, \texttt{run\_experiment.py}\\
+paper's $0.95$\,\% and $0.8$\,\%, layer sizes, parameter counts & as quoted in \texttt{06\_lenet5/JOURNAL.md}; PDF not in repository\\
+figures & \texttt{06\_lenet5/figures/}\\\bottomrule
+\end{tabular}
+\end{table}
+Journal discrepancies: the journal calls the post-epoch-8 test error curve a ``noisy-but-monotonic tail'', which the log contradicts; its explanation of the C3.W error is untested; and its figure of ``1.1 to 1.5\,\%'' band is consistent with the log ($1.17$ to $1.51$\,\%).
+
+\end{document}
