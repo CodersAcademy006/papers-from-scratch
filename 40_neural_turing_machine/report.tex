@@ -1,0 +1,218 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Neural Turing Machines in NumPy with a hand-written backward pass\\[2pt]
+\large Graves, Wayne and Danihelka, 2014, arXiv:1410.5401}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented the Neural Turing Machine (NTM) in NumPy with a hand-written backpropagation through time, covering the controller, both heads, the full addressing pipeline and the memory,
+and trained it on the paper's copy, repeat-copy and associative-recall tasks against two LSTM baselines. The backward pass matches central differences to a worst per-tensor median relative error of
+$3.5\times10^{-9}$ at the best step size, and all three injected backward bugs are caught (errors $5.8\times10^{-3}$ to $0.6$). Every number below comes from \emph{one seed per cell}, so there is no variance estimate.
+On copy, trained on lengths 1 to 20, the NTM with a feedforward controller is exact up to length 80 and solves 31 of 32 test sequences at length 100, the NTM with an LSTM controller is exact up to length 60 and fails at 100, and the two LSTMs do not solve the task even at length 10 to 20
+(inside the training range). On associative recall, only the LSTM-controller NTM generalises, to 20 items. On repeat copy, no model solves the larger test cells, and the LSTM-controller NTM and the parameter-matched LSTM did not fit even their training range, so the comparison there measures optimisation within the budget and not generalisation.
+The headline result, that a memory-augmented network extrapolates on copy where LSTMs do not, is supported by this run; whether it is robust to the seed or to longer LSTM training is not established.
+\end{abstract}
+
+\section{Paper and its claims}
+The NTM couples a controller (a feedforward network or an LSTM) to an external memory $M_t\in\mathbb R^{N\times M}$ through read and write heads that emit differentiable addressing weights $w_t\in\Delta^{N}$.
+\begin{align}
+r_t &= \sum_i w_t(i)\,M_t(i), \label{eq:read}\\
+M_t(i) &= M_{t-1}(i)\,\big[\mathbf 1-w_t(i)\,e_t\big]+w_t(i)\,a_t, \label{eq:write}\\
+w^c_t(i) &= \frac{\exp\!\big(\beta_t\,\mathrm{cos}(k_t,M_t(i))\big)}{\sum_j\exp\!\big(\beta_t\,\mathrm{cos}(k_t,M_t(j))\big)},\qquad
+w^g_t=g_t\,w^c_t+(1-g_t)\,w_{t-1}, \label{eq:content}\\
+\tilde w_t(i) &= \sum_{j}w^g_t(j)\,s_t(i-j)\ (\text{circular}),\qquad w_t(i)=\frac{\tilde w_t(i)^{\gamma_t}}{\sum_j\tilde w_t(j)^{\gamma_t}}. \label{eq:shift}
+\end{align}
+Eq.~\ref{eq:write} is an erase vector $e_t$ followed by an add vector $a_t$. The paper's claims that this report tests are that the NTM learns the copy, repeat-copy and associative-recall algorithms from examples, that it generalises to sequences much longer than those seen in training (copy up to length 120 after training on lengths up to 20, as quoted in the journal), and that LSTMs do not.
+The paper's table of results is not reproduced here; its quantitative values are not quoted in the journal and the paper PDF was not re-read, so the comparison with the paper below is qualitative.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Optimiser.} Adam (learning rate $2\times10^{-3}$) with a global gradient-norm clip of 10. The paper uses RMSProp with momentum 0.9 and clips each gradient component to $[-10,10]$.
+\item \emph{Initial state.} Initial memory is the constant $0.01$ (not learned), initial head weights are a one-hot at location 0 and the initial read vector is 0.
+\item \emph{Parameterisation.} Key linear, $\beta=\mathrm{softplus}$, $g=\mathrm{sigmoid}$, shift $=\mathrm{softmax}$ over $\{-1,0,+1\}$, $\gamma=1+\mathrm{softplus}$, erase gate sigmoid, add vector through $\tanh$ (the paper leaves it unconstrained).
+\item \emph{Ordering and size.} Within a step the write head updates $M_{t-1}$ to $M_t$ and the read head then reads $M_t$; the controller sees $r_{t-1}$. One read head and one write head, $N=128$, $M=20$, controller 100 units, $H=100$.
+\item \emph{Training ranges.} Copy: length $T\in[1,20]$ (the paper's range, with test lengths to 100 against the paper's 120). Repeat copy: $T,R\in[1,5]$ (paper $[1,10]$); the repeat count is fed as $R/10$, not normalised to zero mean and unit variance. Associative recall: 2 to 6 items of 3 six-bit vectors, tested to 20 items.
+\item \emph{Baselines.} A one-layer LSTM with hidden size 119 chosen so the parameter count matches the NTM-LSTM (62.4k against 62.3k on copy) and a one-layer 256-unit LSTM. The paper's LSTM has 3 layers. An extra NTM with a feedforward (tanh) controller, which the paper also reports, has only 13k parameters because it has no recurrent weights.
+\item \emph{Seeds.} One seed (0) per configuration, in every run. There is no variance estimate anywhere in this report.
+\item \emph{Data.} There is no dataset: every batch is generated fresh from the paper's task specification (\texttt{tasks.py}), so there is no train and test leakage by construction. Test sequences of each size are one fixed batch of 32 (generator seed 99).
+\end{itemize}
+
+\subsection{Backward pass}
+\texttt{ntm.py} holds the NTM, with the plain LSTM as the same class without memory. Forward per step: controller input $[x_t,r_{t-1},h_{t-1}]$, head parameters $P=h_tW_p+b_p$, write addressing, write, read addressing on the updated memory, output $y_t=W_o[h_t,r_t]+b_o$ with sigmoid outputs and binary cross-entropy on the output phase only. The backward pass runs in reverse, carrying gradients into $M_{t-1}$, $w^r_{t-1}$, $w^w_{t-1}$, $h_{t-1}$ and the LSTM cell, in addition to the parameters.
+The memory write backward, with $D=\partial L/\partial M_t$, is
+\begin{align}
+\frac{\partial L}{\partial M_{t-1}}&=D\odot(\mathbf 1-w e^\top),&
+\frac{\partial L}{\partial w_i}&=\sum_jD_{ij}\big(a_j-M_{t-1,ij}\,e_j\big),\\
+\frac{\partial L}{\partial e_j}&=-\sum_iD_{ij}\,w_i\,M_{t-1,ij},&
+\frac{\partial L}{\partial a_j}&=\sum_iD_{ij}\,w_i,
+\end{align}
+and the addressing backward goes through the stages in reverse. Sharpening, with $S=\sum_j\tilde w_j^{\gamma}$ and $b_i=\partial L/\partial w_i-\langle\partial L/\partial w,w\rangle$:
+\begin{equation}
+\frac{\partial L}{\partial\tilde w_i}=\frac{\gamma\,\tilde w_i^{\gamma-1}}{S}\,b_i,\qquad
+\frac{\partial L}{\partial\gamma}=\sum_i\frac{b_i}{S}\,\tilde w_i^{\gamma}\log\tilde w_i,
+\end{equation}
+where $\tilde w$ carries $10^{-8}$ so that $\log\tilde w$ is finite at exactly zero weights. Shift: $\partial L/\partial s_d=\sum_i\partial L/\partial\tilde w_i\;w^g_{i-d}$, then the softmax Jacobian. Interpolation: $\partial L/\partial g=\sum_i\partial L/\partial w^g_i\,(w^c_i-w_{t-1,i})$, with $w_{t-1}$ also receiving $(1-g)\,\partial L/\partial w^g$. Content: softmax over $\beta\cos(k,M_i)$, with $10^{-6}$ inside both norms (the initial memory is nearly constant).
+Both head weight vectors carry a gradient back through time next to the memory and LSTM state; this is where a bug is easiest to hide, which is why the negative controls below target it.
+
+\section{Verification}
+\texttt{test\_gradcheck.py} checks the full BPTT in float64 for the NTM-LSTM, the NTM with feedforward controller, and the LSTM, on tiny models ($H=6$, $N=8$, $M=5$, $T=6$, batch 3, weights and biases perturbed by $0.3\,\mathcal N(0,1)$ so every gate, shift, sharpening and erase path carries signal), 20 random coordinates per tensor, relative error with an absolute floor of $10^{-7}$ in the denominator.
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+$\varepsilon$ & NTM-LSTM & NTM-feedforward & LSTM & pattern\\\midrule
+$10^{-2}$ & $1.95\times10^{-5}$ & $2.37\times10^{-5}$ & $8.65\times10^{-6}$ & truncation\\
+$10^{-3}$ & $1.95\times10^{-7}$ & $2.37\times10^{-7}$ & $8.65\times10^{-8}$ & truncation\\
+$10^{-4}$ & $3.46\times10^{-9}$ & $2.41\times10^{-9}$ & $1.21\times10^{-9}$ & minimum\\
+$10^{-5}$ & $2.95\times10^{-8}$ & $1.90\times10^{-8}$ & $4.00\times10^{-9}$ & round-off\\
+$10^{-6}$ & $4.24\times10^{-7}$ & $1.52\times10^{-7}$ & $5.32\times10^{-8}$ & round-off\\
+$10^{-7}$ & $6.73\times10^{-6}$ & $1.19\times10^{-6}$ & $9.35\times10^{-7}$ & round-off\\\bottomrule
+\end{tabular}
+\caption{Worst per-tensor median relative error per step size, over six tensor groups (controller $W_c,b_c$; head $W_p,b_p$; output $W_o,b_o$). Source: \texttt{logs/gradcheck.log} (local); \texttt{logs\_kaggle/gradcheck.log} gives the same pass with slightly different round-off values (for example $7.87\times10^{-6}$ at $10^{-7}$ for NTM-LSTM).}
+\label{tab:gc}\end{table}
+The pass rule was a median below $10^{-6}$ at $\varepsilon\in\{10^{-4},10^{-5},10^{-6}\}$ for every tensor plus a U-shaped sweep; it passes. The sweep has the V shape of a correct gradient: error falls by two decades per decade of $\varepsilon$ down to $10^{-4}$ (truncation) and then rises (round-off), so the residual is finite-difference noise, not a persistent offset.
+
+\textbf{Injected bugs.} Three backward bugs were injected and the same check was required to fail. All were caught: dropping the $\gamma$ gradient in sharpening (NTM-LSTM) gives a worst median error of $5.8\times10^{-3}$; zeroing the shift gradient (NTM-feedforward), $1.3\times10^{-1}$; blocking the memory gradient from flowing to earlier steps (NTM-LSTM), $5.9\times10^{-1}$. The $\gamma$ bug is the quietest, as expected, because $\gamma$ only changes how peaked the weights are; it is still about six orders of magnitude above the correct minimum of $3.5\times10^{-9}$.
+The initial memory $M_0$ is a fixed constant and is not part of the gradient check. As in the other numpy projects, Accelerate prints spurious ``invalid value in matmul'' warnings from \texttt{da @ Wc.T}; all gradients are finite and the warnings were left in.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures_kaggle/gradcheck_summary.png}
+\caption{Gradcheck summary from the Kaggle run (\texttt{figures\_kaggle/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Kaggle run (main result).} CPU kernel \texttt{pfs40-ntm-cpu}, 4 parallel processes, one seed (0), 16 sequences per batch, learning rate $2\times10^{-3}$. Copy: 8000 iterations, lengths $1..20$. Repeat copy: 6000 iterations, $T,R\in1..5$. Associative recall: 6000 iterations, 2 to 6 items. Models: NTM-LSTM, NTM-feedforward, LSTM (parameter-matched) and LSTM-256, so 12 runs.
+All 12 reached their full iteration count (\texttt{iters\_done} equals \texttt{iters} in every file), so no run was cut by the deadline. The journal says the notebook had a 120 minute deadline; the value does not appear in any log, and since no run was cut it does not affect any number.
+Training per run took 129 s to 1045 s of wall time (Table~\ref{tab:params}). All 12 files carry \texttt{wandb: true}; whether the offline runs were synced is not recorded in the repository.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+task & NTM-LSTM & NTM-feedforward & LSTM (matched) & LSTM-256\\\midrule
+copy & 62\,260 (1045 s) & 13\,260 (900 s) & 62\,364 (255 s) & 274\,440 (755 s)\\
+repeat copy & 62\,781 (516 s) & 13\,481 (431 s) & 62\,960 (129 s) & 275\,721 (391 s)\\
+associative recall & 61\,618 (828 s) & 12\,918 (700 s) & 61\,648 (200 s) & 272\,902 (583 s)\\\bottomrule
+\end{tabular}
+\caption{Parameter count (wall seconds) per run. Source: \texttt{params} and \texttt{wall\_sec} in \texttt{logs\_kaggle/kaggle\_*\_s0.json}. Parameter counts differ per task because input and output sizes differ; the journal's single set of counts (12.9k, 61.6k, 272.9k) is the associative-recall one.}
+\label{tab:params}\end{table}
+
+\textbf{Local preliminary trial.} One seed, copy only, 4000 iterations, trained on lengths 1 to 10 (not 1 to 20), no wandb. Three models, file \texttt{logs/local\_copy\_*\_s0.json} and \texttt{logs/local\_copy\_table.md}. It differs from the Kaggle run in training length and range, so it is a second, not identical, run.
+
+\textbf{Metrics.} The evaluation is a fixed batch of 32 sequences per test size, the same batch for every model. ``Bit errors'' is the mean number of wrong output bits per sequence; ``accuracy'' is the fraction of the 32 sequences with zero errors, so it has a resolution of $1/32$. A reported 0.97 is 31 of 32 (95\,\% Wilson interval 0.84 to 0.99), a reported 0.00 is 0 of 32 (upper limit 0.11). There is no repeat over test batches or seeds. Training bit-error curves are logged every 80 iterations (copy) or 60 (other tasks), 100 rows per run.
+
+\section{Results}
+\subsection{Copy}
+\begin{table}[H]\centering\small\resizebox{\textwidth}{!}{
+\begin{tabular}{lccccccccc}\toprule
+test length $T$ & 5 & 10 & 15 & 20 & 30 & 40 & 60 & 80 & 100\\\midrule
+LSTM-256 & 0.0 (0.97) & 0.1 (0.91) & 5.6 (0.00) & 23.1 (0.00) & 71.9 (0.00) & 118.5 (0.00) & 201.7 (0.00) & 286.8 (0.00) & 369.6 (0.00)\\
+LSTM, matched & 0.0 (1.00) & 3.6 (0.00) & 19.6 (0.00) & 39.9 (0.00) & 85.4 (0.00) & 128.9 (0.00) & 215.2 (0.00) & 299.8 (0.00) & 385.8 (0.00)\\
+NTM, feedforward & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 0.0 (0.97)\\
+NTM, LSTM controller & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 6.2 (0.72) & 60.8 (0.00)\\\bottomrule
+\end{tabular}}
+\caption{Copy, trained on $T\le20$, one seed. Bit errors per sequence (sequence accuracy). Each sequence has $8T$ output bits. Source: \texttt{logs\_kaggle/kaggle\_copy\_table.md} and the \texttt{gen} field of \texttt{kaggle\_copy\_*\_s0.json}, checked.}
+\label{tab:copy}\end{table}
+Both NTMs fit the full training range exactly; the training bit-error moving average falls below 0.5 at logged iteration 480 (feedforward) and 1120 (LSTM controller). The two LSTMs do not: at $T=20$, the largest training length, LSTM-256 averages 23.1 bit errors and the matched LSTM 39.9, and neither solves a single sequence at $T=10$ (matched) or $T=15$ (LSTM-256).
+At the end of training the evaluation at the training maximum is 23.3 and 40.3 bit errors for the two LSTMs against 0.0 for both NTMs (\texttt{evtrain\_bit\_err} in the last history row). So on copy the LSTMs' failure is a failure to fit within 8000 iterations, not only a failure to generalise, and the table does not separate a capacity limit from an optimisation limit.
+The NTM-feedforward solves lengths to 80 exactly and 31 of 32 at 100 (one bit error in one sequence); the NTM-LSTM is exact to 60, 23 of 32 correct at 80 (6.2 errors mean) and fails at 100.
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/kaggle_copy_generalisation.png}
+\caption{Copy, length generalisation; the dashed line is the largest training length (\texttt{figures\_kaggle/kaggle\_copy\_generalisation.png}).}
+\end{figure}
+
+\textbf{Local trial, for comparison.} Trained on $T\le10$ for 4000 iterations, the matched LSTM had 14.0 errors at $T=10$ (the largest training length); the NTM-feedforward was exact to 40, 0.97 at 60, 0.75 at 80 and 0.28 at 100 (10.1 errors); the NTM-LSTM was exact to 15, 0.94 at 20 and 0.12 at 30. The same ordering (feedforward controller extrapolates furthest, LSTM controller degrades earlier, LSTM baseline fails) appears in both runs, but both use seed 0, so they are not independent replicates.
+
+\subsection{Associative recall}
+\begin{table}[H]\centering\small\resizebox{\textwidth}{!}{
+\begin{tabular}{lccccccc}\toprule
+items & 2 & 4 & 6 & 8 & 10 & 14 & 20\\\midrule
+LSTM-256 & 0.0 (0.97) & 4.8 (0.00) & 5.3 (0.03) & 6.0 (0.00) & 7.3 (0.00) & 7.4 (0.00) & 8.0 (0.00)\\
+LSTM, matched & 0.0 (1.00) & 5.0 (0.00) & 5.6 (0.00) & 6.4 (0.00) & 7.2 (0.00) & 7.1 (0.00) & 8.5 (0.00)\\
+NTM, feedforward & 0.0 (1.00) & 5.5 (0.03) & 6.4 (0.00) & 6.4 (0.00) & 7.2 (0.00) & 7.8 (0.00) & 8.9 (0.00)\\
+NTM, LSTM controller & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00) & 0.0 (1.00)\\\bottomrule
+\end{tabular}}
+\caption{Associative recall, trained on 2 to 6 items, one seed; each output is $3\times6=18$ bits. Source: \texttt{logs\_kaggle/kaggle\_assoc\_table.md}.}
+\end{table}
+Only the NTM with an LSTM controller solves the task, exactly, at every length from 2 to 20 items, including lengths beyond the training range (6 items). The other three models make 5 to 9 bit errors out of 18 for 4 or more items and recall essentially no sequence correctly (accuracy at most 0.03). Their training-end errors at the largest training size are 5.8 (LSTM-256), 6.4 (matched), 6.8 (NTM-feedforward), so they did not fit even the training range in 6000 iterations; the training moving average reaches 0.5 for the NTM-LSTM at logged iteration 2400.
+Again this separates optimisation outcomes within the budget and one seed, not the capacity of the architectures.
+
+\subsection{Repeat copy}
+\begin{table}[H]\centering\small\resizebox{\textwidth}{!}{
+\begin{tabular}{lccccccc}\toprule
+$(T,R)$ & (2,2) & (4,4) & (6,4) & (4,6) & (6,6) & (8,8) & (10,10)\\\midrule
+LSTM-256 & 0.0 (1.00) & 0.3 (0.88) & 78.7 (0.00) & 4.8 (0.16) & 114.8 (0.00) & 237.8 (0.00) & 411.9 (0.00)\\
+LSTM, matched & 0.5 (0.78) & 28.4 (0.00) & 71.9 (0.00) & 50.2 (0.00) & 115.8 (0.00) & 242.0 (0.00) & 402.8 (0.00)\\
+NTM, feedforward & 0.0 (1.00) & 1.2 (0.44) & 1.1 (0.53) & 10.5 (0.03) & 14.8 (0.06) & 99.4 (0.00) & 228.0 (0.00)\\
+NTM, LSTM controller & 0.0 (1.00) & 30.5 (0.00) & 64.1 (0.00) & 48.4 (0.00) & 103.2 (0.00) & 216.9 (0.00) & 381.7 (0.00)\\\bottomrule
+\end{tabular}}
+\caption{Repeat copy, trained on $T,R\le5$, one seed. Source: \texttt{logs\_kaggle/kaggle\_repeat\_table.md}.}
+\end{table}
+No model solves the harder cells $(8,8)$ and $(10,10)$. At the training maximum $(5,5)$ the final evaluation gives accuracy 0.97 for the NTM-feedforward (0.06 bit errors), 0.47 for LSTM-256 (1.9 errors), and 0 for the matched LSTM (36.3) and the NTM-LSTM (56.4). The NTM-LSTM and the matched LSTM therefore did not fit the training range, and their rows at $(4,4)$ to $(10,10)$ say only that they were not trained to convergence in 6000 iterations.
+The model that fits the training range best (NTM-feedforward) fails to extrapolate to $(8,8)$ (99.4 errors). The journal quotes no paper result for repeat copy, so I make no comparison with the paper here; the task is simply not solved in the larger cells.
+
+\subsection{What the heads do}
+Head statistics (gate, $\beta$, $\gamma$, shift probabilities, weight entropy) are logged during training and shown in \texttt{figures\_kaggle/kaggle\_copy\_heads.png}. They are averages over the whole sequence (input and output phases) and over the batch, so they are coarse. At the end of training on copy the two NTMs differ: the feedforward NTM's write head shifts by $+1$ with mean probability 0.74 and a mean interpolation gate 0.65, the LSTM-controller NTM's write head shifts by $-1$ with probability 0.77, gate 0.21, sharpening $\gamma=8.1$ against $2.8$, and its mean weight entropy drops abruptly near iteration 800 (from about 4 to about 0.1) while the feedforward NTM's stays near 2.5 to 2.9. That is a forward walk in one and a backward walk in the other. I did not check that the read head retraces the write head, and the journal's qualitative statements about the head traces (a clean diagonal at $T=80$, and the LSTM-controller NTM's read head losing the pointer near step 110) come from the sample plots \texttt{local\_copy\_samples\_long.png}, which I have not re-derived.
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/kaggle_copy_heads.png}
+\caption{Head statistics during copy training (\texttt{figures\_kaggle/kaggle\_copy\_heads.png}). The abrupt change near iteration 800 in the LSTM-controller run is where weight entropy drops from about 4 to about 0.1.}
+\end{figure}
+
+\subsection{Journal claims checked against the logs}
+\begin{itemize}\itemsep0pt
+\item The Kaggle tables match the raw \texttt{gen} fields; the training iteration counts match (12 of 12 complete).
+\item The journal says repeat copy ``the feedforward NTM is better at (4,4), (6,4) and (6,6) (accuracy 0.44, 0.53, 0.06)''. The logs show LSTM-256 is better at $(4,4)$ (0.88 against 0.44), and also at $(4,6)$ (0.16 against 0.03). The feedforward NTM is better only at $(6,4)$ and $(6,6)$.
+\item The journal says both LSTMs fail past length 15 on copy; in the logs the matched LSTM already fails at length 10, and neither fits the training range ($T\le20$).
+\item The journal's parameter counts (12.9k, 61.6k, 272.9k, 61.6k) are the associative-recall ones; copy and repeat-copy counts are in Table~\ref{tab:params}.
+\item The journal says the tables report a mean over seeds; $n=1$, so they are single runs.
+\end{itemize}
+
+\section{Analysis}
+\textbf{Supported.} On copy, the memory-augmented networks fit the training range and extrapolate to at least 3 times the training length (feedforward controller: 5 times, essentially exactly), while neither LSTM fits the training range. This is the paper's qualitative claim and it is visible in the data, in the local trial as well as the Kaggle run (with the single-seed caveat). On associative recall, one NTM (LSTM controller) generalises from 6 to 20 items with zero errors, which the LSTM baselines and the other NTM do not.
+
+\textbf{Not supported or not separable.} The controller comparison flips between tasks (feedforward controller better on copy, LSTM controller better on associative recall, both bad or untrained on repeat copy). With one seed this is as consistent with optimisation luck as with a controller effect, and I make no claim about controllers. The LSTM baselines did not fit even the training range, so the comparison against LSTMs reflects an 8000-iteration budget, a one-layer LSTM (the paper's has 3 layers), and this optimiser; a better-tuned or longer-trained LSTM was not tried.
+Repeat copy is a failure to reproduce the paper's result, mainly an under-training story for two of the four models and a generalisation failure for the best-fitting one. Causes (longer training, repeat-count encoding, optimiser) are untested.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item One seed per cell: no variance, so no claim about which architecture is better on any task. A single seed could easily reorder the two NTMs.
+\item Test sets are one batch of 32 per size; accuracy resolution is $1/32$ and the interval on a 31 of 32 is wide.
+\item The LSTM baselines are one layer and did not converge on the training range, so ``LSTMs do not generalise'' is only shown in the weaker form ``these LSTMs did not learn the task in this budget''.
+\item Repeat copy was not solved at larger settings, and the NTM-LSTM did not train on it.
+\item Optimiser, initial memory, parameterisation and repeat-count encoding differ from the paper (Section~2.1), and no ablation of any of them was run.
+\item Paper numbers were not re-read; the comparison with the paper is qualitative and rests on the journal's description.
+\item No other tasks from the paper (priority sort, dynamic $n$-grams) were attempted. Head-trace interpretations beyond the logged statistics were not re-derived here.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written BPTT through the controller, memory and both heads is correct to a median relative error of $3.5\times10^{-9}$ (NTM-LSTM) at $\varepsilon=10^{-4}$, and the same check catches all three injected bugs, the weakest ($\gamma$ gradient omitted) at $5.8\times10^{-3}$.
+\item On copy with training length at most 20, the NTM with a feedforward controller is exact to length 80 and 31 of 32 at 100; the LSTM-controller NTM is exact to 60. Both LSTM baselines have non-zero errors already at length 10 to 15 (Table~\ref{tab:copy}); one seed.
+\item On associative recall the LSTM-controller NTM is exact from 2 to 20 items and every other model fails for 4 or more items, with 5 to 9 of 18 bits wrong (one seed).
+\item Repeat copy is not reproduced: no model solves $(8,8)$, and two models did not fit the training range.
+\item The apparent task-dependent controller preference is not established at $n=1$. Next steps are several seeds per cell, longer or 3-layer LSTM baselines, and a repeat-copy run with the paper's range.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck, injected bugs & \texttt{40\_neural\_turing\_machine/logs/gradcheck.log}, \texttt{gradcheck.json}; \texttt{logs\_kaggle/gradcheck.log}\\
+copy, associative recall, repeat copy test tables & \texttt{logs\_kaggle/kaggle\_\{copy,assoc,repeat\}\_table.md} and the \texttt{gen} field of 12 \texttt{kaggle\_*\_s0.json}\\
+parameters, wall time, iterations, training-end metrics & \texttt{params}, \texttt{wall\_sec}, \texttt{iters\_done}, \texttt{hist} in the same 12 files\\
+head statistics & \texttt{hist} fields \texttt{w\_*}, \texttt{r\_*}; \texttt{figures\_kaggle/kaggle\_copy\_heads.png}\\
+local copy trial & \texttt{logs/local\_copy\_table.md}, \texttt{logs/local\_copy\_*\_s0.json}\\
+Wilson intervals & computed here from the 32-sequence test size\\
+figures & \texttt{figures/}, \texttt{figures\_kaggle/} (the \texttt{smoke\_*} figures are tiny dry runs, not used)\\
+code & \texttt{ntm.py}, \texttt{tasks.py}, \texttt{run\_experiment.py}, \texttt{run\_full.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
