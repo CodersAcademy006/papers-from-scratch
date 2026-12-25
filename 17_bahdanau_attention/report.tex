@@ -1,0 +1,231 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Jointly Learned Alignment and Translation (RNNsearch) in NumPy with a hand-written backward pass\\[2pt]
+\large Bahdanau, Cho and Bengio, ICLR 2015, arXiv:1409.0473}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the RNNsearch encoder-decoder with additive soft attention in NumPy, with the backward pass through the
+attention softmax, the bidirectional encoder and the maxout decoder derived and coded by hand. All 32 parameter tensors agree
+with central finite differences in float64 (worst per-tensor median relative error $3.2\times10^{-7}$ at $\varepsilon=10^{-6}$).
+The model (2\,238\,592 parameters) was trained for 24 effective epochs on 24\,994 German-English sentence pairs of 3 to 10 words and
+reaches greedy test BLEU $11.73$ on 2\,000 held-out pairs, against $10.35$ for the plain gated encoder-decoder of the previous paper in this
+series trained on the same data. The $+1.39$ BLEU difference is from one seed each, on one test set, with no confidence interval
+(the hypotheses were not saved), and the baseline has more parameters (2\,369\,536). The paper's central claim, that the fixed-vector
+baseline degrades with sentence length while attention does not, is not tested: the corpus has no sentence longer than 10 words and the
+baseline did not degrade within that range. The learned alignments sharpen during training (entropy $1.95\to1.24$ nats on validation)
+but are only partly interpretable. This is a small-scale sanity reproduction of the mechanism and not a reproduction of the paper's WMT
+results.
+\end{abstract}
+
+\section{The paper and its claims}
+RNNsearch replaces the single fixed-length summary vector of an encoder-decoder with a per-step context built from all encoder states.
+A bidirectional GRU encoder gives annotations $h_j=[\overrightarrow h_j;\overleftarrow h_j]$. At target step $i$ the decoder scores every
+annotation against its previous state with a small feed-forward network and takes the softmax-weighted average:
+\begin{align}
+e_{ij} &= v_a^{\top}\tanh\!\big(W_a s_{i-1}+U_a h_j\big), \qquad \alpha_{ij}=\frac{\exp e_{ij}}{\sum_{k}\exp e_{ik}}, \qquad c_i=\sum_j\alpha_{ij}h_j,\\
+s_i &= (1-z_i)\odot s_{i-1} + z_i\odot\tilde s_i,\qquad \tilde s_i=\tanh\!\big(WEy_{i-1}+U(r_i\odot s_{i-1})+Cc_i\big),
+\end{align}
+with gates $z_i,r_i$ that also see $c_i$, initial state $s_0=\tanh(W_s\overleftarrow h_1)$, and a maxout output layer on $(s_{i-1},y_{i-1},c_i)$
+followed by a low-rank projection to the vocabulary. The paper's setting is English to French on WMT'14 (348M words after data selection,
+30\,000-word shortlists), 1000 hidden units, 620-dimensional embeddings, Adadelta with minibatches of 80 and beam search. Its Table 1
+reports test BLEU 13.93 (RNNencdec-30), 21.50 (RNNsearch-30), 17.82 (RNNencdec-50), 26.75 (RNNsearch-50) and 28.45 for RNNsearch-50 trained
+longer, against 33.30 for Moses (all sentences; I read these from \texttt{paper.pdf} in the folder). The paper's headline qualitative claims are
+that RNNsearch does not lose accuracy on long sentences (its Figure 2) and that the alignments are largely monotonic with sensible
+reorderings (its Figure 3).
+
+This report asks three smaller questions at laptop scale: whether the hand-derived backward pass is correct, whether attention helps
+relative to the fixed-vector model on the same data, and whether the learned alignments look like alignments.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Scale.} Embedding 128, encoder 128 per direction (annotation 256), alignment hidden 128, decoder 256, maxout pool 2 giving 128 units then
+ a low-rank pair $G_l G_r$ with inner size 64. The paper uses 620, 1000, 1000 and 500. Vocabularies are 4\,000 words per side (paper 30\,000).
+\item \emph{Data and task.} A German-to-English Europarl subset of 24\,994 training pairs with 3 to 10 words per side, not WMT'14 English-French. No model
+ was trained with the paper's length-30 or length-50 limits.
+\item \emph{Decoding.} Greedy, maximum 14 steps; the paper uses beam search.
+\item \emph{Optimiser.} Adadelta ($\rho=0.95$, $\epsilon=10^{-6}$) with global gradient-norm clipping at 5, batch 64, shared with the baseline. The continuation run
+ (Section~\ref{sec:setup}) restarts Adadelta with a fresh state, a deviation from one uninterrupted run.
+\item \emph{No biases} (the paper's appendix omits them) and a zero vector as the first decoder input in place of a begin token.
+\item \emph{One seed.} No repeats.
+\end{itemize}
+The parameter count of 2\,238\,592 is confirmed by calling \texttt{init} with 4\,000-word vocabularies for this report (the journal quotes the same figure).
+
+\subsection{Code and the convention differences from the baseline}
+\texttt{attn\_nmt.py} implements the model batched in NumPy (float32), with padding masks on the encoder and on the attention softmax. Three details of the
+paper's Appendix A differ from the plain GRU of the previous paper and were written literally: the update gate $z$ weights the \emph{new} candidate
+($s_i=(1-z)s_{i-1}+z\tilde s$, the opposite of the earlier decoder), the reset gate is applied before the recurrent matrix product in both encoder and decoder,
+and the output layer and the alignment read the \emph{previous} state $s_{i-1}$, so $c_i$ is computed first, then the gates, then the new state.
+
+\textbf{Attention backward.} With $d_c=\partial L/\partial c_i$, the gradient into the annotations from the average is $\alpha_{ij}d_c$ and the gradient into the weights is
+$g_{ij}=\langle d_c,h_j\rangle$. The softmax gives $\partial L/\partial e_{ij}=\alpha_{ij}\big(g_{ij}-\sum_k\alpha_{ik}g_{ik}\big)$. With $\theta_{ij}=\tanh(W_as_{i-1}+U_ah_j)$ this yields
+$\partial L/\partial v_a=\sum\partial e\,\theta$, $\partial L/\partial(\text{pre-activation})=\partial e\,v_a\odot(1-\theta^2)$, which is summed over $j$ into $W_a$ and $s_{i-1}$ and
+kept per $j$ for $U_a$ and $h_j$. The maxout backward routes the gradient to the arg-max of each pair. The gradient reaching the annotations is split between the forward and backward
+GRU backward passes, and the gradient of $s_0$ reaches only the first backward-direction state. All of this is in \texttt{loss\_grads}.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} runs in float64 on a tiny model (vocabularies 11 and 13, $E=5$, $H_e=4$, $H_d=7$, alignment 6, batch 4, padded source lengths 5,3,4,3 and padded target lengths
+6,4,5,3). Parameters are shifted by $\mathcal N(0,0.5)$ so that gate and attention gradients are far above round-off. For every tensor 40 random entries (all
+entries for smaller tensors) are compared with central differences, with relative error $|g-n|/\max(10^{-8},|g|+|n|)$. A tensor passes if its \emph{median} is below $10^{-5}$.
+Result at $\varepsilon=10^{-6}$ (\texttt{logs/gradcheck.log}): all 32 tensors pass; per-tensor medians range from $3.5\times10^{-10}$ to $3.2\times10^{-7}$ (median of the 32 medians
+$1.8\times10^{-8}$), and the worst single entry is $2.6\times10^{-4}$ (in $W_a$). Table~\ref{tab:gc} is the $\varepsilon$ sweep for the three tensors the journal chose
+(\texttt{logs/gradcheck\_eps\_sweep.log}).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}\toprule
+tensor (median / max) & $\varepsilon=10^{-5}$ & $\varepsilon=10^{-6}$ & $\varepsilon=10^{-7}$\\\midrule
+$W_a$ & $4.9\times10^{-8}$ / $4.0\times10^{-5}$ & $3.2\times10^{-7}$ / $2.6\times10^{-4}$ & $3.3\times10^{-6}$ / $4.9\times10^{-3}$\\
+$C_r$ & $1.4\times10^{-8}$ / $5.8\times10^{-7}$ & $2.7\times10^{-7}$ / $1.8\times10^{-5}$ & $1.9\times10^{-6}$ / $7.8\times10^{-5}$\\
+$U_{dz}$ & $4.6\times10^{-9}$ / $1.0\times10^{-6}$ & $7.7\times10^{-8}$ / $4.2\times10^{-5}$ & $8.8\times10^{-7}$ / $2.5\times10^{-4}$\\\bottomrule
+\end{tabular}
+\caption{Error against finite differences as $\varepsilon$ shrinks. Source: \texttt{logs/gradcheck\_eps\_sweep.log}. All pass the $10^{-5}$ rule on the median.}
+\label{tab:gc}\end{table}
+
+\textbf{Noise versus bug.} The error rises by roughly a factor of 10 per decade as $\varepsilon$ falls, which is the $1/\varepsilon$ scaling of float64 round-off in the numerator
+$(L_+-L_-)$, while a wrong gradient would leave an error floor independent of $\varepsilon$. This reading supports a correct gradient, with two limits. The sweep goes only
+to smaller $\varepsilon$, so the truncation side of the V shape ($\varepsilon>10^{-5}$) was not measured. And, unlike in some other papers of this series, no bug was injected into this backward
+pass, so the \emph{power} of this check to detect a wrong gradient is argued from the error scale (median $\sim10^{-8}$ against the $10^{-5}$ threshold) and not shown by a failing control.
+
+\section{Experimental setup}\label{sec:setup}
+\textbf{Data.} The corpus is shared with the previous paper of the series (\texttt{15\_gru}): Europarl v7 German-English pairs with 3 to 10 words on both sides, shuffled with seed 0 and split
+into 24\,994 train, 2\,000 validation and 2\,000 test pairs, top-4\,000 words per side. These sizes are quoted from the \texttt{15\_gru} report and journal, because the \texttt{data/} folder is not
+committed. Model selection used the first 500 validation pairs; test pairs were used only for the final numbers.
+
+\textbf{Runs on a shared laptop CPU.} Epoch time varied from 37 s to 323 s because other jobs were running (load average 20 to 90 according to the journal; I did not check this independently).
+Three training logs exist, all committed:
+\begin{enumerate}\itemsep0pt
+\item \texttt{logs/aborted\_run1/}: started first, killed by hand after 6 epochs at 323 s per epoch. It is not used for any result.
+\item \texttt{logs/train.json} and \texttt{train\_main.log}: main run, 24-minute deadline, ended after epoch 17 with the log line \texttt{deadline hit}. The best validation checkpoint was epoch 16 (11.65 BLEU).
+\item \texttt{logs/cont/}: continuation initialised from the epoch-16 parameters with a fresh Adadelta state, labelled epochs 18 to 25.
+\end{enumerate}
+\textbf{Correction to the journal.} The journal says the continuation was run ``so the epoch budget equals the baseline's 25''. In the logs the model received 16 epochs of updates in the main run (epoch 17 was discarded by
+restarting from epoch 16) and 8 in the continuation, which is 24 effective epochs against 25 for the baseline. Also, the continuation reseeds its shuffle generator with 0, so its first
+epochs reuse the permutations of epochs 1 to 8. I did not measure the effect of either.
+
+The test checkpoint is the best-validation checkpoint of the continuation (epoch 23, validation BLEU 12.36), chosen on the 500 validation pairs. The baseline's test number is its final epoch (25), with no validation selection.
+The weights \texttt{params.npz} are not committed, so these numbers cannot be regenerated from the repository without retraining. wandb ran offline; the offline run directories are
+referenced in the logs but not part of the folder, so the journal's count of 21 logged keys per run is confirmed only from the logging code.
+
+\section{Results}
+\subsection{Translation quality}
+\begin{table}[H]\centering\small
+\begin{tabular}{p{0.52\textwidth}cc}\toprule
+ & RNNsearch & gated enc.-dec. (paper 15)\\\midrule
+parameters & 2\,238\,592 & 2\,369\,536\\
+effective epochs & 24 & 25\\
+final train loss per token (epoch 25) & 1.799 & 1.858\\
+validation BLEU, epoch 25 (500 pairs) & 12.02 & 11.08\\
+mean validation BLEU, epochs 21--25 (sample sd) & 12.03 (0.44) & 10.67 (0.49)\\
+best validation BLEU (epoch) & 12.36 (23) & 11.09 (22)\\
+\textbf{test BLEU, 2\,000 pairs, greedy} & \textbf{11.73} & \textbf{10.35}\\
+test BLEU, epoch-16 checkpoint of the main run & 10.27 & --\\
+mean hypothesis length / mean reference length (test) & 7.66 / 7.69 & --\\\bottomrule
+\end{tabular}
+\caption{Sources: \texttt{logs/train.json}, \texttt{logs/cont/train.json}, \texttt{logs/test\_bleu.json}, \texttt{logs/test\_bleu\_ep16\_ckpt.json}, and \texttt{15\_gru/logs/train.json}, \texttt{test\_bleu.json}. Baseline test BLEU
+10.35 in \texttt{test\_bleu.json} equals the value the journal obtained by re-running the paper 15 model through its own code (10.346). The parenthesised sds are over the last five epochs of each run.}
+\end{table}
+
+RNNsearch is ahead of the baseline by $+1.39$ on test and $+1.36$ on the five-epoch validation mean, where the epoch-to-epoch spread within each run is about 0.45 to 0.5 BLEU. The two measures agree in direction and size.
+Before the continuation the picture was different: the epoch-16 checkpoint of RNNsearch scored 10.27 on test, 0.07 below the baseline (a 500-pair validation score of 11.65 at the time, above the baseline's 9.36 at the same epoch).
+The margin appears only in the last 8 epochs. I have no seed repeats, no confidence interval on test BLEU, and the sampling scale of corpus BLEU on 2\,000 short pairs was not estimated; the difference of 1.4
+is therefore a lead and I cannot claim it is significant.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/training_curves.png}
+\caption{Left: training and validation loss per token for RNNsearch with the baseline's training loss (dashed). Middle: validation BLEU for both models. Right: attention entropy and mean peak weight on validation.
+\texttt{figures/training\_curves.png}. The RNNsearch curves join the main run (epochs 1--17) to the continuation (18--25).}
+\end{figure}
+
+\subsection{By source length}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+source length (words) & $n$ & RNNsearch & baseline & difference\\\midrule
+3--4 & 110 & 13.72 & 11.32 & $+2.40$\\
+5--6 & 562 & 12.95 & 12.74 & $+0.21$\\
+7--8 & 720 & 10.13 & 8.80 & $+1.33$\\
+9--10 & 608 & 12.29 & 10.32 & $+1.97$\\\bottomrule
+\end{tabular}
+\caption{Test BLEU per source-length bucket, \texttt{logs/test\_bleu.json}. The differences vary from $+0.21$ to $+2.40$ with no trend in length; the smallest buckets are noisy.}
+\end{table}
+The paper's key curve (its Figure 2) is BLEU against sentence length up to 50 and 60 words, where the baseline falls off. This corpus stops at 10 words, and the baseline's BLEU does not fall off across 3 to 10 words
+(11.3, 12.7, 8.8, 10.3, a non-monotone pattern). The comparison therefore does not test the paper's claim in either direction. RNNsearch is ahead in all four buckets, but the margin is not larger for longer sentences, and with $n=110$ to 720 per bucket
+and one seed I do not read the bucket differences individually.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.6\textwidth]{figures/bleu_by_length.png}
+\caption{\texttt{figures/bleu\_by\_length.png}.}
+\end{figure}
+
+\subsection{Training dynamics and attention}
+Training loss falls monotonically for RNNsearch (5.28 to 1.80) and tracks the baseline's closely through epoch 17. Validation loss is lowest at epoch 19 (2.777) and then rises to 2.889 at epoch 25 while validation BLEU stays between
+10.8 and 12.4, so the model overfits in log-likelihood in the last six epochs and BLEU is the less sensitive signal. The baseline's validation loss was not logged, so the two models cannot be compared on it.
+
+Attention entropy on validation starts at 1.949 nats, essentially unchanged for the first 8 epochs (1.857 at epoch 8), then falls to 1.24 at epoch 25 while the mean peak weight rises from 0.18 to 0.55 (Figure~1, right). The journal
+says ``0.53 at epoch 25''; the validation log gives 0.547 at epoch 25, and 0.526 (entropy 1.296) is the test-set value at the epoch-23 checkpoint in \texttt{test\_bleu.json}. The journal attributes the initial value to $\ln 7=1.946$; a uniform
+distribution over 3 to 10 source words would give an average of $\ln$(length), and I did not verify the average source length, so I only say that the initial attention is nearly uniform.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/alignments.png}
+\caption{Attention weights $\alpha_{ij}$ for eight test sentences at the epoch-23 checkpoint (rows: generated English words, columns: German words; \texttt{figures/alignments.png}).}
+\end{figure}
+
+\textbf{Alignments.} Some rows follow the words: ``positive'' (repeated) attends to ``positive'', and ``russia'' puts all its mass on ``russland''. Many rows are diffuse, and the diagonal of the paper's Figure 3 is
+only partly present. The last panel (``but on russia .'') puts nearly all the mass on one rare source word for every output word, including the function words and the end symbol; that is a collapsed attention on a rare token and not an
+alignment. I did not quantify alignment quality (no alignment error rate, no gold alignments).
+
+\textbf{Outputs.} The model produces fluent short strings with a high rate of \texttt{<unk>} and meaning drift. For ``die franz\"osische initiative verdient eine positive aufnahme .'' it produces ``the committee supports its positive positive positive .'' against the reference ``the french initiative warrants a favourable welcome .''
+(\texttt{logs/test\_examples.json}). The baseline's output on the same sentence is ``<unk> <unk> a clear timetable .'' so both are far from the reference.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item The paper's claim about length robustness is untested (corpus capped at 10 words, no 30 or 50 word models).
+\item One seed per model, no test-set confidence interval (hypotheses not saved), and a baseline that stopped at its final epoch while RNNsearch used validation selection among 8 epochs. The gap $+1.39$ is a lead.
+\item The two models differ in parameters (2.24M against 2.37M) and in training history (the continuation with an Adadelta restart and a reused shuffle sequence). Neither difference was ablated.
+\item Greedy decoding on a 4\,000-word vocabulary with many \texttt{<unk>} outputs; BLEU on this task is not comparable to the paper's, and I make no comparison between 11.73 and the paper's 21--28.
+\item The gradient check has no injected-bug control, and its $\varepsilon$ sweep covers only the round-off side.
+\item The weights are not committed and the offline wandb data is not in the folder.
+\item Alignment quality is judged by eye on eight sentences.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass of the full RNNsearch (bidirectional GRU encoder, additive attention, gated decoder with context-dependent gates, maxout output) agrees with finite differences on all 32 tensors, worst median error $3.2\times10^{-7}$; the error grows as $1/\varepsilon$ when $\varepsilon$ shrinks, which points to round-off, not to a bug.
+\item The model trains stably with Adadelta and clipping and reaches test BLEU 11.73 (2\,000 pairs, greedy, one seed). The paper's numbers are on a different task and scale and are not comparable.
+\item On this data attention is ahead of the fixed-vector baseline by 1.39 test BLEU and 1.36 validation BLEU (epochs 21--25 mean), an unreplicated lead that appears only late in training.
+\item The paper's length-robustness claim is neither confirmed nor contradicted here.
+\item Attention sharpens with training and some alignments follow the words, but the picture is mixed and includes a collapsed row.
+\item Natural follow-ups: several seeds and saved hypotheses for a bootstrap interval, an equal-parameter baseline, and a corpus with sentences of 30 words or more for the length curve.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.42\textwidth}p{0.5\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, max entries & \texttt{17\_bahdanau\_attention/logs/gradcheck.log}\\
+$\varepsilon$ sweep & \texttt{logs/gradcheck\_eps\_sweep.log}\\
+per-epoch loss, validation BLEU, attention entropy, epoch times & \texttt{logs/train.json}, \texttt{logs/cont/train.json}, \texttt{logs/train\_main.log}, \texttt{logs/cont/train\_main.log}\\
+aborted run (6 epochs) & \texttt{logs/aborted\_run1/train\_main.log}\\
+test BLEU 11.73, 10.35, per-length buckets, hypothesis length & \texttt{logs/test\_bleu.json}\\
+epoch-16 test BLEU 10.27 & \texttt{logs/test\_bleu\_ep16\_ckpt.json}\\
+test examples & \texttt{logs/test\_examples.json}\\
+baseline curves, 10.35 & \texttt{15\_gru/logs/train.json}, \texttt{test\_bleu.json}\\
+parameter counts & calling \texttt{init} in \texttt{attn\_nmt.py} with 4\,000-word vocabularies (baseline: journal of 15)\\
+paper Table 1 numbers & \texttt{17\_bahdanau\_attention/paper.pdf}, Table 1\\
+corpus sizes, vocabulary & journal and report of \texttt{15\_gru}; \texttt{data/} not committed\\
+figures & \texttt{17\_bahdanau\_attention/figures/}\\
+code & \texttt{attn\_nmt.py}, \texttt{train.py}, \texttt{eval\_test.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
