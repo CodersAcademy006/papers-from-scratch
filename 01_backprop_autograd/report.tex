@@ -1,0 +1,226 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Back-Propagation in NumPy with a hand-written backward pass\\[2pt]
+\large Rumelhart, Hinton and Williams, \emph{Nature} 323, 1986 (no arXiv id; DOI 10.1038/323533a0)}
+\author{}
+\date{25 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented the network of the original back-propagation paper (logistic units, summed squared error, full-batch
+gradient descent with momentum) in NumPy, with equations (1)--(9) coded by hand, and reproduced its mirror-symmetry experiment
+(6 inputs, 2 hidden units, 1 output, 64 training vectors, $\epsilon=0.1$, $\alpha=0.9$, 1425 sweeps). The backward pass agrees with
+central finite differences to a worst relative error of $6.8\times10^{-10}$ on the committed check. Over 100 random initialisations,
+25 reach 100\,\% accuracy within the paper's 1425 sweeps and 75 do not; 66 of those sit at the trivial all-zeros solution
+($E\approx4.0$). The successful runs learn the structure the paper describes: two hidden units with equal-magnitude,
+opposite-sign weights whose three distinct magnitudes are in the ratio $1:2:4$. The arrangement of those magnitudes along
+the input vector differs from the paper's Fig.\,1, and differs between the two runs I examined. A supplementary re-run that I did not
+commit (same code, longer budget) shows that most of the 75 ``stuck'' runs are slow, not trapped: with 5\,000 sweeps 63 of 100 seeds
+reach 100\,\% accuracy and with 14\,250 sweeps 85 do. Only the symmetry experiment of the paper was reproduced; the family-tree and
+recurrent-network experiments were not attempted. There is no general autodiff engine in this folder.
+\end{abstract}
+
+\section{The paper and its claims}
+The paper defines a layered feed-forward network of logistic units and trains it by gradient descent on the summed squared error,
+with the gradient obtained by propagating error derivatives backwards. For unit $j$ with inputs $y_i$ and weights $w_{ji}$ (a bias
+is a weight from a constant-one unit), over training cases $c$ and output units $j$:
+\begin{align}
+x_j &= \textstyle\sum_i y_i w_{ji}, \qquad y_j = \frac{1}{1+e^{-x_j}}, \qquad E=\tfrac12\sum_c\sum_j (y_{j,c}-d_{j,c})^2,\\
+\frac{\partial E}{\partial y_j} &= y_j-d_j \ (\text{output units}),\qquad
+\frac{\partial E}{\partial x_j}=\frac{\partial E}{\partial y_j}\,y_j(1-y_j),\\
+\frac{\partial E}{\partial w_{ji}}&=\frac{\partial E}{\partial x_j}\,y_i,\qquad
+\frac{\partial E}{\partial y_i}=\sum_j\frac{\partial E}{\partial x_j}w_{ji},\\
+\Delta w(t) &= -\epsilon\,\frac{\partial E}{\partial w}(t)+\alpha\,\Delta w(t-1).
+\end{align}
+The experiment reproduced here is the paper's mirror-symmetry detector: the input is a 6-bit vector, the target is 1 if the vector
+is symmetric about its centre and 0 otherwise, and the network has two hidden units. The paper states $\epsilon=0.1$, $\alpha=0.9$
+and 1425 sweeps through all 64 vectors. Its stated finding, as quoted in the journal, is that the two hidden units end with equal
+magnitude and opposite sign, and that the weights seen moving outward from the centre of the input are in the ratio $1:2:4$ (the
+journal quotes the paper's Fig.\,1 magnitudes as 3.6, 7.2, 14.2 from centre to edge). The paper also warns that the error surface
+may contain local minima and that it has ``only encountered this undesirable behaviour in networks that have just enough connections to
+perform the task''. The paper has no table of results to compare against. Paper numbers here are as quoted in the journal; the PDF is not
+in the repository and was not re-read for this report.
+
+\section{Implementation}
+\subsection{Deviations and scope (stated first)}
+\begin{itemize}\itemsep0pt
+\item \emph{No autodiff engine.} The folder name says ``autograd'', but the code is the paper's fixed one-hidden-layer network with
+ the gradients of eqs.\ (4)--(7) written as explicit matrix products. There is no graph or tensor class. This matches what the paper
+ specifies and no more.
+\item \emph{Only experiment (a) of the paper} (symmetry). The family-tree encoder (paper Figs.\ 2--4) and the recurrent-net equivalence
+ (Fig.\ 5) were left out by a scoping decision recorded in the journal (Entry 3).
+\item \emph{Bias} is a separate additive vector per layer, algebraically the same as the constant-one unit.
+\item \emph{Initialisation} is uniform on $[-0.3,0.3]$ for all weights and biases. The journal does not record what the paper used; I
+ treat the paper's initialisation as unknown.
+\item \emph{Accuracy} is defined by thresholding the output at 0.5; the paper has no such number.
+\item \emph{Momentum} state starts at zero. No weight decay (the paper uses one only for the family-tree task).
+\item \emph{Seeds.} Training is deterministic given the seed (full batch, no dropout), so seeds $0,\dots,99$ vary only the initialisation.
+\end{itemize}
+
+\subsection{Code}
+\texttt{backprop.py} holds \texttt{Network} (\texttt{forward}, \texttt{backward}, \texttt{step}) and the dataset. The 64 inputs are the integers
+$0,\dots,63$ written as bit vectors (bit $b$ of $i$ is input $b$); the target is 1 when the vector equals its reverse. Exactly
+8 of the 64 vectors are palindromes ($2^3$), so a network that always outputs 0 has error $E=\tfrac12\cdot8=4.0$ and accuracy $56/64=0.875$.
+\texttt{backward} returns gradients summed over all cases, so one call per sweep is exactly the paper's ``accumulate over all cases,
+then update'' rule. The two backward lines for the hidden layer are \texttt{dE\_dy1 = dE\_dx2 @ W2} (eq.\ 7) and
+\texttt{dE\_dx1 = dE\_dy1 * y1 * (1-y1)} (eq.\ 5 one layer down).
+\texttt{run\_experiment.py} runs the seed sweep and re-trains the best converged seed with its error history logged.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} compares the analytic gradient with a central difference, $\varepsilon=10^{-5}$ (one value only), on a network
+with seed 42, on the first 8 of the 64 input vectors (inputs $0$ to $7$; only vector 0 is a palindrome, so the target contains one
+positive of eight). It samples 5 of the 12 entries of $W_1$ and all of $b_1$, $W_2$ and $b_2$ (2, 2 and 1 entries), so
+10 of the 17 parameters are checked. The tolerance is a relative error below $10^{-4}$ with a $10^{-8}$ floor in the denominator.
+
+\textbf{What exists in the repository.} Folders 01 to 10 have no \texttt{gradcheck.log}. The test prints one line, and the only committed
+artifact is \texttt{figures/gradcheck\_summary.png}, a bar chart of the worst relative error per tensor. The journal quotes a worst error of
+$6.80\times10^{-10}$. I re-ran the committed script (output not saved in the repository) and reproduced it exactly. Per tensor the worst relative
+errors were $1.0\times10^{-10}$ ($W_1$), $6.8\times10^{-10}$ ($b_1$), $1.2\times10^{-11}$ ($W_2$) and $1.1\times10^{-13}$ ($b_2$).
+
+\textbf{What the committed check does not do.} It uses a single $\varepsilon$, so it cannot separate finite-difference noise from a bug by
+an $\varepsilon$ sweep; it contains no injected bug, so it was never shown that it can fail; and it samples 10 of the 17 parameters.
+To close part of this gap I ran two extra checks for this report from the same code (the script is not committed). First, all 17 entries
+(worst relative error again $6.80\times10^{-10}$, in a $b_1$ entry). Second, two deliberately broken backward passes on the same
+network: dropping the factor $(1-y_1)$ in the hidden-layer derivative gives a worst relative error of $0.59$ and scaling the $b_2$ gradient by
+$0.99$ gives $1.0\times10^{-2}$. Both are at least seven orders of magnitude above the correct pass. The noise floor of this check at
+$\varepsilon=10^{-5}$ is about $10^{-9}$ (the correct pass) so the separation is clear for these two bugs. I did not sweep $\varepsilon$.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.7\textwidth]{figures/gradcheck_summary.png}
+\caption{Worst relative error per tensor from the committed check (\texttt{figures/gradcheck\_summary.png}). The dashed line is the tolerance $10^{-4}$.}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Task.} The 64 six-bit vectors, 8 positive. Training and evaluation use the same 64 vectors (the paper's task has no held-out set;
+the question is whether the network represents the function, not whether it generalises).
+
+\textbf{Configuration.} Architecture $6\!-\!2\!-\!1$; $\epsilon=0.1$, $\alpha=0.9$, 1425 full-batch sweeps; uniform$[-0.3,0.3]$ initialisation;
+seeds $0$ to $99$ (100 runs). A run is called \emph{converged} if its accuracy is at least $0.999$ (all 64 correct) after the last sweep.
+All runs were on CPU in NumPy (README: MacBook Air, Apple M5, numpy 2.1.0). No timings were recorded. No run failed or was
+excluded. The sweep is deterministic: re-running \texttt{train} for all 100 seeds for this report reproduced every \texttt{final\_error} and
+\texttt{accuracy} in \texttt{logs/seed\_sweep.log} to within $2\times10^{-6}$ (0 mismatches).
+
+\section{Results}
+\subsection{Seed sweep}
+\begin{table}[H]\centering\small
+\begin{tabular}{p{0.3\textwidth}cp{0.4\textwidth}}\toprule
+outcome after 1425 sweeps & runs & note\\\midrule
+$E<0.1$, accuracy 1.000 & 23 & median $E=0.0112$, range $0.0061$--$0.0908$\\
+accuracy 1.000 but $E=0.40$ and $E=1.49$ & 2 & seeds 51 and 47; all 64 correct with outputs near the 0.5 threshold\\
+$E=1.64$, accuracy $0.9688$ & 1 & seed 68; 2 of 64 wrong\\
+$3.4\le E\le3.53$, accuracy $0.875$ & 6 & seeds 3, 21, 38, 84, 85, 93\\
+$3.98\le E\le4.0$, accuracy $0.875$ & 68 & 66 within $0.01$ of $4.0$\\\midrule
+total & 100 & \\\bottomrule
+\end{tabular}
+\caption{Outcome classes of the 100-seed sweep, tabulated from \texttt{logs/seed\_sweep.log}.}
+\label{tab:sweep}\end{table}
+By the accuracy rule 25 of 100 converge (exact binomial 95\,\% interval $17$ to $35$\,\%) and 75 do not. The journal's wording that
+the 25 ``drop essentially to zero'' is not what the log shows: 23 have $E<0.1$, and two of the 25 have $E$ of 0.40 and 1.49 while classifying all 64 vectors correctly.
+Table~\ref{tab:sweep} also shows the intermediate runs the journal calls ``a handful'': 9 in total, six of them at a distinct plateau near $E=3.5$.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\textwidth]{figures/local_minima_histogram.png}
+\caption{Final error of the 100 seeds (\texttt{figures/local\_minima\_histogram.png}).}
+\end{figure}
+
+\subsection{Is ``stuck'' a local minimum or a slow plateau?}
+The journal reads the 75 non-converging runs as the local-minimum behaviour the paper warns about. The budget is fixed at the paper's 1425
+sweeps, so this reading needs a check that the committed experiment did not do. I re-ran all 100 seeds with the same code and the same
+hyperparameters for 5\,000 and for 14\,250 sweeps (about 25 seconds in total on the Mac; script not committed, numbers not in any committed
+file).
+\begin{table}[H]\centering\small
+\begin{tabular}{rcc}\toprule
+sweeps & seeds with accuracy $\ge0.999$ & of 100\\\midrule
+1\,425 (paper's budget; committed log) & 25 & 25\,\%\\
+5\,000 & 63 & 63\,\%\\
+14\,250 & 85 & 85\,\%\\\bottomrule
+\end{tabular}
+\caption{Supplementary longer-budget re-run (not committed); the 1425 row is the committed sweep.}
+\end{table}
+Most runs that look trapped at 1425 sweeps leave their plateau later. The committed run for seed 35 shows the mechanism: its error sits at
+about $3.5$ from sweep 100 to 300 and falls only after sweep 325, so a run that leaves the plateau a few hundred sweeps later is counted as stuck.
+15 of 100 seeds still had accuracy below $0.999$ after 14\,250 sweeps, and whether these are true local minima or even slower plateaus was not tested.
+The statement that is supported is that the \emph{rate of convergence within 1425 sweeps} is 25\,\%; the statement that $75\,\%$ of initialisations
+lead to local minima is not supported.
+
+\subsection{The learned solution (seed 35)}
+Seed 35 has the lowest final error of the 100 ($E=0.00608$, accuracy 1.0); selecting it after seeing the sweep makes it a best-of-100 example,
+not a typical run. Its error history (logged every 25 sweeps, \texttt{logs/training\_curve\_seed35.log}) is flat near $E=3.5$ between sweeps
+100 and 300 (the journal's ``sweeps 1 to 350 near the degenerate solution'' is a loose description: the plateau is at 3.5, not at 4.0), falls from
+3.41 at sweep 325 to 0.31 at sweep 500, and ends at 0.0061. (The log shows 0.006088 at sweep 1425, the sweep log shows 0.006080: the history stores the error
+before the last update and the sweep log after it.)
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.58\textwidth]{figures/loss_curve_seed35.png}
+\caption{Error against sweep for seed 35 (\texttt{figures/loss\_curve\_seed35.png}).}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccc}\toprule
+ & $w_0$ & $w_1$ & $w_2$ & $w_3$ & $w_4$ & $w_5$\\\midrule
+seed 35, hidden unit 1 & $-2.97$ & $11.79$ & $5.92$ & $-5.92$ & $-11.79$ & $2.96$\\
+seed 35, hidden unit 2 & $2.97$ & $-11.79$ & $-5.92$ & $5.92$ & $11.79$ & $-2.97$\\
+seed 1, hidden unit 1 & $-2.94$ & $5.86$ & $-11.67$ & $11.67$ & $-5.86$ & $2.94$\\
+seed 1, hidden unit 2 & $2.93$ & $-5.85$ & $11.65$ & $-11.65$ & $5.85$ & $-2.93$\\\bottomrule
+\end{tabular}
+\caption{Hidden-layer weights after 1425 sweeps. Seed 35 matches the committed bar chart; seed 1 and the numbers above come from a deterministic re-run of
+\texttt{backprop.py} for this report (the weights are not stored in any committed log; the journal quotes the same values to 2--3 digits).}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.58\textwidth]{figures/hidden_weights_seed35.png}
+\caption{Hidden-unit weights, seed 35 (\texttt{figures/hidden\_weights\_seed35.png}).}
+\end{figure}
+
+\textbf{Against the paper's description.} (i) The two units have opposite sign and equal magnitude: the sum of the two weight rows is at most
+0.006 in absolute value for seed 35 and at most 0.025 for seed 1. (ii) The three magnitudes are in the ratio $1:2:4$ in both runs (seed 35: $2.97:5.92:11.79=1:1.99:3.97$),
+and they are mirror-symmetric ($w_k\approx-w_{5-k}$ for each unit). (iii) The arrangement differs. The paper's Fig.\,1, as quoted, increases
+outward (3.6, 7.2, 14.2 from centre to edge). Seed 35 puts the largest magnitude one step in from the edge (outer to centre: 2.97, 11.79, 5.92) and seed 1 puts
+it at the centre, decreasing outward (outer to centre: 2.94, 5.86, 11.67). The overall scale also differs: my largest magnitude is 11.8 against 14.2.
+Why the arrangement and scale differ was not tested. I did not check whether all such arrangements are exact solutions of the task, so two runs are all the evidence there is.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item Only the symmetry experiment of the paper. The family-tree and recurrent-net results are not reproduced.
+\item The committed gradient check uses one $\varepsilon$, 10 of 17 parameters and no injected bugs. The extra checks reported above were not committed.
+\item The 25\,\% convergence rate is a property of the paper's 1425-sweep budget, my initialisation range of 0.3 and these hyperparameters. The
+ initialisation range was not varied, so the rate for the paper's own (unrecorded) initialisation is unknown.
+\item Whether the runs still stuck after 14\,250 sweeps are local minima was not tested. The paper's claim that local minima exist in minimal
+ networks is neither confirmed nor refuted by this work.
+\item The weight-structure comparison rests on two runs. The paper's figure numbers are as quoted in the journal.
+\item No timing, memory or throughput was recorded, and there is no wandb record: the runs are tiny and the committed logs are the record.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass is correct for this architecture: worst relative error $6.8\times10^{-10}$ over all 17 parameters
+ (committed check on 10, my re-run on all 17), and two injected errors are detected with errors of $10^{-2}$ and $0.6$. (Evidence: \texttt{test\_gradcheck.py}, \texttt{figures/gradcheck\_summary.png}, extra check not committed.)
+\item At the paper's hyperparameters and 1425 sweeps, 25 of 100 random initialisations learn the symmetry function exactly. This is a measured rate
+ for this setup (interval 17--35\,\%), not the paper's.
+\item Most of the remaining 75 are slow rather than trapped: the converged fraction rises to 63\,\% at 5\,000 sweeps and 85\,\% at 14\,250 sweeps. The journal's
+ description of 75\,\% local minima should be read as a statement about the sweep budget. (Supplementary, not committed.)
+\item Converged runs have the structure the paper describes (opposite-sign hidden units, magnitudes in ratio $1:2:4$), with a different spatial arrangement than Fig.\,1 in each of the two examined runs.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.42\textwidth}p{0.5\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck worst error $6.8\times10^{-10}$ and per-tensor values & \texttt{01\_backprop\_autograd/test\_gradcheck.py} (re-run for this report), \texttt{figures/gradcheck\_summary.png}\\
+25/100 converge, outcome classes, $E$ values & \texttt{01\_backprop\_autograd/logs/seed\_sweep.log}, tabulated for this report\\
+seed 35 history & \texttt{logs/training\_curve\_seed35.log}\\
+seed 35 weights & \texttt{figures/hidden\_weights\_seed35.png}; values from a re-run of \texttt{backprop.py}\\
+seed 1 weights, 5\,000 and 14\,250-sweep convergence counts, extra gradcheck runs & recomputed from \texttt{backprop.py} for this report, scripts not committed\\
+paper values (1425 sweeps, $\epsilon$, $\alpha$, 3.6/7.2/14.2) & quoted in \texttt{JOURNAL.md}; PDF not in repository, not re-read\\
+code & \texttt{backprop.py}, \texttt{run\_experiment.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
