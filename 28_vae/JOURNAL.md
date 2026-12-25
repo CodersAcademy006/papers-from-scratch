@@ -2,6 +2,23 @@
 
 Kingma & Welling 2013, arXiv:1312.6114. Numpy, manual backward, MNIST.
 
+## Entry 3 - Corrected 200-image marginal likelihood from Kaggle (2026-12-25)
+
+Deviations first:
+- This is a retrained Nz=3 model, not the checkpoint behind Entry 1. The Kaggle notebook trained its own Nz=3 (100 hidden) model for 12000 steps (final test ELBO -151.74, `logs_kaggle/train_nz3_h100.log`), then ran the fixed estimator on 200 test images. Mean ELBO on those 200 images is -148.31 here against -142.1 in Entry 1, so the old and new absolute numbers are not comparable. The comparison that counts is the gap between estimators on the same model.
+- Outputs live in `logs_kaggle/` and `figures_kaggle/`; the Mac copies in `logs/` and `figures/` are unchanged. The Kaggle log is the raw notebook json (`logs_kaggle/kaggle_notebook_log.json`). `wandb sync` returned rc 1 in the notebook, so no online wandb run exists; the offline zip was not copied (not needed, over the no-binary rule).
+- Same fixed code as Entry 2 (encoder-start chains, 20-nat chain screen). 8 chains were dropped by the screen across the 200 images (`chains_dropped` 8), so the guard did fire here, unlike the 12-image check.
+
+Result (`logs_kaggle/marginal_ll.json`, `figures_kaggle/marginal_ll.png`, n=200, 3418 s on Kaggle CPU):
+- HMC log p(x) -146.81, importance sampling log p(x) -147.00, mean ELBO -148.31, HMC accept 0.803, mean step 0.146.
+- HMC minus ELBO +1.50 nats, importance minus ELBO +1.31 nats. Mean |HMC - IS| is 0.27 nats.
+- The old -170.5 HMC number (28 nats below the ELBO) is gone: the gap is now positive and the two independent estimators agree within about 0.2 nats on average. That is the sane ordering (log p(x) >= ELBO on average).
+- Per image the order is not strict: importance sampling is above the ELBO on 134 of 200 images and below it on 66 (worst -1.59 nats); HMC is below the ELBO on 65. A finite-sample estimate can undershoot the bound on single images, so only the mean is a valid check.
+
+Validation rerun on Kaggle (`logs_kaggle/validate_hmc.json`, 238 s): linear-Gaussian error within 0.021 nats per image (mean abs 0.0080). Real model, 12 images: old procedure minus importance sampling is -10.5 nats mean (images 5 and 9 at -81.4 and -45.1 reproduce the bug); fixed minus importance +0.025 mean, max |gap| 0.34. Entry 2 quoted -46.8 and +0.26 from the local trained model; the Kaggle model gives different numbers for the same test, and the sign and size of the fix agree.
+
+Not established: this is one trained model, one seed, 200 images; it does not show the estimator is right for multimodal posteriors beyond what the 12-image check exercised. The 8 dropped chains mean the 20-nat screen is part of the estimator and the numbers depend on it. The retrained model's test ELBO (-151.74) is worse than the -142.1 level of Entry 1, which is a different training outcome and is not explained here.
+
 ## Entry 2 — HMC marginal-likelihood estimator fixed (2026-12-25)
 
 Deviations first:
@@ -16,7 +33,7 @@ Validation (`validate_hmc.py`, `logs/validate_hmc.json`, 28 s on the Mac):
 - Real MNIST, 12 test images, trained Nz=3 model: old procedure (prior start, no screen) minus importance sampling = -46.8 nats mean (negative control, reproduces the bug). Fixed minus importance sampling = +0.26 mean. The largest gap, image 8 (+2.9), is the importance sampler undershooting: with K=100000 encoder samples it gives -239.0/-239.8/-239.5 against HMC -237.7, so the encoder proposal has heavy-tail trouble there and the HMC estimate is the higher (better) one.
 - Gradcheck rerun after the change: ALL PASS (`logs/gradcheck_rerun_1225.log`, bm median 6.7e-10). Gradcheck does not cover the estimator; the validation script does.
 
-Not established: the old 200-image -170.5 / importance -140.1 numbers in Entry 1 stay as measured with the old code. The corrected 200-image comparison needs the Kaggle run (`tools/kaggle/queue/28_vae_hmc`). The linear-Gaussian case has a unimodal Gaussian posterior, so it tests the estimator maths, not multimodality; multimodality is covered only by the real-model check on 12 images.
+Not established at the time: the old 200-image -170.5 / importance -140.1 numbers in Entry 1 stay as measured with the old code. The corrected 200-image comparison is in Entry 3. The linear-Gaussian case has a unimodal Gaussian posterior, so it tests the estimator maths, not multimodality; multimodality is covered only by the real-model check on 12 images.
 
 ## Entry 1 — Full runs finished on Kaggle (2026-12-24)
 
@@ -24,7 +41,7 @@ Three CPU kernels on the official account (`vae28-job-a/b/c`), outputs pulled in
 
 - Fig 2 style latent-size sweep (test ELBO, nats, higher is better): nz=20 gives -110.60 with 20 active units, nz=200 gives -110.38 with 70 active units. Larger latent adds almost no ELBO and most of its units collapse (inactive), the same posterior-collapse pattern the paper discusses. Raw: `logs/fig2_table.json`, `logs/history_nz*.json`, figure `figures/fig2_latent_dims.png`.
 - 2-D latent manifold and scatter (`figures/manifold_2d.png`, `latent_scatter_2d.png`) from the nz=2 run.
-- Marginal-likelihood check (`logs/marginal_ll.json`, `figures/marginal_ll.png`, 200 test images): importance-sampling log p(x) is -140.1 against mean ELBO -142.1, so importance sampling sits 2.0 nats ABOVE the ELBO as it should. The HMC-based estimate is -170.5, which is 28 nats BELOW the ELBO. A valid estimator of log p(x) cannot sit below a lower bound on average, so the HMC estimator here is broken or badly mis-tuned (accept rate 0.80, step 0.11). I do not trust or claim the HMC number; the importance-sampling number is the one to quote, and the HMC path needs debugging before the paper's Fig 3 comparison counts.
+- Marginal-likelihood check (`logs/marginal_ll.json`, `figures/marginal_ll.png`, 200 test images): importance-sampling log p(x) is -140.1 against mean ELBO -142.1, so importance sampling sits 2.0 nats ABOVE the ELBO as it should. The HMC-based estimate is -170.5, which is 28 nats BELOW the ELBO. A valid estimator of log p(x) cannot sit below a lower bound on average, so the HMC estimator here is broken or badly mis-tuned (accept rate 0.80, step 0.11). I do not trust or claim the HMC number (superseded by Entry 3); the importance-sampling number is the one to quote, and the HMC path needs debugging before the paper's Fig 3 comparison counts.
 
 Not verified by me: the training histories beyond the numbers above. Gradcheck was green on the branch earlier (`logs/gradcheck.log`).
 
