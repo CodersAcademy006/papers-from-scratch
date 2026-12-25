@@ -1,0 +1,184 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Deep Q-Networks in NumPy with a hand-written backward pass\\[2pt]
+\large Mnih et al., 2013 (NIPS Deep Learning Workshop), arXiv:1312.5602}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the 2013 DQN algorithm (experience replay, $\epsilon$-greedy exploration, RMSProp, the bootstrapped target $y=r+\gamma\max_{a'}Q(s',a')$)
+in NumPy, including the paper's convolutional Q-network with a hand-written backward pass, which matches central finite differences to a median relative error between
+$0$ and $7.5\times10^{-9}$ per tensor on all three checks (MLP, full Atari CNN, CNN with a real TD target). \textbf{The Atari result of the paper is not reproduced.} The full
+Atari pipeline runs end to end, but on the available CPU it managed 5 to 16 agent steps per second, and the single Pong run (6\,000 agent steps, 24\,000 frames, against the paper's 10 million) shows no learning; it is a pipeline demonstration only.
+The learning experiments therefore use CartPole-v1 with a $4\text{-}64\text{-}64\text{-}2$ MLP and the same algorithm, 100\,000 steps, 3 seeds per arm. Replay raises the
+training return averaged over the last 10 epochs from $79.2\pm7.1$ (no replay) to $271.9\pm27.4$ (Welch $p=0.004$, $n=3$ per arm), but the paper-faithful agent is unstable: final 100-episode evaluation means per seed are $500.0$, $475.8$ and $152.4$, and the
+average maximum Q on held-out states reaches $3.96\times10^{4}$ although the true return is at most about 100. The paper's smooth Q curve was not reproduced. A target network, added only as a labelled reference from the 2015 paper, brings the Q scale to $65$--$78$. With three seeds, only the replay-against-no-replay ordering is resolved.
+\end{abstract}
+
+\section{The paper and its claims}
+DQN trains a network $Q(s,a;\theta)$ by Q-learning from raw frames. Each step stores the transition $(\phi_t,a_t,r_t,\phi_{t+1})$ in a replay memory $D$, samples a
+minibatch uniformly, and takes a gradient step on
+\begin{align}
+y_j&=\begin{cases}r_j & \text{terminal }\phi_{j+1}\\ r_j+\gamma\max_{a'}Q(\phi_{j+1},a';\theta) & \text{otherwise,}\end{cases}\\
+L(\theta)&=\mathbb E_{(\phi,a,r,\phi')\sim D}\big[(y-Q(\phi,a;\theta))^2\big],\qquad
+\nabla_\theta L=\mathbb E\big[(Q(\phi,a;\theta)-y)\,\nabla_\theta Q(\phi,a;\theta)\big],
+\end{align}
+with the target $y$ treated as a constant. The paper uses a network with input $84\times84\times4$, a $16$-filter $8\times8$ convolution of stride 4, a $32$-filter $4\times4$ convolution of stride 2, a 256-unit fully connected layer and one linear output per action, RMSProp, minibatch 32,
+$\epsilon$ annealed from 1 to 0.1 over one million frames, a replay memory of one million frames, frame skip 4 (3 for Space Invaders), and rewards clipped to their sign. Its Figure 2 plots average reward per episode and average maximum $Q$
+on a held-out set of states; the $Q$ curve is smoother than the reward curve. It argues that replay breaks the correlation between consecutive samples. The numerical Atari scores of the paper are not used in this report. The paper PDF is not in the repository and was not re-read; statements about the paper are as recorded in \texttt{JOURNAL.md}.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{No Atari result.} \texttt{ALE/Pong-v5} runs through Gymnasium and \texttt{ale-py}. The paper's preprocessing is implemented (gray scale, $210\times160\to110\times84$ bilinear, $84\times84$ crop of rows 18:102, frame skip 4, stack of 4, sign-clipped reward, 16/32/256 network). Measured throughput was 5 to 16 agent steps per second on a shared Mac, so no meaningful training fits the budget. The Pong run has three logged epochs and is not a result.
+\item \emph{Learning experiments use CartPole-v1} with an MLP $4\text{-}64\text{-}64\text{-}2$ and the same algorithm (replay, linear $\epsilon$ anneal, RMSProp, no target network).
+\item \emph{Hyperparameters.} Replay capacity 50\,000 (paper $10^{6}$), $\epsilon$ from 1 to \textbf{0.05} over 20\,000 steps (paper: to 0.1 over $10^{6}$ frames; the journal lists the anneal length but not the end value), batch 32, $\gamma=0.99$, RMSProp learning rate $10^{-3}$, $\rho=0.95$, $\epsilon_{\mathrm{rms}}=10^{-2}$, learning starts after 1\,000 steps. The loss is $\tfrac12\overline{(y-Q)^2}$ without error clipping. Initialisation is He normal, which the paper does not specify.
+\item \emph{No max over the last two frames} (that is the 2015 paper). The Pong crop is game specific.
+\item \emph{Truncation.} The CartPole 500-step limit is not treated as terminal: the replay entry stores \texttt{terminated} only, so the target bootstraps at truncation. There is no terminal penalty.
+\item \emph{Extra arm.} Replay with a target network copied every 1\,000 steps (the 2015 fix) is run only as a labelled reference.
+\item \emph{Held-out states} for the average-max-$Q$ curve are 500 states from a random policy collected before training. An epoch is 2\,000 steps (paper 50\,000). Greedy evaluation uses $\epsilon=0.05$.
+\end{itemize}
+
+\subsection{What was built}
+\texttt{nn.py} (137 lines) holds a Conv layer (im2col through \texttt{sliding\_window\_view}), Dense, ReLU, Flatten, the Q-network containers, the TD loss and RMSProp. \texttt{dqn.py} has the replay buffer, the Atari wrapper and a CartPole wrapper with the same interface.
+\texttt{train.py} is the agent loop, with offline wandb logging (project \texttt{papers-from-scratch}, group \texttt{34\_dqn}).
+
+\textbf{Backward of the TD loss.} With $q=Q(s,\cdot)$, taken action $a_i$ and constant targets $y_i$, $L=\frac{1}{2n}\sum_i(q_{i,a_i}-y_i)^2$. Hence the upstream gradient is $\partial L/\partial q_{i,a}=(q_{i,a_i}-y_i)/n$ at $a=a_i$ and zero at all other outputs. Dense layers use $dW=x^\top d$, $db=\sum d$, $dx=d\,W^\top$; ReLU multiplies by its stored mask;
+a convolution computes $dW$ from its stored im2col matrix and $dx$ by $k\times k$ scatter-adds of the column gradients (skipped for the first layer, whose input needs no gradient).
+RMSProp keeps $v\leftarrow\rho v+(1-\rho)g^2$ and updates $\theta\leftarrow\theta-\eta\,g/\sqrt{v+\epsilon}$.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} uses float64, central differences with $\varepsilon=10^{-6}$, relative error $|a-n|/\max(|a|,|n|,10^{-8})$ on randomly sampled coordinates (20 per tensor for the MLP, 12 for the CNN, 4 for the CNN with a real TD target), and passes if the median is below $10^{-6}$ per tensor.
+Three networks are checked: an MLP ($4\text{-}16\text{-}16\text{-}2$), the full Atari CNN on $4\times84\times84$ inputs (3 actions), and the same CNN with a real target $y=r+0.99\max Q(s')$ held constant.
+All 22 tensors pass. Medians range from $0$ to $7.5\times10^{-9}$ and the worst single coordinate is $3.6\times10^{-6}$ (\texttt{cnn\_td.L7.W}). Table~\ref{tab:gc} gives the medians.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+network & tensors & median relative error range\\\midrule
+MLP & 6 & $8.6\times10^{-11}$ to $1.2\times10^{-9}$\\
+Atari CNN & 8 & $0$ to $7.5\times10^{-9}$\\
+Atari CNN with TD target & 8 & $0$ to $7.1\times10^{-9}$\\\bottomrule
+\end{tabular}
+\caption{Gradcheck summary from \texttt{logs/gradcheck.json}. Three tensors have a median of exactly 0 (\texttt{cnn.L5.W}, \texttt{cnn.L7.W}, \texttt{cnn\_td.L5.b}).}
+\label{tab:gc}\end{table}
+A median of exactly 0 means both gradients were exactly 0 at the sampled coordinates (dead ReLU units), which passes under the absolute floor but is weak evidence for those tensors; the other tensors carry the check.
+\textbf{Not done:} the checking script contains no injected bugs and no $\varepsilon$ sweep, so noise is not separated from error by a sweep here, and no negative control exists for this paper. The checked losses are the TD loss only; the replay, the target computation and the training loop are not covered by a gradient test.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.6\textwidth]{figures/gradcheck_summary.png}
+\caption{Median relative error per tensor (\texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Platform.} A MacBook (shared with other jobs, load 14 or more at times), CPU only, single-threaded BLAS (\texttt{OMP/VECLIB/OPENBLAS\_NUM\_THREADS=1}), \texttt{run\_all.sh}. Nothing was run on Kaggle. wandb ran offline.
+
+\textbf{CartPole experiment.} CartPole-v1, 100\,000 environment steps per run, 3 seeds (0, 1, 2) per arm, 9 runs. Arms: \emph{replay} (paper), \emph{no replay} (train on the single newest transition at each step, i.e.\ online Q-learning), and \emph{replay + target network} (extra). All 9 runs reached step 100\,000 (the deadline argument of 28 minutes was never reached; the
+runs report 2.4 to 3.2 minutes of training time). Every 2\,000 steps an epoch logs training return, a 5-episode evaluation, average max $Q$ on the held-out states, loss, gradient norm and 20 more keys. After training, the final policy is evaluated for 100 episodes with $\epsilon=0.05$.
+
+\textbf{Atari experiment.} One Pong run (\texttt{pong-replay-s0}): replay 8\,000, $\epsilon$ over 10\,000 steps, learning rate $2.5\times10^{-4}$, deadline 20 minutes, 1 evaluation episode per epoch. It was stopped after 3 epochs (6\,000 agent steps, 15.2 minutes) and wrote no final summary line; it was not interrupted by its own deadline. The journal states ``stopped by me at 4000 agent steps = 16k frames'', but the JSON and log contain a third epoch at step 6\,000, so the logs are authoritative: 6\,000 steps.
+
+\textbf{Statistic.} Standard deviations over seeds use the sample formula ($n-1$). Welch's $t$-test is used for the two comparisons below. With $n=3$ per arm the tests have little power.
+
+\section{Results}
+\subsection{CartPole: replay, no replay, target network}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{llcccc}\toprule
+arm & seed & final eval (100 ep.) & min / max & train return, last 10 & max avg max $Q$\\\midrule
+replay (paper) & 0 & 500.0 & 500 / 500 & 250.3 & 39\,583\\
+ & 1 & 475.8 & 198 / 500 & 262.6 & 6\,785\\
+ & 2 & 152.4 & 22 / 194 & 302.7 & 8\,840\\\midrule
+no replay & 0 & 151.0 & 134 / 168 & 81.5 & 3\,128\\
+ & 1 & 230.8 & 207 / 262 & 71.3 & 3\,841\\
+ & 2 & 10.9 & 8 / 127 & 84.9 & 7\,975\\\midrule
+replay + target (extra) & 0 & 175.0 & 146 / 416 & 160.3 & 65\\
+ & 1 & 285.7 & 12 / 309 & 258.2 & 78\\
+ & 2 & 345.3 & 313 / 406 & 280.3 & 73\\\bottomrule
+\end{tabular}
+\caption{Per-run results, recomputed from \texttt{logs/cartpole-*-s*.json} (\texttt{final\_eval} and \texttt{hist}). 500 is the CartPole cap. Last-10-epoch train return is the mean of the final 10 epoch means.}
+\label{tab:cp}\end{table}
+
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{lccc}\toprule
+arm & train return, last 10 ($n=3$) & final eval & max avg max $Q$\\\midrule
+replay (paper) & $271.9\pm27.4$ & $376.1\pm194.0$ & 6\,785 to 39\,583\\
+no replay & $79.2\pm7.1$ & $130.9\pm111.3$ & 3\,128 to 7\,975\\
+replay + target (extra) & $232.9\pm63.9$ & $268.7\pm86.4$ & 65 to 78\\\bottomrule
+\end{tabular}
+\caption{Arm summaries over seeds (mean $\pm$ sample sd), last column is the range of per-seed maxima. Replay against no replay: last-10 training return Welch $p=0.004$; final evaluation $p=0.15$.
+Replay against target: last-10 $p=0.41$. Welch's test with 3 points per arm is a rough guide only.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/fig2_style.png}
+\caption{Left: average training return per epoch. Right: average max $Q$ on the held-out states, log scale; mean and spread over 3 seeds (\texttt{figures/fig2\_style.png}).}
+\end{figure}
+
+\textbf{Journal versus logs.} The journal's seed table reports the 100-episode final evaluation (matches the \texttt{final\_eval} field: 500, 476, 152; 151, 231, 11; 175, 286, 345), but \texttt{logs/results\_table.md} lists different ``final eval'' values per seed (500, 454, 169; 149, 233, 10; 162, 287, 354).
+The latter are the last epoch's 5-episode evaluation (for example 453.6 for replay seed 1), a different and noisier measurement. I use the 100-episode values and say so. The journal's ``100k-step runs took long in wall time'' is a statement about the shared machine; the logged training times are 2.4 to 3.2 minutes per run.
+
+\subsection{Pong: pipeline only}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/pong_run.png}
+\caption{The single Pong run (\texttt{figures/pong\_run.png}).}
+\end{figure}
+The log records, at steps 2\,000, 4\,000 and 6\,000, training returns $-21.0$, $-20.0$ and $-19.0$ over 1, 4 and 5 episodes (the mean over episodes completed in the epoch; an untrained Pong agent scores about $-21$), a 1-episode evaluation of $-21$ at each epoch, average max $Q$ of $0.99$, $0.55$ and $0.23$, and throughput of 15.7, 5.1 and 5.1 steps per second.
+The training return numbers rest on at most 5 episodes with a noisy random policy under $\epsilon>0.4$, so they are not evidence of learning, and the falling $Q$ is not interpreted. No claim about Atari learning is made.
+
+\section{Analysis}
+\textbf{Replay.} The ablation separates the arms: the three no-replay seeds sit near a training return of 70 to 85 while the three replay seeds are at 250 to 303. Consecutive transitions are strongly correlated, which is the paper's argument for the buffer, and a single-transition update is consistent with that. I did not measure the correlation, so the mechanism is the paper's explanation and is not tested here.
+The final evaluation does not separate them at $n=3$ ($p=0.15$), because replay seed 2 ended at 152 and one no-replay seed reached 231.
+
+\textbf{Instability.} The paper-faithful agent is unstable on this task. Training returns of every replay seed crash and recover several times (Figure above), seed 0 reaches the cap in all 100 evaluation episodes while seed 2 averages 152 with a minimum of 22.
+The average max $Q$ is not a calibrated value: with $\gamma=0.99$ and reward 1 per step the discounted return cannot exceed 100, yet replay seed 0 peaks at $3.96\times10^{4}$ (final $3.67\times10^{4}$). A plausible cause is that without a target network the bootstrapped target moves with every update and, with no terminal penalty and bootstrapping at truncation,
+$Q$ chases itself upward. That cause was not isolated here: the target-network arm is consistent with it (maximum $Q$ of $65$ to $78$, close to the ceiling and smooth), but I did not run a controlled test of other factors such as learning rate or batch size.
+
+\textbf{Target network.} It fixes the $Q$ scale but not the return: last-10 training return $232.9\pm63.9$ against $271.9\pm27.4$ for replay ($p=0.41$, indistinguishable at $n=3$), final evaluation $175$, $286$, $345$. It is an extra reference; the 2013 paper has no target network. The ordering of replay against target is not established.
+
+\textbf{What is not a reproduction.} The paper's smooth $Q$ curve in its Figure 2 is not reproduced in CartPole; I do not claim that behaviour. The qualitative claim ``replay helps'' is supported on a different environment, a different network and a much smaller budget than the paper's, so it supports the mechanism, not the paper's numbers.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item No Atari learning: one Pong run of 24\,000 frames against the paper's 10 million; throughput 5 to 16 steps per second.
+\item CartPole is a low-dimensional task and an MLP replaces the CNN; the CNN is gradchecked but never trained to a result.
+\item $n=3$ seeds per arm. Only the replay against no-replay difference in training return is resolvable; no other ordering is.
+\item No hyperparameter sweep, no Huber or error clipping, no longer runs, no more seeds.
+\item The gradcheck has no injected-bug control and no $\varepsilon$ sweep; three tensors have median error exactly 0 because of dead units.
+\item The replay-against-no-replay ablation changes two things at once (batch of 32 random samples against one new sample, and buffer size), so ``replay'' here means ``32 random samples from a 50\,000 buffer'' against ``one newest transition''.
+\item The cause of the $Q$ divergence was not isolated.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass is correct for the MLP, the full Atari CNN, and the CNN with a TD target: all 22 tensors have median relative error below $10^{-8}$ (Table~\ref{tab:gc}); the check lacks an injected-bug control.
+\item The paper's Atari result is not reproduced. The Pong pipeline runs, and the single run (6\,000 steps) shows no learning and does not test the claim.
+\item On CartPole, replay raises the last-10-epoch training return from $79.2\pm7.1$ to $271.9\pm27.4$ ($n=3$, Welch $p=0.004$). The final 100-episode evaluation does not separate them ($376\pm194$ against $131\pm111$, $p=0.15$).
+\item The paper-faithful agent is unstable (evaluation means 500, 475.8, 152.4 across seeds) and its $Q$ values diverge to $3.96\times10^{4}$ against a ceiling of about 100; the paper's smooth $Q$ curve is not reproduced.
+\item A target network (2015 method, extra reference) keeps $Q$ at 65 to 78 without a clear gain in return at $n=3$.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.34\textwidth}p{0.58\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians & \texttt{34\_dqn/logs/gradcheck.json}, \texttt{figures/gradcheck\_summary.png}\\
+final evaluation (100 episodes), per-seed & \texttt{final\_eval} field of \texttt{logs/cartpole-<arm>-s<seed>.json}\\
+train return, avg max $Q$, throughput, times & \texttt{hist} field of the same files; \texttt{logs/cartpole-*.log}\\
+Welch tests, standard deviations & recomputed from those files for this report\\
+5-episode last-epoch values (differ from the journal) & \texttt{logs/results\_table.md}\\
+Pong run & \texttt{logs/pong-replay-s0.json}, \texttt{pong-replay-s0.log}, \texttt{figures/pong\_run.png}\\
+figures & \texttt{34\_dqn/figures/}\\
+run commands, hyperparameters & \texttt{run\_all.sh}, \texttt{train.py}, \texttt{args} field of each JSON\\
+history & \texttt{34\_dqn/JOURNAL.md}, Entries 1--3\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
