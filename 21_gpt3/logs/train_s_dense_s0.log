@@ -1,0 +1,87 @@
+data {"V": 1024, "train_tokens": 4240471, "val_tokens": 444096, "val_bytes": 1144248, "bytes_per_token": 2.57657803718115}
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a66c506482ad43516/21_gpt3/wandb/offline-run-20261224_143823-ccqe8g56
+wandb: View this run in the terminal with `wandb leet`
+s_dense_s0: 0.140M params (0.085M non-embedding), attn=dense, win=16, steps 2000, 4.10M tokens; val baselines unigram ppl 402.9 bigram ppl 65.0
+step 50 loss 6.715 ppl 824.7 lr 2.50e-04 gn 0.47 resid 0.02->0.16 5227 tok/s
+step 100 loss 6.214 ppl 499.6 lr 5.00e-04 gn 0.35 resid 0.03->0.21 5130 tok/s
+step 150 loss 6.017 ppl 410.3 lr 7.50e-04 gn 0.28 resid 0.04->0.12 5237 tok/s
+step 200 loss 5.733 ppl 308.9 lr 9.78e-04 gn 0.64 resid 0.05->0.17 5336 tok/s
+step 250 loss 5.471 ppl 237.7 lr 9.66e-04 gn 0.73 resid 0.06->0.19 5470 tok/s
+EVAL {"step": 250, "minutes": 1.5828395009040832, "val_loss": 5.412356949673543, "val_ppl": 224.15929772683927, "val_bpb": 3.030523592973543}
+step 300 loss 5.325 ppl 205.4 lr 9.51e-04 gn 0.61 resid 0.06->0.20 5496 tok/s
+step 350 loss 5.231 ppl 186.9 lr 9.34e-04 gn 0.54 resid 0.07->0.20 5527 tok/s
+step 400 loss 5.135 ppl 169.9 lr 9.14e-04 gn 0.66 resid 0.07->0.21 5541 tok/s
+step 450 loss 5.070 ppl 159.2 lr 8.92e-04 gn 0.62 resid 0.08->0.22 5583 tok/s
+step 500 loss 4.987 ppl 146.5 lr 8.68e-04 gn 0.69 resid 0.08->0.22 5601 tok/s
+EVAL {"step": 500, "minutes": 3.0698750178019205, "val_loss": 4.957865535959234, "val_ppl": 142.28975916038237, "val_bpb": 2.7760416796643717}
+step 550 loss 4.978 ppl 145.2 lr 8.42e-04 gn 0.69 resid 0.08->0.23 5634 tok/s
+step 600 loss 4.921 ppl 137.1 lr 8.15e-04 gn 0.73 resid 0.09->0.23 5697 tok/s
+step 650 loss 4.900 ppl 134.3 lr 7.85e-04 gn 0.66 resid 0.09->0.24 5762 tok/s
+step 700 loss 4.844 ppl 127.0 lr 7.54e-04 gn 0.82 resid 0.09->0.25 5790 tok/s
+step 750 loss 4.823 ppl 124.3 lr 7.22e-04 gn 0.77 resid 0.09->0.25 5790 tok/s
+EVAL {"step": 750, "minutes": 4.444138717651367, "val_loss": 4.762051219446278, "val_ppl": 116.98564318479585, "val_bpb": 2.6664000001608983}
+step 800 loss 4.814 ppl 123.2 lr 6.89e-04 gn 0.74 resid 0.09->0.26 5745 tok/s
+step 850 loss 4.776 ppl 118.6 lr 6.55e-04 gn 0.79 resid 0.09->0.26 5684 tok/s
+step 900 loss 4.749 ppl 115.5 lr 6.20e-04 gn 0.70 resid 0.10->0.26 5644 tok/s
+step 950 loss 4.721 ppl 112.3 lr 5.85e-04 gn 0.76 resid 0.10->0.27 5617 tok/s
+step 1000 loss 4.724 ppl 112.6 lr 5.50e-04 gn 0.88 resid 0.10->0.26 5574 tok/s
+EVAL {"step": 1000, "minutes": 6.146499133110046, "val_loss": 4.641360659898117, "val_ppl": 103.6853321189648, "val_bpb": 2.5988221239120044}
+step 1050 loss 4.701 ppl 110.0 lr 5.15e-04 gn 0.73 resid 0.10->0.27 5486 tok/s
+step 1100 loss 4.693 ppl 109.2 lr 4.80e-04 gn 0.70 resid 0.10->0.27 5450 tok/s
+step 1150 loss 4.666 ppl 106.3 lr 4.45e-04 gn 0.84 resid 0.10->0.26 5402 tok/s
+step 1200 loss 4.695 ppl 109.4 lr 4.11e-04 gn 0.76 resid 0.10->0.26 5367 tok/s
+step 1250 loss 4.661 ppl 105.7 lr 3.78e-04 gn 0.88 resid 0.10->0.26 5387 tok/s
+EVAL {"step": 1250, "minutes": 7.943006714185079, "val_loss": 4.588086802866661, "val_ppl": 98.30617104633487, "val_bpb": 2.568992664745926}
+step 1300 loss 4.631 ppl 102.6 lr 3.46e-04 gn 0.85 resid 0.10->0.27 5389 tok/s
+step 1350 loss 4.685 ppl 108.3 lr 3.15e-04 gn 0.78 resid 0.10->0.26 5422 tok/s
+step 1400 loss 4.629 ppl 102.4 lr 2.85e-04 gn 0.72 resid 0.10->0.26 5453 tok/s
+step 1450 loss 4.644 ppl 104.0 lr 2.58e-04 gn 0.86 resid 0.10->0.26 5483 tok/s
+step 1500 loss 4.638 ppl 103.4 lr 2.32e-04 gn 0.78 resid 0.10->0.26 5493 tok/s
+EVAL {"step": 1500, "minutes": 9.342986651261647, "val_loss": 4.547316257089166, "val_ppl": 94.37877974913594, "val_bpb": 2.546164144375599}
+step 1550 loss 4.606 ppl 100.1 lr 2.08e-04 gn 0.82 resid 0.10->0.26 5484 tok/s
+step 1600 loss 4.603 ppl 99.8 lr 1.86e-04 gn 0.78 resid 0.10->0.25 5509 tok/s
+step 1650 loss 4.602 ppl 99.7 lr 1.66e-04 gn 0.83 resid 0.10->0.25 5543 tok/s
+step 1700 loss 4.635 ppl 103.0 lr 1.49e-04 gn 0.78 resid 0.10->0.25 5568 tok/s
+step 1750 loss 4.584 ppl 97.9 lr 1.34e-04 gn 0.82 resid 0.10->0.25 5600 tok/s
+EVAL {"step": 1750, "minutes": 10.689887249469757, "val_loss": 4.524222933411685, "val_ppl": 92.22423360688138, "val_bpb": 2.5332335740352585}
+step 1800 loss 4.578 ppl 97.4 lr 1.22e-04 gn 0.82 resid 0.10->0.25 5623 tok/s
+step 1850 loss 4.629 ppl 102.4 lr 1.12e-04 gn 0.78 resid 0.10->0.25 5648 tok/s
+step 1900 loss 4.614 ppl 100.8 lr 1.06e-04 gn 0.82 resid 0.10->0.25 5670 tok/s
+step 1950 loss 4.598 ppl 99.2 lr 1.01e-04 gn 0.84 resid 0.10->0.25 5674 tok/s
+step 2000 loss 4.584 ppl 97.9 lr 1.00e-04 gn 0.82 resid 0.10->0.25 5683 tok/s
+EVAL {"step": 2000, "minutes": 12.03590125242869, "val_loss": 4.517525519838108, "val_ppl": 91.60863353811605, "val_bpb": 2.529483512826186}
+SWEEP [{"ctx": 1, "val_loss": 4.628984874824575, "val_ppl": 102.410052304613, "val_bpb": 2.5918925904396786, "n_tokens": 131072}, {"ctx": 4, "val_loss": 4.552727907817736, "val_ppl": 94.89090922440099, "val_bpb": 2.549194272536464, "n_tokens": 131072}, {"ctx": 16, "val_loss": 4.50430553387212, "val_ppl": 90.40553865891397, "val_bpb": 2.5220812886674264, "n_tokens": 131072}, {"ctx": 64, "val_loss": 4.500870930140293, "val_ppl": 90.09556408309356, "val_bpb": 2.520158162063139, "n_tokens": 131072}, {"ctx": 128, "val_loss": 4.50806688742612, "val_ppl": 90.74622617448439, "val_bpb": 2.524187371247142, "n_tokens": 131072}]
+ICL {"cloze_loss_k0": 4.477925987781716, "cloze_loss_rand1": 4.5096166968212374, "cloze_loss_rand2": 4.5172701231793, "cloze_loss_rel1": 4.486004690076387, "cloze_loss_rel2": 4.487575976157651, "cloze_loss_copy": 4.478149520619556, "cloze_rel_gain_k1": 0.023612006744849617, "cloze_rel_gain_k1_lo": 0.017541878659938216, "cloze_rel_gain_k1_hi": 0.0293637105702559, "cloze_rel_gain_k2": 0.029694147021649256, "cloze_rel_gain_k2_lo": 0.02396043066608665, "cloze_rel_gain_k2_hi": 0.0361767662516832, "cloze_copy_gain": -0.00022353283783949665, "cloze_copy_gain_lo": -0.004456660978949533, "cloze_copy_gain_hi": 0.00396910924634527, "cloze_n_targets": 300, "cloze_target_tokens": 32, "scramble_prior_baseline_acc": 0.06, "scramble_RW_k0_acc": 0.04, "scramble_RW_k0_lo": 0.015663050551848016, "scramble_RW_k0_hi": 0.09837217232607373, "scramble_RW_k0_n": 100, "scramble_RW_k0_mean_rank": 9.77, "scramble_RW_k0_skipped_too_long": 0, "scramble_RW_k1_acc": 0.06, "scramble_RW_k1_lo": 0.02778574526665662, "scramble_RW_k1_hi": 0.12476968531222507, "scramble_RW_k1_n": 100, "scramble_RW_k1_mean_rank": 9.6, "scramble_RW_k1_skipped_too_long": 0, "scramble_RW_k5_acc": 0.06, "scramble_RW_k5_lo": 0.02778574526665662, "scramble_RW_k5_hi": 0.12476968531222507, "scramble_RW_k5_n": 100, "scramble_RW_k5_mean_rank": 9.44, "scramble_RW_k5_skipped_too_long": 0, "scramble_A1_k0_acc": 0.04, "scramble_A1_k0_lo": 0.015663050551848016, "scramble_A1_k0_hi": 0.09837217232607373, "scramble_A1_k0_n": 100, "scramble_A1_k0_mean_rank": 9.63, "scramble_A1_k0_skipped_too_long": 0, "scramble_A1_k1_acc": 0.06, "scramble_A1_k1_lo": 0.02778574526665662, "scramble_A1_k1_hi": 0.12476968531222507, "scramble_A1_k1_n": 100, "scramble_A1_k1_mean_rank": 10.03, "scramble_A1_k1_skipped_too_long": 0, "scramble_A1_k5_acc": 0.04, "scramble_A1_k5_lo": 0.015663050551848016, "scramble_A1_k5_hi": 0.09837217232607373, "scramble_A1_k5_n": 100, "scramble_A1_k5_mean_rank": 9.9, "scramble_A1_k5_skipped_too_long": 0, "scramble_COPY_k0_acc": 0.05, "scramble_COPY_k0_lo": 0.02154336145631356, "scramble_COPY_k0_hi": 0.11175196527208817, "scramble_COPY_k0_n": 100, "scramble_COPY_k0_mean_rank": 10.1, "scramble_COPY_k0_skipped_too_long": 0, "scramble_COPY_k1_acc": 0.07, "scramble_COPY_k1_lo": 0.034318824364064096, "scramble_COPY_k1_hi": 0.13749671006529757, "scramble_COPY_k1_n": 100, "scramble_COPY_k1_mean_rank": 9.76, "scramble_COPY_k1_skipped_too_long": 0, "scramble_COPY_k5_acc": 0.06, "scramble_COPY_k5_lo": 0.02778574526665662, "scramble_COPY_k5_hi": 0.12476968531222507, "scramble_COPY_k5_n": 100, "scramble_COPY_k5_mean_rank": 9.44, "scramble_COPY_k5_skipped_too_long": 0, "scramble_chance": 0.05}
+RESULT {"name": "s_dense_s0", "size": "s", "attn": "dense", "seed": 0, "params_nonemb": 84816, "steps_done": 2000, "steps_planned": 2000, "stopped_early": false, "diverged_at": null, "params": 140208, "minutes": 13.549101316928864, "tokens_seen": 4096000, "epochs": 0.9659304355577482, "baselines": {"V": 1024, "train_tokens": 4240471, "train_bytes": 10914845, "bytes_per_token_train": 2.5739699670154566, "bytes_per_token_val": 2.57657803718115, "unigram_val_nll": 5.9986910417840065, "unigram_val_ppl": 402.90106751989765, "unigram_val_bpb": 3.3588277525158396, "bigram_alpha": 100, "bigram_val_nll": 4.174282360383614, "bigram_val_ppl": 64.9931812394012, "bigram_val_bpb": 2.3372924761806146, "uniform_val_ppl": 1024.0, "bigram_alpha_scores": {"0.1": 4.392580947871663, "0.3": 4.369747234906328, "1": 4.344813640576742, "3": 4.322312582956823, "10": 4.298507123117568, "30": 4.279054314550218, "100": 4.264964599685265, "300": 4.269669356554117, "1000": 4.321722583722975}, "val_tokens": 444096, "val_bytes": 1144248}, "cfg": {"d": 48, "h": 3, "L": 3, "drop": 0.1, "ln": "pre", "attn": "dense", "win": 16}, "args": {"size": "s", "attn": "dense", "win": 16, "smoke": false, "steps": 2000, "deadline": 88.7, "out": "logs", "cache": "data", "ctx": 128, "merges": 768, "bs": 16, "lr": 0.001, "warmup": 200, "wd": 0.1, "drop": 0.1, "seed": 0, "wandb": true, "icl_reserve": 12, "eval_every": 250, "val_windows": 128, "sweep_tokens": 131072, "layers": 3, "d": 48, "heads": 3, "ff": 192, "name": "s_dense_s0"}, "data": {"V": 1024, "train_tokens": 4240471, "val_tokens": 444096, "val_bytes": 1144248, "bytes_per_token": 2.57657803718115}, "final_full_val": {"val_loss": 4.505415941977877, "val_ppl": 90.50598145777461, "val_bpb": 2.5227030359013236, "n_tokens": 444032}, "final_minutes": 12.03590125242869, "final_val_loss": 4.517525519838108, "final_val_ppl": 91.60863353811605, "final_val_bpb": 2.529483512826186, "icl": {"cloze_loss_k0": 4.477925987781716, "cloze_loss_rand1": 4.5096166968212374, "cloze_loss_rand2": 4.5172701231793, "cloze_loss_rel1": 4.486004690076387, "cloze_loss_rel2": 4.487575976157651, "cloze_loss_copy": 4.478149520619556, "cloze_rel_gain_k1": 0.023612006744849617, "cloze_rel_gain_k1_lo": 0.017541878659938216, "cloze_rel_gain_k1_hi": 0.0293637105702559, "cloze_rel_gain_k2": 0.029694147021649256, "cloze_rel_gain_k2_lo": 0.02396043066608665, "cloze_rel_gain_k2_hi": 0.0361767662516832, "cloze_copy_gain": -0.00022353283783949665, "cloze_copy_gain_lo": -0.004456660978949533, "cloze_copy_gain_hi": 0.00396910924634527, "cloze_n_targets": 300, "cloze_target_tokens": 32, "scramble_prior_baseline_acc": 0.06, "scramble_RW_k0_acc": 0.04, "scramble_RW_k0_lo": 0.015663050551848016, "scramble_RW_k0_hi": 0.09837217232607373, "scramble_RW_k0_n": 100, "scramble_RW_k0_mean_rank": 9.77, "scramble_RW_k0_skipped_too_long": 0, "scramble_RW_k1_acc": 0.06, "scramble_RW_k1_lo": 0.02778574526665662, "scramble_RW_k1_hi": 0.12476968531222507, "scramble_RW_k1_n": 100, "scramble_RW_k1_mean_rank": 9.6, "scramble_RW_k1_skipped_too_long": 0, "scramble_RW_k5_acc": 0.06, "scramble_RW_k5_lo": 0.02778574526665662, "scramble_RW_k5_hi": 0.12476968531222507, "scramble_RW_k5_n": 100, "scramble_RW_k5_mean_rank": 9.44, "scramble_RW_k5_skipped_too_long": 0, "scramble_A1_k0_acc": 0.04, "scramble_A1_k0_lo": 0.015663050551848016, "scramble_A1_k0_hi": 0.09837217232607373, "scramble_A1_k0_n": 100, "scramble_A1_k0_mean_rank": 9.63, "scramble_A1_k0_skipped_too_long": 0, "scramble_A1_k1_acc": 0.06, "scramble_A1_k1_lo": 0.02778574526665662, "scramble_A1_k1_hi": 0.12476968531222507, "scramble_A1_k1_n": 100, "scramble_A1_k1_mean_rank": 10.03, "scramble_A1_k1_skipped_too_long": 0, "scramble_A1_k5_acc": 0.04, "scramble_A1_k5_lo": 0.015663050551848016, "scramble_A1_k5_hi": 0.09837217232607373, "scramble_A1_k5_n": 100, "scramble_A1_k5_mean_rank": 9.9, "scramble_A1_k5_skipped_too_long": 0, "scramble_COPY_k0_acc": 0.05, "scramble_COPY_k0_lo": 0.02154336145631356, "scramble_COPY_k0_hi": 0.11175196527208817, "scramble_COPY_k0_n": 100, "scramble_COPY_k0_mean_rank": 10.1, "scramble_COPY_k0_skipped_too_long": 0, "scramble_COPY_k1_acc": 0.07, "scramble_COPY_k1_lo": 0.034318824364064096, "scramble_COPY_k1_hi": 0.13749671006529757, "scramble_COPY_k1_n": 100, "scramble_COPY_k1_mean_rank": 9.76, "scramble_COPY_k1_skipped_too_long": 0, "scramble_COPY_k5_acc": 0.06, "scramble_COPY_k5_lo": 0.02778574526665662, "scramble_COPY_k5_hi": 0.12476968531222507, "scramble_COPY_k5_n": 100, "scramble_COPY_k5_mean_rank": 9.44, "scramble_COPY_k5_skipped_too_long": 0, "scramble_chance": 0.05}}
+wandb: 
+wandb: Run history:
+wandb:   attn_entropy_last ██████▆▆▅▄▃▄▄▄▄▄▄▃▄▃▃▃▃▂▃▃▂▂▂▂▂▂▂▂▂▁▂▂▂▁
+wandb:                 bpb █▆▅▅▅▄▃▃▃▂▂▂▂▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:             clipped █▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:    gelu_active_frac ▅█▇▇█▄▂▂▂▂▁▂▂▂▂▁▂▁▁▁▂▁▁▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂
+wandb:           grad_norm █▁▂▄▃▃▃▂▄▃▄▃▃▃▃▃▃▅▃▄▄▄▄▄▅▄▅▅▅▅▅▅▅▄▅▄▅▅▅▅
+wandb:    grad_norm_block0 ▁▁▁▂█▅▄▆▅▆▄▄▆▅▅▅▇▆▅▅▅▆▇▅▆▅▆▅▆▆▆▆▅▆▆▆▆▅▆▆
+wandb: grad_norm_blockLast █▁▁▁▁▃▂▂▂▃▃▃▃▃▃▃▄▄▄▃▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▅▅▄▄▄
+wandb:           logit_std ▁▂▂▂▃▃▃▄▄▄▅▅▅▅▆▆▇▇▇▇▇▇▇▇▇▇▇▇▇▇██████████
+wandb:                loss █▇▆▆▅▃▃▃▂▂▂▂▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:     loss_first8_pos ██▇▇▆▄▄▄▄▃▃▃▂▂▂▂▂▂▂▂▂▂▁▂▂▂▁▁▂▁▁▁▂▁▁▁▁▂▁▁
+wandb:                 +18 ...
+wandb: 
+wandb: Run summary:
+wandb:  attn_entropy_last 3.43923
+wandb:                bpb 2.56674
+wandb:            clipped 0
+wandb:    cloze_copy_gain -0.00022
+wandb: cloze_copy_gain_hi 0.00397
+wandb: cloze_copy_gain_lo -0.00446
+wandb:    cloze_loss_copy 4.47815
+wandb:      cloze_loss_k0 4.47793
+wandb:   cloze_loss_rand1 4.50962
+wandb:   cloze_loss_rand2 4.51727
+wandb:               +102 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a66c506482ad43516/21_gpt3/wandb/offline-run-20261224_143823-ccqe8g56
+wandb: Find logs at: ./wandb/offline-run-20261224_143823-ccqe8g56/logs

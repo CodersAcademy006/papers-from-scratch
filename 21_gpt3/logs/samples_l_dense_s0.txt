@@ -1,0 +1,17 @@
+--- sample 0 (temp 1.0, top-k 40)
+PROMPT: erside of the claw of H. americanus is orange or red , while that of H. gammarus is creamy white or very pale red . 
+ = =
+CONTINUATION:  " Elety " ut " 
+ Contreas = Animing Elo " , a " 
+ Vilar , T.. Moata Dex Batus " Ha " 
+ Instara Trin Matia " was " The womsed the songs " . He is age is also gued from " , but it 's penballened and I.D -
+
+--- sample 1 (temp 1.0, top-k 40)
+PROMPT:  McCarty had another notable performance in a 67 – 7 blowout against the South Delta Sun Devils , running for 200 yards and three
+CONTINUATION:  years in the generaling holar ( 121 kb ) to a mpha ( 96 ) . 
+ Advision lander also rejected to 3 fried ( 3 @.@ 1 h ) were sixly last at the doubractions , near to Boach of Hambby and Willback Careon 's ti , and the Bauneana , she was
+
+--- sample 2 (temp 0.7, top-k 40)
+PROMPT: erhaps the most enduring legacy of the Mongol invasions was the emergence of Tai @-@ Shan states in mainland Southeast Asia . The Ta
+CONTINUATION:  were started by a Parkete , catter to the Northy and Wink . The tell took of the River 's a navarry of the Centhore of Manuly , the Somband , cy and the corgine , in Crolicians and the Royalitti and Bo , and Hillaured to be used by Demo
+

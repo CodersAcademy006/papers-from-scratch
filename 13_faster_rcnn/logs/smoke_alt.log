@@ -1,0 +1,47 @@
+wandb: Tracking run with wandb version 0.32.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a2f1c70fe4c80c6b9/13_faster_rcnn/wandb/offline-run-20261224_171753-1n899xg4
+wandb: View this run in the terminal with `wandb leet`
+tag smoke_alt mode alt iters 4 batch 4 lr 0.01 train budget 51.0 min
+[s1_rpn] it 0/4 loss 0.721 rpn_cls 0.687 rpn_reg 0.033 gn 0.92 0.10s
+[s1_rpn] it 3/4 loss 0.648 rpn_cls 0.642 rpn_reg 0.006 gn 0.99 0.08s
+EVAL stage1_rpn_proposals: mAP 0.0036 recall@64 0.344 (random anchors 0.312) rpn 11.1 ms/img head 9.5 ms/img
+[s2_det] it 0/4 loss 3.579 head_cls 3.103 head_reg 0.476 head_acc 0.000 gn 6.89 0.16s
+[s2_det] it 3/4 loss 1.781 head_cls 1.370 head_reg 0.411 head_acc 0.789 gn 2.11 0.22s
+[s3_rpn] it 0/4 loss 0.682 rpn_cls 0.678 rpn_reg 0.004 gn 0.95 0.06s
+[s3_rpn] it 3/4 loss 0.612 rpn_cls 0.609 rpn_reg 0.002 gn 1.10 0.04s
+[s4_head] it 0/4 loss 1.911 head_cls 1.443 head_reg 0.468 head_acc 0.781 gn 3.74 0.09s
+[s4_head] it 3/4 loss 1.392 head_cls 1.117 head_reg 0.275 head_acc 0.844 gn 1.50 0.09s
+EVAL stage2_detector_on_stage1_proposals: mAP 0.0000 recall@64 0.344 (random anchors 0.312) rpn 11.9 ms/img head 10.0 ms/img
+EVAL final_unified: mAP 0.0001 recall@64 0.375 (random anchors 0.312) rpn 9.5 ms/img head 8.2 ms/img
+wandb: 
+wandb: Run history:
+wandb:                                                elapsed ▁▁▂▂▄▅▅▆▆▆▇▇▇▇██
+wandb:                                 eval/final_unified/mAP ▁
+wandb:                       eval/final_unified/mean_best_iou ▁
+wandb:                            eval/final_unified/recall64 ▁
+wandb:                          eval/stage1_rpn_proposals/mAP ▁
+wandb:                eval/stage1_rpn_proposals/mean_best_iou ▁
+wandb:                     eval/stage1_rpn_proposals/recall64 ▁
+wandb:           eval/stage2_detector_on_stage1_proposals/mAP ▁
+wandb: eval/stage2_detector_on_stage1_proposals/mean_best_iou ▁
+wandb:      eval/stage2_detector_on_stage1_proposals/recall64 ▁
+wandb:                                                    +20 ...
+wandb: 
+wandb: Run summary:
+wandb:                                                elapsed 3.15431
+wandb:                                 eval/final_unified/mAP 0.00012
+wandb:                       eval/final_unified/mean_best_iou 0.52661
+wandb:                            eval/final_unified/recall64 0.375
+wandb:                          eval/stage1_rpn_proposals/mAP 0.00361
+wandb:                eval/stage1_rpn_proposals/mean_best_iou 0.48839
+wandb:                     eval/stage1_rpn_proposals/recall64 0.34375
+wandb:           eval/stage2_detector_on_stage1_proposals/mAP 0
+wandb: eval/stage2_detector_on_stage1_proposals/mean_best_iou 0.48839
+wandb:      eval/stage2_detector_on_stage1_proposals/recall64 0.34375
+wandb:                                                    +21 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /Users/srijanupadhyay/Desktop/Project/papers-from-scratch/.claude/worktrees/agent-a2f1c70fe4c80c6b9/13_faster_rcnn/wandb/offline-run-20261224_171753-1n899xg4
+wandb: Find logs at: ./wandb/offline-run-20261224_171753-1n899xg4/logs
+DONE smoke_alt 0.1 min

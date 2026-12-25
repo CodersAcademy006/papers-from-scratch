@@ -1,0 +1,188 @@
+{
+ "name": "local-rknet_euler_K6-s1",
+ "config": "rknet_euler_K6",
+ "mode": "backprop",
+ "solver": "euler",
+ "K": 6,
+ "seed": 1,
+ "epochs": 15,
+ "bs": 128,
+ "lr": 0.002,
+ "n_train": 60000,
+ "n_params": 21642,
+ "n_ode_params": 8384,
+ "final_test_acc": 0.9766,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.36766547581152337,
+   "train_acc": 0.8925447382478633,
+   "test_loss": 0.17665254219964086,
+   "test_acc": 0.9453,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 1.0182011127471924
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.15251917086473352,
+   "train_acc": 0.9540431356837606,
+   "test_loss": 0.1369396599921325,
+   "test_acc": 0.9575,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 0.9457359313964844
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.11324711909346316,
+   "train_acc": 0.9652610844017094,
+   "test_loss": 0.11037698889055914,
+   "test_acc": 0.9673,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 1.0096769332885742
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.0941630391317072,
+   "train_acc": 0.9706029647435898,
+   "test_loss": 0.09744502223160156,
+   "test_acc": 0.97,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 1.0129261016845703
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.07895189479303832,
+   "train_acc": 0.975410657051282,
+   "test_loss": 0.08848796338846038,
+   "test_acc": 0.9729,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 0.9932942390441895
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.06685317512156864,
+   "train_acc": 0.9793669871794872,
+   "test_loss": 0.09008304602679673,
+   "test_acc": 0.9734,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 0.9231431484222412
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.056261902233825434,
+   "train_acc": 0.9819711538461539,
+   "test_loss": 0.08667497943443898,
+   "test_acc": 0.9717,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 0.8724181652069092
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.04897636750252295,
+   "train_acc": 0.9849926549145299,
+   "test_loss": 0.07999933871699122,
+   "test_acc": 0.9755,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 0.8257410526275635
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.0425677689542698,
+   "train_acc": 0.9864282852564102,
+   "test_loss": 0.07977031388157733,
+   "test_acc": 0.9748,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 0.7595729827880859
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.03641620628206845,
+   "train_acc": 0.989082532051282,
+   "test_loss": 0.08236181131331756,
+   "test_acc": 0.9761,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 0.9487438201904297
+  },
+  {
+   "epoch": 11,
+   "train_loss": 0.031052323075061204,
+   "train_acc": 0.9909521901709402,
+   "test_loss": 0.07950020182455425,
+   "test_acc": 0.9755,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 1.0032949447631836
+  },
+  {
+   "epoch": 12,
+   "train_loss": 0.026987944595107873,
+   "train_acc": 0.9926048344017094,
+   "test_loss": 0.08088770604596532,
+   "test_acc": 0.9764,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 0.9274733066558838
+  },
+  {
+   "epoch": 13,
+   "train_loss": 0.024327751230268525,
+   "train_acc": 0.9935396634615384,
+   "test_loss": 0.079538755911871,
+   "test_acc": 0.9755,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 0.8584129810333252
+  },
+  {
+   "epoch": 14,
+   "train_loss": 0.022453759260510766,
+   "train_acc": 0.9945579594017094,
+   "test_loss": 0.07929590761764918,
+   "test_acc": 0.9765,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 0.7543900012969971
+  },
+  {
+   "epoch": 15,
+   "train_loss": 0.021564202782522073,
+   "train_acc": 0.9948083600427351,
+   "test_loss": 0.07909082441047385,
+   "test_acc": 0.9766,
+   "test_nfe_per_batch": 6.0,
+   "epoch_s": 0.7719728946685791
+  }
+ ],
+ "train_time_s": 12.935177326202393,
+ "wall_s": 13.665526151657104,
+ "stopped_early": false,
+ "stored_floats_per_batch": 57344,
+ "fwd_nfe": 6,
+ "bwd_evals": 6,
+ "test_K_sweep": {
+  "1": {
+   "acc": 0.9463,
+   "nfe": 1.0
+  },
+  "2": {
+   "acc": 0.9734,
+   "nfe": 2.0
+  },
+  "3": {
+   "acc": 0.9768,
+   "nfe": 3.0
+  },
+  "4": {
+   "acc": 0.977,
+   "nfe": 4.0
+  },
+  "6": {
+   "acc": 0.9766,
+   "nfe": 6.0
+  },
+  "8": {
+   "acc": 0.9765,
+   "nfe": 8.0
+  },
+  "16": {
+   "acc": 0.9754,
+   "nfe": 16.0
+  }
+ }
+}

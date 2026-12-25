@@ -1,0 +1,40 @@
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_120601-njua0965
+wandb: View this run in the terminal with `wandb leet`
+tag smoke_joint mode joint iters 4 batch 4 lr 0.01 train budget 51.0 min
+[joint] it 0/16 loss 3.905 rpn_cls 0.687 rpn_reg 0.033 head_cls 3.037 head_reg 0.147 head_acc 0.000 gn 6.46 0.33s
+[joint] it 10/16 loss 2.438 rpn_cls 0.488 rpn_reg 0.040 head_cls 1.642 head_reg 0.269 head_acc 0.797 gn 5.17 0.24s
+[joint] it 15/16 loss 1.778 rpn_cls 0.172 rpn_reg 0.006 head_cls 1.394 head_reg 0.205 head_acc 0.858 gn 4.67 0.24s
+EVAL final_unified: mAP 0.0000 recall@64 0.344 (random anchors 0.312) rpn 21.6 ms/img head 16.4 ms/img
+wandb: 
+wandb: Run history:
+wandb:                          elapsed ▁▂▂▂▃▃▄▄▅▅▆▆▇▇██
+wandb:           eval/final_unified/mAP ▁
+wandb: eval/final_unified/mean_best_iou ▁
+wandb:      eval/final_unified/recall64 ▁
+wandb:                        grad_norm ▇▇▇▃▅█▆▄▂▆▅▅▃▁▃▅
+wandb:                         head_acc ▁███▇▇▇█▇█▇▇▇███
+wandb:                         head_cls █▇▄▃▄▅▄▃▃▃▄▃▃▁▂▃
+wandb:                        head_loss █▇▅▃▅▆▄▃▄▄▄▄▄▁▂▃
+wandb:                         head_reg ▂▃▄▄▄▇▅▄▇▄▄██▁▄▃
+wandb:                        img_per_s ▁▄▆▇█▇▇▇▃▇█▇█▅▇▇
+wandb:                              +14 ...
+wandb: 
+wandb: Run summary:
+wandb:                          elapsed 6.31014
+wandb:           eval/final_unified/mAP 0
+wandb: eval/final_unified/mean_best_iou 0.47823
+wandb:      eval/final_unified/recall64 0.34375
+wandb:                        final_mAP 0
+wandb:                        grad_norm 4.66926
+wandb:                         head_acc 0.85827
+wandb:                         head_cls 1.3945
+wandb:                        head_loss 1.59996
+wandb:                         head_reg 0.20546
+wandb:                              +15 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_120601-njua0965
+wandb: Find logs at: ./wandb/offline-run-20261224_120601-njua0965/logs
+DONE smoke_joint 0.1 min

@@ -1,0 +1,46 @@
+emb   median 7.35e-10 max 5.57e-07 OK
+c1w   median 1.20e-08 max 1.69e-07 OK
+c1b   median 1.49e-08 max 6.35e-08 OK
+c2w   median 8.70e-09 max 2.94e-05 OK
+c2b   median 2.70e-09 max 8.70e-09 OK
+lfw   median 2.19e-08 max 9.38e-07 OK
+lfb   median 8.61e-09 max 6.06e-08 OK
+lbw   median 3.09e-08 max 4.16e-05 OK
+lbb   median 6.29e-09 max 8.17e-08 OK
+p1w   median 4.13e-09 max 4.26e-07 OK
+p1b   median 5.86e-10 max 7.63e-08 OK
+p2w   median 0.00e+00 max 1.38e-07 OK
+p2b   median 4.54e-10 max 1.56e-09 OK
+dw    median 3.64e-08 max 2.20e-05 OK
+db    median 3.98e-09 max 7.05e-07 OK
+Wq    median 3.23e-07 max 4.22e-06 OK
+Wm    median 3.92e-08 max 1.42e-06 OK
+Wl    median 2.88e-08 max 1.98e-07 OK
+ba    median 6.41e-08 max 1.92e-06 OK
+va    median 3.73e-08 max 1.06e-07 OK
+Kf    median 7.33e-08 max 3.43e-07 OK
+Wo    median 3.32e-09 max 4.64e-08 OK
+bo    median 2.63e-10 max 2.13e-09 OK
+Ws    median 8.22e-10 max 5.45e-09 OK
+bs    median 1.41e-10 max 1.41e-10 OK
+n0w   median 2.94e-09 max 6.83e-07 OK
+n0b   median 5.48e-10 max 4.84e-09 OK
+n1w   median 7.83e-10 max 6.93e-08 OK
+n1b   median 5.30e-10 max 1.13e-09 OK
+n2w   median 3.67e-10 max 5.14e-09 OK
+n2b   median 4.47e-10 max 5.28e-10 OK
+loss 3.7636165336026526 tensors 31 ALL OK
+eps sweep (median rel err)
+eps             Wq        Kf        dw       p1w       lfw       c1w       n0w        Ws
+1e-02    3.3e-06   1.9e-06   2.4e-07   1.4e-06   1.5e-06   3.1e-03   8.1e-06   1.2e-07
+1e-03    3.3e-08   1.9e-08   2.0e-09   1.4e-08   1.5e-08   6.5e-04   8.1e-08   1.2e-09
+1e-04    2.5e-09   7.7e-10   8.9e-10   1.0e-09   6.2e-10   8.8e-10   7.9e-10   2.7e-11
+1e-05    4.6e-08   3.7e-09   6.5e-09   7.8e-10   2.3e-09   1.2e-09   3.2e-10   8.5e-11
+1e-06    2.8e-07   7.3e-08   4.2e-08   7.3e-09   2.0e-08   1.4e-08   2.5e-09   8.2e-10
+1e-07    3.5e-06   1.0e-06   6.5e-07   5.7e-08   2.1e-07   1.0e-07   1.6e-08   6.6e-09
+1e-08    5.5e-05   7.1e-06   6.1e-06   6.0e-07   5.3e-06   1.6e-06   3.5e-07   5.2e-08
+1e-09    2.7e-04   6.7e-05   3.7e-05   3.8e-06   2.6e-05   1.4e-05   2.6e-06   5.2e-07
+V/U shape for every swept tensor: True
+negative control no_cum_grad: worst median rel err 3.35e-02 CAUGHT {'Kf': '7.3e-08', 'Wq': '1.5e-02', 'dw': '3.8e-08', 'va': '3.3e-02'}
+negative control no_mask_bwd: worst median rel err 1.00e+00 CAUGHT {'p1w': '1.0e+00', 'p1b': '1.8e-01', 'p2w': '0.0e+00'}
+GRADCHECK PASSED

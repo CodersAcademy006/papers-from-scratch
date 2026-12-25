@@ -1,0 +1,91 @@
+== main check, eps=1e-6, ln=pre
+tok          median 1.95e-09 max 5.71e-08 OK
+pos          median 6.32e-09 max 5.24e-07 OK
+l0.Wq        median 1.01e-08 max 1.02e-07 OK
+l0.bq        median 7.99e-09 max 5.73e-08 OK
+l0.Wk        median 8.79e-09 max 1.06e-07 OK
+l0.bk        median 0.00e+00 max 0.00e+00 OK
+l0.Wv        median 5.82e-09 max 9.31e-07 OK
+l0.bv        median 5.52e-09 max 9.48e-07 OK
+l0.Wo        median 3.16e-09 max 4.17e-07 OK
+l0.bo        median 2.74e-09 max 3.36e-08 OK
+l0.ln1.g     median 6.00e-09 max 1.30e-08 OK
+l0.ln1.b     median 5.30e-09 max 3.23e-08 OK
+l0.W1        median 1.39e-08 max 6.84e-07 OK
+l0.b1        median 1.45e-08 max 4.25e-07 OK
+l0.W2        median 1.12e-08 max 6.94e-07 OK
+l0.b2        median 5.24e-09 max 8.13e-08 OK
+l0.ln2.g     median 2.92e-09 max 5.13e-08 OK
+l0.ln2.b     median 2.08e-09 max 1.82e-08 OK
+l1.Wq        median 3.56e-08 max 5.99e-06 OK
+l1.bq        median 6.98e-08 max 1.79e-07 OK
+l1.Wk        median 9.52e-08 max 3.77e-06 OK
+l1.bk        median 0.00e+00 max 0.00e+00 OK
+l1.Wv        median 6.47e-09 max 1.62e-07 OK
+l1.bv        median 2.81e-09 max 1.54e-08 OK
+l1.Wo        median 9.75e-09 max 1.54e-07 OK
+l1.bo        median 4.48e-09 max 2.40e-08 OK
+l1.ln1.g     median 6.38e-09 max 1.35e-08 OK
+l1.ln1.b     median 3.76e-09 max 9.87e-09 OK
+l1.W1        median 3.26e-08 max 1.57e-05 OK
+l1.b1        median 1.24e-08 max 6.59e-07 OK
+l1.W2        median 7.77e-09 max 8.54e-08 OK
+l1.b2        median 2.58e-09 max 9.29e-09 OK
+l1.ln2.g     median 8.16e-09 max 1.15e-07 OK
+l1.ln2.b     median 4.02e-09 max 1.76e-08 OK
+lnf.g        median 1.66e-09 max 7.93e-09 OK
+lnf.b        median 1.90e-09 max 5.67e-09 OK
+36 tensors, worst median 9.52e-08 ALL OK
+== main check, eps=1e-6, ln=post
+tok          median 2.66e-09 max 3.84e-08 OK
+pos          median 4.63e-09 max 3.12e-07 OK
+l0.Wq        median 1.40e-07 max 3.46e-06 OK
+l0.bq        median 3.20e-08 max 6.21e-07 OK
+l0.Wk        median 8.47e-08 max 2.37e-03 OK
+l0.bk        median 0.00e+00 max 0.00e+00 OK
+l0.Wv        median 2.69e-08 max 1.96e-04 OK
+l0.bv        median 9.94e-09 max 7.41e-07 OK
+l0.Wo        median 8.25e-09 max 1.24e-06 OK
+l0.bo        median 1.07e-08 max 1.61e-07 OK
+l0.ln1.g     median 1.88e-08 max 8.86e-08 OK
+l0.ln1.b     median 5.56e-09 max 7.35e-08 OK
+l0.W1        median 1.01e-08 max 1.33e-06 OK
+l0.b1        median 2.70e-08 max 1.32e-06 OK
+l0.W2        median 3.46e-08 max 1.91e-06 OK
+l0.b2        median 1.55e-08 max 3.39e-08 OK
+l0.ln2.g     median 1.07e-08 max 3.06e-08 OK
+l0.ln2.b     median 6.10e-09 max 1.80e-08 OK
+l1.Wq        median 8.59e-08 max 1.15e-06 OK
+l1.bq        median 9.74e-08 max 1.11e-06 OK
+l1.Wk        median 1.56e-07 max 4.24e-06 OK
+l1.bk        median 0.00e+00 max 0.00e+00 OK
+l1.Wv        median 1.16e-08 max 1.05e-07 OK
+l1.bv        median 8.13e-09 max 4.49e-08 OK
+l1.Wo        median 9.73e-09 max 5.62e-07 OK
+l1.bo        median 5.92e-09 max 5.20e-07 OK
+l1.ln1.g     median 4.60e-09 max 4.58e-08 OK
+l1.ln1.b     median 5.79e-09 max 1.16e-07 OK
+l1.W1        median 1.73e-08 max 1.16e-07 OK
+l1.b1        median 1.40e-08 max 2.77e-07 OK
+l1.W2        median 7.61e-09 max 3.34e-06 OK
+l1.b2        median 3.14e-09 max 1.83e-08 OK
+l1.ln2.g     median 4.46e-09 max 2.05e-08 OK
+l1.ln2.b     median 2.06e-09 max 1.79e-08 OK
+lnf.g        median 0.00e+00 max 0.00e+00 OK
+lnf.b        median 0.00e+00 max 0.00e+00 OK
+36 tensors, worst median 1.56e-07 ALL OK
+== noise vs bug: error at several eps (truncation ~eps^2 falls, roundoff ~1/eps rises, a real bug stays flat)
+eps 1e-03: worst median 3.61e-07, median of medians 3.11e-08
+eps 1e-05: worst median 1.31e-08, median of medians 5.36e-10
+eps 1e-07: worst median 7.08e-07, median of medians 6.28e-08
+== negative control BUG=scale: worst median 3.69e-01 caught
+== negative control BUG=gelu: worst median 2.00e-01 caught
+== negative control BUG=tie: worst median 7.56e-01 caught
+== negative control BUG=skip (residual gradient dropped), ln=pre: worst median 1.00e+00 caught
+== negative control BUG=skip (residual gradient dropped), ln=post: worst median 1.00e+00 caught
+== causal mask, no future leakage
+max |logit change| at positions < t when token t changes: 0.0e+00 (must be 0.0); positions >= t change by at least 9.8e-01 (sanity, must be > 0)
+max |d loss_i / d embedding of token at j>i| : 0.0e+00 (must be 0.0); same for j<=i: 4.0e-01 (sanity, must be > 0)
+== negative control BUG=nomask: past change 8.9e-01, future-token grad 1.8e-01 caught
+== byte-level BPE round trip on unicode text: OK (2.53 bytes/token)
+RESULT PASS

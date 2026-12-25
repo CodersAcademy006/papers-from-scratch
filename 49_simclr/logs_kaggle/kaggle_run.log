@@ -1,0 +1,735 @@
+[{"stream_name":"stderr","time":9.232934892,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":9.233005618,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":10.558532898,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.558577277,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.558584596,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.558590409,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11.512181859,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11.512224432,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11.512230256,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11.512234567,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":12.931598753,"data":"RUN /usr/bin/python3 -m pip install -q wandb matplotlib\n"}
+,{"stream_name":"stdout","time":16.811437825,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":16.838217607,"data":"['layers.py', 'run_experiments.py', 'simclr.py', 'test_gradcheck.py']\n"}
+,{"stream_name":"stdout","time":16.936333364,"data":"no WANDB_API_KEY secret, wandb offline: Connection error trying to communicate with service.\n"}
+,{"stream_name":"stdout","time":16.951288261,"data":"RUN /usr/bin/python3 test_gradcheck.py\n"}
+,{"stream_name":"stdout","time":17.329386396,"data":"[ntxent alone] tau=0.5: 70 entries, median 1.19e-10, max 3.65e-09, pass=True\n"}
+,{"stream_name":"stdout","time":17.366603171,"data":"[ntxent alone] tau=0.1: 70 entries, median 4.95e-11, max 3.25e-08, pass=True\n"}
+,{"stream_name":"stdout","time":17.404852724,"data":"downloading https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz\n"}
+,{"stream_name":"stdout","time":17.532236105,"data":"[ntxent alone] tau=0.5: 70 entries, median 1.19e-10, max 3.65e-09, pass=True\n"}
+,{"stream_name":"stdout","time":17.532275502,"data":"[ntxent alone] tau=0.1: 70 entries, median 4.95e-11, max 3.25e-08, pass=True\n"}
+,{"stream_name":"stdout","time":17.532281416,"data":"downloading https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz\n"}
+,{"stream_name":"stdout","time":42.391671121,"data":"[A] head=mlp tau=0.5: 73 entries over 13 tensors, median rel err 4.08e-11, max 1.07e-09, pass=True\n"}
+,{"stream_name":"stdout","time":42.39204122,"data":"    0.Conv.W                     max 4.97e-10\n"}
+,{"stream_name":"stdout","time":42.39206226,"data":"    1.BN.gamma                   max 2.19e-10\n"}
+,{"stream_name":"stdout","time":42.392068867,"data":"    1.BN.beta                    max 1.27e-10\n"}
+,{"stream_name":"stdout","time":42.392074596,"data":"    3.Conv.W                     max 1.74e-10\n"}
+,{"stream_name":"stdout","time":42.392080311,"data":"    4.BN.gamma                   max 1.07e-09\n"}
+,{"stream_name":"stdout","time":42.392086001,"data":"    4.BN.beta                    max 9.93e-11\n"}
+,{"stream_name":"stdout","time":42.392105286,"data":"    6.Conv.W                     max 3.01e-10\n"}
+,{"stream_name":"stdout","time":42.392110377,"data":"    7.BN.gamma                   max 1.11e-10\n"}
+,{"stream_name":"stdout","time":42.392114757,"data":"    7.BN.beta                    max 4.08e-11\n"}
+,{"stream_name":"stdout","time":42.392119728,"data":"    0.Linear.W                   max 7.25e-11\n"}
+,{"stream_name":"stdout","time":42.392124021,"data":"    0.Linear.b                   max 8.75e-11\n"}
+,{"stream_name":"stdout","time":42.39212807,"data":"    2.Linear.W                   max 8.46e-11\n"}
+,{"stream_name":"stdout","time":42.392132533,"data":"    2.Linear.b                   max 1.72e-10\n"}
+,{"stream_name":"stdout","time":42.596052515,"data":"[A] head=mlp tau=0.5: 73 entries over 13 tensors, median rel err 4.08e-11, max 1.07e-09, pass=True\n"}
+,{"stream_name":"stdout","time":42.596120107,"data":"    0.Conv.W                     max 4.97e-10\n"}
+,{"stream_name":"stdout","time":42.596126781,"data":"    1.BN.gamma                   max 2.19e-10\n"}
+,{"stream_name":"stdout","time":42.596132108,"data":"    1.BN.beta                    max 1.27e-10\n"}
+,{"stream_name":"stdout","time":42.596136736,"data":"    3.Conv.W                     max 1.74e-10\n"}
+,{"stream_name":"stdout","time":42.596141693,"data":"    4.BN.gamma                   max 1.07e-09\n"}
+,{"stream_name":"stdout","time":42.596145834,"data":"    4.BN.beta                    max 9.93e-11\n"}
+,{"stream_name":"stdout","time":42.596149791,"data":"    6.Conv.W                     max 3.01e-10\n"}
+,{"stream_name":"stdout","time":42.596153893,"data":"    7.BN.gamma                   max 1.11e-10\n"}
+,{"stream_name":"stdout","time":42.596164171,"data":"    7.BN.beta                    max 4.08e-11\n"}
+,{"stream_name":"stdout","time":42.59616762,"data":"    0.Linear.W                   max 7.25e-11\n"}
+,{"stream_name":"stdout","time":42.59617124,"data":"    0.Linear.b                   max 8.75e-11\n"}
+,{"stream_name":"stdout","time":42.596175044,"data":"    2.Linear.W                   max 8.46e-11\n"}
+,{"stream_name":"stdout","time":42.596178829,"data":"    2.Linear.b                   max 1.72e-10\n"}
+,{"stream_name":"stdout","time":43.546535544,"data":"[B] head=mlp tau=0.1: 73 entries over 13 tensors, median rel err 8.07e-11, max 4.99e-09, pass=True\n"}
+,{"stream_name":"stdout","time":43.546569369,"data":"    0.Conv.W                     max 3.70e-10\n"}
+,{"stream_name":"stdout","time":43.546575989,"data":"    1.BN.gamma                   max 4.99e-09\n"}
+,{"stream_name":"stdout","time":43.546580937,"data":"    1.BN.beta                    max 5.18e-10\n"}
+,{"stream_name":"stdout","time":43.54658569,"data":"    3.Conv.W                     max 7.36e-10\n"}
+,{"stream_name":"stdout","time":43.546589992,"data":"    4.BN.gamma                   max 4.43e-10\n"}
+,{"stream_name":"stdout","time":43.546595256,"data":"    4.BN.beta                    max 5.22e-10\n"}
+,{"stream_name":"stdout","time":43.546600442,"data":"    6.Conv.W                     max 1.30e-09\n"}
+,{"stream_name":"stdout","time":43.54660548,"data":"    7.BN.gamma                   max 5.39e-10\n"}
+,{"stream_name":"stdout","time":43.546610184,"data":"    7.BN.beta                    max 4.85e-10\n"}
+,{"stream_name":"stdout","time":43.546614287,"data":"    0.Linear.W                   max 1.04e-10\n"}
+,{"stream_name":"stdout","time":43.546619041,"data":"    0.Linear.b                   max 2.78e-10\n"}
+,{"stream_name":"stdout","time":43.546942106,"data":"    2.Linear.W                   max 6.65e-11\n"}
+,{"stream_name":"stdout","time":43.546966901,"data":"    2.Linear.b                   max 9.62e-10\n"}
+,{"stream_name":"stdout","time":43.749606015,"data":"[B] head=mlp tau=0.1: 73 entries over 13 tensors, median rel err 8.07e-11, max 4.99e-09, pass=True\n"}
+,{"stream_name":"stdout","time":43.749643243,"data":"    0.Conv.W                     max 3.70e-10\n"}
+,{"stream_name":"stdout","time":43.749648486,"data":"    1.BN.gamma                   max 4.99e-09\n"}
+,{"stream_name":"stdout","time":43.749652594,"data":"    1.BN.beta                    max 5.18e-10\n"}
+,{"stream_name":"stdout","time":43.749656702,"data":"    3.Conv.W                     max 7.36e-10\n"}
+,{"stream_name":"stdout","time":43.749660676,"data":"    4.BN.gamma                   max 4.43e-10\n"}
+,{"stream_name":"stdout","time":43.749664451,"data":"    4.BN.beta                    max 5.22e-10\n"}
+,{"stream_name":"stdout","time":43.749668431,"data":"    6.Conv.W                     max 1.30e-09\n"}
+,{"stream_name":"stdout","time":43.749672852,"data":"    7.BN.gamma                   max 5.39e-10\n"}
+,{"stream_name":"stdout","time":43.749676669,"data":"    7.BN.beta                    max 4.85e-10\n"}
+,{"stream_name":"stdout","time":43.749680523,"data":"    0.Linear.W                   max 1.04e-10\n"}
+,{"stream_name":"stdout","time":43.749684511,"data":"    0.Linear.b                   max 2.78e-10\n"}
+,{"stream_name":"stdout","time":43.749688731,"data":"    2.Linear.W                   max 6.65e-11\n"}
+,{"stream_name":"stdout","time":43.749692407,"data":"    2.Linear.b                   max 9.62e-10\n"}
+,{"stream_name":"stdout","time":44.407158513,"data":"[C] head=None tau=0.5: 50 entries over 9 tensors, median rel err 7.20e-11, max 4.05e-08, pass=True\n"}
+,{"stream_name":"stdout","time":44.407190774,"data":"    0.Conv.W                     max 5.97e-11\n"}
+,{"stream_name":"stdout","time":44.407197105,"data":"    1.BN.gamma                   max 3.03e-10\n"}
+,{"stream_name":"stdout","time":44.407201088,"data":"    1.BN.beta                    max 9.82e-10\n"}
+,{"stream_name":"stdout","time":44.407205108,"data":"    3.Conv.W                     max 4.05e-08\n"}
+,{"stream_name":"stdout","time":44.407209734,"data":"    4.BN.gamma                   max 4.21e-10\n"}
+,{"stream_name":"stdout","time":44.407214985,"data":"    4.BN.beta                    max 1.90e-09\n"}
+,{"stream_name":"stdout","time":44.407219425,"data":"    6.Conv.W                     max 4.22e-10\n"}
+,{"stream_name":"stdout","time":44.407223965,"data":"    7.BN.gamma                   max 3.53e-10\n"}
+,{"stream_name":"stdout","time":44.407228509,"data":"    7.BN.beta                    max 1.82e-09\n"}
+,{"stream_name":"stdout","time":44.407232796,"data":"eps sweep, median rel error on 12 entries of the first conv weight (real backward)\n"}
+,{"stream_name":"stdout","time":44.610161578,"data":"[C] head=None tau=0.5: 50 entries over 9 tensors, median rel err 7.20e-11, max 4.05e-08, pass=True\n"}
+,{"stream_name":"stdout","time":44.610206495,"data":"    0.Conv.W                     max 5.97e-11\n"}
+,{"stream_name":"stdout","time":44.610213692,"data":"    1.BN.gamma                   max 3.03e-10\n"}
+,{"stream_name":"stdout","time":44.610220287,"data":"    1.BN.beta                    max 9.82e-10\n"}
+,{"stream_name":"stdout","time":44.610226258,"data":"    3.Conv.W                     max 4.05e-08\n"}
+,{"stream_name":"stdout","time":44.610231759,"data":"    4.BN.gamma                   max 4.21e-10\n"}
+,{"stream_name":"stdout","time":44.610237631,"data":"    4.BN.beta                    max 1.90e-09\n"}
+,{"stream_name":"stdout","time":44.61024362,"data":"    6.Conv.W                     max 4.22e-10\n"}
+,{"stream_name":"stdout","time":44.610249476,"data":"    7.BN.gamma                   max 3.53e-10\n"}
+,{"stream_name":"stdout","time":44.610275268,"data":"    7.BN.beta                    max 1.82e-09\n"}
+,{"stream_name":"stdout","time":44.610281484,"data":"eps sweep, median rel error on 12 entries of the first conv weight (real backward)\n"}
+,{"stream_name":"stdout","time":45.156608133,"data":"  {'1e-01': '1.3e-01', '1e-02': '1.5e-02', '1e-03': '6.0e-04', '1e-04': '6.0e-08', '1e-05': '2.9e-10', '1e-06': '1.8e-10', '1e-07': '1.5e-09', '1e-08': '1.6e-08', '1e-09': '2.5e-07', '1e-10': '1.7e-06'}\n"}
+,{"stream_name":"stdout","time":45.359711765,"data":"  {'1e-01': '1.3e-01', '1e-02': '1.5e-02', '1e-03': '6.0e-04', '1e-04': '6.0e-08', '1e-05': '2.9e-10', '1e-06': '1.8e-10', '1e-07': '1.5e-09', '1e-08': '1.6e-08', '1e-09': '2.5e-07', '1e-10': '1.7e-06'}\n"}
+,{"stream_name":"stdout","time":45.901424886,"data":"negative control no_transpose_term: best median rel err over eps = 1.43e-01, detected=True {'1e-01': '1.4e-01', '1e-02': '2.6e-01', '1e-03': '2.6e-01', '1e-04': '2.6e-01', '1e-05': '2.6e-01', '1e-06': '2.6e-01', '1e-07': '2.6e-01', '1e-08': '2.6e-01', '1e-09': '2.6e-01', '1e-10': '2.6e-01'}\n"}
+,{"stream_name":"stdout","time":46.104419062,"data":"negative control no_transpose_term: best median rel err over eps = 1.43e-01, detected=True {'1e-01': '1.4e-01', '1e-02': '2.6e-01', '1e-03': '2.6e-01', '1e-04': '2.6e-01', '1e-05': '2.6e-01', '1e-06': '2.6e-01', '1e-07': '2.6e-01', '1e-08': '2.6e-01', '1e-09': '2.6e-01', '1e-10': '2.6e-01'}\n"}
+,{"stream_name":"stdout","time":46.643445054,"data":"negative control no_l2norm_scale: best median rel err over eps = 7.29e-01, detected=True {'1e-01': '7.3e-01', '1e-02': '7.7e-01', '1e-03': '7.7e-01', '1e-04': '7.7e-01', '1e-05': '7.7e-01', '1e-06': '7.7e-01', '1e-07': '7.7e-01', '1e-08': '7.7e-01', '1e-09': '7.7e-01', '1e-10': '7.7e-01'}\n"}
+,{"stream_name":"stdout","time":46.846468176,"data":"negative control no_l2norm_scale: best median rel err over eps = 7.29e-01, detected=True {'1e-01': '7.3e-01', '1e-02': '7.7e-01', '1e-03': '7.7e-01', '1e-04': '7.7e-01', '1e-05': '7.7e-01', '1e-06': '7.7e-01', '1e-07': '7.7e-01', '1e-08': '7.7e-01', '1e-09': '7.7e-01', '1e-10': '7.7e-01'}\n"}
+,{"stream_name":"stdout","time":47.390774075,"data":"negative control bn_without_mean_terms: best median rel err over eps = 4.31e-01, detected=True {'1e-01': '5.3e-01', '1e-02': '4.5e-01', '1e-03': '4.3e-01', '1e-04': '4.3e-01', '1e-05': '4.3e-01', '1e-06': '4.3e-01', '1e-07': '4.3e-01', '1e-08': '4.3e-01', '1e-09': '4.3e-01', '1e-10': '4.3e-01'}\n"}
+,{"stream_name":"stdout","time":47.59565353,"data":"negative control bn_without_mean_terms: best median rel err over eps = 4.31e-01, detected=True {'1e-01': '5.3e-01', '1e-02': '4.5e-01', '1e-03': '4.3e-01', '1e-04': '4.3e-01', '1e-05': '4.3e-01', '1e-06': '4.3e-01', '1e-07': '4.3e-01', '1e-08': '4.3e-01', '1e-09': '4.3e-01', '1e-10': '4.3e-01'}\n"}
+,{"stream_name":"stdout","time":48.771102676,"data":"ALL PASS\n"}
+,{"stream_name":"stdout","time":48.97452264,"data":"ALL PASS\n"}
+,{"stream_name":"stdout","time":49.031060406,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":49.048290982,"data":"RUN /usr/bin/python3 run_experiments.py --smoke\n"}
+,{"stream_name":"stdout","time":49.626098356,"data":"CIFAR-10 (50000, 32, 32, 3) (10000, 32, 32, 3)\n"}
+,{"stream_name":"stdout","time":49.828787433,"data":"CIFAR-10 (50000, 32, 32, 3) (10000, 32, 32, 3)\n"}
+,{"stream_name":"stdout","time":61.898537986,"data":"[random s0] done 0 steps in 0.1 min: probe h 0.2560\n"}
+,{"stream_name":"stdout","time":62.102094207,"data":"[random s0] done 0 steps in 0.1 min: probe h 0.2560\n"}
+,{"stream_name":"stdout","time":64.743842635,"data":"  [base] 1/3 loss 5.450 ema 5.450 pos 0.88 neg 0.83 top1 0.05 1.91s/step\n"}
+,{"stream_name":"stdout","time":64.948939414,"data":"  [base] 1/3 loss 5.450 ema 5.450 pos 0.88 neg 0.83 top1 0.05 1.91s/step\n"}
+,{"stream_name":"stdout","time":66.66806657,"data":"  [base] 2/3 loss 5.325 ema 5.448 pos 0.77 neg 0.62 top1 0.05 1.92s/step\n"}
+,{"stream_name":"stdout","time":66.871688245,"data":"  [base] 2/3 loss 5.325 ema 5.448 pos 0.77 neg 0.62 top1 0.05 1.92s/step\n"}
+,{"stream_name":"stdout","time":74.498207292,"data":"  [base] mid probe {'acc_h': 0.256, 'train_acc_h': 1.0, 'n_train': 500, 'n_test': 500, 'acc_z': 0.242, 'train_acc_z': 0.622, 'h_feat_std': 0.2835635244846344, 'step': 2}\n"}
+,{"stream_name":"stdout","time":74.704362649,"data":"  [base] mid probe {'acc_h': 0.256, 'train_acc_h': 1.0, 'n_train': 500, 'n_test': 500, 'acc_z': 0.242, 'train_acc_z': 0.622, 'h_feat_std': 0.2835635244846344, 'step': 2}\n"}
+,{"stream_name":"stdout","time":76.217058217,"data":"  [base] 3/3 loss 5.291 ema 5.445 pos 0.71 neg 0.52 top1 0.04 1.72s/step\n"}
+,{"stream_name":"stdout","time":76.420817146,"data":"  [base] 3/3 loss 5.291 ema 5.445 pos 0.71 neg 0.52 top1 0.04 1.72s/step\n"}
+,{"stream_name":"stdout","time":85.327231714,"data":"[base s0] done 3 steps in 0.4 min: probe h 0.2520 z 0.2400\n"}
+,{"stream_name":"stdout","time":85.53427216,"data":"[base s0] done 3 steps in 0.4 min: probe h 0.2520 z 0.2400\n"}
+,{"stream_name":"stdout","time":87.980060531,"data":"  [tau0.1] 1/3 loss 5.246 ema 5.246 pos 0.88 neg 0.83 top1 0.05 1.74s/step\n"}
+,{"stream_name":"stdout","time":88.187724923,"data":"  [tau0.1] 1/3 loss 5.246 ema 5.246 pos 0.88 neg 0.83 top1 0.05 1.74s/step\n"}
+,{"stream_name":"stdout","time":89.870900707,"data":"  [tau0.1] 2/3 loss 5.215 ema 5.246 pos 0.82 neg 0.71 top1 0.06 1.89s/step\n"}
+,{"stream_name":"stdout","time":90.073641712,"data":"  [tau0.1] 2/3 loss 5.215 ema 5.246 pos 0.82 neg 0.71 top1 0.06 1.89s/step\n"}
+,{"stream_name":"stdout","time":97.664587452,"data":"  [tau0.1] mid probe {'acc_h': 0.248, 'train_acc_h': 1.0, 'n_train': 500, 'n_test': 500, 'acc_z': 0.234, 'train_acc_z': 0.654, 'h_feat_std': 0.2639021575450897, 'step': 2}\n"}
+,{"stream_name":"stdout","time":97.86858288,"data":"  [tau0.1] mid probe {'acc_h': 0.248, 'train_acc_h': 1.0, 'n_train': 500, 'n_test': 500, 'acc_z': 0.234, 'train_acc_z': 0.654, 'h_feat_std': 0.2639021575450897, 'step': 2}\n"}
+,{"stream_name":"stdout","time":99.415813253,"data":"  [tau0.1] 3/3 loss 4.990 ema 5.241 pos 0.84 neg 0.72 top1 0.07 1.75s/step\n"}
+,{"stream_name":"stdout","time":99.61891554,"data":"  [tau0.1] 3/3 loss 4.990 ema 5.241 pos 0.84 neg 0.72 top1 0.07 1.75s/step\n"}
+,{"stream_name":"stdout","time":107.22783709,"data":"[tau0.1 s0] done 3 steps in 0.3 min: probe h 0.2460 z 0.2540\n"}
+,{"stream_name":"stdout","time":107.430804583,"data":"[tau0.1 s0] done 3 steps in 0.3 min: probe h 0.2460 z 0.2540\n"}
+,{"stream_name":"stdout","time":109.873372499,"data":"  [tau1.0] 1/3 loss 5.493 ema 5.493 pos 0.88 neg 0.83 top1 0.05 1.75s/step\n"}
+,{"stream_name":"stdout","time":110.081381765,"data":"  [tau1.0] 1/3 loss 5.493 ema 5.493 pos 0.88 neg 0.83 top1 0.05 1.75s/step\n"}
+,{"stream_name":"stdout","time":111.800823398,"data":"  [tau1.0] 2/3 loss 5.413 ema 5.492 pos 0.77 neg 0.62 top1 0.05 1.93s/step\n"}
+,{"stream_name":"stdout","time":112.003417203,"data":"  [tau1.0] 2/3 loss 5.413 ema 5.492 pos 0.77 neg 0.62 top1 0.05 1.93s/step\n"}
+,{"stream_name":"stdout","time":119.522527528,"data":"  [tau1.0] mid probe {'acc_h': 0.26, 'train_acc_h': 1.0, 'n_train': 500, 'n_test': 500, 'acc_z': 0.244, 'train_acc_z': 0.608, 'h_feat_std': 0.2860400676727295, 'step': 2}\n"}
+,{"stream_name":"stdout","time":119.738380973,"data":"  [tau1.0] mid probe {'acc_h': 0.26, 'train_acc_h': 1.0, 'n_train': 500, 'n_test': 500, 'acc_z': 0.244, 'train_acc_z': 0.608, 'h_feat_std': 0.2860400676727295, 'step': 2}\n"}
+,{"stream_name":"stdout","time":121.334267271,"data":"  [tau1.0] 3/3 loss 5.386 ema 5.490 pos 0.70 neg 0.50 top1 0.04 1.81s/step\n"}
+,{"stream_name":"stdout","time":121.537431705,"data":"  [tau1.0] 3/3 loss 5.386 ema 5.490 pos 0.70 neg 0.50 top1 0.04 1.81s/step\n"}
+,{"stream_name":"stdout","time":129.227367918,"data":"[tau1.0 s0] done 3 steps in 0.4 min: probe h 0.2600 z 0.2400\n"}
+,{"stream_name":"stdout","time":129.429899018,"data":"[tau1.0 s0] done 3 steps in 0.4 min: probe h 0.2600 z 0.2400\n"}
+,{"stream_name":"stdout","time":132.034915332,"data":"  [nohead] 1/3 loss 5.386 ema 5.386 pos 0.80 neg 0.71 top1 0.07 1.88s/step\n"}
+,{"stream_name":"stdout","time":132.239867443,"data":"  [nohead] 1/3 loss 5.386 ema 5.386 pos 0.80 neg 0.71 top1 0.07 1.88s/step\n"}
+,{"stream_name":"stdout","time":133.894848644,"data":"  [nohead] 2/3 loss 5.318 ema 5.384 pos 0.79 neg 0.66 top1 0.12 1.86s/step\n"}
+,{"stream_name":"stdout","time":134.096541443,"data":"  [nohead] 2/3 loss 5.318 ema 5.384 pos 0.79 neg 0.66 top1 0.12 1.86s/step\n"}
+,{"stream_name":"stdout","time":141.672291984,"data":"  [nohead] mid probe {'acc_h': 0.266, 'train_acc_h': 0.998, 'n_train': 500, 'n_test': 500, 'h_feat_std': 0.3160761594772339, 'step': 2}\n"}
+,{"stream_name":"stdout","time":141.879859376,"data":"  [nohead] mid probe {'acc_h': 0.266, 'train_acc_h': 0.998, 'n_train': 500, 'n_test': 500, 'h_feat_std': 0.3160761594772339, 'step': 2}\n"}
+,{"stream_name":"stdout","time":143.458212894,"data":"  [nohead] 3/3 loss 5.268 ema 5.382 pos 0.79 neg 0.62 top1 0.06 1.79s/step\n"}
+,{"stream_name":"stdout","time":143.661257361,"data":"  [nohead] 3/3 loss 5.268 ema 5.382 pos 0.79 neg 0.62 top1 0.06 1.79s/step\n"}
+,{"stream_name":"stdout","time":151.345239115,"data":"[nohead s0] done 3 steps in 0.4 min: probe h 0.2640\n"}
+,{"stream_name":"stdout","time":151.551133782,"data":"[nohead s0] done 3 steps in 0.4 min: probe h 0.2640\n"}
+,{"stream_name":"stdout","time":154.051249533,"data":"  [aug_crop] 1/3 loss 5.344 ema 5.344 pos 0.95 neg 0.85 top1 0.41 1.79s/step\n"}
+,{"stream_name":"stdout","time":154.254762083,"data":"  [aug_crop] 1/3 loss 5.344 ema 5.344 pos 0.95 neg 0.85 top1 0.41 1.79s/step\n"}
+,{"stream_name":"stdout","time":155.837705278,"data":"  [aug_crop] 2/3 loss 5.029 ema 5.337 pos 0.93 neg 0.64 top1 0.47 1.79s/step\n"}
+,{"stream_name":"stdout","time":156.040289688,"data":"  [aug_crop] 2/3 loss 5.029 ema 5.337 pos 0.93 neg 0.64 top1 0.47 1.79s/step\n"}
+,{"stream_name":"stdout","time":163.585411126,"data":"  [aug_crop] mid probe {'acc_h': 0.244, 'train_acc_h': 1.0, 'n_train': 500, 'n_test': 500, 'acc_z': 0.238, 'train_acc_z': 0.596, 'h_feat_std': 0.3044680058956146, 'step': 2}\n"}
+,{"stream_name":"stdout","time":163.788129665,"data":"  [aug_crop] mid probe {'acc_h': 0.244, 'train_acc_h': 1.0, 'n_train': 500, 'n_test': 500, 'acc_z': 0.238, 'train_acc_z': 0.596, 'h_feat_std': 0.3044680058956146, 'step': 2}\n"}
+,{"stream_name":"stdout","time":165.271311271,"data":"  [aug_crop] 3/3 loss 4.837 ema 5.327 pos 0.92 neg 0.51 top1 0.48 1.68s/step\n"}
+,{"stream_name":"stdout","time":165.474394901,"data":"  [aug_crop] 3/3 loss 4.837 ema 5.327 pos 0.92 neg 0.51 top1 0.48 1.68s/step\n"}
+,{"stream_name":"stdout","time":173.173279607,"data":"[aug_crop s0] done 3 steps in 0.3 min: probe h 0.2420 z 0.2460\n"}
+,{"stream_name":"stdout","time":173.376612685,"data":"[aug_crop s0] done 3 steps in 0.3 min: probe h 0.2420 z 0.2460\n"}
+,{"stream_name":"stdout","time":175.701925774,"data":"  [aug_color] 1/3 loss 5.373 ema 5.373 pos 0.93 neg 0.84 top1 0.39 1.64s/step\n"}
+,{"stream_name":"stdout","time":175.904424976,"data":"  [aug_color] 1/3 loss 5.373 ema 5.373 pos 0.93 neg 0.84 top1 0.39 1.64s/step\n"}
+,{"stream_name":"stdout","time":177.449962731,"data":"  [aug_color] 2/3 loss 5.193 ema 5.370 pos 0.86 neg 0.65 top1 0.28 1.75s/step\n"}
+,{"stream_name":"stdout","time":177.654380737,"data":"  [aug_color] 2/3 loss 5.193 ema 5.370 pos 0.86 neg 0.65 top1 0.28 1.75s/step\n"}
+,{"stream_name":"stdout","time":185.358300372,"data":"  [aug_color] mid probe {'acc_h': 0.238, 'train_acc_h': 1.0, 'n_train': 500, 'n_test': 500, 'acc_z': 0.254, 'train_acc_z': 0.586, 'h_feat_std': 0.28754615783691406, 'step': 2}\n"}
+,{"stream_name":"stdout","time":185.56687734,"data":"  [aug_color] mid probe {'acc_h': 0.238, 'train_acc_h': 1.0, 'n_train': 500, 'n_test': 500, 'acc_z': 0.254, 'train_acc_z': 0.586, 'h_feat_std': 0.28754615783691406, 'step': 2}\n"}
+,{"stream_name":"stdout","time":187.141308441,"data":"  [aug_color] 3/3 loss 5.128 ema 5.365 pos 0.81 neg 0.54 top1 0.20 1.78s/step\n"}
+,{"stream_name":"stdout","time":187.346486723,"data":"  [aug_color] 3/3 loss 5.128 ema 5.365 pos 0.81 neg 0.54 top1 0.20 1.78s/step\n"}
+,{"stream_name":"stdout","time":195.058497032,"data":"[aug_color s0] done 3 steps in 0.3 min: probe h 0.2420 z 0.2580\n"}
+,{"stream_name":"stdout","time":195.260852518,"data":"[aug_color s0] done 3 steps in 0.3 min: probe h 0.2420 z 0.2580\n"}
+,{"stream_name":"stdout","time":197.50530762,"data":"| config | head | tau | aug | steps | probe h (mean +- std) | probe z | seeds |\n"}
+,{"stream_name":"stdout","time":197.505352594,"data":"|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":197.505360398,"data":"| random | none | 0.5 | None | 0 | 0.2560 +- 0.0000 | - | 1 |\n"}
+,{"stream_name":"stdout","time":197.505364746,"data":"| base | mlp | 0.5 | crop_color | 3 | 0.2520 +- 0.0000 | 0.2400 | 1 |\n"}
+,{"stream_name":"stdout","time":197.505373334,"data":"| tau0.1 | mlp | 0.1 | crop_color | 3 | 0.2460 +- 0.0000 | 0.2540 | 1 |\n"}
+,{"stream_name":"stdout","time":197.505376732,"data":"| tau1.0 | mlp | 1.0 | crop_color | 3 | 0.2600 +- 0.0000 | 0.2400 | 1 |\n"}
+,{"stream_name":"stdout","time":197.505379533,"data":"| nohead | none | 0.5 | crop_color | 3 | 0.2640 +- 0.0000 | - | 1 |\n"}
+,{"stream_name":"stdout","time":197.505414621,"data":"| aug_crop | mlp | 0.5 | crop | 3 | 0.2420 +- 0.0000 | 0.2460 | 1 |\n"}
+,{"stream_name":"stdout","time":197.505419883,"data":"| aug_color | mlp | 0.5 | color | 3 | 0.2420 +- 0.0000 | 0.2580 | 1 |\n"}
+,{"stream_name":"stdout","time":197.505424475,"data":"total 2.5 min\n"}
+,{"stream_name":"stdout","time":197.708337663,"data":"| config | head | tau | aug | steps | probe h (mean +- std) | probe z | seeds |\n"}
+,{"stream_name":"stdout","time":197.708383262,"data":"|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":197.708388789,"data":"| random | none | 0.5 | None | 0 | 0.2560 +- 0.0000 | - | 1 |\n"}
+,{"stream_name":"stdout","time":197.70840902,"data":"| base | mlp | 0.5 | crop_color | 3 | 0.2520 +- 0.0000 | 0.2400 | 1 |\n"}
+,{"stream_name":"stdout","time":197.708414427,"data":"| tau0.1 | mlp | 0.1 | crop_color | 3 | 0.2460 +- 0.0000 | 0.2540 | 1 |\n"}
+,{"stream_name":"stdout","time":197.708419258,"data":"| tau1.0 | mlp | 1.0 | crop_color | 3 | 0.2600 +- 0.0000 | 0.2400 | 1 |\n"}
+,{"stream_name":"stdout","time":197.708424131,"data":"| nohead | none | 0.5 | crop_color | 3 | 0.2640 +- 0.0000 | - | 1 |\n"}
+,{"stream_name":"stdout","time":197.708428902,"data":"| aug_crop | mlp | 0.5 | crop | 3 | 0.2420 +- 0.0000 | 0.2460 | 1 |\n"}
+,{"stream_name":"stdout","time":197.708433845,"data":"| aug_color | mlp | 0.5 | color | 3 | 0.2420 +- 0.0000 | 0.2580 | 1 |\n"}
+,{"stream_name":"stdout","time":197.708438754,"data":"total 2.5 min\n"}
+,{"stream_name":"stdout","time":198.106224249,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":198.125168367,"data":"RUN /usr/bin/python3 run_experiments.py --tag kaggle --steps 1200 --seeds 2 --seed0 100 --probe-every 300 --deadline-min 166\n"}
+,{"stream_name":"stdout","time":198.711224274,"data":"CIFAR-10 (50000, 32, 32, 3) (10000, 32, 32, 3)\n"}
+,{"stream_name":"stdout","time":198.914031703,"data":"CIFAR-10 (50000, 32, 32, 3) (10000, 32, 32, 3)\n"}
+,{"stream_name":"stdout","time":249.191293593,"data":"[random s100] done 0 steps in 0.8 min: probe h 0.3725\n"}
+,{"stream_name":"stdout","time":249.397633003,"data":"[random s100] done 0 steps in 0.8 min: probe h 0.3725\n"}
+,{"stream_name":"stdout","time":252.025827248,"data":"  [base] 1/1200 loss 5.455 ema 5.455 pos 0.79 neg 0.74 top1 0.03 1.94s/step\n"}
+,{"stream_name":"stdout","time":252.228282538,"data":"  [base] 1/1200 loss 5.455 ema 5.455 pos 0.79 neg 0.74 top1 0.03 1.94s/step\n"}
+,{"stream_name":"stdout","time":295.565827357,"data":"  [base] 25/1200 loss 4.871 ema 5.317 pos 0.55 neg 0.05 top1 0.06 1.86s/step\n"}
+,{"stream_name":"stdout","time":295.801139859,"data":"  [base] 25/1200 loss 4.871 ema 5.317 pos 0.55 neg 0.05 top1 0.06 1.86s/step\n"}
+,{"stream_name":"stdout","time":341.150991713,"data":"  [base] 50/1200 loss 4.782 ema 5.102 pos 0.57 neg 0.01 top1 0.11 1.92s/step\n"}
+,{"stream_name":"stdout","time":341.371498063,"data":"  [base] 50/1200 loss 4.782 ema 5.102 pos 0.57 neg 0.01 top1 0.11 1.92s/step\n"}
+,{"stream_name":"stdout","time":386.785955589,"data":"  [base] 75/1200 loss 4.744 ema 4.936 pos 0.56 neg 0.00 top1 0.08 1.92s/step\n"}
+,{"stream_name":"stdout","time":387.004652467,"data":"  [base] 75/1200 loss 4.744 ema 4.936 pos 0.56 neg 0.00 top1 0.08 1.92s/step\n"}
+,{"stream_name":"stdout","time":432.528988482,"data":"  [base] 100/1200 loss 4.541 ema 4.811 pos 0.65 neg 0.00 top1 0.17 1.88s/step\n"}
+,{"stream_name":"stdout","time":432.745302197,"data":"  [base] 100/1200 loss 4.541 ema 4.811 pos 0.65 neg 0.00 top1 0.17 1.88s/step\n"}
+,{"stream_name":"stdout","time":478.690956848,"data":"  [base] 125/1200 loss 4.551 ema 4.711 pos 0.65 neg 0.00 top1 0.22 1.90s/step\n"}
+,{"stream_name":"stdout","time":478.90925989,"data":"  [base] 125/1200 loss 4.551 ema 4.711 pos 0.65 neg 0.00 top1 0.22 1.90s/step\n"}
+,{"stream_name":"stdout","time":524.642468126,"data":"  [base] 150/1200 loss 4.563 ema 4.641 pos 0.63 neg -0.00 top1 0.19 1.92s/step\n"}
+,{"stream_name":"stdout","time":524.859232495,"data":"  [base] 150/1200 loss 4.563 ema 4.641 pos 0.63 neg -0.00 top1 0.19 1.92s/step\n"}
+,{"stream_name":"stdout","time":570.665906474,"data":"  [base] 175/1200 loss 4.361 ema 4.583 pos 0.73 neg -0.00 top1 0.32 1.85s/step\n"}
+,{"stream_name":"stdout","time":570.886004983,"data":"  [base] 175/1200 loss 4.361 ema 4.583 pos 0.73 neg -0.00 top1 0.32 1.85s/step\n"}
+,{"stream_name":"stdout","time":615.941974664,"data":"  [base] 200/1200 loss 4.463 ema 4.537 pos 0.68 neg -0.00 top1 0.30 1.75s/step\n"}
+,{"stream_name":"stdout","time":616.159809643,"data":"  [base] 200/1200 loss 4.463 ema 4.537 pos 0.68 neg -0.00 top1 0.30 1.75s/step\n"}
+,{"stream_name":"stdout","time":662.25148205,"data":"  [base] 225/1200 loss 4.534 ema 4.512 pos 0.64 neg -0.00 top1 0.20 1.92s/step\n"}
+,{"stream_name":"stdout","time":662.467895753,"data":"  [base] 225/1200 loss 4.534 ema 4.512 pos 0.64 neg -0.00 top1 0.20 1.92s/step\n"}
+,{"stream_name":"stdout","time":707.94885982,"data":"  [base] 250/1200 loss 4.522 ema 4.491 pos 0.64 neg -0.00 top1 0.24 1.82s/step\n"}
+,{"stream_name":"stdout","time":708.16850668,"data":"  [base] 250/1200 loss 4.522 ema 4.491 pos 0.64 neg -0.00 top1 0.24 1.82s/step\n"}
+,{"stream_name":"stdout","time":754.108445105,"data":"  [base] 275/1200 loss 4.509 ema 4.471 pos 0.65 neg -0.00 top1 0.32 1.93s/step\n"}
+,{"stream_name":"stdout","time":754.324968252,"data":"  [base] 275/1200 loss 4.509 ema 4.471 pos 0.65 neg -0.00 top1 0.32 1.93s/step\n"}
+,{"stream_name":"stdout","time":799.958839968,"data":"  [base] 300/1200 loss 4.387 ema 4.450 pos 0.71 neg -0.00 top1 0.36 1.85s/step\n"}
+,{"stream_name":"stdout","time":800.175030425,"data":"  [base] 300/1200 loss 4.387 ema 4.450 pos 0.71 neg -0.00 top1 0.36 1.85s/step\n"}
+,{"stream_name":"stdout","time":814.171717359,"data":"  [base] mid probe {'acc_h': 0.4065, 'train_acc_h': 0.621, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.4195, 'train_acc_z': 0.4975, 'h_feat_std': 0.2804713845252991, 'step': 300}\n"}
+,{"stream_name":"stdout","time":814.375605628,"data":"  [base] mid probe {'acc_h': 0.4065, 'train_acc_h': 0.621, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.4195, 'train_acc_z': 0.4975, 'h_feat_std': 0.2804713845252991, 'step': 300}\n"}
+,{"stream_name":"stdout","time":858.841328272,"data":"  [base] 325/1200 loss 4.518 ema 4.433 pos 0.65 neg -0.00 top1 0.25 1.90s/step\n"}
+,{"stream_name":"stdout","time":859.060034975,"data":"  [base] 325/1200 loss 4.518 ema 4.433 pos 0.65 neg -0.00 top1 0.25 1.90s/step\n"}
+,{"stream_name":"stdout","time":904.030751173,"data":"  [base] 350/1200 loss 4.408 ema 4.424 pos 0.70 neg -0.00 top1 0.27 1.73s/step\n"}
+,{"stream_name":"stdout","time":904.248898018,"data":"  [base] 350/1200 loss 4.408 ema 4.424 pos 0.70 neg -0.00 top1 0.27 1.73s/step\n"}
+,{"stream_name":"stdout","time":940.846875287,"data":"  [base] time cap hit at step 370\n"}
+,{"stream_name":"stdout","time":941.053400469,"data":"  [base] time cap hit at step 370\n"}
+,{"stream_name":"stdout","time":989.834724989,"data":"[base s100] done 370 steps in 12.3 min: probe h 0.4712 z 0.4471\n"}
+,{"stream_name":"stdout","time":990.04142635,"data":"[base s100] done 370 steps in 12.3 min: probe h 0.4712 z 0.4471\n"}
+,{"stream_name":"stdout","time":992.715274439,"data":"  [tau0.1] 1/1200 loss 5.470 ema 5.470 pos 0.79 neg 0.74 top1 0.03 1.92s/step\n"}
+,{"stream_name":"stdout","time":992.921935082,"data":"  [tau0.1] 1/1200 loss 5.470 ema 5.470 pos 0.79 neg 0.74 top1 0.03 1.92s/step\n"}
+,{"stream_name":"stdout","time":1036.46082717,"data":"  [tau0.1] 25/1200 loss 4.484 ema 5.215 pos 0.78 neg 0.52 top1 0.08 1.83s/step\n"}
+,{"stream_name":"stdout","time":1036.680551741,"data":"  [tau0.1] 25/1200 loss 4.484 ema 5.215 pos 0.78 neg 0.52 top1 0.08 1.83s/step\n"}
+,{"stream_name":"stdout","time":1082.18693204,"data":"  [tau0.1] 50/1200 loss 4.155 ema 4.820 pos 0.71 neg 0.35 top1 0.18 1.90s/step\n"}
+,{"stream_name":"stdout","time":1082.40521024,"data":"  [tau0.1] 50/1200 loss 4.155 ema 4.820 pos 0.71 neg 0.35 top1 0.18 1.90s/step\n"}
+,{"stream_name":"stdout","time":1128.096137786,"data":"  [tau0.1] 75/1200 loss 4.044 ema 4.466 pos 0.68 neg 0.33 top1 0.14 1.83s/step\n"}
+,{"stream_name":"stdout","time":1128.312900444,"data":"  [tau0.1] 75/1200 loss 4.044 ema 4.466 pos 0.68 neg 0.33 top1 0.14 1.83s/step\n"}
+,{"stream_name":"stdout","time":1173.311894794,"data":"  [tau0.1] 100/1200 loss 3.598 ema 4.164 pos 0.68 neg 0.20 top1 0.27 1.85s/step\n"}
+,{"stream_name":"stdout","time":1173.526445122,"data":"  [tau0.1] 100/1200 loss 3.598 ema 4.164 pos 0.68 neg 0.20 top1 0.27 1.85s/step\n"}
+,{"stream_name":"stdout","time":1218.293441427,"data":"  [tau0.1] 125/1200 loss 3.401 ema 3.896 pos 0.68 neg 0.16 top1 0.32 1.85s/step\n"}
+,{"stream_name":"stdout","time":1218.513918626,"data":"  [tau0.1] 125/1200 loss 3.401 ema 3.896 pos 0.68 neg 0.16 top1 0.32 1.85s/step\n"}
+,{"stream_name":"stdout","time":1264.445881851,"data":"  [tau0.1] 150/1200 loss 3.461 ema 3.701 pos 0.66 neg 0.16 top1 0.31 1.75s/step\n"}
+,{"stream_name":"stdout","time":1264.666046818,"data":"  [tau0.1] 150/1200 loss 3.461 ema 3.701 pos 0.66 neg 0.16 top1 0.31 1.75s/step\n"}
+,{"stream_name":"stdout","time":1310.028906157,"data":"  [tau0.1] 175/1200 loss 2.816 ema 3.507 pos 0.70 neg 0.11 top1 0.41 1.74s/step\n"}
+,{"stream_name":"stdout","time":1310.248820532,"data":"  [tau0.1] 175/1200 loss 2.816 ema 3.507 pos 0.70 neg 0.11 top1 0.41 1.74s/step\n"}
+,{"stream_name":"stdout","time":1355.938828962,"data":"  [tau0.1] 200/1200 loss 2.921 ema 3.324 pos 0.65 neg 0.06 top1 0.41 1.85s/step\n"}
+,{"stream_name":"stdout","time":1356.153898395,"data":"  [tau0.1] 200/1200 loss 2.921 ema 3.324 pos 0.65 neg 0.06 top1 0.41 1.85s/step\n"}
+,{"stream_name":"stdout","time":1401.433703765,"data":"  [tau0.1] 225/1200 loss 3.127 ema 3.210 pos 0.62 neg 0.06 top1 0.33 1.85s/step\n"}
+,{"stream_name":"stdout","time":1401.651887208,"data":"  [tau0.1] 225/1200 loss 3.127 ema 3.210 pos 0.62 neg 0.06 top1 0.33 1.85s/step\n"}
+,{"stream_name":"stdout","time":1446.590336002,"data":"  [tau0.1] 250/1200 loss 2.963 ema 3.089 pos 0.65 neg 0.07 top1 0.39 1.70s/step\n"}
+,{"stream_name":"stdout","time":1446.809419947,"data":"  [tau0.1] 250/1200 loss 2.963 ema 3.089 pos 0.65 neg 0.07 top1 0.39 1.70s/step\n"}
+,{"stream_name":"stdout","time":1492.481851295,"data":"  [tau0.1] 275/1200 loss 3.045 ema 3.002 pos 0.61 neg 0.05 top1 0.41 1.89s/step\n"}
+,{"stream_name":"stdout","time":1492.698776089,"data":"  [tau0.1] 275/1200 loss 3.045 ema 3.002 pos 0.61 neg 0.05 top1 0.41 1.89s/step\n"}
+,{"stream_name":"stdout","time":1537.762200704,"data":"  [tau0.1] 300/1200 loss 2.412 ema 2.861 pos 0.66 neg 0.04 top1 0.46 1.85s/step\n"}
+,{"stream_name":"stdout","time":1537.969206778,"data":"  [tau0.1] 300/1200 loss 2.412 ema 2.861 pos 0.66 neg 0.04 top1 0.46 1.85s/step\n"}
+,{"stream_name":"stdout","time":1551.844492486,"data":"  [tau0.1] mid probe {'acc_h': 0.4205, 'train_acc_h': 0.652, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.4395, 'train_acc_z': 0.5375, 'h_feat_std': 0.24660895764827728, 'step': 300}\n"}
+,{"stream_name":"stdout","time":1552.048853912,"data":"  [tau0.1] mid probe {'acc_h': 0.4205, 'train_acc_h': 0.652, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.4395, 'train_acc_z': 0.5375, 'h_feat_std': 0.24660895764827728, 'step': 300}\n"}
+,{"stream_name":"stdout","time":1597.556854172,"data":"  [tau0.1] 325/1200 loss 2.837 ema 2.757 pos 0.61 neg 0.03 top1 0.41 1.86s/step\n"}
+,{"stream_name":"stdout","time":1597.777113406,"data":"  [tau0.1] 325/1200 loss 2.837 ema 2.757 pos 0.61 neg 0.03 top1 0.41 1.86s/step\n"}
+,{"stream_name":"stdout","time":1643.736316044,"data":"  [tau0.1] 350/1200 loss 2.374 ema 2.683 pos 0.64 neg 0.03 top1 0.51 1.84s/step\n"}
+,{"stream_name":"stdout","time":1643.95794911,"data":"  [tau0.1] 350/1200 loss 2.374 ema 2.683 pos 0.64 neg 0.03 top1 0.51 1.84s/step\n"}
+,{"stream_name":"stdout","time":1682.613847569,"data":"  [tau0.1] time cap hit at step 371\n"}
+,{"stream_name":"stdout","time":1682.81784976,"data":"  [tau0.1] time cap hit at step 371\n"}
+,{"stream_name":"stdout","time":1731.862415396,"data":"[tau0.1 s100] done 371 steps in 12.4 min: probe h 0.4890 z 0.4708\n"}
+,{"stream_name":"stdout","time":1732.07003158,"data":"[tau0.1 s100] done 371 steps in 12.4 min: probe h 0.4890 z 0.4708\n"}
+,{"stream_name":"stdout","time":1734.687802347,"data":"  [tau1.0] 1/1200 loss 5.493 ema 5.493 pos 0.79 neg 0.74 top1 0.03 1.89s/step\n"}
+,{"stream_name":"stdout","time":1734.8908986,"data":"  [tau1.0] 1/1200 loss 5.493 ema 5.493 pos 0.79 neg 0.74 top1 0.03 1.89s/step\n"}
+,{"stream_name":"stdout","time":1778.303908993,"data":"  [tau1.0] 25/1200 loss 5.125 ema 5.407 pos 0.58 neg 0.04 top1 0.07 1.75s/step\n"}
+,{"stream_name":"stdout","time":1778.524014222,"data":"  [tau1.0] 25/1200 loss 5.125 ema 5.407 pos 0.58 neg 0.04 top1 0.07 1.75s/step\n"}
+,{"stream_name":"stdout","time":1824.067179089,"data":"  [tau1.0] 50/1200 loss 5.091 ema 5.282 pos 0.57 neg 0.01 top1 0.11 1.86s/step\n"}
+,{"stream_name":"stdout","time":1824.286966846,"data":"  [tau1.0] 50/1200 loss 5.091 ema 5.282 pos 0.57 neg 0.01 top1 0.11 1.86s/step\n"}
+,{"stream_name":"stdout","time":1870.187210093,"data":"  [tau1.0] 75/1200 loss 5.091 ema 5.188 pos 0.56 neg 0.00 top1 0.06 1.81s/step\n"}
+,{"stream_name":"stdout","time":1870.41224235,"data":"  [tau1.0] 75/1200 loss 5.091 ema 5.188 pos 0.56 neg 0.00 top1 0.06 1.81s/step\n"}
+,{"stream_name":"stdout","time":1915.972887938,"data":"  [tau1.0] 100/1200 loss 4.969 ema 5.118 pos 0.69 neg 0.01 top1 0.11 1.85s/step\n"}
+,{"stream_name":"stdout","time":1916.194950818,"data":"  [tau1.0] 100/1200 loss 4.969 ema 5.118 pos 0.69 neg 0.01 top1 0.11 1.85s/step\n"}
+,{"stream_name":"stdout","time":1961.736983688,"data":"  [tau1.0] 125/1200 loss 4.982 ema 5.066 pos 0.66 neg -0.00 top1 0.20 1.88s/step\n"}
+,{"stream_name":"stdout","time":1961.957497,"data":"  [tau1.0] 125/1200 loss 4.982 ema 5.066 pos 0.66 neg -0.00 top1 0.20 1.88s/step\n"}
+,{"stream_name":"stdout","time":2007.382357161,"data":"  [tau1.0] 150/1200 loss 4.977 ema 5.030 pos 0.66 neg -0.00 top1 0.14 1.94s/step\n"}
+,{"stream_name":"stdout","time":2007.604045134,"data":"  [tau1.0] 150/1200 loss 4.977 ema 5.030 pos 0.66 neg -0.00 top1 0.14 1.94s/step\n"}
+,{"stream_name":"stdout","time":2053.114848926,"data":"  [tau1.0] 175/1200 loss 4.885 ema 4.999 pos 0.75 neg -0.00 top1 0.25 1.82s/step\n"}
+,{"stream_name":"stdout","time":2053.335823355,"data":"  [tau1.0] 175/1200 loss 4.885 ema 4.999 pos 0.75 neg -0.00 top1 0.25 1.82s/step\n"}
+,{"stream_name":"stdout","time":2098.887897076,"data":"  [tau1.0] 200/1200 loss 4.940 ema 4.976 pos 0.70 neg 0.00 top1 0.20 1.89s/step\n"}
+,{"stream_name":"stdout","time":2099.109900768,"data":"  [tau1.0] 200/1200 loss 4.940 ema 4.976 pos 0.70 neg 0.00 top1 0.20 1.89s/step\n"}
+,{"stream_name":"stdout","time":2144.909767913,"data":"  [tau1.0] 225/1200 loss 4.963 ema 4.962 pos 0.67 neg -0.00 top1 0.14 1.85s/step\n"}
+,{"stream_name":"stdout","time":2145.129828816,"data":"  [tau1.0] 225/1200 loss 4.963 ema 4.962 pos 0.67 neg -0.00 top1 0.14 1.85s/step\n"}
+,{"stream_name":"stdout","time":2190.830839752,"data":"  [tau1.0] 250/1200 loss 4.941 ema 4.950 pos 0.69 neg -0.00 top1 0.25 1.83s/step\n"}
+,{"stream_name":"stdout","time":2191.052145174,"data":"  [tau1.0] 250/1200 loss 4.941 ema 4.950 pos 0.69 neg -0.00 top1 0.25 1.83s/step\n"}
+,{"stream_name":"stdout","time":2236.852147904,"data":"  [tau1.0] 275/1200 loss 4.962 ema 4.941 pos 0.66 neg -0.00 top1 0.21 1.73s/step\n"}
+,{"stream_name":"stdout","time":2237.073397828,"data":"  [tau1.0] 275/1200 loss 4.962 ema 4.941 pos 0.66 neg -0.00 top1 0.21 1.73s/step\n"}
+,{"stream_name":"stdout","time":2282.402027154,"data":"  [tau1.0] 300/1200 loss 4.913 ema 4.930 pos 0.71 neg -0.00 top1 0.26 1.90s/step\n"}
+,{"stream_name":"stdout","time":2282.616412059,"data":"  [tau1.0] 300/1200 loss 4.913 ema 4.930 pos 0.71 neg -0.00 top1 0.26 1.90s/step\n"}
+,{"stream_name":"stdout","time":2296.820019602,"data":"  [tau1.0] mid probe {'acc_h': 0.4135, 'train_acc_h': 0.6125, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.3825, 'train_acc_z': 0.4955, 'h_feat_std': 0.2833861708641052, 'step': 300}\n"}
+,{"stream_name":"stdout","time":2297.023914937,"data":"  [tau1.0] mid probe {'acc_h': 0.4135, 'train_acc_h': 0.6125, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.3825, 'train_acc_z': 0.4955, 'h_feat_std': 0.2833861708641052, 'step': 300}\n"}
+,{"stream_name":"stdout","time":2342.811837716,"data":"  [tau1.0] 325/1200 loss 4.951 ema 4.921 pos 0.68 neg -0.00 top1 0.23 1.89s/step\n"}
+,{"stream_name":"stdout","time":2343.035193787,"data":"  [tau1.0] 325/1200 loss 4.951 ema 4.921 pos 0.68 neg -0.00 top1 0.23 1.89s/step\n"}
+,{"stream_name":"stdout","time":2388.787041156,"data":"  [tau1.0] 350/1200 loss 4.903 ema 4.916 pos 0.72 neg -0.00 top1 0.26 1.86s/step\n"}
+,{"stream_name":"stdout","time":2389.010831809,"data":"  [tau1.0] 350/1200 loss 4.903 ema 4.916 pos 0.72 neg -0.00 top1 0.26 1.86s/step\n"}
+,{"stream_name":"stdout","time":2425.80589248,"data":"  [tau1.0] time cap hit at step 370\n"}
+,{"stream_name":"stdout","time":2426.013848982,"data":"  [tau1.0] time cap hit at step 370\n"}
+,{"stream_name":"stdout","time":2474.512488208,"data":"[tau1.0 s100] done 370 steps in 12.4 min: probe h 0.4716 z 0.4283\n"}
+,{"stream_name":"stdout","time":2474.722874315,"data":"[tau1.0 s100] done 370 steps in 12.4 min: probe h 0.4716 z 0.4283\n"}
+,{"stream_name":"stdout","time":2477.311366015,"data":"  [nohead] 1/1200 loss 5.394 ema 5.394 pos 0.81 neg 0.72 top1 0.11 1.87s/step\n"}
+,{"stream_name":"stdout","time":2477.517900299,"data":"  [nohead] 1/1200 loss 5.394 ema 5.394 pos 0.81 neg 0.72 top1 0.11 1.87s/step\n"}
+,{"stream_name":"stdout","time":2521.765172663,"data":"  [nohead] 25/1200 loss 5.149 ema 5.334 pos 0.76 neg 0.51 top1 0.08 1.94s/step\n"}
+,{"stream_name":"stdout","time":2521.990917434,"data":"  [nohead] 25/1200 loss 5.149 ema 5.334 pos 0.76 neg 0.51 top1 0.08 1.94s/step\n"}
+,{"stream_name":"stdout","time":2567.777880359,"data":"  [nohead] 50/1200 loss 5.034 ema 5.224 pos 0.74 neg 0.42 top1 0.08 1.87s/step\n"}
+,{"stream_name":"stdout","time":2568.000909503,"data":"  [nohead] 50/1200 loss 5.034 ema 5.224 pos 0.74 neg 0.42 top1 0.08 1.87s/step\n"}
+,{"stream_name":"stdout","time":2613.45025762,"data":"  [nohead] 75/1200 loss 4.997 ema 5.144 pos 0.74 neg 0.40 top1 0.11 1.86s/step\n"}
+,{"stream_name":"stdout","time":2613.673951639,"data":"  [nohead] 75/1200 loss 4.997 ema 5.144 pos 0.74 neg 0.40 top1 0.11 1.86s/step\n"}
+,{"stream_name":"stdout","time":2658.870821236,"data":"  [nohead] 100/1200 loss 4.981 ema 5.085 pos 0.71 neg 0.36 top1 0.13 1.87s/step\n"}
+,{"stream_name":"stdout","time":2659.107900486,"data":"  [nohead] 100/1200 loss 4.981 ema 5.085 pos 0.71 neg 0.36 top1 0.13 1.87s/step\n"}
+,{"stream_name":"stdout","time":2705.517897462,"data":"  [nohead] 125/1200 loss 4.884 ema 5.040 pos 0.76 neg 0.37 top1 0.13 1.71s/step\n"}
+,{"stream_name":"stdout","time":2705.743909599,"data":"  [nohead] 125/1200 loss 4.884 ema 5.040 pos 0.76 neg 0.37 top1 0.13 1.71s/step\n"}
+,{"stream_name":"stdout","time":2751.048597525,"data":"  [nohead] 150/1200 loss 4.885 ema 4.999 pos 0.75 neg 0.35 top1 0.14 1.85s/step\n"}
+,{"stream_name":"stdout","time":2751.262313406,"data":"  [nohead] 150/1200 loss 4.885 ema 4.999 pos 0.75 neg 0.35 top1 0.14 1.85s/step\n"}
+,{"stream_name":"stdout","time":2797.342951457,"data":"  [nohead] 175/1200 loss 4.839 ema 4.964 pos 0.76 neg 0.34 top1 0.22 1.84s/step\n"}
+,{"stream_name":"stdout","time":2797.563900841,"data":"  [nohead] 175/1200 loss 4.839 ema 4.964 pos 0.76 neg 0.34 top1 0.22 1.84s/step\n"}
+,{"stream_name":"stdout","time":2843.419238883,"data":"  [nohead] 200/1200 loss 4.897 ema 4.935 pos 0.72 neg 0.34 top1 0.14 1.87s/step\n"}
+,{"stream_name":"stdout","time":2843.642902569,"data":"  [nohead] 200/1200 loss 4.897 ema 4.935 pos 0.72 neg 0.34 top1 0.14 1.87s/step\n"}
+,{"stream_name":"stdout","time":2888.493874624,"data":"  [nohead] 225/1200 loss 4.844 ema 4.919 pos 0.74 neg 0.32 top1 0.19 1.71s/step\n"}
+,{"stream_name":"stdout","time":2888.714896574,"data":"  [nohead] 225/1200 loss 4.844 ema 4.919 pos 0.74 neg 0.32 top1 0.19 1.71s/step\n"}
+,{"stream_name":"stdout","time":2933.735874168,"data":"  [nohead] 250/1200 loss 4.839 ema 4.909 pos 0.75 neg 0.34 top1 0.24 1.83s/step\n"}
+,{"stream_name":"stdout","time":2933.954755702,"data":"  [nohead] 250/1200 loss 4.839 ema 4.909 pos 0.75 neg 0.34 top1 0.24 1.83s/step\n"}
+,{"stream_name":"stdout","time":2979.616910434,"data":"  [nohead] 275/1200 loss 4.887 ema 4.891 pos 0.71 neg 0.32 top1 0.21 1.89s/step\n"}
+,{"stream_name":"stdout","time":2979.836768675,"data":"  [nohead] 275/1200 loss 4.887 ema 4.891 pos 0.71 neg 0.32 top1 0.21 1.89s/step\n"}
+,{"stream_name":"stdout","time":3025.26400514,"data":"  [nohead] 300/1200 loss 4.873 ema 4.876 pos 0.72 neg 0.33 top1 0.15 1.81s/step\n"}
+,{"stream_name":"stdout","time":3025.472573494,"data":"  [nohead] 300/1200 loss 4.873 ema 4.876 pos 0.72 neg 0.33 top1 0.15 1.81s/step\n"}
+,{"stream_name":"stdout","time":3039.160854819,"data":"  [nohead] mid probe {'acc_h': 0.417, 'train_acc_h': 0.5345, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.531265914440155, 'step': 300}\n"}
+,{"stream_name":"stdout","time":3039.36652255,"data":"  [nohead] mid probe {'acc_h': 0.417, 'train_acc_h': 0.5345, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.531265914440155, 'step': 300}\n"}
+,{"stream_name":"stdout","time":3085.005395082,"data":"  [nohead] 325/1200 loss 4.855 ema 4.860 pos 0.70 neg 0.30 top1 0.18 1.83s/step\n"}
+,{"stream_name":"stdout","time":3085.227541784,"data":"  [nohead] 325/1200 loss 4.855 ema 4.860 pos 0.70 neg 0.30 top1 0.18 1.83s/step\n"}
+,{"stream_name":"stdout","time":3129.760942839,"data":"  [nohead] 350/1200 loss 4.882 ema 4.853 pos 0.71 neg 0.32 top1 0.19 1.85s/step\n"}
+,{"stream_name":"stdout","time":3129.987708431,"data":"  [nohead] 350/1200 loss 4.882 ema 4.853 pos 0.71 neg 0.32 top1 0.19 1.85s/step\n"}
+,{"stream_name":"stdout","time":3170.448398645,"data":"  [nohead] time cap hit at step 372\n"}
+,{"stream_name":"stdout","time":3170.656540037,"data":"  [nohead] time cap hit at step 372\n"}
+,{"stream_name":"stdout","time":3218.828967492,"data":"[nohead s100] done 372 steps in 12.4 min: probe h 0.4536\n"}
+,{"stream_name":"stdout","time":3219.038238448,"data":"[nohead s100] done 372 steps in 12.4 min: probe h 0.4536\n"}
+,{"stream_name":"stdout","time":3221.577699003,"data":"  [aug_crop] 1/1200 loss 5.277 ema 5.277 pos 0.90 neg 0.76 top1 0.33 1.82s/step\n"}
+,{"stream_name":"stdout","time":3221.783910542,"data":"  [aug_crop] 1/1200 loss 5.277 ema 5.277 pos 0.90 neg 0.76 top1 0.33 1.82s/step\n"}
+,{"stream_name":"stdout","time":3264.455822419,"data":"  [aug_crop] 25/1200 loss 4.177 ema 4.979 pos 0.89 neg 0.02 top1 0.55 1.77s/step\n"}
+,{"stream_name":"stdout","time":3264.680284314,"data":"  [aug_crop] 25/1200 loss 4.177 ema 4.979 pos 0.89 neg 0.02 top1 0.55 1.77s/step\n"}
+,{"stream_name":"stdout","time":3308.647997543,"data":"  [aug_crop] 50/1200 loss 4.045 ema 4.624 pos 0.89 neg 0.00 top1 0.65 1.69s/step\n"}
+,{"stream_name":"stdout","time":3308.870092289,"data":"  [aug_crop] 50/1200 loss 4.045 ema 4.624 pos 0.89 neg 0.00 top1 0.65 1.69s/step\n"}
+,{"stream_name":"stdout","time":3352.937847369,"data":"  [aug_crop] 75/1200 loss 4.003 ema 4.378 pos 0.89 neg -0.00 top1 0.71 1.76s/step\n"}
+,{"stream_name":"stdout","time":3353.329605988,"data":"  [aug_crop] 75/1200 loss 4.003 ema 4.378 pos 0.89 neg -0.00 top1 0.71 1.76s/step\n"}
+,{"stream_name":"stdout","time":3396.699886933,"data":"  [aug_crop] 100/1200 loss 3.958 ema 4.220 pos 0.89 neg -0.00 top1 0.81 1.80s/step\n"}
+,{"stream_name":"stdout","time":3396.92688262,"data":"  [aug_crop] 100/1200 loss 3.958 ema 4.220 pos 0.89 neg -0.00 top1 0.81 1.80s/step\n"}
+,{"stream_name":"stdout","time":3439.886832842,"data":"  [aug_crop] 125/1200 loss 3.949 ema 4.113 pos 0.89 neg -0.00 top1 0.77 1.63s/step\n"}
+,{"stream_name":"stdout","time":3440.112299374,"data":"  [aug_crop] 125/1200 loss 3.949 ema 4.113 pos 0.89 neg -0.00 top1 0.77 1.63s/step\n"}
+,{"stream_name":"stdout","time":3483.40588534,"data":"  [aug_crop] 150/1200 loss 3.947 ema 4.042 pos 0.88 neg -0.00 top1 0.77 1.80s/step\n"}
+,{"stream_name":"stdout","time":3483.632337176,"data":"  [aug_crop] 150/1200 loss 3.947 ema 4.042 pos 0.88 neg -0.00 top1 0.77 1.80s/step\n"}
+,{"stream_name":"stdout","time":3526.750820245,"data":"  [aug_crop] 175/1200 loss 3.906 ema 3.989 pos 0.90 neg -0.00 top1 0.85 1.79s/step\n"}
+,{"stream_name":"stdout","time":3526.975412584,"data":"  [aug_crop] 175/1200 loss 3.906 ema 3.989 pos 0.90 neg -0.00 top1 0.85 1.79s/step\n"}
+,{"stream_name":"stdout","time":3570.187914836,"data":"  [aug_crop] 200/1200 loss 3.913 ema 3.962 pos 0.90 neg -0.00 top1 0.83 1.69s/step\n"}
+,{"stream_name":"stdout","time":3570.415015339,"data":"  [aug_crop] 200/1200 loss 3.913 ema 3.962 pos 0.90 neg -0.00 top1 0.83 1.69s/step\n"}
+,{"stream_name":"stdout","time":3613.4100614,"data":"  [aug_crop] 225/1200 loss 3.896 ema 3.938 pos 0.90 neg -0.00 top1 0.82 1.77s/step\n"}
+,{"stream_name":"stdout","time":3613.640036349,"data":"  [aug_crop] 225/1200 loss 3.896 ema 3.938 pos 0.90 neg -0.00 top1 0.82 1.77s/step\n"}
+,{"stream_name":"stdout","time":3657.120623511,"data":"  [aug_crop] 250/1200 loss 3.907 ema 3.921 pos 0.89 neg -0.00 top1 0.82 1.80s/step\n"}
+,{"stream_name":"stdout","time":3657.351651831,"data":"  [aug_crop] 250/1200 loss 3.907 ema 3.921 pos 0.89 neg -0.00 top1 0.82 1.80s/step\n"}
+,{"stream_name":"stdout","time":3701.069867915,"data":"  [aug_crop] 275/1200 loss 3.864 ema 3.909 pos 0.91 neg -0.00 top1 0.85 1.73s/step\n"}
+,{"stream_name":"stdout","time":3701.297446026,"data":"  [aug_crop] 275/1200 loss 3.864 ema 3.909 pos 0.91 neg -0.00 top1 0.85 1.73s/step\n"}
+,{"stream_name":"stdout","time":3744.137900923,"data":"  [aug_crop] 300/1200 loss 3.871 ema 3.896 pos 0.90 neg -0.00 top1 0.86 1.73s/step\n"}
+,{"stream_name":"stdout","time":3744.350947299,"data":"  [aug_crop] 300/1200 loss 3.871 ema 3.896 pos 0.90 neg -0.00 top1 0.86 1.73s/step\n"}
+,{"stream_name":"stdout","time":3758.203725599,"data":"  [aug_crop] mid probe {'acc_h': 0.3645, 'train_acc_h': 0.5555, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.312, 'train_acc_z': 0.4175, 'h_feat_std': 0.4499475657939911, 'step': 300}\n"}
+,{"stream_name":"stdout","time":3758.406927366,"data":"  [aug_crop] mid probe {'acc_h': 0.3645, 'train_acc_h': 0.5555, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.312, 'train_acc_z': 0.4175, 'h_feat_std': 0.4499475657939911, 'step': 300}\n"}
+,{"stream_name":"stdout","time":3800.570377767,"data":"  [aug_crop] 325/1200 loss 3.922 ema 3.889 pos 0.88 neg -0.00 top1 0.85 1.75s/step\n"}
+,{"stream_name":"stdout","time":3800.796598691,"data":"  [aug_crop] 325/1200 loss 3.922 ema 3.889 pos 0.88 neg -0.00 top1 0.85 1.75s/step\n"}
+,{"stream_name":"stdout","time":3843.263923337,"data":"  [aug_crop] 350/1200 loss 3.877 ema 3.884 pos 0.90 neg -0.00 top1 0.86 1.76s/step\n"}
+,{"stream_name":"stdout","time":3843.495314557,"data":"  [aug_crop] 350/1200 loss 3.877 ema 3.884 pos 0.90 neg -0.00 top1 0.86 1.76s/step\n"}
+,{"stream_name":"stdout","time":3886.43542637,"data":"  [aug_crop] 375/1200 loss 3.880 ema 3.877 pos 0.90 neg -0.00 top1 0.88 1.74s/step\n"}
+,{"stream_name":"stdout","time":3886.660813339,"data":"  [aug_crop] 375/1200 loss 3.880 ema 3.877 pos 0.90 neg -0.00 top1 0.88 1.74s/step\n"}
+,{"stream_name":"stdout","time":3918.324913717,"data":"  [aug_crop] time cap hit at step 394\n"}
+,{"stream_name":"stdout","time":3918.530882481,"data":"  [aug_crop] time cap hit at step 394\n"}
+,{"stream_name":"stdout","time":3967.245311651,"data":"[aug_crop s100] done 394 steps in 12.5 min: probe h 0.4202 z 0.3529\n"}
+,{"stream_name":"stdout","time":3967.461184563,"data":"[aug_crop s100] done 394 steps in 12.5 min: probe h 0.4202 z 0.3529\n"}
+,{"stream_name":"stdout","time":3969.987939341,"data":"  [aug_color] 1/1200 loss 5.316 ema 5.316 pos 0.88 neg 0.76 top1 0.40 1.79s/step\n"}
+,{"stream_name":"stdout","time":3970.191585255,"data":"  [aug_color] 1/1200 loss 5.316 ema 5.316 pos 0.88 neg 0.76 top1 0.40 1.79s/step\n"}
+,{"stream_name":"stdout","time":4011.134911098,"data":"  [aug_color] 25/1200 loss 4.383 ema 5.109 pos 0.73 neg 0.03 top1 0.47 1.79s/step\n"}
+,{"stream_name":"stdout","time":4011.348440052,"data":"  [aug_color] 25/1200 loss 4.383 ema 5.109 pos 0.73 neg 0.03 top1 0.47 1.79s/step\n"}
+,{"stream_name":"stdout","time":4053.835203824,"data":"  [aug_color] 50/1200 loss 3.925 ema 4.685 pos 0.93 neg -0.00 top1 0.94 1.60s/step\n"}
+,{"stream_name":"stdout","time":4054.043959884,"data":"  [aug_color] 50/1200 loss 3.925 ema 4.685 pos 0.93 neg -0.00 top1 0.94 1.60s/step\n"}
+,{"stream_name":"stdout","time":4096.696832801,"data":"  [aug_color] 75/1200 loss 3.831 ema 4.356 pos 0.96 neg -0.00 top1 0.98 1.62s/step\n"}
+,{"stream_name":"stdout","time":4096.906239053,"data":"  [aug_color] 75/1200 loss 3.831 ema 4.356 pos 0.96 neg -0.00 top1 0.98 1.62s/step\n"}
+,{"stream_name":"stdout","time":4139.65482871,"data":"  [aug_color] 100/1200 loss 3.778 ema 4.138 pos 0.97 neg -0.00 top1 1.00 1.74s/step\n"}
+,{"stream_name":"stdout","time":4139.8645357,"data":"  [aug_color] 100/1200 loss 3.778 ema 4.138 pos 0.97 neg -0.00 top1 1.00 1.74s/step\n"}
+,{"stream_name":"stdout","time":4182.426403962,"data":"  [aug_color] 125/1200 loss 3.758 ema 3.992 pos 0.97 neg -0.00 top1 1.00 1.78s/step\n"}
+,{"stream_name":"stdout","time":4182.642186677,"data":"  [aug_color] 125/1200 loss 3.758 ema 3.992 pos 0.97 neg -0.00 top1 1.00 1.78s/step\n"}
+,{"stream_name":"stdout","time":4224.124835272,"data":"  [aug_color] 150/1200 loss 3.725 ema 3.894 pos 0.98 neg -0.00 top1 1.00 1.66s/step\n"}
+,{"stream_name":"stdout","time":4224.343234483,"data":"  [aug_color] 150/1200 loss 3.725 ema 3.894 pos 0.98 neg -0.00 top1 1.00 1.66s/step\n"}
+,{"stream_name":"stdout","time":4265.933068376,"data":"  [aug_color] 175/1200 loss 3.714 ema 3.828 pos 0.98 neg -0.00 top1 1.00 1.71s/step\n"}
+,{"stream_name":"stdout","time":4266.148377957,"data":"  [aug_color] 175/1200 loss 3.714 ema 3.828 pos 0.98 neg -0.00 top1 1.00 1.71s/step\n"}
+,{"stream_name":"stdout","time":4308.865913452,"data":"  [aug_color] 200/1200 loss 3.710 ema 3.782 pos 0.98 neg -0.00 top1 1.00 1.61s/step\n"}
+,{"stream_name":"stdout","time":4309.087238213,"data":"  [aug_color] 200/1200 loss 3.710 ema 3.782 pos 0.98 neg -0.00 top1 1.00 1.61s/step\n"}
+,{"stream_name":"stdout","time":4351.02996714,"data":"  [aug_color] 225/1200 loss 3.694 ema 3.751 pos 0.98 neg -0.00 top1 1.00 1.68s/step\n"}
+,{"stream_name":"stdout","time":4351.243754369,"data":"  [aug_color] 225/1200 loss 3.694 ema 3.751 pos 0.98 neg -0.00 top1 1.00 1.68s/step\n"}
+,{"stream_name":"stdout","time":4393.20384374,"data":"  [aug_color] 250/1200 loss 3.697 ema 3.729 pos 0.98 neg 0.00 top1 1.00 1.75s/step\n"}
+,{"stream_name":"stdout","time":4393.412394538,"data":"  [aug_color] 250/1200 loss 3.697 ema 3.729 pos 0.98 neg 0.00 top1 1.00 1.75s/step\n"}
+,{"stream_name":"stdout","time":4436.378004838,"data":"  [aug_color] 275/1200 loss 3.685 ema 3.714 pos 0.99 neg -0.00 top1 1.00 1.62s/step\n"}
+,{"stream_name":"stdout","time":4436.587704096,"data":"  [aug_color] 275/1200 loss 3.685 ema 3.714 pos 0.99 neg -0.00 top1 1.00 1.62s/step\n"}
+,{"stream_name":"stdout","time":4479.074912212,"data":"  [aug_color] 300/1200 loss 3.691 ema 3.701 pos 0.98 neg 0.00 top1 1.00 1.61s/step\n"}
+,{"stream_name":"stdout","time":4479.292097174,"data":"  [aug_color] 300/1200 loss 3.691 ema 3.701 pos 0.98 neg 0.00 top1 1.00 1.61s/step\n"}
+,{"stream_name":"stdout","time":4493.295565057,"data":"  [aug_color] mid probe {'acc_h': 0.307, 'train_acc_h': 0.539, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.2895, 'train_acc_z': 0.392, 'h_feat_std': 0.23854830861091614, 'step': 300}\n"}
+,{"stream_name":"stdout","time":4493.498112615,"data":"  [aug_color] mid probe {'acc_h': 0.307, 'train_acc_h': 0.539, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.2895, 'train_acc_z': 0.392, 'h_feat_std': 0.23854830861091614, 'step': 300}\n"}
+,{"stream_name":"stdout","time":4535.652919684,"data":"  [aug_color] 325/1200 loss 3.673 ema 3.692 pos 0.99 neg -0.00 top1 1.00 1.57s/step\n"}
+,{"stream_name":"stdout","time":4535.862685869,"data":"  [aug_color] 325/1200 loss 3.673 ema 3.692 pos 0.99 neg -0.00 top1 1.00 1.57s/step\n"}
+,{"stream_name":"stdout","time":4578.279310457,"data":"  [aug_color] 350/1200 loss 3.681 ema 3.685 pos 0.98 neg 0.00 top1 1.00 1.69s/step\n"}
+,{"stream_name":"stdout","time":4578.489401191,"data":"  [aug_color] 350/1200 loss 3.681 ema 3.685 pos 0.98 neg 0.00 top1 1.00 1.69s/step\n"}
+,{"stream_name":"stdout","time":4620.628992389,"data":"  [aug_color] 375/1200 loss 3.669 ema 3.680 pos 0.99 neg -0.00 top1 1.00 1.65s/step\n"}
+,{"stream_name":"stdout","time":4620.838613819,"data":"  [aug_color] 375/1200 loss 3.669 ema 3.680 pos 0.99 neg -0.00 top1 1.00 1.65s/step\n"}
+,{"stream_name":"stdout","time":4663.740442778,"data":"  [aug_color] 400/1200 loss 3.666 ema 3.674 pos 0.99 neg 0.00 top1 1.00 1.64s/step\n"}
+,{"stream_name":"stdout","time":4663.950595645,"data":"  [aug_color] 400/1200 loss 3.666 ema 3.674 pos 0.99 neg 0.00 top1 1.00 1.64s/step\n"}
+,{"stream_name":"stdout","time":4669.051877337,"data":"  [aug_color] time cap hit at step 403\n"}
+,{"stream_name":"stdout","time":4669.254560603,"data":"  [aug_color] time cap hit at step 403\n"}
+,{"stream_name":"stdout","time":4717.748485236,"data":"[aug_color s100] done 403 steps in 12.5 min: probe h 0.3673 z 0.3078\n"}
+,{"stream_name":"stdout","time":4717.95994089,"data":"[aug_color s100] done 403 steps in 12.5 min: probe h 0.3673 z 0.3078\n"}
+,{"stream_name":"stdout","time":4766.886316222,"data":"[random s101] done 0 steps in 0.8 min: probe h 0.3576\n"}
+,{"stream_name":"stdout","time":4767.096411938,"data":"[random s101] done 0 steps in 0.8 min: probe h 0.3576\n"}
+,{"stream_name":"stdout","time":4769.681321653,"data":"  [base] 1/1200 loss 5.462 ema 5.462 pos 0.85 neg 0.81 top1 0.04 1.86s/step\n"}
+,{"stream_name":"stdout","time":4769.889392108,"data":"  [base] 1/1200 loss 5.462 ema 5.462 pos 0.85 neg 0.81 top1 0.04 1.86s/step\n"}
+,{"stream_name":"stdout","time":4814.391888708,"data":"  [base] 25/1200 loss 4.901 ema 5.324 pos 0.58 neg 0.07 top1 0.05 1.92s/step\n"}
+,{"stream_name":"stdout","time":4814.621041063,"data":"  [base] 25/1200 loss 4.901 ema 5.324 pos 0.58 neg 0.07 top1 0.05 1.92s/step\n"}
+,{"stream_name":"stdout","time":4860.020412263,"data":"  [base] 50/1200 loss 4.641 ema 5.103 pos 0.64 neg 0.02 top1 0.20 1.87s/step\n"}
+,{"stream_name":"stdout","time":4860.249005639,"data":"  [base] 50/1200 loss 4.641 ema 5.103 pos 0.64 neg 0.02 top1 0.20 1.87s/step\n"}
+,{"stream_name":"stdout","time":4905.881221202,"data":"  [base] 75/1200 loss 4.691 ema 4.922 pos 0.59 neg 0.01 top1 0.14 1.84s/step\n"}
+,{"stream_name":"stdout","time":4906.108176904,"data":"  [base] 75/1200 loss 4.691 ema 4.922 pos 0.59 neg 0.01 top1 0.14 1.84s/step\n"}
+,{"stream_name":"stdout","time":4951.501831288,"data":"  [base] 100/1200 loss 4.433 ema 4.787 pos 0.70 neg 0.00 top1 0.22 1.80s/step\n"}
+,{"stream_name":"stdout","time":4951.734689267,"data":"  [base] 100/1200 loss 4.433 ema 4.787 pos 0.70 neg 0.00 top1 0.22 1.80s/step\n"}
+,{"stream_name":"stdout","time":4997.689210527,"data":"  [base] 125/1200 loss 4.505 ema 4.681 pos 0.65 neg -0.00 top1 0.27 1.87s/step\n"}
+,{"stream_name":"stdout","time":4997.920894589,"data":"  [base] 125/1200 loss 4.505 ema 4.681 pos 0.65 neg -0.00 top1 0.27 1.87s/step\n"}
+,{"stream_name":"stdout","time":5044.425094263,"data":"  [base] 150/1200 loss 4.522 ema 4.605 pos 0.65 neg -0.00 top1 0.21 1.81s/step\n"}
+,{"stream_name":"stdout","time":5044.658892523,"data":"  [base] 150/1200 loss 4.522 ema 4.605 pos 0.65 neg -0.00 top1 0.21 1.81s/step\n"}
+,{"stream_name":"stdout","time":5090.431115234,"data":"  [base] 175/1200 loss 4.469 ema 4.554 pos 0.67 neg -0.00 top1 0.23 1.75s/step\n"}
+,{"stream_name":"stdout","time":5090.66101824,"data":"  [base] 175/1200 loss 4.469 ema 4.554 pos 0.67 neg -0.00 top1 0.23 1.75s/step\n"}
+,{"stream_name":"stdout","time":5136.328882791,"data":"  [base] 200/1200 loss 4.459 ema 4.516 pos 0.68 neg 0.00 top1 0.29 1.86s/step\n"}
+,{"stream_name":"stdout","time":5136.563954555,"data":"  [base] 200/1200 loss 4.459 ema 4.516 pos 0.68 neg 0.00 top1 0.29 1.86s/step\n"}
+,{"stream_name":"stdout","time":5182.230923214,"data":"  [base] 225/1200 loss 4.445 ema 4.496 pos 0.68 neg 0.00 top1 0.26 1.83s/step\n"}
+,{"stream_name":"stdout","time":5182.460028022,"data":"  [base] 225/1200 loss 4.445 ema 4.496 pos 0.68 neg 0.00 top1 0.26 1.83s/step\n"}
+,{"stream_name":"stdout","time":5228.101829016,"data":"  [base] 250/1200 loss 4.513 ema 4.473 pos 0.65 neg 0.00 top1 0.26 1.73s/step\n"}
+,{"stream_name":"stdout","time":5228.33017355,"data":"  [base] 250/1200 loss 4.513 ema 4.473 pos 0.65 neg 0.00 top1 0.26 1.73s/step\n"}
+,{"stream_name":"stdout","time":5274.147444615,"data":"  [base] 275/1200 loss 4.456 ema 4.457 pos 0.68 neg -0.00 top1 0.30 1.73s/step\n"}
+,{"stream_name":"stdout","time":5274.385445377,"data":"  [base] 275/1200 loss 4.456 ema 4.457 pos 0.68 neg -0.00 top1 0.30 1.73s/step\n"}
+,{"stream_name":"stdout","time":5319.846891848,"data":"  [base] 300/1200 loss 4.427 ema 4.445 pos 0.70 neg -0.00 top1 0.27 1.90s/step\n"}
+,{"stream_name":"stdout","time":5320.05723141,"data":"  [base] 300/1200 loss 4.427 ema 4.445 pos 0.70 neg -0.00 top1 0.27 1.90s/step\n"}
+,{"stream_name":"stdout","time":5334.132948701,"data":"  [base] mid probe {'acc_h': 0.41, 'train_acc_h': 0.6245, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.4055, 'train_acc_z': 0.5005, 'h_feat_std': 0.26978594064712524, 'step': 300}\n"}
+,{"stream_name":"stdout","time":5334.336865677,"data":"  [base] mid probe {'acc_h': 0.41, 'train_acc_h': 0.6245, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.4055, 'train_acc_z': 0.5005, 'h_feat_std': 0.26978594064712524, 'step': 300}\n"}
+,{"stream_name":"stdout","time":5379.351132321,"data":"  [base] 325/1200 loss 4.407 ema 4.432 pos 0.70 neg 0.00 top1 0.30 1.89s/step\n"}
+,{"stream_name":"stdout","time":5379.58301377,"data":"  [base] 325/1200 loss 4.407 ema 4.432 pos 0.70 neg 0.00 top1 0.30 1.89s/step\n"}
+,{"stream_name":"stdout","time":5424.961912365,"data":"  [base] 350/1200 loss 4.419 ema 4.420 pos 0.69 neg -0.00 top1 0.30 1.75s/step\n"}
+,{"stream_name":"stdout","time":5425.196436485,"data":"  [base] 350/1200 loss 4.419 ema 4.420 pos 0.69 neg -0.00 top1 0.30 1.75s/step\n"}
+,{"stream_name":"stdout","time":5470.062825979,"data":"  [base] 375/1200 loss 4.393 ema 4.413 pos 0.71 neg -0.00 top1 0.33 1.83s/step\n"}
+,{"stream_name":"stdout","time":5470.295256502,"data":"  [base] 375/1200 loss 4.393 ema 4.413 pos 0.71 neg -0.00 top1 0.33 1.83s/step\n"}
+,{"stream_name":"stdout","time":5516.489227008,"data":"  [base] 400/1200 loss 4.384 ema 4.397 pos 0.71 neg -0.00 top1 0.34 1.79s/step\n"}
+,{"stream_name":"stdout","time":5516.72325168,"data":"  [base] 400/1200 loss 4.384 ema 4.397 pos 0.71 neg -0.00 top1 0.34 1.79s/step\n"}
+,{"stream_name":"stdout","time":5562.187189101,"data":"  [base] 425/1200 loss 4.380 ema 4.385 pos 0.72 neg -0.00 top1 0.24 1.98s/step\n"}
+,{"stream_name":"stdout","time":5562.419988645,"data":"  [base] 425/1200 loss 4.380 ema 4.385 pos 0.72 neg -0.00 top1 0.24 1.98s/step\n"}
+,{"stream_name":"stdout","time":5593.216867555,"data":"  [base] time cap hit at step 442\n"}
+,{"stream_name":"stdout","time":5593.426066783,"data":"  [base] time cap hit at step 442\n"}
+,{"stream_name":"stdout","time":5641.927595028,"data":"[base s101] done 442 steps in 14.6 min: probe h 0.4832 z 0.4435\n"}
+,{"stream_name":"stdout","time":5642.138272384,"data":"[base s101] done 442 steps in 14.6 min: probe h 0.4832 z 0.4435\n"}
+,{"stream_name":"stdout","time":5644.773828202,"data":"  [tau0.1] 1/1200 loss 5.359 ema 5.359 pos 0.85 neg 0.81 top1 0.04 1.91s/step\n"}
+,{"stream_name":"stdout","time":5644.982174787,"data":"  [tau0.1] 1/1200 loss 5.359 ema 5.359 pos 0.85 neg 0.81 top1 0.04 1.91s/step\n"}
+,{"stream_name":"stdout","time":5688.301825303,"data":"  [tau0.1] 25/1200 loss 4.489 ema 5.135 pos 0.80 neg 0.57 top1 0.10 1.84s/step\n"}
+,{"stream_name":"stdout","time":5688.538498005,"data":"  [tau0.1] 25/1200 loss 4.489 ema 5.135 pos 0.80 neg 0.57 top1 0.10 1.84s/step\n"}
+,{"stream_name":"stdout","time":5733.723010142,"data":"  [tau0.1] 50/1200 loss 3.909 ema 4.747 pos 0.73 neg 0.37 top1 0.17 1.85s/step\n"}
+,{"stream_name":"stdout","time":5733.954089076,"data":"  [tau0.1] 50/1200 loss 3.909 ema 4.747 pos 0.73 neg 0.37 top1 0.17 1.85s/step\n"}
+,{"stream_name":"stdout","time":5778.964251173,"data":"  [tau0.1] 75/1200 loss 3.967 ema 4.368 pos 0.67 neg 0.26 top1 0.20 1.83s/step\n"}
+,{"stream_name":"stdout","time":5779.198525058,"data":"  [tau0.1] 75/1200 loss 3.967 ema 4.368 pos 0.67 neg 0.26 top1 0.20 1.83s/step\n"}
+,{"stream_name":"stdout","time":5824.488130092,"data":"  [tau0.1] 100/1200 loss 3.241 ema 4.084 pos 0.74 neg 0.24 top1 0.29 1.84s/step\n"}
+,{"stream_name":"stdout","time":5824.719711824,"data":"  [tau0.1] 100/1200 loss 3.241 ema 4.084 pos 0.74 neg 0.24 top1 0.29 1.84s/step\n"}
+,{"stream_name":"stdout","time":5870.576911742,"data":"  [tau0.1] 125/1200 loss 3.181 ema 3.821 pos 0.67 neg 0.11 top1 0.33 1.85s/step\n"}
+,{"stream_name":"stdout","time":5870.815006107,"data":"  [tau0.1] 125/1200 loss 3.181 ema 3.821 pos 0.67 neg 0.11 top1 0.33 1.85s/step\n"}
+,{"stream_name":"stdout","time":5916.606172706,"data":"  [tau0.1] 150/1200 loss 3.717 ema 3.610 pos 0.62 neg 0.10 top1 0.25 1.88s/step\n"}
+,{"stream_name":"stdout","time":5916.838940434,"data":"  [tau0.1] 150/1200 loss 3.717 ema 3.610 pos 0.62 neg 0.10 top1 0.25 1.88s/step\n"}
+,{"stream_name":"stdout","time":5962.781716157,"data":"  [tau0.1] 175/1200 loss 3.271 ema 3.442 pos 0.64 neg 0.09 top1 0.31 1.87s/step\n"}
+,{"stream_name":"stdout","time":5963.017935547,"data":"  [tau0.1] 175/1200 loss 3.271 ema 3.442 pos 0.64 neg 0.09 top1 0.31 1.87s/step\n"}
+,{"stream_name":"stdout","time":6008.437910649,"data":"  [tau0.1] 200/1200 loss 2.938 ema 3.297 pos 0.66 neg 0.08 top1 0.36 1.83s/step\n"}
+,{"stream_name":"stdout","time":6008.673875856,"data":"  [tau0.1] 200/1200 loss 2.938 ema 3.297 pos 0.66 neg 0.08 top1 0.36 1.83s/step\n"}
+,{"stream_name":"stdout","time":6053.729788083,"data":"  [tau0.1] 225/1200 loss 2.958 ema 3.199 pos 0.64 neg 0.08 top1 0.38 1.83s/step\n"}
+,{"stream_name":"stdout","time":6053.960827631,"data":"  [tau0.1] 225/1200 loss 2.958 ema 3.199 pos 0.64 neg 0.08 top1 0.38 1.83s/step\n"}
+,{"stream_name":"stdout","time":6099.228646844,"data":"  [tau0.1] 250/1200 loss 3.095 ema 3.052 pos 0.61 neg 0.04 top1 0.36 1.82s/step\n"}
+,{"stream_name":"stdout","time":6099.459786903,"data":"  [tau0.1] 250/1200 loss 3.095 ema 3.052 pos 0.61 neg 0.04 top1 0.36 1.82s/step\n"}
+,{"stream_name":"stdout","time":6144.837826032,"data":"  [tau0.1] 275/1200 loss 2.699 ema 2.951 pos 0.63 neg 0.04 top1 0.43 1.85s/step\n"}
+,{"stream_name":"stdout","time":6145.069271464,"data":"  [tau0.1] 275/1200 loss 2.699 ema 2.951 pos 0.63 neg 0.04 top1 0.43 1.85s/step\n"}
+,{"stream_name":"stdout","time":6190.194902395,"data":"  [tau0.1] 300/1200 loss 2.739 ema 2.857 pos 0.63 neg 0.03 top1 0.40 1.89s/step\n"}
+,{"stream_name":"stdout","time":6190.405874207,"data":"  [tau0.1] 300/1200 loss 2.739 ema 2.857 pos 0.63 neg 0.03 top1 0.40 1.89s/step\n"}
+,{"stream_name":"stdout","time":6204.565294388,"data":"  [tau0.1] mid probe {'acc_h': 0.428, 'train_acc_h': 0.63, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.435, 'train_acc_z': 0.541, 'h_feat_std': 0.23176854848861694, 'step': 300}\n"}
+,{"stream_name":"stdout","time":6204.771680569,"data":"  [tau0.1] mid probe {'acc_h': 0.428, 'train_acc_h': 0.63, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.435, 'train_acc_z': 0.541, 'h_feat_std': 0.23176854848861694, 'step': 300}\n"}
+,{"stream_name":"stdout","time":6250.519526875,"data":"  [tau0.1] 325/1200 loss 2.516 ema 2.749 pos 0.65 neg 0.04 top1 0.46 1.86s/step\n"}
+,{"stream_name":"stdout","time":6250.753637953,"data":"  [tau0.1] 325/1200 loss 2.516 ema 2.749 pos 0.65 neg 0.04 top1 0.46 1.86s/step\n"}
+,{"stream_name":"stdout","time":6296.351836062,"data":"  [tau0.1] 350/1200 loss 2.451 ema 2.666 pos 0.64 neg 0.03 top1 0.47 1.84s/step\n"}
+,{"stream_name":"stdout","time":6296.584632673,"data":"  [tau0.1] 350/1200 loss 2.451 ema 2.666 pos 0.64 neg 0.03 top1 0.47 1.84s/step\n"}
+,{"stream_name":"stdout","time":6342.425825913,"data":"  [tau0.1] 375/1200 loss 2.382 ema 2.603 pos 0.66 neg 0.03 top1 0.50 1.92s/step\n"}
+,{"stream_name":"stdout","time":6342.662768059,"data":"  [tau0.1] 375/1200 loss 2.382 ema 2.603 pos 0.66 neg 0.03 top1 0.50 1.92s/step\n"}
+,{"stream_name":"stdout","time":6388.033806133,"data":"  [tau0.1] 400/1200 loss 2.500 ema 2.520 pos 0.63 neg 0.02 top1 0.50 1.82s/step\n"}
+,{"stream_name":"stdout","time":6388.268823974,"data":"  [tau0.1] 400/1200 loss 2.500 ema 2.520 pos 0.63 neg 0.02 top1 0.50 1.82s/step\n"}
+,{"stream_name":"stdout","time":6433.320849135,"data":"  [tau0.1] 425/1200 loss 2.461 ema 2.436 pos 0.63 neg 0.01 top1 0.49 1.76s/step\n"}
+,{"stream_name":"stdout","time":6433.553890693,"data":"  [tau0.1] 425/1200 loss 2.461 ema 2.436 pos 0.63 neg 0.01 top1 0.49 1.76s/step\n"}
+,{"stream_name":"stdout","time":6473.653456622,"data":"  [tau0.1] time cap hit at step 447\n"}
+,{"stream_name":"stdout","time":6473.864282785,"data":"  [tau0.1] time cap hit at step 447\n"}
+,{"stream_name":"stdout","time":6522.894143266,"data":"[tau0.1 s101] done 447 steps in 14.7 min: probe h 0.5032 z 0.4892\n"}
+,{"stream_name":"stdout","time":6523.107259511,"data":"[tau0.1 s101] done 447 steps in 14.7 min: probe h 0.5032 z 0.4892\n"}
+,{"stream_name":"stdout","time":6525.716804371,"data":"  [tau1.0] 1/1200 loss 5.498 ema 5.498 pos 0.85 neg 0.81 top1 0.04 1.88s/step\n"}
+,{"stream_name":"stdout","time":6525.923413003,"data":"  [tau1.0] 1/1200 loss 5.498 ema 5.498 pos 0.85 neg 0.81 top1 0.04 1.88s/step\n"}
+,{"stream_name":"stdout","time":6569.832822717,"data":"  [tau1.0] 25/1200 loss 5.130 ema 5.410 pos 0.58 neg 0.04 top1 0.04 1.73s/step\n"}
+,{"stream_name":"stdout","time":6570.066343598,"data":"  [tau1.0] 25/1200 loss 5.130 ema 5.410 pos 0.58 neg 0.04 top1 0.04 1.73s/step\n"}
+,{"stream_name":"stdout","time":6615.128068235,"data":"  [tau1.0] 50/1200 loss 5.007 ema 5.276 pos 0.65 neg 0.01 top1 0.15 1.84s/step\n"}
+,{"stream_name":"stdout","time":6615.369525116,"data":"  [tau1.0] 50/1200 loss 5.007 ema 5.276 pos 0.65 neg 0.01 top1 0.15 1.84s/step\n"}
+,{"stream_name":"stdout","time":6660.200950404,"data":"  [tau1.0] 75/1200 loss 5.050 ema 5.177 pos 0.61 neg 0.01 top1 0.09 1.75s/step\n"}
+,{"stream_name":"stdout","time":6660.431899163,"data":"  [tau1.0] 75/1200 loss 5.050 ema 5.177 pos 0.61 neg 0.01 top1 0.09 1.75s/step\n"}
+,{"stream_name":"stdout","time":6705.877855338,"data":"  [tau1.0] 100/1200 loss 4.943 ema 5.107 pos 0.70 neg -0.00 top1 0.17 1.85s/step\n"}
+,{"stream_name":"stdout","time":6706.116042535,"data":"  [tau1.0] 100/1200 loss 4.943 ema 5.107 pos 0.70 neg -0.00 top1 0.17 1.85s/step\n"}
+,{"stream_name":"stdout","time":6751.619825578,"data":"  [tau1.0] 125/1200 loss 4.961 ema 5.052 pos 0.68 neg -0.00 top1 0.25 1.85s/step\n"}
+,{"stream_name":"stdout","time":6751.853834173,"data":"  [tau1.0] 125/1200 loss 4.961 ema 5.052 pos 0.68 neg -0.00 top1 0.25 1.85s/step\n"}
+,{"stream_name":"stdout","time":6797.781454572,"data":"  [tau1.0] 150/1200 loss 4.979 ema 5.012 pos 0.66 neg -0.00 top1 0.17 1.88s/step\n"}
+,{"stream_name":"stdout","time":6798.015609533,"data":"  [tau1.0] 150/1200 loss 4.979 ema 5.012 pos 0.66 neg -0.00 top1 0.17 1.88s/step\n"}
+,{"stream_name":"stdout","time":6843.529906219,"data":"  [tau1.0] 175/1200 loss 4.945 ema 4.985 pos 0.69 neg -0.00 top1 0.22 1.78s/step\n"}
+,{"stream_name":"stdout","time":6843.765817148,"data":"  [tau1.0] 175/1200 loss 4.945 ema 4.985 pos 0.69 neg -0.00 top1 0.22 1.78s/step\n"}
+,{"stream_name":"stdout","time":6889.340905171,"data":"  [tau1.0] 200/1200 loss 4.936 ema 4.963 pos 0.70 neg -0.00 top1 0.20 1.78s/step\n"}
+,{"stream_name":"stdout","time":6889.578899696,"data":"  [tau1.0] 200/1200 loss 4.936 ema 4.963 pos 0.70 neg -0.00 top1 0.20 1.78s/step\n"}
+,{"stream_name":"stdout","time":6936.053828419,"data":"  [tau1.0] 225/1200 loss 4.935 ema 4.952 pos 0.70 neg -0.00 top1 0.20 1.86s/step\n"}
+,{"stream_name":"stdout","time":6936.296829668,"data":"  [tau1.0] 225/1200 loss 4.935 ema 4.952 pos 0.70 neg -0.00 top1 0.20 1.86s/step\n"}
+,{"stream_name":"stdout","time":6981.724046307,"data":"  [tau1.0] 250/1200 loss 4.953 ema 4.940 pos 0.68 neg 0.00 top1 0.22 1.81s/step\n"}
+,{"stream_name":"stdout","time":6981.958840308,"data":"  [tau1.0] 250/1200 loss 4.953 ema 4.940 pos 0.68 neg 0.00 top1 0.22 1.81s/step\n"}
+,{"stream_name":"stdout","time":7027.061767892,"data":"  [tau1.0] 275/1200 loss 4.935 ema 4.932 pos 0.69 neg -0.00 top1 0.22 1.83s/step\n"}
+,{"stream_name":"stdout","time":7027.29565719,"data":"  [tau1.0] 275/1200 loss 4.935 ema 4.932 pos 0.69 neg -0.00 top1 0.22 1.83s/step\n"}
+,{"stream_name":"stdout","time":7072.077025788,"data":"  [tau1.0] 300/1200 loss 4.906 ema 4.926 pos 0.73 neg -0.00 top1 0.26 1.76s/step\n"}
+,{"stream_name":"stdout","time":7072.289575039,"data":"  [tau1.0] 300/1200 loss 4.906 ema 4.926 pos 0.73 neg -0.00 top1 0.26 1.76s/step\n"}
+,{"stream_name":"stdout","time":7086.308606963,"data":"  [tau1.0] mid probe {'acc_h': 0.3895, 'train_acc_h': 0.6215, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.3935, 'train_acc_z': 0.4705, 'h_feat_std': 0.27278661727905273, 'step': 300}\n"}
+,{"stream_name":"stdout","time":7086.513715959,"data":"  [tau1.0] mid probe {'acc_h': 0.3895, 'train_acc_h': 0.6215, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.3935, 'train_acc_z': 0.4705, 'h_feat_std': 0.27278661727905273, 'step': 300}\n"}
+,{"stream_name":"stdout","time":7132.624910555,"data":"  [tau1.0] 325/1200 loss 4.915 ema 4.920 pos 0.71 neg -0.00 top1 0.20 1.94s/step\n"}
+,{"stream_name":"stdout","time":7132.858913256,"data":"  [tau1.0] 325/1200 loss 4.915 ema 4.920 pos 0.71 neg -0.00 top1 0.20 1.94s/step\n"}
+,{"stream_name":"stdout","time":7178.350511036,"data":"  [tau1.0] 350/1200 loss 4.907 ema 4.913 pos 0.72 neg -0.00 top1 0.26 1.76s/step\n"}
+,{"stream_name":"stdout","time":7178.586029335,"data":"  [tau1.0] 350/1200 loss 4.907 ema 4.913 pos 0.72 neg -0.00 top1 0.26 1.76s/step\n"}
+,{"stream_name":"stdout","time":7224.233885175,"data":"  [tau1.0] 375/1200 loss 4.909 ema 4.910 pos 0.72 neg -0.00 top1 0.20 1.74s/step\n"}
+,{"stream_name":"stdout","time":7224.468922195,"data":"  [tau1.0] 375/1200 loss 4.909 ema 4.910 pos 0.72 neg -0.00 top1 0.20 1.74s/step\n"}
+,{"stream_name":"stdout","time":7270.147838841,"data":"  [tau1.0] 400/1200 loss 4.921 ema 4.902 pos 0.71 neg -0.00 top1 0.31 1.92s/step\n"}
+,{"stream_name":"stdout","time":7270.383043677,"data":"  [tau1.0] 400/1200 loss 4.921 ema 4.902 pos 0.71 neg -0.00 top1 0.31 1.92s/step\n"}
+,{"stream_name":"stdout","time":7316.127543869,"data":"  [tau1.0] 425/1200 loss 4.880 ema 4.895 pos 0.75 neg -0.00 top1 0.27 1.86s/step\n"}
+,{"stream_name":"stdout","time":7316.368367935,"data":"  [tau1.0] 425/1200 loss 4.880 ema 4.895 pos 0.75 neg -0.00 top1 0.27 1.86s/step\n"}
+,{"stream_name":"stdout","time":7359.899478021,"data":"  [tau1.0] time cap hit at step 449\n"}
+,{"stream_name":"stdout","time":7360.111395356,"data":"  [tau1.0] time cap hit at step 449\n"}
+,{"stream_name":"stdout","time":7408.738545923,"data":"[tau1.0 s101] done 449 steps in 14.7 min: probe h 0.4741 z 0.4345\n"}
+,{"stream_name":"stdout","time":7408.950343271,"data":"[tau1.0 s101] done 449 steps in 14.7 min: probe h 0.4741 z 0.4345\n"}
+,{"stream_name":"stdout","time":7411.639888422,"data":"  [nohead] 1/1200 loss 5.404 ema 5.404 pos 0.82 neg 0.75 top1 0.07 1.96s/step\n"}
+,{"stream_name":"stdout","time":7411.844476027,"data":"  [nohead] 1/1200 loss 5.404 ema 5.404 pos 0.82 neg 0.75 top1 0.07 1.96s/step\n"}
+,{"stream_name":"stdout","time":7454.622885926,"data":"  [nohead] 25/1200 loss 5.134 ema 5.329 pos 0.75 neg 0.48 top1 0.12 1.74s/step\n"}
+,{"stream_name":"stdout","time":7454.861810364,"data":"  [nohead] 25/1200 loss 5.134 ema 5.329 pos 0.75 neg 0.48 top1 0.12 1.74s/step\n"}
+,{"stream_name":"stdout","time":7499.258413862,"data":"  [nohead] 50/1200 loss 5.096 ema 5.230 pos 0.73 neg 0.45 top1 0.14 1.70s/step\n"}
+,{"stream_name":"stdout","time":7499.500921691,"data":"  [nohead] 50/1200 loss 5.096 ema 5.230 pos 0.73 neg 0.45 top1 0.14 1.70s/step\n"}
+,{"stream_name":"stdout","time":7544.986593172,"data":"  [nohead] 75/1200 loss 5.056 ema 5.154 pos 0.72 neg 0.41 top1 0.11 1.82s/step\n"}
+,{"stream_name":"stdout","time":7545.220329127,"data":"  [nohead] 75/1200 loss 5.056 ema 5.154 pos 0.72 neg 0.41 top1 0.11 1.82s/step\n"}
+,{"stream_name":"stdout","time":7590.719383007,"data":"  [nohead] 100/1200 loss 5.049 ema 5.086 pos 0.70 neg 0.39 top1 0.12 1.72s/step\n"}
+,{"stream_name":"stdout","time":7590.958844435,"data":"  [nohead] 100/1200 loss 5.049 ema 5.086 pos 0.70 neg 0.39 top1 0.12 1.72s/step\n"}
+,{"stream_name":"stdout","time":7636.438563924,"data":"  [nohead] 125/1200 loss 4.973 ema 5.032 pos 0.72 neg 0.38 top1 0.18 1.85s/step\n"}
+,{"stream_name":"stdout","time":7636.678984607,"data":"  [nohead] 125/1200 loss 4.973 ema 5.032 pos 0.72 neg 0.38 top1 0.18 1.85s/step\n"}
+,{"stream_name":"stdout","time":7682.039192435,"data":"  [nohead] 150/1200 loss 4.869 ema 4.983 pos 0.76 neg 0.36 top1 0.20 1.95s/step\n"}
+,{"stream_name":"stdout","time":7682.279060018,"data":"  [nohead] 150/1200 loss 4.869 ema 4.983 pos 0.76 neg 0.36 top1 0.20 1.95s/step\n"}
+,{"stream_name":"stdout","time":7727.225818405,"data":"  [nohead] 175/1200 loss 4.898 ema 4.954 pos 0.74 neg 0.36 top1 0.16 1.75s/step\n"}
+,{"stream_name":"stdout","time":7727.458269686,"data":"  [nohead] 175/1200 loss 4.898 ema 4.954 pos 0.74 neg 0.36 top1 0.16 1.75s/step\n"}
+,{"stream_name":"stdout","time":7772.30282198,"data":"  [nohead] 200/1200 loss 4.841 ema 4.924 pos 0.75 neg 0.34 top1 0.20 1.76s/step\n"}
+,{"stream_name":"stdout","time":7772.53914044,"data":"  [nohead] 200/1200 loss 4.841 ema 4.924 pos 0.75 neg 0.34 top1 0.20 1.76s/step\n"}
+,{"stream_name":"stdout","time":7817.755138028,"data":"  [nohead] 225/1200 loss 4.806 ema 4.902 pos 0.77 neg 0.34 top1 0.20 1.85s/step\n"}
+,{"stream_name":"stdout","time":7817.995562738,"data":"  [nohead] 225/1200 loss 4.806 ema 4.902 pos 0.77 neg 0.34 top1 0.20 1.85s/step\n"}
+,{"stream_name":"stdout","time":7863.114925777,"data":"  [nohead] 250/1200 loss 4.885 ema 4.880 pos 0.72 neg 0.33 top1 0.15 1.82s/step\n"}
+,{"stream_name":"stdout","time":7863.350714012,"data":"  [nohead] 250/1200 loss 4.885 ema 4.880 pos 0.72 neg 0.33 top1 0.15 1.82s/step\n"}
+,{"stream_name":"stdout","time":7909.057499638,"data":"  [nohead] 275/1200 loss 4.817 ema 4.870 pos 0.73 neg 0.30 top1 0.20 1.87s/step\n"}
+,{"stream_name":"stdout","time":7909.297902042,"data":"  [nohead] 275/1200 loss 4.817 ema 4.870 pos 0.73 neg 0.30 top1 0.20 1.87s/step\n"}
+,{"stream_name":"stdout","time":7954.501344789,"data":"  [nohead] 300/1200 loss 4.875 ema 4.860 pos 0.71 neg 0.32 top1 0.16 1.85s/step\n"}
+,{"stream_name":"stdout","time":7954.721898454,"data":"  [nohead] 300/1200 loss 4.875 ema 4.860 pos 0.71 neg 0.32 top1 0.16 1.85s/step\n"}
+,{"stream_name":"stdout","time":7968.259927199,"data":"  [nohead] mid probe {'acc_h': 0.39, 'train_acc_h': 0.536, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.5006807446479797, 'step': 300}\n"}
+,{"stream_name":"stdout","time":7968.466315383,"data":"  [nohead] mid probe {'acc_h': 0.39, 'train_acc_h': 0.536, 'n_train': 2000, 'n_test': 2000, 'h_feat_std': 0.5006807446479797, 'step': 300}\n"}
+,{"stream_name":"stdout","time":8014.104824786,"data":"  [nohead] 325/1200 loss 4.822 ema 4.842 pos 0.73 neg 0.31 top1 0.20 1.72s/step\n"}
+,{"stream_name":"stdout","time":8014.343823457,"data":"  [nohead] 325/1200 loss 4.822 ema 4.842 pos 0.73 neg 0.31 top1 0.20 1.72s/step\n"}
+,{"stream_name":"stdout","time":8059.499438562,"data":"  [nohead] 350/1200 loss 4.842 ema 4.830 pos 0.72 neg 0.32 top1 0.17 1.71s/step\n"}
+,{"stream_name":"stdout","time":8059.740620395,"data":"  [nohead] 350/1200 loss 4.842 ema 4.830 pos 0.72 neg 0.32 top1 0.17 1.71s/step\n"}
+,{"stream_name":"stdout","time":8104.609934109,"data":"  [nohead] 375/1200 loss 4.810 ema 4.823 pos 0.73 neg 0.31 top1 0.20 1.84s/step\n"}
+,{"stream_name":"stdout","time":8104.842425482,"data":"  [nohead] 375/1200 loss 4.810 ema 4.823 pos 0.73 neg 0.31 top1 0.20 1.84s/step\n"}
+,{"stream_name":"stdout","time":8149.209129428,"data":"  [nohead] 400/1200 loss 4.781 ema 4.819 pos 0.74 neg 0.30 top1 0.19 1.80s/step\n"}
+,{"stream_name":"stdout","time":8149.448252982,"data":"  [nohead] 400/1200 loss 4.781 ema 4.819 pos 0.74 neg 0.30 top1 0.19 1.80s/step\n"}
+,{"stream_name":"stdout","time":8194.175814883,"data":"  [nohead] 425/1200 loss 4.738 ema 4.806 pos 0.74 neg 0.28 top1 0.21 1.74s/step\n"}
+,{"stream_name":"stdout","time":8194.413200611,"data":"  [nohead] 425/1200 loss 4.738 ema 4.806 pos 0.74 neg 0.28 top1 0.21 1.74s/step\n"}
+,{"stream_name":"stdout","time":8239.843086767,"data":"  [nohead] 450/1200 loss 4.842 ema 4.801 pos 0.71 neg 0.30 top1 0.19 1.73s/step\n"}
+,{"stream_name":"stdout","time":8240.080708456,"data":"  [nohead] 450/1200 loss 4.842 ema 4.801 pos 0.71 neg 0.30 top1 0.19 1.73s/step\n"}
+,{"stream_name":"stdout","time":8254.146022934,"data":"  [nohead] time cap hit at step 458\n"}
+,{"stream_name":"stdout","time":8254.34969654,"data":"  [nohead] time cap hit at step 458\n"}
+,{"stream_name":"stdout","time":8301.586021325,"data":"[nohead s101] done 458 steps in 14.9 min: probe h 0.4498\n"}
+,{"stream_name":"stdout","time":8301.798886716,"data":"[nohead s101] done 458 steps in 14.9 min: probe h 0.4498\n"}
+,{"stream_name":"stdout","time":8304.310111322,"data":"  [aug_crop] 1/1200 loss 5.373 ema 5.373 pos 0.92 neg 0.84 top1 0.27 1.78s/step\n"}
+,{"stream_name":"stdout","time":8304.513806612,"data":"  [aug_crop] 1/1200 loss 5.373 ema 5.373 pos 0.92 neg 0.84 top1 0.27 1.78s/step\n"}
+,{"stream_name":"stdout","time":8346.020204425,"data":"  [aug_crop] 25/1200 loss 4.211 ema 5.064 pos 0.88 neg 0.02 top1 0.50 1.72s/step\n"}
+,{"stream_name":"stdout","time":8346.256972484,"data":"  [aug_crop] 25/1200 loss 4.211 ema 5.064 pos 0.88 neg 0.02 top1 0.50 1.72s/step\n"}
+,{"stream_name":"stdout","time":8389.148898412,"data":"  [aug_crop] 50/1200 loss 4.108 ema 4.687 pos 0.87 neg -0.00 top1 0.61 1.71s/step\n"}
+,{"stream_name":"stdout","time":8389.382539678,"data":"  [aug_crop] 50/1200 loss 4.108 ema 4.687 pos 0.87 neg -0.00 top1 0.61 1.71s/step\n"}
+,{"stream_name":"stdout","time":8431.533831426,"data":"  [aug_crop] 75/1200 loss 4.020 ema 4.422 pos 0.88 neg 0.00 top1 0.70 1.79s/step\n"}
+,{"stream_name":"stdout","time":8431.765384038,"data":"  [aug_crop] 75/1200 loss 4.020 ema 4.422 pos 0.88 neg 0.00 top1 0.70 1.79s/step\n"}
+,{"stream_name":"stdout","time":8474.389114877,"data":"  [aug_crop] 100/1200 loss 3.911 ema 4.246 pos 0.91 neg -0.00 top1 0.71 1.59s/step\n"}
+,{"stream_name":"stdout","time":8474.619108946,"data":"  [aug_crop] 100/1200 loss 3.911 ema 4.246 pos 0.91 neg -0.00 top1 0.71 1.59s/step\n"}
+,{"stream_name":"stdout","time":8517.43456266,"data":"  [aug_crop] 125/1200 loss 3.993 ema 4.130 pos 0.86 neg -0.00 top1 0.71 1.83s/step\n"}
+,{"stream_name":"stdout","time":8517.671346871,"data":"  [aug_crop] 125/1200 loss 3.993 ema 4.130 pos 0.86 neg -0.00 top1 0.71 1.83s/step\n"}
+,{"stream_name":"stdout","time":8560.681831163,"data":"  [aug_crop] 150/1200 loss 3.927 ema 4.054 pos 0.90 neg -0.00 top1 0.79 1.81s/step\n"}
+,{"stream_name":"stdout","time":8560.917110207,"data":"  [aug_crop] 150/1200 loss 3.927 ema 4.054 pos 0.90 neg -0.00 top1 0.79 1.81s/step\n"}
+,{"stream_name":"stdout","time":8603.931954924,"data":"  [aug_crop] 175/1200 loss 3.907 ema 4.005 pos 0.91 neg 0.00 top1 0.84 1.80s/step\n"}
+,{"stream_name":"stdout","time":8604.16498697,"data":"  [aug_crop] 175/1200 loss 3.907 ema 4.005 pos 0.91 neg 0.00 top1 0.84 1.80s/step\n"}
+,{"stream_name":"stdout","time":8645.856999565,"data":"  [aug_crop] 200/1200 loss 3.905 ema 3.968 pos 0.90 neg -0.00 top1 0.81 1.59s/step\n"}
+,{"stream_name":"stdout","time":8646.094614797,"data":"  [aug_crop] 200/1200 loss 3.905 ema 3.968 pos 0.90 neg -0.00 top1 0.81 1.59s/step\n"}
+,{"stream_name":"stdout","time":8688.560812479,"data":"  [aug_crop] 225/1200 loss 3.913 ema 3.945 pos 0.89 neg -0.00 top1 0.82 1.63s/step\n"}
+,{"stream_name":"stdout","time":8688.792936454,"data":"  [aug_crop] 225/1200 loss 3.913 ema 3.945 pos 0.89 neg -0.00 top1 0.82 1.63s/step\n"}
+,{"stream_name":"stdout","time":8731.793969948,"data":"  [aug_crop] 250/1200 loss 3.927 ema 3.929 pos 0.89 neg -0.00 top1 0.78 1.83s/step\n"}
+,{"stream_name":"stdout","time":8732.033981086,"data":"  [aug_crop] 250/1200 loss 3.927 ema 3.929 pos 0.89 neg -0.00 top1 0.78 1.83s/step\n"}
+,{"stream_name":"stdout","time":8774.817485952,"data":"  [aug_crop] 275/1200 loss 3.859 ema 3.916 pos 0.91 neg -0.00 top1 0.89 1.60s/step\n"}
+,{"stream_name":"stdout","time":8775.046043496,"data":"  [aug_crop] 275/1200 loss 3.859 ema 3.916 pos 0.91 neg -0.00 top1 0.89 1.60s/step\n"}
+,{"stream_name":"stdout","time":8817.424043386,"data":"  [aug_crop] 300/1200 loss 3.889 ema 3.902 pos 0.90 neg -0.00 top1 0.82 1.66s/step\n"}
+,{"stream_name":"stdout","time":8817.636900982,"data":"  [aug_crop] 300/1200 loss 3.889 ema 3.902 pos 0.90 neg -0.00 top1 0.82 1.66s/step\n"}
+,{"stream_name":"stdout","time":8831.71228166,"data":"  [aug_crop] mid probe {'acc_h': 0.3675, 'train_acc_h': 0.5255, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.3095, 'train_acc_z': 0.418, 'h_feat_std': 0.4329789876937866, 'step': 300}\n"}
+,{"stream_name":"stdout","time":8831.915605251,"data":"  [aug_crop] mid probe {'acc_h': 0.3675, 'train_acc_h': 0.5255, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.3095, 'train_acc_z': 0.418, 'h_feat_std': 0.4329789876937866, 'step': 300}\n"}
+,{"stream_name":"stdout","time":8874.23707913,"data":"  [aug_crop] 325/1200 loss 3.858 ema 3.894 pos 0.92 neg 0.00 top1 0.86 1.63s/step\n"}
+,{"stream_name":"stdout","time":8874.469021926,"data":"  [aug_crop] 325/1200 loss 3.858 ema 3.894 pos 0.92 neg 0.00 top1 0.86 1.63s/step\n"}
+,{"stream_name":"stdout","time":8917.438701047,"data":"  [aug_crop] 350/1200 loss 3.889 ema 3.886 pos 0.90 neg -0.00 top1 0.84 1.81s/step\n"}
+,{"stream_name":"stdout","time":8917.680636309,"data":"  [aug_crop] 350/1200 loss 3.889 ema 3.886 pos 0.90 neg -0.00 top1 0.84 1.81s/step\n"}
+,{"stream_name":"stdout","time":8959.795872307,"data":"  [aug_crop] 375/1200 loss 3.893 ema 3.882 pos 0.90 neg -0.00 top1 0.83 1.71s/step\n"}
+,{"stream_name":"stdout","time":8960.026838461,"data":"  [aug_crop] 375/1200 loss 3.893 ema 3.882 pos 0.90 neg -0.00 top1 0.83 1.71s/step\n"}
+,{"stream_name":"stdout","time":9002.67730981,"data":"  [aug_crop] 400/1200 loss 3.849 ema 3.877 pos 0.91 neg -0.00 top1 0.85 1.79s/step\n"}
+,{"stream_name":"stdout","time":9002.911449957,"data":"  [aug_crop] 400/1200 loss 3.849 ema 3.877 pos 0.91 neg -0.00 top1 0.85 1.79s/step\n"}
+,{"stream_name":"stdout","time":9045.768991946,"data":"  [aug_crop] 425/1200 loss 3.861 ema 3.874 pos 0.91 neg -0.00 top1 0.88 1.74s/step\n"}
+,{"stream_name":"stdout","time":9046.005845202,"data":"  [aug_crop] 425/1200 loss 3.861 ema 3.874 pos 0.91 neg -0.00 top1 0.88 1.74s/step\n"}
+,{"stream_name":"stdout","time":9089.359840844,"data":"  [aug_crop] 450/1200 loss 3.892 ema 3.871 pos 0.89 neg -0.00 top1 0.86 1.80s/step\n"}
+,{"stream_name":"stdout","time":9089.602029544,"data":"  [aug_crop] 450/1200 loss 3.892 ema 3.871 pos 0.89 neg -0.00 top1 0.86 1.80s/step\n"}
+,{"stream_name":"stdout","time":9132.604401788,"data":"  [aug_crop] 475/1200 loss 3.837 ema 3.867 pos 0.92 neg -0.00 top1 0.88 1.83s/step\n"}
+,{"stream_name":"stdout","time":9132.840946517,"data":"  [aug_crop] 475/1200 loss 3.837 ema 3.867 pos 0.92 neg -0.00 top1 0.88 1.83s/step\n"}
+,{"stream_name":"stdout","time":9158.40982701,"data":"  [aug_crop] time cap hit at step 490\n"}
+,{"stream_name":"stdout","time":9158.612224879,"data":"  [aug_crop] time cap hit at step 490\n"}
+,{"stream_name":"stdout","time":9207.022172295,"data":"[aug_crop s101] done 490 steps in 15.1 min: probe h 0.4187 z 0.3532\n"}
+,{"stream_name":"stdout","time":9207.235824835,"data":"[aug_crop s101] done 490 steps in 15.1 min: probe h 0.4187 z 0.3532\n"}
+,{"stream_name":"stdout","time":9209.687947186,"data":"  [aug_color] 1/1200 loss 5.382 ema 5.382 pos 0.91 neg 0.82 top1 0.45 1.73s/step\n"}
+,{"stream_name":"stdout","time":9209.891082758,"data":"  [aug_color] 1/1200 loss 5.382 ema 5.382 pos 0.91 neg 0.82 top1 0.45 1.73s/step\n"}
+,{"stream_name":"stdout","time":9250.0649675,"data":"  [aug_color] 25/1200 loss 4.501 ema 5.177 pos 0.73 neg 0.04 top1 0.39 1.66s/step\n"}
+,{"stream_name":"stdout","time":9250.284509893,"data":"  [aug_color] 25/1200 loss 4.501 ema 5.177 pos 0.73 neg 0.04 top1 0.39 1.66s/step\n"}
+,{"stream_name":"stdout","time":9292.283817282,"data":"  [aug_color] 50/1200 loss 3.932 ema 4.746 pos 0.94 neg -0.00 top1 0.94 1.64s/step\n"}
+,{"stream_name":"stdout","time":9292.500812161,"data":"  [aug_color] 50/1200 loss 3.932 ema 4.746 pos 0.94 neg -0.00 top1 0.94 1.64s/step\n"}
+,{"stream_name":"stdout","time":9334.593066563,"data":"  [aug_color] 75/1200 loss 3.813 ema 4.391 pos 0.96 neg -0.00 top1 0.99 1.58s/step\n"}
+,{"stream_name":"stdout","time":9334.806694437,"data":"  [aug_color] 75/1200 loss 3.813 ema 4.391 pos 0.96 neg -0.00 top1 0.99 1.58s/step\n"}
+,{"stream_name":"stdout","time":9375.947765695,"data":"  [aug_color] 100/1200 loss 3.767 ema 4.153 pos 0.97 neg -0.00 top1 1.00 1.75s/step\n"}
+,{"stream_name":"stdout","time":9376.161626584,"data":"  [aug_color] 100/1200 loss 3.767 ema 4.153 pos 0.97 neg -0.00 top1 1.00 1.75s/step\n"}
+,{"stream_name":"stdout","time":9418.671823999,"data":"  [aug_color] 125/1200 loss 3.742 ema 3.995 pos 0.98 neg -0.00 top1 1.00 1.76s/step\n"}
+,{"stream_name":"stdout","time":9418.884947212,"data":"  [aug_color] 125/1200 loss 3.742 ema 3.995 pos 0.98 neg -0.00 top1 1.00 1.76s/step\n"}
+,{"stream_name":"stdout","time":9460.34988867,"data":"  [aug_color] 150/1200 loss 3.713 ema 3.888 pos 0.98 neg -0.00 top1 1.00 1.70s/step\n"}
+,{"stream_name":"stdout","time":9460.565725004,"data":"  [aug_color] 150/1200 loss 3.713 ema 3.888 pos 0.98 neg -0.00 top1 1.00 1.70s/step\n"}
+,{"stream_name":"stdout","time":9502.300887158,"data":"  [aug_color] 175/1200 loss 3.710 ema 3.817 pos 0.98 neg 0.00 top1 1.00 1.69s/step\n"}
+,{"stream_name":"stdout","time":9502.515196721,"data":"  [aug_color] 175/1200 loss 3.710 ema 3.817 pos 0.98 neg 0.00 top1 1.00 1.69s/step\n"}
+,{"stream_name":"stdout","time":9544.519897926,"data":"  [aug_color] 200/1200 loss 3.695 ema 3.770 pos 0.98 neg -0.00 top1 1.00 1.70s/step\n"}
+,{"stream_name":"stdout","time":9544.739812107,"data":"  [aug_color] 200/1200 loss 3.695 ema 3.770 pos 0.98 neg -0.00 top1 1.00 1.70s/step\n"}
+,{"stream_name":"stdout","time":9586.869930599,"data":"  [aug_color] 225/1200 loss 3.687 ema 3.739 pos 0.98 neg 0.00 top1 1.00 1.75s/step\n"}
+,{"stream_name":"stdout","time":9587.083264122,"data":"  [aug_color] 225/1200 loss 3.687 ema 3.739 pos 0.98 neg 0.00 top1 1.00 1.75s/step\n"}
+,{"stream_name":"stdout","time":9629.358819815,"data":"  [aug_color] 250/1200 loss 3.685 ema 3.718 pos 0.99 neg 0.00 top1 1.00 1.62s/step\n"}
+,{"stream_name":"stdout","time":9629.572628835,"data":"  [aug_color] 250/1200 loss 3.685 ema 3.718 pos 0.99 neg 0.00 top1 1.00 1.62s/step\n"}
+,{"stream_name":"stdout","time":9671.981855829,"data":"  [aug_color] 275/1200 loss 3.678 ema 3.704 pos 0.98 neg -0.00 top1 1.00 1.75s/step\n"}
+,{"stream_name":"stdout","time":9672.197811856,"data":"  [aug_color] 275/1200 loss 3.678 ema 3.704 pos 0.98 neg -0.00 top1 1.00 1.75s/step\n"}
+,{"stream_name":"stdout","time":9714.909824559,"data":"  [aug_color] 300/1200 loss 3.672 ema 3.692 pos 0.98 neg -0.00 top1 1.00 1.74s/step\n"}
+,{"stream_name":"stdout","time":9715.12970628,"data":"  [aug_color] 300/1200 loss 3.672 ema 3.692 pos 0.98 neg -0.00 top1 1.00 1.74s/step\n"}
+,{"stream_name":"stdout","time":9729.052647741,"data":"  [aug_color] mid probe {'acc_h': 0.3115, 'train_acc_h': 0.525, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.281, 'train_acc_z': 0.373, 'h_feat_std': 0.23969440162181854, 'step': 300}\n"}
+,{"stream_name":"stdout","time":9729.255285653,"data":"  [aug_color] mid probe {'acc_h': 0.3115, 'train_acc_h': 0.525, 'n_train': 2000, 'n_test': 2000, 'acc_z': 0.281, 'train_acc_z': 0.373, 'h_feat_std': 0.23969440162181854, 'step': 300}\n"}
+,{"stream_name":"stdout","time":9771.032591247,"data":"  [aug_color] 325/1200 loss 3.663 ema 3.683 pos 0.99 neg -0.00 top1 1.00 1.73s/step\n"}
+,{"stream_name":"stdout","time":9771.25168825,"data":"  [aug_color] 325/1200 loss 3.663 ema 3.683 pos 0.99 neg -0.00 top1 1.00 1.73s/step\n"}
+,{"stream_name":"stdout","time":9813.783330743,"data":"  [aug_color] 350/1200 loss 3.669 ema 3.676 pos 0.99 neg 0.00 top1 1.00 1.71s/step\n"}
+,{"stream_name":"stdout","time":9813.997170784,"data":"  [aug_color] 350/1200 loss 3.669 ema 3.676 pos 0.99 neg 0.00 top1 1.00 1.71s/step\n"}
+,{"stream_name":"stdout","time":9856.280898069,"data":"  [aug_color] 375/1200 loss 3.662 ema 3.671 pos 0.99 neg -0.00 top1 1.00 1.69s/step\n"}
+,{"stream_name":"stdout","time":9856.495258164,"data":"  [aug_color] 375/1200 loss 3.662 ema 3.671 pos 0.99 neg -0.00 top1 1.00 1.69s/step\n"}
+,{"stream_name":"stdout","time":9898.093395422,"data":"  [aug_color] 400/1200 loss 3.659 ema 3.668 pos 0.99 neg -0.00 top1 1.00 1.76s/step\n"}
+,{"stream_name":"stdout","time":9898.311668033,"data":"  [aug_color] 400/1200 loss 3.659 ema 3.668 pos 0.99 neg -0.00 top1 1.00 1.76s/step\n"}
+,{"stream_name":"stdout","time":9940.577863487,"data":"  [aug_color] 425/1200 loss 3.656 ema 3.665 pos 0.99 neg -0.00 top1 1.00 1.71s/step\n"}
+,{"stream_name":"stdout","time":9940.790351174,"data":"  [aug_color] 425/1200 loss 3.656 ema 3.665 pos 0.99 neg -0.00 top1 1.00 1.71s/step\n"}
+,{"stream_name":"stdout","time":9982.921929714,"data":"  [aug_color] 450/1200 loss 3.667 ema 3.661 pos 0.98 neg -0.00 top1 1.00 1.77s/step\n"}
+,{"stream_name":"stdout","time":9983.14590972,"data":"  [aug_color] 450/1200 loss 3.667 ema 3.661 pos 0.98 neg -0.00 top1 1.00 1.77s/step\n"}
+,{"stream_name":"stdout","time":10024.846753409,"data":"  [aug_color] 475/1200 loss 3.655 ema 3.658 pos 0.99 neg -0.00 top1 1.00 1.74s/step\n"}
+,{"stream_name":"stdout","time":10025.061704067,"data":"  [aug_color] 475/1200 loss 3.655 ema 3.658 pos 0.99 neg -0.00 top1 1.00 1.74s/step\n"}
+,{"stream_name":"stdout","time":10067.357829208,"data":"  [aug_color] 500/1200 loss 3.648 ema 3.656 pos 0.99 neg -0.00 top1 1.00 1.77s/step\n"}
+,{"stream_name":"stdout","time":10067.578369132,"data":"  [aug_color] 500/1200 loss 3.648 ema 3.656 pos 0.99 neg -0.00 top1 1.00 1.77s/step\n"}
+,{"stream_name":"stdout","time":10085.985916627,"data":"  [aug_color] time cap hit at step 511\n"}
+,{"stream_name":"stdout","time":10086.188104777,"data":"  [aug_color] time cap hit at step 511\n"}
+,{"stream_name":"stdout","time":10134.22628764,"data":"[aug_color s101] done 511 steps in 15.4 min: probe h 0.3652 z 0.3008\n"}
+,{"stream_name":"stdout","time":10134.447413881,"data":"[aug_color s101] done 511 steps in 15.4 min: probe h 0.3652 z 0.3008\n"}
+,{"stream_name":"stdout","time":10136.722305091,"data":"| config | head | tau | aug | steps | probe h (mean +- std) | probe z | seeds |\n"}
+,{"stream_name":"stdout","time":10136.722342487,"data":"|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":10136.722348718,"data":"| random | none | 0.5 | None | 0 | 0.3650 +- 0.0075 | - | 2 |\n"}
+,{"stream_name":"stdout","time":10136.722354273,"data":"| base | mlp | 0.5 | crop_color | 406 | 0.4772 +- 0.0060 | 0.4453 | 2 |\n"}
+,{"stream_name":"stdout","time":10136.722359611,"data":"| tau0.1 | mlp | 0.1 | crop_color | 409 | 0.4961 +- 0.0071 | 0.4800 | 2 |\n"}
+,{"stream_name":"stdout","time":10136.722364703,"data":"| tau1.0 | mlp | 1.0 | crop_color | 409 | 0.4728 +- 0.0013 | 0.4314 | 2 |\n"}
+,{"stream_name":"stdout","time":10136.722369983,"data":"| nohead | none | 0.5 | crop_color | 415 | 0.4517 +- 0.0019 | - | 2 |\n"}
+,{"stream_name":"stdout","time":10136.722375063,"data":"| aug_crop | mlp | 0.5 | crop | 442 | 0.4194 +- 0.0008 | 0.3530 | 2 |\n"}
+,{"stream_name":"stdout","time":10136.72238021,"data":"| aug_color | mlp | 0.5 | color | 457 | 0.3663 +- 0.0010 | 0.3043 | 2 |\n"}
+,{"stream_name":"stdout","time":10136.722390729,"data":"total 165.6 min\n"}
+,{"stream_name":"stdout","time":10136.92506395,"data":"| config | head | tau | aug | steps | probe h (mean +- std) | probe z | seeds |\n"}
+,{"stream_name":"stdout","time":10136.925116523,"data":"|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":10136.9251233,"data":"| random | none | 0.5 | None | 0 | 0.3650 +- 0.0075 | - | 2 |\n"}
+,{"stream_name":"stdout","time":10136.925128381,"data":"| base | mlp | 0.5 | crop_color | 406 | 0.4772 +- 0.0060 | 0.4453 | 2 |\n"}
+,{"stream_name":"stdout","time":10136.925133436,"data":"| tau0.1 | mlp | 0.1 | crop_color | 409 | 0.4961 +- 0.0071 | 0.4800 | 2 |\n"}
+,{"stream_name":"stdout","time":10136.925138669,"data":"| tau1.0 | mlp | 1.0 | crop_color | 409 | 0.4728 +- 0.0013 | 0.4314 | 2 |\n"}
+,{"stream_name":"stdout","time":10136.925143942,"data":"| nohead | none | 0.5 | crop_color | 415 | 0.4517 +- 0.0019 | - | 2 |\n"}
+,{"stream_name":"stdout","time":10136.925149122,"data":"| aug_crop | mlp | 0.5 | crop | 442 | 0.4194 +- 0.0008 | 0.3530 | 2 |\n"}
+,{"stream_name":"stdout","time":10136.925154067,"data":"| aug_color | mlp | 0.5 | color | 457 | 0.3663 +- 0.0010 | 0.3043 | 2 |\n"}
+,{"stream_name":"stdout","time":10136.925158865,"data":"total 165.6 min\n"}
+,{"stream_name":"stdout","time":10137.155950225,"data":"rc 0\n"}
+,{"stream_name":"stdout","time":10137.192478956,"data":"RUN wandb sync --sync-all\n"}
+,{"stream_name":"stderr","time":10138.368532102,"data":"wandb: WARNING --sync-all is deprecated. It is equivalent to `wandb sync --yes --include-online`.\n"}
+,{"stream_name":"stderr","time":10138.380062399,"data":"wandb: Login to W\u0026B to sync runs\n"}
+,{"stream_name":"stderr","time":10138.385705441,"data":"wandb: ERROR Find detailed error logs at: /kaggle/working/src/wandb/debug-cli.root.log\n"}
+,{"stream_name":"stderr","time":10138.386142686,"data":"Error: No API key configured. Use `wandb login` to log in.\n"}
+,{"stream_name":"stdout","time":10138.562252591,"data":"rc 1\n"}
+,{"stream_name":"stderr","time":10138.57141509,"data":"wandb: WARNING --sync-all is deprecated. It is equivalent to `wandb sync --yes --include-online`.\n"}
+,{"stream_name":"stderr","time":10138.571442085,"data":"wandb: Login to W\u0026B to sync runs\n"}
+,{"stream_name":"stderr","time":10138.571447438,"data":"wandb: ERROR Find detailed error logs at: /kaggle/working/src/wandb/debug-cli.root.log\n"}
+,{"stream_name":"stderr","time":10138.57145193,"data":"Error: No API key configured. Use `wandb login` to log in.\n"}
+,{"stream_name":"stderr","time":10138.571456111,"data":"\n"}
+,{"stream_name":"stderr","time":10138.571460121,"data":"wandb: WARNING --sync-all is deprecated. It is equivalent to `wandb sync --yes --include-online`.\n"}
+,{"stream_name":"stderr","time":10138.571464388,"data":"wandb: Login to W\u0026B to sync runs\n"}
+,{"stream_name":"stderr","time":10138.571468427,"data":"wandb: ERROR Find detailed error logs at: /kaggle/working/src/wandb/debug-cli.root.log\n"}
+,{"stream_name":"stderr","time":10138.57147267,"data":"Error: No API key configured. Use `wandb login` to log in.\n"}
+,{"stream_name":"stdout","time":10139.053769274,"data":"done in 168.8 min\n"}
+,{"stream_name":"stderr","time":10142.561950789,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":10142.561994481,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":10142.771422234,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":10142.771454647,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":10143.742323366,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":10143.876796642,"data":"[NbConvertApp] Writing 60729 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":10147.11451102,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":10147.766132239,"data":"[NbConvertApp] Writing 337962 bytes to __results__.html\n"}
+]

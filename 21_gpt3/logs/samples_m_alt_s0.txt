@@ -1,0 +1,16 @@
+--- sample 0 (temp 1.0, top-k 40)
+PROMPT: erside of the claw of H. americanus is orange or red , while that of H. gammarus is creamy white or very pale red . 
+ = =
+CONTINUATION:  Awardederatory , North Medertin , Book Belman , in Pebarnia to dembax in the " edo in his down " to a " . It was " , and wature of her distivated the reinismostering . Allls were release and the field parse @-@ higisphible and cultoitiat
+
+--- sample 1 (temp 1.0, top-k 40)
+PROMPT:  McCarty had another notable performance in a 67 – 7 blowout against the South Delta Sun Devils , running for 200 yards and three
+CONTINUATION:  day . The north of Colinured by the first turning the lawa was any to the beloorial and currentant in said as came with the first the Cange . King Apparker of the somet Mprousic Con Fararariker Magelballel Mel Haha , and prombelgela , who was
+
+--- sample 2 (temp 0.7, top-k 40)
+PROMPT: erhaps the most enduring legacy of the Mongol invasions was the emergence of Tai @-@ Shan states in mainland Southeast Asia . The Ta
+CONTINUATION: ifitaly and a viewing the hurfall to the Ealfording , and was dy . The Gody was not noted a low and he was the downt of the neveraler . 
+ = = = = 
+ The brants of the world " Cart = = = 
+ The strate " Decuthories of the light 's base " international Frant
+

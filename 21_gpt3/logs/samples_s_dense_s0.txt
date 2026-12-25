@@ -1,0 +1,18 @@
+--- sample 0 (temp 1.0, top-k 40)
+PROMPT: erside of the claw of H. americanus is orange or red , while that of H. gammarus is creamy white or very pale red . 
+ = =
+CONTINUATION:  
+ Ubs campaptions and solines in the United Stunces . 
+ Peearnovosed to the % = = = Traks ( 2th Bambanan Geralcer , the German and lasting the Cy , the first . Wathed 21 ) at O @-@ coutherty 's and and delball . Igeta . " s
+
+--- sample 1 (temp 1.0, top-k 40)
+PROMPT:  McCarty had another notable performance in a 67 – 7 blowout against the South Delta Sun Devils , running for 200 yards and three
+CONTINUATION:  – 66 . Thasing Cor of World in 1990 mix tecembers to be fire , the " sunmer . 
+ = Gorities and Augustry " ( Frengon . Ats that Pad of Venypeview was a listing Crephining Crores 's Bhod " ( National crrads , ICs , FII ) =
+
+--- sample 2 (temp 0.7, top-k 40)
+PROMPT: erhaps the most enduring legacy of the Mongol invasions was the emergence of Tai @-@ Shan states in mainland Southeast Asia . The Ta
+CONTINUATION: untalk , the Frence , and the counction of Inde to begoral in the greatrote , Hard Miiumbange . 
+ = = = = = = 
+ The Someves of the Decka 's , the winds , it was a pass , as a nideic Sonclelety of Augusteradisesternational Grand
+
