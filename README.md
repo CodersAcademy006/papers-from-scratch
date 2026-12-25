@@ -24,7 +24,7 @@ Implemented so far: 11
 - [x] 11 [Vision Transformer (ViT)](https://arxiv.org/abs/2010.11929) (2020) — `11_vit/`
 
 ## C. Detection
-- [ ] 12 [YOLO](https://arxiv.org/abs/1506.02640) (2015) — `12_yolo/`
+- [ ] 12 [YOLO](https://arxiv.org/abs/1506.02640) (2015) — `12_yolo/` ([journal](12_yolo/JOURNAL.md)); ran, detects poorly: val mAP@0.5 about 1% (0.0098 default decode), not a reproduction
 - [x] 13 [Faster R-CNN](https://arxiv.org/abs/1506.01497) (2015) — `13_faster_rcnn/` ([journal](13_faster_rcnn/JOURNAL.md)) *(ran, detects poorly: mAP 0.5 percent alternating, 2.9 percent joint; not a reproduction, see journal)*
 
 ## D. RNN / sequence models
