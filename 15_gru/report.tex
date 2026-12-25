@@ -1,0 +1,223 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing the GRU RNN Encoder-Decoder in NumPy with a hand-written backward pass\\[2pt]
+\large Cho et al., EMNLP 2014, arXiv:1406.1078}
+\author{}
+\date{25 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented the RNN Encoder-Decoder with the gated hidden unit that later became known as the GRU, in NumPy, with
+back-propagation through time derived and coded by hand (encoder, padded source, decoder, maxout output, low-rank softmax layer).
+The backward pass agrees with central finite differences on all 24 parameter tensors (float64, tiny dimensions, padded source and
+target): the worst per-tensor median relative error is $2.1\times10^{-7}$ and the worst single entry is $8.4\times10^{-6}$. No
+injected-bug control and no step-size sweep was run, so the check shows agreement but not its sensitivity. The model was then trained
+on a small German-to-English corpus (24\,994 Europarl sentence pairs of 3--10 words, 4\,000-word vocabularies) for 25 epochs with
+Adadelta on a laptop CPU. Greedy-decoding corpus BLEU on 2\,000 held-out test pairs is $10.35$; the validation BLEU of the last five epochs
+varies between $9.9$ and $11.1$. This is a single run (one seed). It is not a reproduction of the paper's experiment: the paper rescored
+phrase pairs inside a Moses system trained on 348M words, with 1000 hidden units, and measured gains of about 0.6 to 1.3 BLEU on top of a
+statistical baseline. What this report shows is that an independent, hand-derived implementation of the paper's equations trains stably
+and learns to translate short sentences. It does not test the paper's claims about phrase scoring or about the learned phrase
+representations.
+\end{abstract}
+
+\section{Paper and its claims}
+The paper proposes an encoder-decoder of two recurrent networks. The encoder reads a source phrase $x_1,\dots,x_N$ and
+summarises it as a fixed vector $c$; the decoder generates the target phrase conditioned on $c$. It also introduces the hidden unit
+with a reset gate $r$ and an update gate $z$. In the paper's orientation $z$ gates the \emph{old} state. Encoder (Appendix A):
+\begin{align}
+r_t &= \sigma(W_r e(x_t) + U_r h_{t-1}), \qquad z_t = \sigma(W_z e(x_t) + U_z h_{t-1}),\\
+\tilde h_t &= \tanh\!\big(W e(x_t) + U (r_t\odot h_{t-1})\big), \qquad h_t = z_t\odot h_{t-1} + (1-z_t)\odot\tilde h_t,\\
+c &= \tanh(V h_N), \qquad h'_0 = \tanh(V_0 c).
+\end{align}
+Decoder, where $c$ enters every gate, the candidate and the output, and the reset gate is applied \emph{after} the recurrent product:
+\begin{align}
+r'_t &= \sigma(W'_r e(y_{t-1}) + U'_r h'_{t-1} + C_r c), \qquad z'_t = \sigma(W'_z e(y_{t-1}) + U'_z h'_{t-1} + C_z c),\\
+\tilde h'_t &= \tanh\!\big(W' e(y_{t-1}) + r'_t\odot (U' h'_{t-1}) + C c\big), \qquad h'_t = z'_t\odot h'_{t-1} + (1-z'_t)\odot\tilde h'_t,\\
+s'_t &= O_h h'_t + O_y e(y_{t-1}) + O_c c, \qquad s_{t,i}=\max\{s'_{t,2i-1},\,s'_{t,2i}\},\\
+p(y_t=k\mid y_{<t},x) &= \mathrm{softmax}_k\big(G_l G_r\, s_t\big),
+\end{align}
+with $e(y_0)=0$ and no biases. The objective is the mean conditional log-likelihood, $\max_\theta \frac1M\sum_n\log p_\theta(y_n\mid x_n)$.
+The paper trains with Adadelta ($\rho=0.95$, $\epsilon=10^{-6}$), 1000 hidden units, 500-dimensional embeddings, 500 maxout units,
+recurrent weights initialised from the left singular vectors of a Gaussian matrix and other weights with standard deviation 0.01.
+The model is used to \emph{score phrase pairs} as an extra feature of a phrase-based SMT system (English to French, WMT'14). Table 1
+of the paper reports test BLEU 33.30 for the Moses baseline, 33.87 with the RNN scores and 34.64 with the RNN scores plus a neural
+language model (CSLM). Section 4.4 also shows 2-D projections of word and phrase embeddings.
+
+\textbf{Source of paper facts.} The paper PDF is not in the repository. I read the equations of Appendix A and Table 1 from the arXiv
+PDF while writing this report; the journal only paraphrases them.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Task.} The paper rescores phrase pairs inside Moses. I train and evaluate plain sentence translation, German to English,
+ and report corpus BLEU of greedy decodes. These numbers cannot be compared with any BLEU in the paper.
+\item \emph{Scale.} 256 hidden units (paper 1000), 128-d embeddings (paper 500), 128 maxout units and a rank-64 output factor
+ $G=G_lG_r$ (the paper's factor sizes are 500 and 1000), 4\,000-word vocabularies, and 24\,994 training pairs (paper: a 348M-word subset of
+ 850M words). The model has 2\,369\,536 parameters (counted from \texttt{init} in \texttt{gru\_nmt.py}).
+\item \emph{Gradient clipping} at global norm 5 is added; the paper does not mention it.
+\item \emph{Initialisation.} Recurrent matrices are orthogonal (QR of a Gaussian matrix, the same family as the paper's left singular
+ vectors) but other weights have standard deviation 0.05, not 0.01.
+\item \emph{Decoding} is greedy with a 14-token cap; no beam search.
+\item \emph{Padding.} Source sentences in a batch are padded; the encoder state is frozen on padded positions by a mask, and padded target positions are masked out of the loss.
+\item \emph{No biases}, as printed in the paper.
+\end{itemize}
+Not implemented: phrase-table rescoring, the CSLM, the phrase and word embedding visualisations of Section 4.4.
+
+\subsection{What was built}
+\texttt{gru\_nmt.py} contains the batched forward pass and the BPTT backward pass in about 100 lines of NumPy; no autodiff library is
+used. The equations are followed literally, including the two different placements of the reset gate (before the matrix product in the
+encoder, after it in the decoder, which is as printed in Appendix A). The decoder step ends in a maxout (pool size 2) followed by
+the low-rank product $G_lG_r$. \texttt{train.py} implements Adadelta by hand, clipping, batching, and a corpus BLEU (clipped $n$-gram
+precisions for $n\le4$, brevity penalty, no smoothing, lowercased word tokens). \texttt{prep\_data.py} builds the corpus.
+
+\subsection{Backward pass}
+Let $d_t=\partial L/\partial s_t^{\mathrm{logit}}$ be the softmax-minus-onehot term divided by the number of unmasked target tokens.
+The output layer gives $\partial L/\partial G_l=\sum_t l_t^{\top}d_t$ and $\partial L/\partial l_t=d_tG_l^{\top}$ with $l_t=G_r$-projected
+maxout output, then the same pattern for $G_r$. The maxout gradient is routed to the arg-max element of each pair. With
+$\delta=\partial L/\partial h'_t$ arriving from the output layer plus the recurrence, the decoder cell gives
+\begin{align}
+\delta z&=\delta\odot(h'_{t-1}-\tilde h'_t), & \delta\tilde h'&=\delta\odot(1-z'_t), & \delta h'_{t-1}&\mathrel{+}=\delta\odot z'_t,\\
+\delta a&=\delta\tilde h'\odot(1-\tilde h'^2_t), & \delta r&=\delta a\odot (U'h'_{t-1}), & \delta(U'h'_{t-1})&=\delta a\odot r'_t,
+\end{align}
+followed by the sigmoid derivatives $\delta z\,z(1-z)$ and $\delta r\,r(1-r)$ fanned out into $W'$, $U'$ and $C$ of each gate. Each step also adds to $\partial L/\partial c$; the
+accumulated $\partial L/\partial c$ passes through $\tanh$ and $V$ into $h_N$ and then through the encoder in reverse. At padded source
+positions the incoming gradient is passed through unchanged and no parameter gradient is added. The encoder uses the other reset-gate placement:
+$\delta r = (\delta a\,U^\top)\odot h_{t-1}$ and $\delta h_{t-1}\mathrel{+}= (\delta a\,U^\top)\odot r_t$. Embedding gradients are scattered with \texttt{np.add.at}.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} compares the analytic gradient with central differences in float64 for every parameter tensor, on a tiny model
+($V_s=11$, $V_t=13$, $E=5$, $H=7$, maxout 6, rank 4; batch 4; source lengths 5,3,4,2; target lengths 6,4,5,3) so that padding in both source
+and target is exercised. Forty randomly chosen entries per tensor (all entries if fewer) are perturbed with $\varepsilon=10^{-6}$. The
+relative error is $|g-n|/\max(10^{-8},|g|+|n|)$ and a tensor passes if its \emph{median} is below $10^{-5}$.
+All weights are first perturbed by Gaussian noise of standard deviation 0.5.
+
+\textbf{Result} (\texttt{logs/gradcheck.log}): all 24 tensors pass. Medians range from $1.2\times10^{-11}$ (\texttt{Et}) to $2.1\times10^{-7}$
+(\texttt{Ur}); the worst single entry is $8.4\times10^{-6}$ (\texttt{Udz}), still under the median threshold of $10^{-5}$ but not far from it.
+The loss on this problem is 2.626.
+
+\textbf{What this does not show.} The script runs a single $\varepsilon$ (default $10^{-6}$; the code accepts another value on the command line but only one run is logged), so I have no sweep that separates finite-difference noise from a bug. No deliberately broken backward
+was run to confirm that the check can fail, and the pass criterion is on medians, which tolerate a few wrong entries. The journal records that
+a first attempt gave medians near $10^{-3}$ for the gate matrices and that this was finite-difference noise at initial weight scale, cured by
+larger test weights; no log of that attempt is committed, so it is unverified here. I read the 0.5 perturbation as the reason this check is stable, but I did not test that explanation.
+
+\section{Experimental setup}
+\textbf{Data.} Europarl v7 German-English, sentence pairs with 3 to 10 words on both sides after lowercasing and regular-expression tokenisation
+(\verb|\w+| or a single punctuation mark), duplicates dropped, then shuffled with seed 0. Per the journal: 28\,994 pairs, split 24\,994 train,
+2\,000 validation, 2\,000 test; top-4\,000 words per side; coverage of training tokens 91.95\,\% (source) and 96.11\,\% (target). The
+\texttt{data/} folder and the Europarl input are not committed (\texttt{prep\_data.py} reads them), and its printed summary is not logged, so these sizes
+come from the journal and the split sizes from the script. The 500-pair validation set used for BLEU monitoring is the first 500 of the 2\,000 validation pairs.
+
+\textbf{Configuration.} $H=256$, $E=128$, maxout 128, rank 64, batch 64 (390 updates per epoch, last partial batch dropped), 25 epochs, Adadelta
+($\rho=0.95$, $\epsilon=10^{-6}$), clip 5, seed 0 for initialisation and data order, float32. One run, one seed. Platform: laptop CPU, mean 22.9\,s per epoch
+(572\,s total over 25 epochs, summed from \texttt{logs/train.json}). wandb run \texttt{gru-nmt} was logged online (see the header of \texttt{logs/train\_main.log}).
+No deadline fired: the log contains no ``deadline hit'' line and all 25 epochs are present.
+
+\textbf{Smoke run.} \texttt{logs/train\_smoke.json} holds a smoke run on 256 pairs for 150 epochs. It shows the code path executing end to end
+(training loss falls from 8.29, which is $\ln 4000$, to 2.55 on 256 pairs); its validation BLEU is 0 and is not a result.
+
+\section{Results}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+quantity & value & source\\\midrule
+test BLEU, greedy, 2\,000 pairs, epoch 25 & 10.35 & \texttt{logs/test\_bleu.json}\\
+validation BLEU, greedy, 500 pairs, epoch 25 & 11.08 & \texttt{logs/train.json}\\
+validation BLEU, epochs 21--25 (mean $\pm$ sample std) & $10.67\pm0.49$ & \texttt{logs/train.json}\\
+best validation BLEU over epochs (epoch) & 11.09 (22) & \texttt{logs/train.json}\\
+training NLL per target token, epoch 1 $\to$ 25 & 5.156 $\to$ 1.858 & \texttt{logs/train.json}\\
+parameters & 2\,369\,536 & counted from \texttt{init}\\\bottomrule
+\end{tabular}
+\caption{Headline numbers of the single run. The model that was tested is the epoch-25 model, not the best-validation one.}
+\label{tab:main}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures/training_curves.png}
+\caption{Training NLL per token and greedy validation BLEU per epoch (\texttt{figures/training\_curves.png}, from \texttt{logs/train.json}).}
+\end{figure}
+
+\textbf{Correction to the journal.} The journal says the training loss ``went 8.29 to 1.86 per token''. In \texttt{logs/train.json} the
+epoch-1 mean is $5.156$; the value $8.29$ is the first epoch of the 256-pair smoke run. The final value $1.858$ is right.
+
+\textbf{Reading the curve.} Training loss decreases monotonically through all 25 epochs and has not flattened (it still drops by about
+0.05 per epoch at the end). Validation BLEU rises from 0.0 (no 4-gram match at epoch 1) to about 10 by epoch 18 and then fluctuates between 9.9 and 11.1 (epoch 23 dips to 9.88). With 500 validation pairs and an unsmoothed 4-gram BLEU the
+epoch-to-epoch noise is about $\pm0.5$, so I would not claim the model is still improving in BLEU, only in loss. I did not run a validation loss, so I cannot say whether the model is
+overfitting the 25\,k-pair training set.
+
+\textbf{Test versus validation.} Test BLEU after epoch 25 (10.35) is 0.73 below the validation BLEU at the same epoch (11.08) and 0.32 below the mean of the last five validation
+epochs (10.67). The two sets differ in size (2\,000 vs 500 pairs) and no model selection was done on validation, so a gap of this size is the sampling scale of BLEU on 500 pairs and not evidence of leakage or overfitting. I did not compute a confidence interval for test BLEU
+because the hypotheses were not saved (\texttt{params.npz} is not committed).
+
+\subsection{Qualitative output}
+Table~\ref{tab:ex} shows the first validation pairs from the end of training (\texttt{logs/train.json}, \texttt{examples}); these are the first 12 of 20 stored, not a selection for quality.
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.29\textwidth}p{0.29\textwidth}p{0.3\textwidth}}\toprule
+source & reference & hypothesis\\\midrule
+wo sind die regierungen ? & where are the governments ? & where are the consequences ?\\
+( der pr\"asident entzieht der rednerin das wort . ) & ( president cut the speaker off ) & ( the president cut the speaker off )\\
+herr vidal - quadras roca : 215 stimmen . & mr vidal - quadras roca : 215 votes . & mr <unk> : <unk> votes .\\
+dem stimme ich voll zu . & i fully agree . & i agree with .\\
+vergessen sie , was ich bisher gesagt habe . & forget what i have said so far . & they are all i am referring to this .\\
+was f\"ur eine paradoxe situation ! & this is a true paradox . & what complete action is :\\
+noch evidenter ist die \"okonomische argumentation . & the economic argument is even more persuasive . & the <unk> is <unk> <unk> .\\\bottomrule
+\end{tabular}
+\caption{Validation examples at epoch 25 (greedy).}\label{tab:ex}
+\end{table}
+Short, frequent constructions are translated well; rare words and numbers become \texttt{<unk>} (the vocabulary covers 96\,\% of target training tokens) and the
+meaning drifts on longer or idiomatic sentences, which is what a 2.4M-parameter model on 25\,k pairs would be expected to do.
+
+\section{Analysis}
+\textbf{Why the numbers say little about the paper.} The paper's gains are measured as BLEU added to an existing phrase-based system by rescoring, on a different language pair and corpus
+size. My BLEU is that of a standalone neural translator on short sentences. The two are not on the same scale and no difference between them is interpretable.
+
+\textbf{Role of the update-gate orientation.} I followed the paper's $h_t=z\odot h_{t-1}+(1-z)\odot\tilde h$, the opposite labelling to most modern libraries. Since the gate is learned, the two
+are equivalent up to relabelling of $z$; I did not run both, so this equivalence is argued, not measured.
+
+\textbf{Weight norm.} The global weight norm grows steadily from 82.1 to 143.0 over the run (\texttt{wnorm} in \texttt{logs/train.json}), as expected with an adaptive optimiser and no weight decay.
+I did not investigate whether this relates to the BLEU plateau.
+
+\textbf{Untested choices.} Gradient clipping, the larger initial weight scale, the Adadelta defaults, hidden size and the number of epochs were each set once and not
+tuned or ablated. No ablation (for example reset gate off, update gate off, or $c$ fed only at initialisation) was run, so no claim about which part of the gated unit matters is made.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item One seed, one run, one split. No variance estimate of BLEU across seeds exists; the only noise estimate is the epoch-to-epoch spread of validation BLEU (std 0.49 over epochs 21--25, which are correlated).
+\item The paper's phrase-rescoring result, the reset/update gate analysis and the phrase representation figures are not reproduced.
+\item The gradient check has one $\varepsilon$, uses medians, and has no injected-bug control.
+\item Corpus statistics (28\,994 pairs, coverage) come from the journal because the data folder is not committed.
+\item BLEU is my own unsmoothed corpus BLEU on lowercased word tokens, not sacreBLEU, so absolute values are not comparable to published scores.
+\item No validation loss was recorded; overfitting is not assessed. The model was still improving in training loss when training stopped at 25 epochs.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-derived BPTT matches finite differences on all 24 tensors (medians $\le2.1\times10^{-7}$, worst entry $8.4\times10^{-6}$), including padded source and target; this shows agreement at one step size but not sensitivity to bugs.
+\item The paper's gated encoder-decoder, implemented literally from Appendix A, trains stably with Adadelta and clipping at 256 hidden units, taking training NLL from 5.16 to 1.86 and reaching test BLEU 10.35 (2\,000 pairs, greedy, one seed).
+\item The result is not a reproduction of the paper's experiment (different task, 348M words versus 25\,k pairs, no SMT system), and no claim about phrase scoring is supported.
+\item The numbers here serve as the GRU baseline for the shared de-en corpus; a comparison with the LSTM of the sibling study is confounded by optimiser and architecture differences and is discussed there.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians and maxima, loss 2.626 & \texttt{15\_gru/logs/gradcheck.log}\\
+test BLEU 10.35, $n=2000$ & \texttt{15\_gru/logs/test\_bleu.json}\\
+per-epoch loss, val BLEU, seconds, hypothesis length, weight norm & \texttt{15\_gru/logs/train.json}, \texttt{train\_main.log}\\
+validation examples & \texttt{15\_gru/logs/train.json} (\texttt{examples})\\
+smoke run & \texttt{15\_gru/logs/train\_smoke.json}\\
+parameter count, hyperparameters & \texttt{15\_gru/gru\_nmt.py}, \texttt{train.py}\\
+corpus sizes and coverage & \texttt{15\_gru/JOURNAL.md} Entry 2 (data not committed); split sizes from \texttt{prep\_data.py}\\
+figure & \texttt{15\_gru/figures/training\_curves.png}\\\bottomrule
+\end{tabular}
+\end{table}
+Paper numbers (Table 1 BLEU, architecture sizes, initialisation, Adadelta constants) were read from the arXiv PDF 1406.1078 for this report; the PDF is not in the repository.
+
+\end{document}
