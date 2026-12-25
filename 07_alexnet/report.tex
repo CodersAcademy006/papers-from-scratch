@@ -1,0 +1,260 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing AlexNet in NumPy with a hand-written backward pass\\[2pt]
+\large Krizhevsky, Sutskever and Hinton, NeurIPS 2012 (no arXiv version)}
+\author{}
+\date{25 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I rebuilt the AlexNet layer stack (five convolutions, three fully connected layers, ReLU, local response normalisation,
+overlapping max-pooling, dropout, SGD with momentum and weight decay) in NumPy with every backward pass written by hand, and
+trained a down-scaled version on CIFAR-10. This is \emph{not} a reproduction of the paper's ImageNet result: the network has
+0.54\,M parameters instead of about 60\,M, kernel sizes and channel counts were shrunk for $32\times32$ inputs, and the paper's
+flat $\mathcal N(0,0.01^2)$ initialisation with bias 1 was replaced by He initialisation with bias 0 because the original recipe
+produced a network that never left chance level. The hand-written backward pass agrees with central finite differences: every
+isolated layer check is below $2\times10^{-9}$, and the composed network has a worst relative error of $1.08\times10^{-3}$ over
+80 sampled parameters, which exceeds the nominal $10^{-3}$ tolerance and passes only through an absolute-error floor. One training
+run (a single seed, 8 epochs, the full 50\,000-image training set) ends at 44.14\,\% test error (chance is 90\,\%); error fell at
+every epoch and had not plateaued. The journal contradicts itself on whether this run used 50\,000 images or a 10\,\% subset; the code,
+the commit history and the epoch timings all show the full 50\,000 (Section~\ref{sec:setup}). The ablations the journal announced
+(ReLU against tanh, overlapping against non-overlapping pooling, with and without LRN or dropout) were never run, so the report
+makes no claim about whether any of these mechanisms helps.
+\end{abstract}
+
+\section{The paper and what it claims}
+AlexNet is an eight-layer network, five convolutional and three fully connected, trained on ILSVRC with 1.2\,M images at
+$224\times224$. The paper's reported result, as quoted in the journal and not re-read for this report, is 37.5\,\% top-1 and
+17.0\,\% top-5 error on ILSVRC-2010. The mechanisms the paper argues for, and which this code implements, are as follows.
+
+\textbf{ReLU} (Section 3.1): $f(x)=\max(0,x)$, which the paper says trains several times faster than tanh.
+
+\textbf{Local response normalisation} (Section 3.3), applied after ReLU in the first two convolutional layers. With $a^i_{x,y}$
+the activity of channel $i$ at position $(x,y)$, $N$ channels and the paper's constants $k=2$, $n=5$, $\alpha=10^{-4}$, $\beta=0.75$,
+\begin{equation}
+b^i_{x,y}=a^i_{x,y}\Big/\Big(k+\alpha\!\!\sum_{j=\max(0,i-n/2)}^{\min(N-1,i+n/2)}\!\!(a^j_{x,y})^2\Big)^{\beta}.
+\end{equation}
+The sum runs over neighbouring channels at one spatial position.
+
+\textbf{Overlapping max-pooling} (Section 3.4): window $z=3$, stride $s=2$, so adjacent windows share a row or column.
+
+\textbf{Dropout} (Section 4.2): rate $0.5$ on the first two fully connected layers, with the original convention that dropped
+units output zero at training time and all units are multiplied by $0.5$ at test time.
+
+\textbf{Optimisation} (Section 5): batch 128, momentum 0.9, weight decay $5\times10^{-4}$, learning rate $0.01$ divided by 10 by hand
+when validation error stops improving, with the update
+\begin{equation}
+v_{t+1}=0.9\,v_t-0.0005\,\epsilon\,w_t-\epsilon\,\langle\partial L/\partial w\rangle_t,\qquad w_{t+1}=w_t+v_{t+1}.
+\end{equation}
+Weights are drawn from $\mathcal N(0,0.01^2)$ and biases are set to 1 in conv layers 2, 4, 5 and both hidden FC layers, 0 elsewhere.
+
+\section{Implementation}
+\subsection{Deviations from the paper, stated first}
+\begin{enumerate}\itemsep0pt
+\item \textbf{Dataset and scale.} CIFAR-10 ($32\times32\times3$, 10 classes, 50\,000 train and 10\,000 test) instead of ILSVRC. The
+ loss is 10-way softmax cross-entropy.
+\item \textbf{Layer sizes.} Layer count and order are kept (5 conv, 3 FC, LRN after conv1 and conv2 before pooling, pooling after
+ conv1, conv2 and conv5, nothing between conv3, conv4 and conv5). Kernels, strides and widths are rescaled:
+ \begin{center}\small
+ \begin{tabular}{llll}\toprule
+ layer & configuration & output & parameters\\\midrule
+ conv1 & $5\times5$, stride 1, pad 2, 32 ch, ReLU, LRN, pool $3/2$ & $15\times15\times32$ & 2\,432\\
+ conv2 & $5\times5$, pad 2, 64 ch, ReLU, LRN, pool $3/2$ & $7\times7\times64$ & 51\,264\\
+ conv3 & $3\times3$, pad 1, 96 ch, ReLU & $7\times7\times96$ & 55\,392\\
+ conv4 & $3\times3$, pad 1, 96 ch, ReLU & $7\times7\times96$ & 83\,040\\
+ conv5 & $3\times3$, pad 1, 64 ch, ReLU, pool $3/2$ & $3\times3\times64$ & 55\,360\\
+ fc6, fc7 & 576$\to$384, 384$\to$192, ReLU, dropout 0.5 & 384, 192 & 221\,568, 73\,920\\
+ fc8 & 192$\to$10 & 10 & 1\,930\\\bottomrule
+ \end{tabular}\end{center}
+ The total of 544\,906 parameters is my own count from these shapes. The channel widths (32/64/96/96/64, FC 384/192) are a proportional
+ shrink of the paper's 96/256/384/384/256 and 4096/4096 and are a judgement call, not derived from anything in the paper.
+\item \textbf{Initialisation.} He initialisation, $w\sim\mathcal N(0,2/\mathrm{fan}_{in})$, with all biases 0, instead of
+ $\mathcal N(0,0.01^2)$ and bias 1. Reason: with the paper's recipe the first real run stayed at chance (train NLL $2.302585=\ln10$
+ and test error exactly $0.900000$ for 7 epochs; journal Entry 6). The journal reports that per-layer activation standard deviation
+ shrank 4 to 10 times per layer, from 0.24 at the input to $2.6\times10^{-6}$ at fc6. These probe numbers come from a throw-away probe whose
+ output is not committed; I treat them as unverified. A second journal fix, removing a $[0,1]$ pixel rescale in favour of the
+ paper's raw $0$--$255$ scale with per-pixel training-mean subtraction, was not sufficient on its own (also from the journal, no log).
+ The final code uses the raw scale and He initialisation. Which of the two changes matters more was not isolated by a controlled run.
+\item \textbf{Learning-rate schedule.} A patience rule (divide by 10 after 3 epochs without test-error improvement of at least $10^{-4}$)
+ stands in for the manual schedule. It never fired (Section~\ref{sec:results}), so the learning rate was constant at 0.01.
+\item \textbf{Not reproduced:} the two-GPU split, random crops, flips and PCA colour augmentation, test-time averaging over crops, and the
+ ensembling of Section 6.
+\item The paper's learning-rate and batch size (0.01, 128) are kept. The test set is used to monitor error each epoch and to drive the
+ schedule; since the schedule never fired and no model selection was done, this did not change the reported number, but there is no separate validation split.
+\end{enumerate}
+
+\subsection{Code and backward derivations}
+No autodiff or framework operations are used. \texttt{conv2d.py} implements a convolution with stride and zero padding through
+\texttt{im2col}. Writing the unfolded input as $X$ (columns of patches) and the filters as $W\in\mathbb R^{C_{out}\times C_{in}k^2}$,
+the forward pass is $Y=WX+b$, and the backward pass is
+$\partial L/\partial W=\sum_n(\partial L/\partial Y_n)X_n^{\top}$, $\partial L/\partial b=\sum_{n,s}\partial L/\partial Y$, and
+$\partial L/\partial X_n=\mathrm{col2im}(W^{\top}\partial L/\partial Y_n)$, followed by cropping the padding.
+
+\texttt{lrn.py} implements Equation (1) with the denominator $D_i=k+\alpha\sum_{j\in\mathcal W(i)}a_j^2$. Because channel $i$ is in
+its own window, differentiating $b_i=a_iD_i^{-\beta}$ gives
+\begin{equation}
+\frac{\partial b_i}{\partial a_j}=\delta_{ij}D_i^{-\beta}-2\alpha\beta\,a_ia_j\,D_i^{-\beta-1}\,\mathbf{1}[j\in\mathcal W(i)],
+\end{equation}
+so the upstream gradient reaches $a_j$ through a direct term (when $i=j$) and a cross term from every $i$ whose window contains $j$. The code
+loops over channels and adds both terms.
+
+\texttt{maxpool.py} with $z=3$, $s=2$ stores the arg-max offset of each window and, in the backward pass, adds the upstream gradient to that
+position. Overlap means one input position can be the arg-max of several windows, so contributions are accumulated with \texttt{+=}.
+
+\texttt{dropout.py} is the non-inverted form: training output is $x\odot m$ with $m_i\sim\mathrm{Bernoulli}(0.5)$ and test output is $0.5x$.
+The backward pass multiplies by the mask in training mode and by $0.5$ in evaluation mode. (The evaluation-mode branch was added after the first
+composed gradcheck crashed, see below.) \texttt{optimizer.py} is Equation (2) as written.
+
+\section{Verification}
+\textbf{What exists.} There is no \texttt{gradcheck.log} in this folder. What exists is the committed figure
+\texttt{figures/gradcheck\_summary.png}, the two test scripts, and the numbers quoted in the journal. I re-ran both scripts for this report
+in a scratch copy of the folder (so that the committed figure was not rewritten); the numbers below come from that re-run and
+the figure, and the log of that re-run is not committed.
+
+\textbf{Isolated layers} (\texttt{test\_gradcheck.py}, central differences with $\epsilon=10^{-5}$, tolerance $10^{-3}$ relative or $10^{-4}$ absolute).
+Conv2D with stride 2 and padding 2: worst relative error $1.3\times10^{-10}$ ($dW$), $1.5\times10^{-10}$ ($db$), $1.7\times10^{-9}$ ($dx$);
+LRN $dx$: $5.3\times10^{-10}$; overlapping MaxPool $dx$: $4.7\times10^{-11}$. The bar chart (Figure~\ref{fig:gc}) shows these values. The
+journal's Entry 4 quotes $dW=6.08\times10^{-12}$ and $db=4.26\times10^{-12}$ for Conv2D, which differs from both the figure and my re-run; the other three
+values match. I take the committed figure and the re-run as the authority and attribute the difference to a different random draw in an earlier
+run (untested).
+
+\textbf{Composed network} (\texttt{test\_alexnet\_gradcheck.py}): 3 random inputs scaled by 0.3, evaluation mode so that dropout is deterministic,
+5 randomly chosen entries per parameter tensor, 16 tensors, $\epsilon=10^{-5}$. All 16 worst-case errors are below $4\times10^{-7}$ except
+\texttt{conv2.b}, whose worst relative error is $1.08\times10^{-3}$. That value is above the $10^{-3}$ relative tolerance. The check passes because the
+absolute difference between analytic and numeric gradient is below $10^{-4}$, which the assertion accepts as an alternative. The journal reports
+the same worst value ($1.08\times10^{-3}$), so the re-run reproduces it. The honest reading is that the composed check is at its tolerance on one bias,
+caused (by the journal's argument, which I did not separately test) by finite-difference precision at the small gradient scale of early layers; it
+gives no sign of a bug, and it is also short of a clean $10^{-6}$-level pass.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures/gradcheck_summary.png}
+\caption{Isolated-layer gradcheck, worst relative error per tensor (\texttt{figures/gradcheck\_summary.png}). The dashed line is the $10^{-3}$ tolerance.}\label{fig:gc}
+\end{figure}
+
+\textbf{Bugs caught.} Two real bugs were found by the first composed gradcheck, before any training (journal Entry 5): the dropout backward
+assumed a mask that does not exist in evaluation mode, and the conv5 ReLU mask was applied before undoing the pooling, which produced a shape
+mismatch crash. Both were fixed. No bugs were deliberately injected to test that the check can fail, so I cannot report a noise-versus-bug
+margin for this paper; the crash is evidence that shape errors are caught, and not evidence about sensitivity to subtle gradient errors.
+
+\textbf{Coverage limits.} Only 5 random entries per tensor are sampled, with one fixed seed. The dropout-mask path in training mode is not
+compared with finite differences, since a random mask is not a deterministic function. The check uses inputs of scale 0.3, not the $0$--$255$
+mean-subtracted pixels used in training, so ReLU and pooling activation patterns differ from those during training.
+
+\section{Experimental setup}\label{sec:setup}
+\textbf{Data.} The standard CIFAR-10 Python pickle (5 training batches of 10\,000 images and one test batch of 10\,000). The per-pixel mean image of
+the training set is subtracted from both sets; pixels stay on the $0$--$255$ scale. No augmentation.
+
+\textbf{Configuration.} 8 epochs, batch 128, SGD with momentum 0.9, weight decay $5\times10^{-4}$, learning rate 0.01, He initialisation with seed 0
+(layer seeds 0 to 7) and a single data-order generator seeded with 0. One run, one seed. Platform: CPU-only NumPy on a laptop (float64), no GPU.
+
+\textbf{Full set or 10\,\% subset.} The journal's Entry 7 says in its first paragraph that the run used ``the complete 50000-example CIFAR-10
+training set'' and its last sentence calls it ``a 10\% data subset''. The evidence settles this in favour of the full set:
+\begin{itemize}\itemsep0pt
+\item \texttt{run\_experiment.py} sets \texttt{n = X\_train.shape[0]} on the array returned by the loader and iterates
+ \texttt{range(0, n, BATCH\_SIZE)}. There is no subsetting constant or slice (the sibling \texttt{08\_vggnet} script does have
+ \texttt{TRAIN\_SUBSET = 5000}, which is probably the source of the stray sentence). \texttt{cifar\_data.py} returns all five training batches.
+\item The git history of this folder contains no subsetting code at any commit, and the commit messages for the run state the full 50\,000 and the
+ smoke-test plan of about 390 batches per epoch.
+\item The logged epoch times of 1438 to 1628 s (and 1462 to 2502 s for the later epochs) correspond to about 3.7 to 6.4 s per batch (test pass included) if
+ there were 391 batches of 128. The journal's own single-batch smoke test (Commit \texttt{ca2ff58}: 0.65 s forward and 2.14 s backward, about 2.8 s per batch) projects 18 minutes per epoch on a quiet machine, which is close to the 24 minutes observed under
+ load. A 5000-image epoch would have 40 batches and take of the order of two minutes at those speeds, far from the logged times.
+\end{itemize}
+The final sentence of Entry 7 is therefore wrong, and so is its phrase ``8-conv/dense-layer'' (the network has 5 convolutional and 3 dense layers).
+I cannot verify the batch count from the log alone, since it records only epoch totals, so the conclusion rests on the code and the timing argument.
+
+\textbf{Timing disclosure.} The \texttt{epoch\_seconds} column (Table~\ref{tab:log}) has one entry of 37\,186.5 s (10.3 h) at epoch 3. The journal attributes this
+to an overnight lid-closed sleep. The excess over the neighbouring epochs, about 35\,600 s or 9.9 h, is consistent with the journal's ``10--11 hours'', but the log itself
+cannot distinguish a sleep from a stall. Excluding that epoch, the remaining seven epochs took 3.49 h; the sum of all eight is 13.82 h of wall-clock.
+
+\section{Results}\label{sec:results}
+\begin{table}[H]\centering\small
+\begin{tabular}{rcccc}\toprule
+epoch & train NLL (dropout on) & test error (\%) & learning rate & epoch time (s)\\\midrule
+0 & 2.270525 & 74.52 & 0.01 & 1437.9\\
+1 & 1.866612 & 66.63 & 0.01 & 1559.8\\
+2 & 1.688674 & 64.70 & 0.01 & 1628.1\\
+3 & 1.572301 & 55.08 & 0.01 & 37\,186.5 (includes sleep)\\
+4 & 1.498324 & 51.53 & 0.01 & 1484.9\\
+5 & 1.433662 & 48.56 & 0.01 & 2502.2\\
+6 & 1.370017 & 46.85 & 0.01 & 2499.3\\
+7 & 1.316564 & \textbf{44.14} & 0.01 & 1462.0\\\bottomrule
+\end{tabular}
+\caption{Per-epoch log, copied from \texttt{logs/run\_alexnet.log} (8 rows; my parse of the file reproduces the journal's table exactly).
+Train NLL is the running mean over the epoch in training mode, so it is measured with dropout active and is not comparable with the test error.}\label{tab:log}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures/training_curve.png}
+\caption{Training NLL (log scale) and test error by epoch (\texttt{figures/training\_curve.png}).}
+\end{figure}
+
+\textbf{Headline.} Final test error 44.14\,\% (accuracy 55.86\,\%) after 8 epochs, $n=1$ run. Chance is 90\,\%, so the network clearly learned. The binomial standard error from
+the finite 10\,000-image test set is $\sqrt{0.4414\times0.5586/10^4}=0.50$ points; this is the uncertainty from evaluating on a finite test set and says
+nothing about seed-to-seed variation, which I have no data on because only one seed was run. Test error decreased at every epoch, by
+7.9, 1.9, 9.6, 3.6, 3.0, 1.7 and 2.7 points between successive epochs. Because the minimum error is at the last epoch, the patience rule never saw
+three non-improving epochs and the learning rate stayed at 0.01 (all eight rows of the log show 0.010000).
+
+\textbf{Against the paper.} There is no comparable number. The paper's 37.5\,\%/17.0\,\% are 1000-way ImageNet errors with crop averaging; CIFAR-10 is a
+10-way task on images with about 2\,\% of the pixels, with 0.5\,M rather than 60\,M parameters. The 44.14\,\% figure reflects 8 epochs of an unaugmented model that was still improving, and I did not compare it with any published CIFAR-10 baseline.
+
+\section{Analysis}
+\textbf{What the run shows.} The composed network, with all hand-derived backward passes, trains: loss falls steadily and test error drops from 74.5\,\% to 44.1\,\%.
+That is the end-to-end test that the gradients are usable in an optimiser, not only correct at random initial points.
+
+\textbf{The initialisation finding.} The paper's own initialisation did not work for this rescaled network, according to the journal. The evidence in the repository is the journal's
+description and the code comments; there is no committed log of the failed run, and the failed and fixed runs differ in both pixel scale and initialisation, so the diagnosis
+(compounding variance shrinkage across layers) is a plausible explanation that was supported by a per-layer activation probe whose output is not saved, not a controlled ablation.
+
+\textbf{What the run cannot show.} The journal's Entry 3 states an intention to compare ReLU against a tanh baseline, overlapping against non-overlapping pooling, and to study LRN and dropout
+individually, ``reproducing the paper's own 0.4\%/0.3\% comparison framing''. None of these runs exists in the folder: there is one script, one log, one configuration. The report
+therefore draws no conclusion about ReLU speed, LRN, overlapping pooling or dropout. The implementation includes them and the gradients are checked, which is all that is established.
+The curve is still falling at epoch 7, so even the number 44.14\,\% reflects the training budget (about 3\,130 SGD steps (391 batches times 8 epochs)) more than a limit of the architecture.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item One seed, one run. No variance estimate across seeds; differences of a few points between configurations could not have been resolved.
+\item No ablations, so nothing about the individual mechanisms or the paper's mechanism-level claims.
+\item The test set drives the (never used) learning-rate schedule and is reported as the result; there is no validation split.
+\item The initialisation and pixel-scale diagnosis is not backed by a committed log.
+\item The composed gradcheck worst value (\texttt{conv2.b}, $1.08\times10^{-3}$) exceeds the nominal relative tolerance and passes via the absolute floor; sampling is 5 entries per tensor.
+\item No injected-bug test of the gradient check; training-mode dropout gradient not checked against finite differences.
+\item The epoch-3 duration is dominated by a pause that the log cannot attribute.
+\item The paper's numbers are as quoted in the journal; the PDF is not in the repository and was not re-read.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written convolution (with stride and padding), LRN, overlapping max-pool and dropout backward passes match finite differences to better than $2\times10^{-9}$ in isolation (\texttt{figures/gradcheck\_summary.png}),
+ and the composed network passes at worst $1.08\times10^{-3}$ on one bias tensor, within the absolute floor but above the relative tolerance (re-run of \texttt{test\_alexnet\_gradcheck.py}).
+\item A CIFAR-10 AlexNet-style network of 0.54\,M parameters trained on the full 50\,000 training images for 8 epochs at a constant learning rate 0.01 reaches 44.14\,\% test error, with standard error 0.50 points from test-set size and no seed replication (\texttt{logs/run\_alexnet.log}).
+\item The journal's statement that this run used a 10\,\% subset is incorrect; the code, git history and epoch timings show the full training set.
+\item The paper's initialisation (Gaussian 0.01, bias 1) was not usable here, according to the journal; the fix used He initialisation with zero biases and raw mean-subtracted pixels. The cause was not isolated by a controlled run.
+\item This is not a reproduction of the paper's ImageNet result, and no claim is made about ReLU, LRN, overlapping pooling or dropout, because the ablations were not run.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.40\textwidth}p{0.53\textwidth}}\toprule
+claim & source in repository\\\midrule
+per-epoch train NLL, test error, lr, epoch seconds & \texttt{07\_alexnet/logs/run\_alexnet.log}\\
+final 44.14\,\%, chance 90\,\%, binomial s.e.\ 0.50 & computed from the log's last row and the 10\,000-image test set\\
+epochs, batch, lr, momentum, decay, full-set iteration & \texttt{07\_alexnet/run\_experiment.py}, \texttt{optimizer.py}, \texttt{cifar\_data.py}\\
+architecture and parameter count 544\,906 & \texttt{07\_alexnet/alexnet\_cifar.py}, count recomputed from layer shapes\\
+isolated gradcheck values & \texttt{figures/gradcheck\_summary.png}; re-run of \texttt{test\_gradcheck.py} (not committed)\\
+composed gradcheck, worst $1.08\times10^{-3}$ & re-run of \texttt{test\_alexnet\_gradcheck.py}; matches journal Entry 6\\
+dead-network diagnosis, activation stds, 300-batch probe & \texttt{07\_alexnet/JOURNAL.md} Entry 6 only (no log; unverified)\\
+smoke-test timing (0.65 s, 2.14 s per batch) & commit message of \texttt{ca2ff58} in the repository history\\
+paper's 37.5\,\%/17.0\,\% & as quoted in \texttt{JOURNAL.md} Entry 2, not re-read\\
+figures & \texttt{07\_alexnet/figures/}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
