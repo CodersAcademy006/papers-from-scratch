@@ -66,3 +66,36 @@ Table 1 (8440-39740 sequences); the cause of that gap is not established.
 
 **Not established.** Whether 18 trials at up to 150k sequences reach the paper's near-100 percent success rate. The
 Kaggle run decides it; README stays unticked until it exists.
+
+
+---
+
+## Entry 3 - Kaggle result: 0 of 18 trials solved Reber (2026-12-25)
+
+**Deviations first.** Kaggle CPU kernel pfs14-lstm-reber-cpu (4 cores, 80 min, wandb offline, gradcheck stage passed on Kaggle too).
+Cap 150k sequences per trial instead of the paper's per-trial stopping at success (Table 1 solves in 8440-39740 sequences).
+18 trials = 2 architectures x 3 learning rates x 3 seeds, one train/test set per seed. Success rule is the strict paper one:
+every symbol of all 256 train and all 256 test strings predicted right. Raw: logs_kaggle/results.json (per trial curves),
+logs_kaggle/kaggle_run.log, figures in figures_kaggle/ (learning_curves.png, sequences_to_solve.png, gradcheck_summary.png).
+The trailing `wandb sync` step failed with "No API key" (offline runs only, zipped on Kaggle, not committed); training is unaffected.
+
+**Result. Success rate 0/18 (paper: 97-100 percent).** By config (3 seeds each), final test symbol accuracy:
+
+| arch (weights) | lr 0.1 | lr 0.2 | lr 0.5 |
+|---|---|---|---|
+| 4 blocks x1 (264) | 0.973 / 0.974 / 0.862 | 0.966 / 0.967 / 0.841 | 0.946 / 0.907 / 0.723 |
+| 3 blocks x2 (276) | 0.981 / 0.942 / 0.973 | 0.950 / 0.999 / 0.957 | 0.934 / 0.969 / 0.913 |
+
+Mean per arch: 4x1 0.907, 3x2 0.957. Only one trial (3x2, lr 0.2, seed 1) went above 0.99 (0.9991 at 150k, in the last stretch of the run),
+and it still was not a full success. Most trials sit on a plateau near 0.97 (or 0.83-0.84 for the weak seeds) for 100k+ sequences.
+The local diagnosis from Entry 2 (seeds that reach 1.0 at the T/P position at about 50-57k sequences) did not carry over: with 3 seeds
+per config none solved the whole set.
+
+**What this shows.** The online RTRL implementation is gradient-correct (gradcheck) and learns the inner grammar (about 0.97 symbol accuracy),
+but in 18 trials at up to 150k sequences it does not reproduce the paper's success rate or speed. The 0.97 plateau is consistent with the
+T/P symbol staying near chance, as seen in the Entry 2 diagnosis, but I did not log per-position accuracy in the Kaggle run, so that is inferred.
+
+**What is NOT shown.** Why we fall short is not established. Candidates, none tested: a detail of the paper's init or biases that I read differently,
+the exact train/test set construction, an eval rule difference, or more seeds being needed (the paper reports per-trial runs until success, so
+a seed-level difference could hide a difference in set size or stopping). No ablation was run. The adding problem and temporal order
+experiments (Sec 5.2+) were not run. README line stays unticked: the task is not solved at a meaningful rate.
