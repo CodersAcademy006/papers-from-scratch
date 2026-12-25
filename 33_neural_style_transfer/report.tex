@@ -1,0 +1,233 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Neural Style Transfer in NumPy with a hand-written backward pass\\[2pt]
+\large Gatys, Ecker and Bethge, 2015, arXiv:1508.06576}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the optimisation-based style transfer of Gatys et al.\ in NumPy: a VGG19 convolutional trunk
+(\texttt{conv1\_1} to \texttt{conv5\_1}) with a hand-written backward pass with respect to the input image, the content and Gram-matrix
+style losses, and an own L-BFGS optimiser. The backward pass agrees with central finite differences to a median relative error
+between $1.9\times10^{-10}$ and $1.1\times10^{-9}$ on a $32\times32$ crop with real pretrained weights, and all three injected bugs are
+caught (median relative error $0.99$ to $1.00$). On the real task (224 px, one Eiffel Tower photograph, two paintings, 300 function evaluations)
+14 runs were completed. Raising the style weight $\beta$ at fixed $\alpha=1$ lowers the raw style loss monotonically
+($2.05\times10^{7}\to1.49\times10^{5}$) and raises the raw content loss ($4.39\times10^{9}\to1.99\times10^{10}$), and the images move from a
+photograph with noise texture to a painting with a dissolved tower, the qualitative trade-off of the paper's Figure 3. Style layers only up
+to \texttt{conv3\_1} give grain and colour change; swirl and star structure appears when \texttt{conv4\_1} is included. L-BFGS reaches a lower total loss
+than Adam at an equal budget ($1.10\times10^{10}$ against $1.19\times10^{10}$ and $1.30\times10^{10}$). Everything is single-seed,
+one image pair per style, judged by eye; three of the style-depth runs were cut short by a time budget; the pretrained weights are the Keras
+VGG19 weights without the paper's activation rescaling. There is no quantitative quality metric, so the results are qualitative.
+\end{abstract}
+
+\section{The paper and its claims}
+The paper separates content and style in the feature maps of a convolutional network. Let $F^l\in\mathbb R^{M_l\times N_l}$ be the
+feature map of layer $l$ ($N_l$ channels, $M_l$ spatial positions) for the generated image $x$, $P^l$ the same for the content photograph $p$, and
+$G^l=F^{l\top}F^l$ and $A^l$ the Gram matrices of the generated image and of the style image $a$. The losses are
+\begin{align}
+\mathcal L_{\mathrm{content}}(p,x,l)&=\tfrac12\sum_{ij}(F^l_{ij}-P^l_{ij})^2,\\
+E_l&=\frac{1}{4N_l^2M_l^2}\sum_{ij}(G^l_{ij}-A^l_{ij})^2,\qquad
+\mathcal L_{\mathrm{style}}=\sum_l w_lE_l,\\
+\mathcal L_{\mathrm{total}}&=\alpha\,\mathcal L_{\mathrm{content}}+\beta\,\mathcal L_{\mathrm{style}}.
+\end{align}
+The paper matches content at \texttt{conv4\_2}, style at \texttt{conv1\_1} to \texttt{conv5\_1} with $w_l=1/5$, replaces max pooling by average pooling,
+and minimises $\mathcal L_{\mathrm{total}}$ over the image pixels starting from white noise with L-BFGS. Its claims are qualitative (images, no
+accuracy table): content is preserved by matching a high-layer activation; style is captured by Gram matrices, and matching deeper layers
+captures larger structures (Figure 1); the ratio $\alpha/\beta$ trades content against style (Figure 3). The ratios quoted in the journal are
+$10^{-3}$ and $10^{-4}$. The paper PDF is not in the repository and was not re-read for this report, so statements about the paper are as quoted in \texttt{JOURNAL.md}.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Weights.} Keras VGG19 ImageNet weights (the Oxford VGG19 weights converted to Keras), not the paper's weights rescaled so that the mean
+ activation of every filter is 1. I did not rescale. Raw loss values are therefore large ($\sim10^{9}$ content, $\sim10^{6}$ to $10^{7}$ style)
+ and $\alpha/\beta$ is not numerically comparable to the paper's values. I sweep $\beta$ at $\alpha=1$ and label runs by $\alpha/\beta$ anyway.
+\item \emph{Image size} $224\times224$ (32 px in the gradcheck, 48 px in the smoke run), not about 512 px. CPU budget.
+\item \emph{Optimiser.} An own L-BFGS (two-loop recursion, history 20) with Armijo backtracking only, no strong-Wolfe line search.
+ The paper says only ``L-BFGS''. Adam is run as a comparison.
+\item \emph{Pre- and post-processing.} Caffe-style input (BGR, mean-subtracted, 0--255 scale); the output is the raw image clipped to 0--255 with no box constraint during optimisation.
+\item \emph{Crops.} Content and style images are resized to the same square size, one crop each. White-noise initialisation is $\mathcal N(0,20)$ in mean-subtracted space.
+\item \emph{Seeds.} One seed (0) for every run. Nothing here estimates seed variance.
+\item \emph{HDF5 reader.} \texttt{h5py} reads the weight file once and converts it to \texttt{.npz}; forward, backward and optimisation are NumPy.
+\end{itemize}
+
+\subsection{What was built}
+\texttt{vgg.py} (154 lines) is the VGG19 trunk to \texttt{conv5\_1} with a backward pass with respect to the input only, since the weights are frozen.
+Convolution is nine shifted matrix multiplications; its backward is the transposed products scattered back. Average and max pooling have backward
+passes, and the ReLU mask comes from the cached pre-activation. \texttt{nst.py} (218 lines) loads the images, builds the losses and runs L-BFGS or Adam,
+logging 21 keys per evaluation. \texttt{run\_experiments.py} runs each experiment in a subprocess with a deadline checked inside the optimiser loop.
+
+\textbf{Backward derivation for a style layer.} With $F\in\mathbb R^{M\times N}$ and $G=F^\top F$, differentiating
+$E=\frac{1}{4N^2M^2}\sum(G-A)^2$ gives two product-rule terms. Because $G-A$ is symmetric they are equal, so
+\[
+\frac{\partial E}{\partial F}=\frac{1}{N^2M^2}\,F\,(G-A).
+\]
+For content, $\partial\mathcal L_{\mathrm{content}}/\partial F=F-P$. The feature taps are post-ReLU, so the ReLU mask is applied by the network backward.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} uses float64, the real VGG19 weights, $32\times32$ crops of the real content and style images, an image equal to the content crop plus $\mathcal N(0,10)$
+noise, 120 random pixels per check, central differences with $\varepsilon=10^{-3}$, and a relative error with an absolute floor. Table~\ref{tab:gc} gives the Kaggle run.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}\toprule
+check & median rel.\ err. & p90 & max\\\midrule
+content only & $1.93\times10^{-10}$ & $1.54\times10^{-9}$ & $8.1\times10^{-9}$\\
+style only & $8.76\times10^{-10}$ & $6.45\times10^{-9}$ & $8.84\times10^{-8}$\\
+total ($\alpha=1,\beta=10^3$) & $9.29\times10^{-10}$ & $5.84\times10^{-9}$ & $9.49\times10^{-8}$\\
+style \texttt{conv1\_1} alone & $7.54\times10^{-10}$ & $4.12\times10^{-9}$ & $3.27\times10^{-8}$\\
+style \texttt{conv2\_1} alone & $1.07\times10^{-9}$ & $6.28\times10^{-9}$ & $8.07\times10^{-8}$\\
+style \texttt{conv3\_1} alone & $4.63\times10^{-10}$ & $1.94\times10^{-9}$ & $1.67\times10^{-7}$\\
+style \texttt{conv4\_1} alone & $8.75\times10^{-10}$ & $5.51\times10^{-9}$ & $1.91\times10^{-6}$\\
+style \texttt{conv5\_1} alone & $7.84\times10^{-10}$ & $4.77\times10^{-9}$ & $1.83\times10^{-6}$\\
+total, max pooling & $1.09\times10^{-9}$ & $6.48\times10^{-9}$ & $3.35\times10^{-2}$\\\bottomrule
+\end{tabular}
+\caption{Gradcheck, float64. Source: \texttt{logs\_kaggle/gradcheck.log}. All nine checks pass the median criterion.}
+\label{tab:gc}\end{table}
+
+\textbf{Noise versus bug.} The $\varepsilon$ sweep of the median error is $6.5\times10^{-4}$ ($\varepsilon=0.1$), $1.1\times10^{-10}$ ($10^{-2}$), $1.1\times10^{-9}$ ($10^{-3}$),
+$5.5\times10^{-9}$ ($10^{-4}$), $7.3\times10^{-8}$, $7.3\times10^{-7}$, $8.4\times10^{-6}$, $9.1\times10^{-5}$ ($10^{-8}$): truncation error on the left, float64
+cancellation on the right, a minimum in between, which is the shape of a correct gradient. Three injected bugs, each compared with the numerical gradient of the correct loss, are
+flagged: omitting the ReLU mask in the backward gives a median error of $0.99$, flipping the convolution kernel $1.00$, and using the Gram normalisation $NM$ instead of $N^2M^2$ $1.00$.
+A float32 run agrees with float64 to $6.6\times10^{-8}$ in the loss and $2.3\times10^{-7}$ in the gradient, relevant because the experiments run in float32.
+
+\textbf{Limits.} The max-pooling check has a worst single pixel of $3.35\times10^{-2}$, a tie or kink inside the max or ReLU where central differences are invalid;
+the pass criterion is the median. The gradcheck covers a 32 px image, not the 224 px runs, which share the code but not the tensor shapes.
+
+\textbf{Journal versus logs.} \texttt{JOURNAL.md} Entry 3 cites \texttt{logs/gradcheck.log} and a Mac runtime of 840 s, but the numbers it quotes (for example $9.3\times10^{-10}$ for the total) are those of \texttt{logs\_kaggle/gradcheck.log}
+(370 s). The committed \texttt{logs/gradcheck.log} is a different run, 119 s, with slightly different medians (for example $5.3\times10^{-10}$ for the total), same pass verdict, and the same three negative controls caught.
+I report the Kaggle log and note that the two agree to within a factor of two on every median.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures_kaggle/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures\_kaggle/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Data.} Content: Eiffel Tower photograph (Wikimedia Commons, public domain per its metadata). Styles: Van Gogh, \emph{The Starry Night}, and Hokusai, \emph{The Great Wave}, both public domain.
+The three files are committed in \texttt{images/}. Each run uses $224\times224$ crops, one content image and one style image.
+
+\textbf{Platform and budget.} Kaggle CPU kernel \texttt{pfs33-neural-style-cpu}. The driver (\texttt{logs\_kaggle/driver\_full.json}) ran 14 experiments, three jobs in parallel, deadline 110 minutes, 300 function evaluations each, seed 0.
+All 14 subprocesses exited with status 0 and the whole run took 6\,130 s (the notebook log ends with ``done in 109.3 min''). Per-run wall times are not those of a job alone, because three
+jobs shared the machine. Three runs were stopped by the time budget (\texttt{hit\_deadline} true in their JSON): \texttt{style\_to\_conv2\_1} after 235 evaluations, \texttt{style\_to\_conv3\_1} after 138 and
+\texttt{style\_to\_conv4\_1} after 75; deeper style layers make every evaluation slower. \texttt{wandb sync} returned a non-zero exit code at the end of the notebook; the per-run JSON files are the record.
+A smoke run (48 px, 12 evaluations, six experiments covering L-BFGS, Adam, max pooling, content initialisation, a shortened style list and another content layer) ran earlier (\texttt{logs/smoke\_*.json}); it shows the code paths execute and is not evidence about quality.
+
+\textbf{What the grid can and cannot show.} Raw losses of runs that differ in pooling, style layer set or $\beta$ are not on a common scale (different networks or different loss definitions), so loss tables compare only runs with identical settings. Other comparisons are visual.
+
+\section{Results}
+\subsection{Run table}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{lrllrrrrr}\toprule
+run & $\beta$ & optimiser & pool & evals & final loss & raw content & raw style & wall (s)\\\midrule
+main\_starry & $10^3$ & L-BFGS & avg & 300 & $1.098\times10^{10}$ & $9.14\times10^{9}$ & $1.84\times10^{6}$ & 1695\\
+main\_wave & $10^3$ & L-BFGS & avg & 300 & $1.003\times10^{10}$ & $8.10\times10^{9}$ & $1.93\times10^{6}$ & 1739\\
+beta\_1e2 & $10^2$ & L-BFGS & avg & 300 & $6.43\times10^{9}$ & $4.39\times10^{9}$ & $2.05\times10^{7}$ & 1640\\
+beta\_1e4 & $10^4$ & L-BFGS & avg & 300 & $1.71\times10^{10}$ & $1.42\times10^{10}$ & $2.93\times10^{5}$ & 1642\\
+beta\_1e5 & $10^5$ & L-BFGS & avg & 300 & $3.48\times10^{10}$ & $1.99\times10^{10}$ & $1.49\times10^{5}$ & 1669\\
+adam\_lr2 & $10^3$ & Adam & avg & 300 & $1.30\times10^{10}$ & $1.03\times10^{10}$ & $2.66\times10^{6}$ & 773\\
+adam\_lr10 & $10^3$ & Adam & avg & 300 & $1.19\times10^{10}$ & $9.19\times10^{9}$ & $2.71\times10^{6}$ & 773\\
+maxpool & $10^3$ & L-BFGS & max & 300 & $9.76\times10^{10}$ & $7.88\times10^{10}$ & $1.88\times10^{7}$ & 1639\\
+init\_content & $10^3$ & L-BFGS & avg & 300 & $1.088\times10^{10}$ & $9.03\times10^{9}$ & $1.85\times10^{6}$ & 1655\\
+content\_conv2\_2 & $10^3$ & L-BFGS & avg & 300 & $1.19\times10^{10}$ & $8.20\times10^{9}$ & $3.74\times10^{6}$ & 1645\\
+style\_to\_conv1\_1 & $10^3$ & L-BFGS & avg & 300 & $9.75\times10^{7}$ & $4.94\times10^{7}$ & $4.81\times10^{4}$ & 1311\\
+style\_to\_conv2\_1 & $10^3$ & L-BFGS & avg & 235 & $7.90\times10^{8}$ & $5.04\times10^{8}$ & $2.86\times10^{5}$ & 1054\\
+style\_to\_conv3\_1 & $10^3$ & L-BFGS & avg & 138 & $1.73\times10^{9}$ & $9.68\times10^{8}$ & $7.62\times10^{5}$ & 622\\
+style\_to\_conv4\_1 & $10^3$ & L-BFGS & avg & 75 & $1.38\times10^{10}$ & $1.10\times10^{10}$ & $2.73\times10^{6}$ & 359\\\bottomrule
+\end{tabular}
+\caption{All 14 runs, $224\times224$, seed 0, $\alpha=1$ (so $\alpha/\beta=1/\beta$). ``Final loss'' is the total loss $\alpha\mathcal L_c+\beta\mathcal L_s$; the raw columns are the unweighted terms.
+Source: \texttt{logs\_kaggle/full\_results\_table.md} and the 14 \texttt{logs\_kaggle/full\_*.json}, recomputed. Losses are comparable only between runs with the same settings.}
+\label{tab:runs}\end{table}
+The first loss of the main run is $2.09\times10^{11}$ (white noise), so L-BFGS lowers the total loss by a factor of about 19 in 300 evaluations. The throughput in the log is about $0.18$ evaluations per second for L-BFGS and
+$0.39$ for Adam, with three jobs sharing the machine.
+
+\subsection{Content-style trade-off (paper Figure 3 analogue)}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/full_alpha_beta_sweep.png}
+\caption{$\alpha/\beta=10^{-2},10^{-3},10^{-4},10^{-5}$ (\texttt{beta\_1e2}, \texttt{main\_starry}, \texttt{beta\_1e4}, \texttt{beta\_1e5}); panel titles give raw content and style loss. \texttt{figures\_kaggle/full\_alpha\_beta\_sweep.png}.}
+\end{figure}
+Raw style loss falls monotonically with $\beta$ ($2.05\times10^{7}$, $1.84\times10^{6}$, $2.93\times10^{5}$, $1.49\times10^{5}$) and raw content loss rises monotonically ($4.39\times10^{9}$, $9.14\times10^{9}$, $1.42\times10^{10}$, $1.99\times10^{10}$). In the images,
+at $10^{-2}$ the tower dominates and the sky keeps a fine noise texture; at $10^{-3}$ and $10^{-4}$ swirls and yellow stars take over the sky while the tower stays recognisable; at $10^{-5}$ the tower is partly dissolved into the painting.
+This is the same direction as the paper's Figure 3. It is one image pair, and because the weights are not rescaled, the numerical ratio at which a given look appears is not the paper's.
+
+\subsection{Style layer depth (paper Figure 1 analogue)}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/full_style_layer_depth.png}
+\caption{Style matched up to \texttt{conv1\_1}, \texttt{conv2\_1}, \texttt{conv3\_1}, \texttt{conv4\_1} and all five layers. \texttt{figures\_kaggle/full\_style\_layer\_depth.png}.}
+\end{figure}
+Matching up to \texttt{conv1\_1}, \texttt{conv2\_1} or \texttt{conv3\_1} gives fine grain or a colour shift with the photographic structure intact; the swirl and star texture appears when \texttt{conv4\_1} is included.
+This agrees with the paper's claim that deeper layers capture larger-scale structure. The comparison is weakened by the budget: the \texttt{conv2\_1}, \texttt{conv3\_1} and \texttt{conv4\_1} runs stopped at 235, 138 and 75 evaluations while the others used 300,
+so part of any difference could be iteration count. The \texttt{conv4\_1} run, with the fewest evaluations, is the one that shows swirls, which argues against iteration count as the cause of the swirl appearing, but this is not a controlled test.
+
+\subsection{Optimiser, pooling, initialisation, content layer}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/full_optimiser_pool_init.png}
+\caption{Optimiser, pooling and initialisation comparison (\texttt{figures\_kaggle/ full\_optimiser\_pool\_init.png}).}
+\end{figure}
+\begin{itemize}\itemsep0pt
+\item \emph{L-BFGS against Adam,} same 300 evaluations and loss: $1.098\times10^{10}$ (L-BFGS), $1.19\times10^{10}$ (Adam, lr 10, 8\,\% higher), $1.30\times10^{10}$ (Adam, lr 2, 18\,\% higher). A modest gap on one seed. The last logged Adam row of \texttt{adam\_lr10} reads $1.167\times10^{10}$, 2\,\% below the summary value used here, so Adam's loss is noisy at this scale and the 8\,\% gap is partly within that; Adam's learning rate was tried at two values only.
+\item \emph{Content initialisation against noise:} $1.088\times10^{10}$ against $1.098\times10^{10}$, 1\,\% apart, which is within what I would expect from run-to-run variation I did not measure.
+\item \emph{Max pooling:} final loss $9.76\times10^{10}$, 8.9 times the average-pooling run. It is a different network, so the losses are not comparable; the journal judges the image worse than with average pooling, which I could only support visually, not with a number.
+\item \emph{Content layer \texttt{conv2\_2} against \texttt{conv4\_2}:} the losses are different quantities (different layers) and are not compared; the paper's claim concerns reconstruction detail and is judged in \texttt{full\_content\_layer.png}, which I did not quantify.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle/full_result_main_starry.png}\\[4pt]
+\includegraphics[width=0.95\textwidth]{figures_kaggle/full_result_main_wave.png}
+\caption{Content, result, style for the two main runs, \texttt{main\_starry} and \texttt{main\_wave} (\texttt{figures\_kaggle/full\_result\_main\_starry.png}, \texttt{full\_result\_main\_wave.png}).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle/full_curves_main.png}
+\caption{Loss curves of the main runs (\texttt{figures\_kaggle/full\_curves\_main.png}).}
+\end{figure}
+
+\section{Analysis}
+The measured facts are the loss values and their monotone dependence on $\beta$; the interpretation of the images is a visual judgement on one image pair per style. The trade-off and the layer-depth effect appear as the paper describes them, which is the claim this study can support.
+Two caveats limit how far it goes. First, no seed repeat exists, so the sizes of the L-BFGS--Adam gap (8 to 18\,\%) and the init gap (1\,\%) cannot be separated from optimisation noise; I cannot say whether the 8\,\% is resolvable. Second, the unnormalised network changes the absolute scale
+of the two losses, so the value of $\beta$ at which an image ``looks right'' says nothing about the paper's $10^{-3}$ or $10^{-4}$ ratios. The raw content loss of a converged transfer is orders of magnitude above 1 because activations are not rescaled; this affects scale, not the shape of the trade-off.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item Seed variance: one seed throughout. Differences of a few per cent in loss are not interpretable.
+\item No numerical quality metric of any generated image; all quality statements are visual and subjective.
+\item The paper's normalised VGG weights were not used, and the paper's resolution (about 512 px) was not reached.
+\item The style-depth comparison is confounded by unequal evaluation counts (75, 138, 235 against 300).
+\item Max pooling and \texttt{conv2\_2} content were compared by eye only.
+\item Convergence: in \texttt{main\_starry} the total loss fell by 0.9\,\% over the last 50 evaluations, so the curve is nearly flat but not converged; whether more evaluations would change the images was not tested.
+\item The gradcheck was on a 32 px crop. The paper PDF was not re-read, so the paper's figures were not compared side by side.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass through VGG19 to \texttt{conv5\_1}, for content, every style layer, the total, and max pooling, matches central differences with median relative error $\le1.1\times10^{-9}$, and three injected bugs are caught at error $\approx1$ (Table~\ref{tab:gc}).
+\item At 224 px the optimiser lowers the total loss from $2.09\times10^{11}$ to $1.10\times10^{10}$ in 300 evaluations, and the output shows the Eiffel Tower in the style of \emph{The Starry Night} and, in the second run, of \emph{The Great Wave} (Table~\ref{tab:runs} and the result figure).
+\item The $\alpha/\beta$ trade-off has the direction of the paper's Figure 3: raw style loss $2.05\times10^{7}\to1.49\times10^{5}$ and raw content loss $4.39\times10^{9}\to1.99\times10^{10}$ across four $\beta$ values; the numerical ratios do not transfer because the weights are not normalised.
+\item Matching style only to shallow layers yields grain and colour, and swirls appear once \texttt{conv4\_1} is included, consistent with the paper's depth claim but confounded by unequal evaluation counts.
+\item L-BFGS gives a lower loss than Adam at 300 evaluations (by 8 to 18\,\%, one seed), and max pooling is visually worse but cannot be compared by loss.
+\item Not established: seed variance, any quantitative quality metric, comparison with the paper's weights or resolution.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, eps sweep, negative controls & \texttt{33\_neural\_style\_transfer/logs\_kaggle/gradcheck.log}, \texttt{gradcheck.json}; second run in \texttt{logs/gradcheck.log}\\
+final losses, raw content and style, evaluation counts, wall times & \texttt{logs\_kaggle/full\_*.json}, \texttt{full\_results\_table.md}\\
+deadline hits, 6\,130 s total, exit statuses & \texttt{logs\_kaggle/driver\_full.json}, \texttt{notebook.log}\\
+smoke run (12 evaluations, 48 px) & \texttt{logs/smoke\_*.json}, \texttt{smoke\_results\_table.md}\\
+figures & \texttt{33\_neural\_style\_transfer/figures\_kaggle/}\\
+deviations, history & \texttt{33\_neural\_style\_transfer/JOURNAL.md}, Entries 1--6\\
+code & \texttt{vgg.py}, \texttt{nst.py}, \texttt{run\_experiments.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
