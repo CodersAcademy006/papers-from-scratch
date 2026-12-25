@@ -97,6 +97,6 @@ Test accuracy, best checkpoint restored, seeds 100-104/105 (Planetoid fixed spli
 | uniform 1/deg 8x8 | Citeseer | 5 | 71.34 | 1.00 | 70.1 | 72.7 | - |
 | GCN weights 8x8 | Citeseer | 5 | 72.38 | 1.01 | 71.4 | 74.3 | GCN-64: 70.9 +- 0.5 |
 
-Reading: same picture as the local run on fresh seeds. GAT matches the paper on Cora (82.9 vs 83.0), is 1.2 below on Citeseer (71.3 vs 72.5, n = 5), and uniform or GCN-weight averaging with the same recipe is within one std of GAT on both. Learned attention stays near uniform (normalised entropy of the main GAT 1.000 in layer 1 on both datasets). Heads: 1 head x 8 is 0.8 below 8 heads on Cora, 1 x 64 is 0.3 below; with n = 5-6 and stds of 0.2-0.6 I do not claim an order.
+Reading: same picture as the local run on fresh seeds. GAT matches the paper on Cora (82.9 vs 83.0), is 1.2 below on Citeseer (71.3 vs 72.5, n = 5), and uniform or GCN-weight averaging with the same recipe is within one std of GAT on both. Learned attention stays near uniform (normalised entropy of the main GAT in layer 1: 0.999 Cora, 1.000 Citeseer). Heads: 1 head x 8 is 0.8 below 8 heads on Cora, 1 x 64 is 0.3 below; with n = 5-6 and stds of 0.2-0.6 I do not claim an order.
 
 **Not shown.** No 10-seed result (n = 5-6, not 10), no Pubmed or PPI, no explanation of why the attention is near uniform, no wandb record for runs after the 26th. Differences between GAT, uniform and GCN-weights are smaller than the seed spread, so this run does not show an attention gain.
