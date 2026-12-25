@@ -1,0 +1,263 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Graph Attention Networks in NumPy with a hand-written backward pass\\[2pt]
+\large Veli\v{c}kovi\'c et al., ICLR 2018, arXiv:1710.10903}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the Graph Attention Network (GAT) in NumPy, with the backward pass derived and coded by hand, and
+trained it on the Planetoid Cora and Citeseer node-classification benchmarks. The backward pass agrees with central finite
+differences to a median relative error of $3\times10^{-9}$, and the check detects five injected bugs. Over 10 seeds the
+8-head GAT reaches $82.66\pm0.64$\,\% test accuracy on Cora (paper: $83.0\pm0.7$) and $71.65\pm0.59$\,\% on Citeseer (paper:
+$72.5\pm0.7$). The Cora number is consistent with the paper; the Citeseer number is 0.85 points lower, about 4.5 standard errors
+of my mean, so I record it as a shortfall I cannot explain. An ablation that replaces the learned attention coefficients by
+uniform $1/\deg$ weights, or by the GCN normalisation, gives accuracies within one standard deviation of GAT on both datasets
+(differences $-0.18$, $-0.12$ on Cora and $+0.30$, $-0.47$ on Citeseer, none significant at $n=10$). The learned coefficients are
+almost exactly uniform (normalised entropy $0.999$). On these two graphs this recipe therefore reproduces the \emph{accuracy}
+of GAT, but gives no evidence that learned attention contributes to it. Pubmed, PPI and the paper's 100-run protocol were not attempted.
+\end{abstract}
+
+\section{Scope and what was claimed by the paper}
+GAT computes, for each node $i$, a weighted average of linearly transformed neighbour features, where the weights
+$\alpha_{ij}$ are produced by a shared single-layer attention mechanism over the neighbourhood $\mathcal N(i)\cup\{i\}$:
+\begin{align}
+z_{ij} &= \mathrm{LeakyReLU}_{0.2}\!\big(a_{\mathrm{dst}}^{\top} W h_i + a_{\mathrm{src}}^{\top} W h_j\big),\\
+\alpha_{ij} &= \frac{\exp z_{ij}}{\sum_{k\in\mathcal N(i)\cup\{i\}}\exp z_{ik}},\qquad
+h_i' = \mathrm{ELU}\Big(\big\Vert_{k=1}^{K}\textstyle\sum_{j}\alpha^{k}_{ij}W^{k}h_j\Big).
+\end{align}
+The paper's transductive setting uses two layers: $K=8$ heads of 8 features (concatenated, ELU), then one head with $C$
+outputs and a softmax. Dropout $0.6$ is applied to both layer inputs and to the normalised coefficients, with L2 weight decay
+$5\times10^{-4}$, Glorot initialisation, Adam at learning rate $0.005$ and early stopping with patience 100. The paper reports
+$83.0\pm0.7$\,\% on Cora and $72.5\pm0.7$\,\% on Citeseer, and argues that learned, node-dependent weighting of neighbours is the
+source of the gain over earlier graph convolutional networks.
+
+This report tests two things: whether the stated accuracies can be reached by an independent implementation with a
+hand-derived backward pass, and whether the learned attention is responsible for them.
+
+\section{Implementation}
+\textbf{Code.} \texttt{gat.py} holds the model in NumPy; SciPy is used only to unpickle the Planetoid files and to hold the sparse
+bag-of-words input. No autodiff library is used. Edges are stored as arrays sorted by destination with self loops added, and the
+softmax over each neighbourhood is a segment operation (\texttt{reduceat}), so no dense $N\times N$ matrix is ever formed.
+
+\textbf{Backward pass.} Given the upstream gradient $\partial L/\partial h'_i$, the gradient with respect to a coefficient is
+$\partial L/\partial\alpha_{ij}=\langle \partial L/\partial h'_i,\,Wh_j\rangle$, masked by the attention-dropout mask. The softmax
+backward per destination segment is $\alpha_{ij}\big(g_{ij}-\sum_k\alpha_{ik}g_{ik}\big)$. The result is passed through the
+LeakyReLU derivative, scattered to $s_{\mathrm{dst}}=a_{\mathrm{dst}}^{\top}Wh_i$ and $s_{\mathrm{src}}=a_{\mathrm{src}}^{\top}Wh_j$,
+which gives $\partial L/\partial a$ and the contribution to $\partial L/\partial(Wh)$. Then $\partial L/\partial W=X_d^{\top}\,\partial L/\partial(Wh)$
+and the input gradient is multiplied by the input dropout mask and the ELU derivative on the way down.
+
+\textbf{Ablation switch.} A \texttt{mode} flag replaces only the coefficients: \texttt{gat} (learned), \texttt{uniform}
+($1/\deg_i$, the paper's constant-attention ablation) and \texttt{gcn} ($1/\sqrt{d_id_j}$, Kipf and Welling's renormalised
+adjacency). Architecture, dropout, optimiser and stopping rule are identical across modes, so any accuracy difference is
+attributable to the coefficients alone.
+
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Epoch cap.} Training stops at 1000 epochs; the authors' code allows 100\,000. The 1-head $\times$ 8 configuration reached the cap in
+ all 10 seeds (mean stop epoch 1000), so it was not trained to its early-stopping criterion.
+\item \emph{Early stopping} follows the authors' code: the patience counter resets when validation accuracy \emph{or} validation
+ loss improves, a checkpoint is saved when both improve, and test accuracy is reported with the checkpoint restored.
+\item \emph{Biases.} I add a bias to both layers; the paper's equations have none. L2 is applied to $W$ and $a$ but not to the biases.
+\item \emph{Feature dropout.} The authors' code also drops the transformed features. I followed the paper text: dropout on layer inputs and on attention only.
+\item \emph{Input dropout} is applied to the non-zero entries of the sparse input only, which has the same distribution and is much faster.
+\item \emph{Protocol.} 10 seeds per configuration instead of the paper's 100 runs. Seeds change initialisation and dropout masks; the Planetoid split is fixed.
+\end{itemize}
+None of these choices were tuned against test accuracy.
+
+\section{Verification of the backward pass}
+Gradients were checked in float64 on the real Cora graph with central differences, $\varepsilon\in\{10^{-4},10^{-5},10^{-6}\}$, best of
+the three per entry, an absolute floor of $10^{-6}$ in the denominator and eight randomly chosen entries from every parameter
+tensor ($W$, $a_{\mathrm{src}}$, $a_{\mathrm{dst}}$, bias, both layers). Eight configurations were checked: GAT with $K=8$ and $K=1$, uniform
+and GCN coefficients, each with and without dropout (with dropout masks frozen so the function is deterministic).
+All 8 pass, with per-configuration median relative errors of $2.6\times10^{-9}$ to $6.3\times10^{-9}$ and a worst entry of
+$2.0\times10^{-6}$ (a first-layer $W$ entry next to a LeakyReLU kink).
+
+\textbf{Noise versus bug.} A small error can be finite-difference noise or a wrong gradient. The two are separated by sweeping
+$\varepsilon$ from $10^{-1}$ down to $10^{-12}$: a correct gradient traces a V shape (truncation error on one side, round-off on the
+other), whereas a bug leaves a floor that $\varepsilon$ does not move. Table~\ref{tab:gc} shows this for the correct backward and for five injected bugs.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcl}\toprule
+variant & min over $\varepsilon$ & behaviour\\\midrule
+correct & $7.0\times10^{-9}$ & V shape\\
+softmax term removed & $3.2\times10^{-3}$ & flat floor at $3.7\times10^{-3}$\\
+LeakyReLU slope 1 on negative side & $6.2\times10^{-4}$ & flat floor at $7.2\times10^{-4}$\\
+ELU derivative omitted & $1.2\times10^{-5}$ & shallow, $1.5\times10^{-5}$\\
+L2 gradient omitted & $9.6\times10^{-1}$ & flat at $1.0$\\
+gradient scaled by 1.01 & $2.3\times10^{-3}$ & flat floor at $2.5\times10^{-3}$\\\bottomrule
+\end{tabular}
+\caption{Eps sweep on 8-head GAT without dropout (entries of $a_{\mathrm{dst}}^{(1)}$ and $W^{(1)}$). Source: \texttt{logs\_kaggle\_v4/gradcheck.log}, produced by the same code on Kaggle.}
+\label{tab:gc}\end{table}
+
+The ELU-derivative bug is the weakest signal ($1.2\times10^{-5}$) because first-layer pre-activations on Cora are of order $10^{-3}$,
+so $\mathrm{ELU}'(x)=e^{x}\approx1$ almost everywhere. It is still 1700 times above the correct minimum. The pass rule was
+\emph{correct $<10^{-7}$ and every bug $>\max(10^{-6},\,100\times\text{correct})$}. My first rule (bug $>10^{-4}$) failed on this one bug,
+and I loosened it to the relative form instead of dropping the control.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{figures_kaggle_v4/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures\_kaggle\_v4/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Data.} Planetoid Cora (2\,708 nodes, 5\,278 undirected edges, 140/500/1000 train/validation/test) and Citeseer (3\,327 nodes,
+including 15 zero-padded isolated test ids, 4\,552 edges, 120/500/1000), downloaded from their public source at run time.
+
+\textbf{Configurations} (all with the recipe of Section~1 unless stated):
+\texttt{main\_gat} (Cora, $8\times8$ heads), \texttt{uniform} and \texttt{gcn} (Cora, $8\times8$, ablated coefficients),
+\texttt{heads1} (Cora, 1 head $\times$ 8), \texttt{heads1\_f64} (Cora, 1 head $\times$ 64 hidden units; the journal calls this ``1 head float64'', which is wrong, the config table in \texttt{run\_experiments.py} defines 64 hidden units),
+and the same three coefficient modes on Citeseer. Seeds 100--109, 80 runs in total.
+
+\textbf{Platform.} Kaggle CPU kernel \texttt{pfs43-gat-cpu}, version 4, status COMPLETE. Each run ran in a child process with a 150\,s
+timeout. Earlier versions of this kernel hung (version 3 stalled in child processes using wandb, ending in status ERROR with 42 of 80 runs);
+that run is documented in the journal and is superseded. In version 4, one child (\texttt{main\_gat}, seed 102) still hit the timeout
+twice (2 \texttt{TimeoutExpired} lines in \texttt{kaggle\_run.log}); its result file exists, so the run completed. wandb ran offline
+(no API key on the kernel), so there is no online experiment record for this run; the raw per-run JSON files are the record.
+
+\textbf{Statistic.} Test accuracy at the best-validation checkpoint. Means and standard deviations below are over 10 seeds with the
+\emph{sample} standard deviation ($n-1$). The journal quotes the population standard deviation, which is smaller by a factor of
+$\sqrt{9/10}$ (for example $0.61$ versus $0.64$ for Cora GAT).
+
+\section{Results}
+\subsection{Main accuracy and ablation}
+\begin{table}[H]\centering\small
+\begin{tabular}{llcccc}\toprule
+dataset & configuration & mean (\%) & std & min--max & paper (\%)\\\midrule
+Cora & GAT, 8$\times$8 heads & 82.66 & 0.64 & 81.1--83.3 & $83.0\pm0.7$\\
+Cora & uniform $1/\deg$, 8$\times$8 & 82.84 & 0.54 & 81.8--83.6 & --\\
+Cora & GCN weights, 8$\times$8 & 82.78 & 0.75 & 81.3--83.6 & --\\
+Cora & GAT, 1 head $\times$ 8 & 82.22 & 0.60 & 81.5--83.4 & --\\
+Cora & GAT, 1 head $\times$ 64 & 82.59 & 0.91 & 80.7--83.7 & --\\\midrule
+Citeseer & GAT, 8$\times$8 heads & 71.65 & 0.59 & 70.9--72.6 & $72.5\pm0.7$\\
+Citeseer & uniform $1/\deg$, 8$\times$8 & 71.35 & 0.88 & 70.1--72.7 & --\\
+Citeseer & GCN weights, 8$\times$8 & 72.12 & 1.04 & 70.2--74.3 & --\\\bottomrule
+\end{tabular}
+\caption{Test accuracy over 10 seeds (100--109). Source: the 80 per-run files in \texttt{logs\_kaggle\_v4/}, recomputed for this report.}
+\label{tab:main}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle_v4/kaggle_ablations.png}
+\caption{Mean test accuracy with standard-deviation bars; the dotted line is the paper's GAT result (\texttt{figures\_kaggle\_v4/kaggle\_ablations.png}). The y-axes are truncated, so bar heights exaggerate differences.}
+\end{figure}
+
+\textbf{Against the paper.} On Cora the mean is 0.34 below $83.0$, which is $1.7$ standard errors of my mean (s.e.\ $0.20$); this
+is consistent with the paper given its own $\pm0.7$ spread. On Citeseer the mean is 0.85 below $72.5$, which is $4.5$ standard
+errors (s.e.\ $0.19$). Seed noise within my protocol does not explain this gap. Plausible causes I did not test are the
+epoch cap, the added biases, the missing feature dropout of the authors' code, differences in how the Citeseer isolated nodes are
+handled, and the paper's 100-run averaging (which would not change the mean). I report the gap and do not claim a cause.
+
+\textbf{Ablation.} Welch's $t$-test and a bootstrap 95\,\% interval on the difference in means (10\,000 resamples) give the
+following for GAT minus each variant.
+\begin{table}[H]\centering\small
+\begin{tabular}{llccc}\toprule
+dataset & comparison & difference (pts) & Welch $p$ & bootstrap 95\,\% CI\\\midrule
+Cora & GAT $-$ uniform & $-0.18$ & 0.51 & $[-0.69,+0.29]$\\
+Cora & GAT $-$ GCN weights & $-0.12$ & 0.71 & $[-0.71,+0.44]$\\
+Cora & 8 heads $-$ 1 head $\times$ 8 & $+0.44$ & 0.13 & $[-0.11,+0.92]$\\
+Cora & 8$\times$8 $-$ 1 head $\times$ 64 & $+0.07$ & 0.84 & $[-0.56,+0.72]$\\
+Citeseer & GAT $-$ uniform & $+0.30$ & 0.39 & $[-0.32,+0.92]$\\
+Citeseer & GAT $-$ GCN weights & $-0.47$ & 0.23 & $[-1.17,+0.23]$\\\bottomrule
+\end{tabular}
+\caption{Pairwise differences. No comparison is significant, and no multiple-comparison correction is needed for that statement.}
+\end{table}
+With $n=10$ and a standard deviation of 0.5 to 1.0 points, the smallest difference this design can resolve is roughly one point,
+so the data cannot rule out a true attention benefit of a few tenths of a point. They do show that no benefit of the size claimed over GCN
+baselines (about 1.6 points on Cora in the paper) comes from the learned coefficients in this setup: uniform averaging of
+the same architecture already reaches the same accuracy. The architecture and regularisation recipe (64 hidden units, dropout 0.6,
+patience 100 with restore) carries the result.
+
+\subsection{What the attention learns}
+For each node of degree $d>1$ I measured the entropy of $\alpha_{i\cdot}$ divided by $\log d$ (1 means exactly uniform), and the share of attention
+mass on neighbours with the same label as the centre node.
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+configuration & entropy, layer 1 & entropy, layer 2 & same-label mass, layer 1 & uniform baseline\\\midrule
+Cora GAT 8$\times$8 & 0.9992 & 0.9979 & 0.8254 & 0.8252\\
+Cora 1 head $\times$ 8 & 0.9943 & 0.9992 & 0.8261 & 0.8252\\
+Cora 1 head $\times$ 64 & 0.9956 & 0.9983 & 0.8263 & 0.8252\\
+Citeseer GAT 8$\times$8 & 1.0000 & 0.9995 & 0.7166 & 0.7166\\\bottomrule
+\end{tabular}
+\caption{Attention statistics at the restored checkpoint, mean over 10 seeds, from the \texttt{attn*} fields of the per-run files.}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle_v4/kaggle_attention_cora.png}
+\caption{Cora, all heads and seeds. The middle column shows $\log_2(\alpha\cdot\deg)$, concentrated at 0 (exactly uniform). \texttt{figures\_kaggle\_v4/kaggle\_attention\_cora.png}.}
+\end{figure}
+The learned coefficients are numerically close to $1/\deg$, and the share of attention on same-label neighbours is
+indistinguishable from what uniform weights give. This is consistent with the ablation: the mechanism converged to
+averaging. Why was not tested. The obvious candidates are the small label set (140 training nodes), strong L2 and
+dropout on $a$ pushing the logits towards zero, and the fact that the neighbourhoods of these citation graphs are already
+label-homophilous (the uniform same-label share is $0.83$ on Cora and $0.72$ on Citeseer), leaving little for a reweighting to gain.
+The first two could be checked by weaker L2 on $a$ or more labels; the third by a heterophilous graph.
+
+\subsection{Training dynamics}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+configuration & stop epoch & checkpoint epoch (range) & test at stop (\%) & train (\%)\\\midrule
+Cora GAT 8$\times$8 & 691 & 256 (16--734) & 82.35 & 99.9\\
+Cora uniform & 599 & 189 (16--549) & 82.05 & 99.9\\
+Cora 1 head $\times$ 8 & 1000 (cap) & 590 (186--879) & 81.81 & 99.4\\
+Citeseer GAT & 668 & 160 (11--469) & 69.91 & 99.1\\\bottomrule
+\end{tabular}
+\caption{Stopping statistics from the per-run files. ``At stop'' is test accuracy without restoring the best checkpoint.}
+\end{table}
+All models fit the training set almost perfectly (99\,\% or more). Restoring the best-validation checkpoint matters, especially on
+Citeseer where it is worth 1.7 points (71.65 versus 69.91). Best checkpoints are early and spread widely (epoch 11 to 734), so
+the number of effective updates varies by a factor of about 60 between seeds with no systematic effect on accuracy I could detect.
+Mean training time per run on the Kaggle CPU was 36\,s for GAT, 22\,s for uniform and 25\,s for GCN weights (Cora), a rough cost
+for the attention computation of 1.6 times the uniform model in this implementation.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle_v4/kaggle_curves.png}
+\caption{Training curves (\texttt{figures\_kaggle\_v4/kaggle\_curves.png}).}
+\end{figure}
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item The Citeseer shortfall of 0.85 points against the paper is unexplained.
+\item $n=10$ seeds, one fixed split per dataset. The paper averages 100 runs. Differences below about one point are not resolved.
+\item Whether learned attention helps at all is not settled. The result is that it is not needed to reach these accuracies with this recipe.
+ A weaker-regularised or label-richer setting was not tried, and no heterophilous dataset was used.
+\item Pubmed, PPI (the inductive experiment), the paper's t-SNE visualisation and the epoch limit of 100\,000 were not attempted. The 1-head $\times$ 8 model hit the 1000-epoch cap.
+\item The paper's GCN reference accuracies are not re-verified in this report. The journal records them, and the paper PDF is not in the repository.
+\item The Kaggle run has no online wandb record, only the per-run JSON files. An earlier kernel version failed (Section~4); only version 4 is used here.
+\item Statistical tests assume independent seeds. Seeds change initialisation and dropout only, so the tests describe variability of training, not of the data split.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass is correct for all parameters and all three coefficient modes: median relative error $3\times10^{-9}$ against finite differences, with injected bugs separated from noise by 3 to 8 orders of magnitude in the sweep (the weakest, an omitted ELU derivative, by 1700 times).
+\item The paper's Cora accuracy is reproduced ($82.66\pm0.64$ against $83.0\pm0.7$). The Citeseer accuracy is approached but not matched ($71.65\pm0.59$ against $72.5\pm0.7$).
+\item In this recipe, replacing the learned coefficients by $1/\deg$ or by GCN weights changes accuracy by $-0.5$ to $+0.3$ points, inside seed noise. The accuracy gain over GCN reported in the paper is therefore attributable to the architecture and regularisation recipe in these experiments, not to learned attention.
+\item The trained attention is nearly uniform (normalised entropy $\ge0.994$), and its share of attention on same-label neighbours equals that of uniform weighting. The mechanism converges to averaging on both graphs.
+\item The natural follow-ups are the weaker-L2-on-$a$ run to test the cause of the uniform attention, a heterophilous dataset, and a run without the epoch cap to test the Citeseer gap.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, eps sweep & \texttt{43\_gat/logs\_kaggle\_v4/gradcheck.log}, \texttt{gradcheck.json}\\
+accuracy, stop and checkpoint epochs, attention statistics & 80 files \texttt{43\_gat/logs\_kaggle\_v4/kaggle\_<cfg>\_s<seed>.json}\\
+Welch tests, bootstrap intervals, standard errors & recomputed from those files for this report\\
+timeouts, kernel log & \texttt{43\_gat/logs\_kaggle\_v4/kaggle\_run.log}\\
+aggregate table & \texttt{43\_gat/logs\_kaggle\_v4/kaggle\_results.json}\\
+figures & \texttt{43\_gat/figures\_kaggle\_v4/}\\
+history of runs, failed kernel versions & \texttt{43\_gat/JOURNAL.md}, Entries 1--7\\
+code & \texttt{43\_gat/gat.py}, \texttt{run\_experiments.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+Paper numbers (83.0, 72.5 and their spreads) are taken from the journal's quotation of the paper and from the paper abstract;
+the paper PDF is not in the repository and was not re-read for this report.
+
+\end{document}

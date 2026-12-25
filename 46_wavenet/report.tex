@@ -1,0 +1,187 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing WaveNet in NumPy with a hand-written backward pass\\[2pt]
+\large van den Oord et al., 2016, arXiv:1609.03499}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented WaveNet (gated dilated causal convolutions with residual and skip connections and a 256-way mu-law softmax)
+in NumPy, with the backward pass derived and coded by hand, at a scale about four orders of magnitude below the paper: 169k parameters,
+8\,kHz audio, 270 s of training speech. The backward pass matches central finite differences on all 41 parameter tensors (worst median relative error $3.4\times10^{-8}$),
+the error versus step size has the V shape of a correct gradient while an injected sigmoid-derivative bug stays flat near $0.32$, and three injected bugs are caught.
+Queue-based fast generation reproduces the slow generator to $1.1\times10^{-16}$ in the unit test. On held-out Speech Commands clips all three trained
+arms beat an order-1 count model (5.458 bits per sample) with 5.13 to 5.34 bits. The result runs against the paper's motivation for dilation: with equal depth and parameters, the
+network with receptive field 20 samples (5.131 bits, 2 seeds) beats the one with receptive field 1024 (5.228 bits), with non-overlapping seed ranges.
+This is a 1000-step training-budget result with two seeds per arm. It does not show that dilation is useless, and I make no claim about speech quality: no audio was listened to.
+\end{abstract}
+
+\section{The paper and its claims}
+WaveNet models raw audio as an autoregressive product of conditionals, $p(\mathbf x)=\prod_t p(x_t\mid x_1,\dots,x_{t-1})$, where each sample is mu-law companded to 256 classes
+(paper Eq.~1, $\mu=255$):
+\begin{equation}
+f(x)=\operatorname{sign}(x)\,\frac{\ln(1+\mu|x|)}{\ln(1+\mu)} .
+\end{equation}
+Conditionals are produced by stacked causal convolutions whose dilation doubles per layer ($1,2,4,\dots,512$) and repeats in blocks, so the receptive field grows exponentially with depth.
+Each layer uses the gated activation (paper Eq.~2)
+\begin{equation}
+\mathbf z=\tanh(W_{f}*\mathbf x)\odot\sigma(W_{g}*\mathbf x),
+\end{equation}
+with a residual connection and a skip connection to the output stack, ending in a softmax. The paper's claims relevant here are that dilation gives a very large
+receptive field at low cost and that the model produces natural-sounding speech when trained on large corpora with text or speaker conditioning.
+The paper PDF is not in the repository; the facts above are as quoted in the project journal, which says they were written from memory and not re-read.
+The paper's numbers (days of GPU training, VCTK and TTS corpora, subjective scores) are not compared with anything below.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Scale.} 32 residual channels, 64 skip channels, 2 blocks of dilations $1..256$ (18 layers, 169\,088 parameters), 8\,kHz audio, receptive field $2+\sum d=1024$ samples (128\,ms).
+ The paper uses 3 blocks up to 512 at 16\,kHz with 64 to 128 channels.
+\item \emph{Data.} Unconditional model on 300 one-second clips from the public Google Speech Commands v0.02 test set, selected by md5 of the file name; 270 clips train (2\,160\,000 samples, 270 s), 30 held out (240\,000 samples, 30 s).
+ Clips are resampled 16 to 8\,kHz and peak-normalised to 0.95 per clip before mu-law, which changes amplitude statistics. The paper uses VCTK and TTS corpora with conditioning.
+ The journal describes the source as ``35 spoken words''; the label set recorded in \texttt{logs\_kaggle/results.json} contains 12 labels (ten command words, \texttt{\_silence\_}, \texttt{\_unknown\_}), so I do not repeat the 35-word figure.
+\item \emph{Input layer.} The causal convolution on one-hot input is two $256\times C$ embedding tables (taps $x_t$ and $x_{t-1}$), the same function.
+\item \emph{Optimisation.} float32, Adam, learning rate $2\times10^{-3}$ with cosine decay to $10\%$, global-norm gradient clip at 1.0 (not in the paper), batches of 2 random crops of 1536 samples,
+ loss on every position of a crop (the first positions see zero padding), residual branches initialised small. No conditioning, dropout or weight decay.
+\item \emph{Budget.} 1000 steps per arm. The paper trains for orders of magnitude longer.
+\item \emph{Metric.} Bits per sample is the cross entropy in bits of the next 256-way mu-law class, so it measures the quantised signal and is comparable only inside this setup.
+\end{itemize}
+
+\subsection{Model and backward pass}
+Activations are laid out $(B,T,C)$. One block with dilation $d$ computes, with $S_d$ the right shift by $d$ with zero fill,
+\begin{align}
+a &= S_d(h)\,W_{c0}+h\,W_{c1}+b_c,\qquad z=\tanh(a_f)\odot\sigma(a_g),\\
+h' &= h+zW_r+b_r,\qquad \mathrm{skip}\mathrel{+}=zW_s+b_s .
+\end{align}
+The head is $\mathrm{ReLU}(\mathrm{skip})\,W_1\to\mathrm{ReLU}\to W_2\to$ softmax, and the logit at $t$ predicts $x_{t+1}$. The hand-written backward is
+\begin{align}
+dz &= dh\,W_r^{\top}+d\mathrm{skip}\,W_s^{\top},\\
+da_f &= dz\odot\sigma(a_g)\,(1-\tanh^2 a_f),\qquad da_g=dz\odot\tanh(a_f)\,\sigma(a_g)(1-\sigma(a_g)),\\
+dh_{\mathrm{in}} &= dh+da\,W_{c1}^{\top}+S_d^{\top}\!\big(da\,W_{c0}^{\top}\big),
+\end{align}
+where $S_d^{\top}$ is the left shift, i.e.\ $dh_{\mathrm{in}}[:,t-d]\mathrel{+}=(da\,W_{c0}^{\top})[:,t]$. Embedding gradients use one-hot matrix products; an earlier \texttt{np.add.at}
+version cost about 0.1\,s per call (journal), and the swap halved the Mac step time from about 1.0 to 0.55\,s with gradcheck unchanged.
+
+\textbf{Fast generation.} Following Fast WaveNet, every layer keeps a ring buffer of its last $d$ inputs, so a new sample costs one pass through 18 small layers rather than a forward over the whole history.
+Buffers start at zero to match the batch forward's zero padding.
+
+\textbf{Arms.} \texttt{dilated2}: 2 blocks, receptive field 1024, 169\,088 parameters. \texttt{dilated1}: 1 block (9 layers), receptive field 513, 103\,136 parameters.
+\texttt{undilated}: the same 18 layers and parameter count as \texttt{dilated2} with every dilation 1, receptive field 20.
+The last arm isolates the effect of dilation from depth and parameter count.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} runs in float64 on a small net (5 layers, dilations $1,2,4,1,2$, $C=4$, $S=6$, batch $2\times24$ samples, loss masked on the first three positions, non-zero biases).
+All 41 parameter tensors are compared with central differences at $\varepsilon=10^{-4}$ (up to 60 entries per tensor, all entries for small tensors). The worst median relative error is $3.43\times10^{-8}$ against a tolerance of $10^{-6}$.
+The result is identical in the local log (\texttt{logs/gradcheck.log}) and in the Kaggle copy (\texttt{logs\_kaggle/gradcheck.json}); the Kaggle notebook log embeds the same check but no separate \texttt{gradcheck.log} file exists in \texttt{logs\_kaggle/}.
+
+\textbf{Noise versus bug.} A first run with $\varepsilon=10^{-6}$ gave $3.2\times10^{-6}$ on \texttt{Wr\_3}, which could be noise or a bug. Table~\ref{tab:eps} separates them: the correct gradient traces a U shape in $\varepsilon$
+(truncation error above, float64 round-off below, minimum $4.6\times10^{-9}$ at $10^{-4}$), whereas the sigmoid-derivative bug leaves a floor of $0.318$ that $\varepsilon$ does not move. The check $\varepsilon$ was then set to the sweep minimum.
+
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrrrr}\toprule
+$\varepsilon$ & $10^{-1}$ & $10^{-2}$ & $10^{-3}$ & $10^{-4}$ & $10^{-6}$ & $10^{-8}$ & $10^{-10}$ & $10^{-11}$\\\midrule
+correct & $3.5\!\times\!10^{-2}$ & $3.4\!\times\!10^{-3}$ & $9.8\!\times\!10^{-8}$ & $4.6\!\times\!10^{-9}$ & $3.1\!\times\!10^{-7}$ & $3.7\!\times\!10^{-5}$ & $6.4\!\times\!10^{-3}$ & $4.8\!\times\!10^{-2}$\\
+no sigmoid derivative & 0.338 & 0.334 & 0.324 & 0.318 & 0.318 & 0.318 & 0.323 & 0.374\\\bottomrule
+\end{tabular}}
+\caption{Median relative error versus step size. Source: \texttt{logs/gradcheck.log} (a few round figures differ in the last digit from \texttt{logs\_kaggle/gradcheck.json}, which is a separate float64 run).}
+\label{tab:eps}\end{table}
+
+\textbf{Negative controls.} Three known bugs injected into the backward pass are caught, with worst tensor errors $1.000$ (missing skip path into $z$), $0.998$ (missing sigmoid derivative) and $0.929$ (wrong shift length), against a required minimum of $10^{-3}$.
+\textbf{Structural tests.} Changing $x_{15}$ leaves all logits at $t<15$ exactly unchanged (difference 0). The empirical receptive field (largest input offset that still changes a logit, plus 1) equals the formula, 12 for the test net.
+Teacher-forced fast-step logits equal the batch forward to $1.1\times10^{-16}$, and fast and slow generation with shared uniform draws give identical samples (0 of 60 differ) and logits within $1.1\times10^{-16}$.
+On the trained \texttt{dilated2} model (300 generated samples) the logit difference is $1.1\times10^{-14}$, samples identical, and the fast generator takes 0.188\,s against 5.25\,s for the slow one (a $28\times$ speedup, 0.63\,ms per sample on the Kaggle CPU; \texttt{logs\_kaggle/results.json}).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures_kaggle/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures\_kaggle/gradcheck\_summary.png}; the local run is \texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+All training runs were on Kaggle CPU notebooks (one notebook, 864 s in total); no training was run on the Mac. The driver (\texttt{run\_kaggle.py --full 119 --steps 1000 --seeds 2 --parallel 3}) runs three arms in parallel, one BLAS thread each, in two rounds (seeds 0 and 1).
+Every job also had a wall-clock deadline (55.5 min for seed 0 jobs, 104.8 min for seed 1 jobs, from the recorded arguments); none was reached, and every run recorded \texttt{stopped: steps} with 1000 steps done.
+Wall time per run was 224 to 230\,s (\texttt{dilated1}) and 360 to 379\,s (\texttt{dilated2}, \texttt{undilated}). Each arm was trained with seeds 0 and 1 only, so $n=2$ per arm.
+A 6-step smoke run of every code path on 40 real clips (including figures and generation) ran in the same notebook before the full run.
+Evaluation uses a fixed set of six held-out crops of $2\times2048$ samples (same for every run, evaluation seed 12345) every 250 steps. The headline metric is bits per sample at positions $t\ge1023$, where all arms see full context.
+Baselines are fitted on the training samples and scored on the same held-out samples: uniform ($8$ bits), unigram, and an order-1 count model, all from \texttt{figures.py}.
+The \texttt{wandb sync} call at the end failed because no API key was configured; the runs were logged offline and the \texttt{logs\_kaggle/*.json} files are the record used here.
+
+\section{Results}
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrrr}\toprule
+arm & RF (samples) & layers & params & bits, $t\ge1023$ (mean, $n=2$) & seed 0 / seed 1 & std ($n{-}1$) & accuracy\\\midrule
+undilated & 20 & 18 & 169\,088 & 5.131 & 5.123 / 5.139 & 0.012 & 0.094\\
+dilated2 & 1024 & 18 & 169\,088 & 5.228 & 5.212 / 5.244 & 0.023 & 0.092\\
+dilated1 & 513 & 9 & 103\,136 & 5.343 & 5.350 / 5.335 & 0.011 & 0.091\\\midrule
+order-1 count model & & & & 5.458 & & &\\
+unigram & & & & 7.189 & & &\\
+uniform & & & & 8.000 & & &\\\bottomrule
+\end{tabular}}
+\caption{Held-out bits per sample after 1000 steps, recomputed from \texttt{logs\_kaggle/*-s*.json}; matches \texttt{logs\_kaggle/results\_table.md}. Sample standard deviation with $n-1$, over two seeds only. Next-sample accuracy is the top-1 rate over all positions (chance is $1/256$).}
+\end{table}
+Including all positions instead of $t\ge1023$ raises each number by 0.06 to 0.08 bits (5.205, 5.287, 5.408 for \texttt{undilated}, \texttt{dilated2}, \texttt{dilated1}) and leaves the ordering unchanged.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\textwidth]{figures_kaggle/arms_bits.png}\hfill
+\includegraphics[width=0.36\textwidth]{figures_kaggle/fast_vs_slow.png}
+\caption{Left: held-out bits per sample by arm (\texttt{figures\_kaggle/arms\_bits.png}). Right: fast versus slow generation (\texttt{figures\_kaggle/fast\_vs\_slow.png}).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{figures_kaggle/curves.png}
+\caption{Training and held-out curves for all runs (\texttt{figures\_kaggle/curves.png}).}
+\end{figure}
+
+\textbf{Learning curves.} Held-out bits ($t\ge1023$) fall monotonically for every run at the four evaluation points (step 250, 500, 750, 1000), for example seed 0 of \texttt{undilated}: 5.772, 5.393, 5.202, 5.123, and of \texttt{dilated2}: 5.771, 5.485, 5.297, 5.212.
+At step 250 \texttt{undilated} and \texttt{dilated2} are tied for seed 0 (5.772 versus 5.771), so the gap opens between steps 250 and 500 and stays at 0.09 to 0.14 bits at steps 500, 750 and 1000 in both seeds. Curves were still going down at the final step, so none of the arms converged.
+
+\section{Analysis}
+\textbf{What the numbers say.} All three arms beat the unigram baseline by about 1.8 to 2.1 bits and the order-1 count model by 0.12 to 0.33 bits, so they have learned local waveform structure.
+The undilated network is best, then \texttt{dilated2}, then \texttt{dilated1}. The \texttt{undilated} versus \texttt{dilated2} comparison holds depth and parameters fixed: the mean difference is 0.097 bits and the seed ranges do not overlap
+($5.123$ to $5.139$ against $5.212$ to $5.244$), and the difference has the same sign in both seeds (0.089 and 0.105 bits). With $n=2$ I ran no significance test and none is possible in a meaningful way;
+what can be said is that a 0.1-bit gap is larger than the seed-to-seed spread of about 0.01 to 0.03 bits seen here.
+
+\textbf{Why this does not contradict the paper.} The result cannot support or refute the paper's claim that large receptive fields help. At 1000 steps and 270 s of data the long-range taps have had little to learn from: next-sample accuracy is only 9 to 9.4\%,
+and bits per sample are close to what a short-context model achieves, which is consistent with, but does not show, a model that mostly uses the last few samples.
+One untested explanation for the dilated networks lagging is that they optimise more slowly early in training (their first-evaluation numbers are not better, and \texttt{dilated1} was worse at every evaluation).
+I did not test this: it needs longer training and a comparison at convergence. \texttt{dilated1} also has fewer layers and parameters, so its deficit confounds receptive field with capacity and says nothing about dilation alone.
+
+\textbf{Held-out set.} 30 clips from the same recording pool, with speaker overlap not controlled. The order-1 baseline's 5.458 bits is on the same samples. Per-clip peak normalisation changes the amplitude statistics, so absolute bits here are not comparable with other corpora or the paper.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item Two seeds and 1000 steps per arm. No convergence, no significance test, no confidence interval beyond the two-point range.
+\item No evidence about speech quality: samples were generated (2 s per arm, spectrograms in \texttt{figures\_kaggle/spectrograms.png}) but I did not listen to them, and no wav files are committed in this folder. The unconditional, 270-second setup cannot be expected to yield intelligible speech.
+\item The paper's text and speaker conditioning, 16\,kHz audio, and its subjective evaluation were not attempted.
+\item The effect of dilation at convergence, and at larger scale, is untested. The ordering in Table~2 is specific to this budget.
+\item The gradcheck was run on a 5-layer toy network, not on the 18-layer trained architecture; the 18-layer model shares all code paths, but its own gradient was not finite-differenced.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass is correct on the toy net: all 41 tensors agree with central differences (worst median error $3.4\times10^{-8}$), the error--$\varepsilon$ curve is U-shaped, and three injected bugs are caught (\texttt{logs/gradcheck.log}).
+\item The queue-based generator is exactly equivalent to the batch forward (difference $\le1.1\times10^{-14}$, identical samples) and about $28\times$ faster on the trained model (\texttt{logs\_kaggle/results.json}).
+\item At 1000 steps on 270 s of speech, a 20-sample receptive field beats a 1024-sample one at equal depth and parameters by 0.097 bits per sample, with non-overlapping seeds ($n=2$) (\texttt{logs\_kaggle/*-s*.json}).
+\item This is a training-budget outcome and says nothing either way about the paper's long-context claim; speech quality is unassessed.
+\end{enumerate}
+
+\section*{Provenance}
+\begin{table}[H]\centering\small
+\begin{tabular}{p{6.3cm}p{8.4cm}}\toprule
+claim & file\\\midrule
+gradcheck numbers, eps sweep, negative controls, causality, RF, fast vs slow (toy net) & \texttt{logs/gradcheck.log}, \texttt{logs/gradcheck.json}, \texttt{logs\_kaggle/}\texttt{gradcheck.json}\\
+held-out bits, steps, wall time, stop reason & \texttt{logs\_kaggle/}\texttt{*-s0.json}, \texttt{*-s1.json}, \texttt{results\_table.md}\\
+baselines, data sizes, trained-model fast/slow check & \texttt{logs\_kaggle/results.json}\\
+notebook timeline, failed \texttt{wandb sync} & \texttt{logs\_kaggle/notebook.log}\\
+figures & \texttt{figures\_kaggle/*.png}\\ & \texttt{figures/gradcheck\_summary.png}\\\bottomrule
+\end{tabular}
+\end{table}
+\end{document}

@@ -1,0 +1,226 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Byte Pair Encoding for Subword Segmentation in pure Python\\[2pt]
+\large Sennrich, Haddow and Birch, ACL 2016, arXiv:1508.07909}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the byte pair encoding (BPE) segmentation algorithm of Sennrich et al.\ in the Python standard library:
+a literal transcription of the paper's Algorithm~1 and an incremental learner (pair index plus lazy max-heap) that returns the same merge list.
+This method has no gradients, so there is no backward pass and no gradient check; the verification is equality testing.
+The incremental learner equals the naive transcription on the 3\,000 most frequent words for 150 merges in both languages and both end-of-word conventions,
+and 11 of 11 tests pass. Against the reference implementation, subword-nmt, it produces 10\,000 identical merges and 0 segmentation disagreements on
+held-out unique words (13\,994 German, 8\,811 English) after 200\,000 lines of Europarl de-en, but only in the reference's
+``fused'' end-of-word convention, not in the paper's ``separate'' convention that every result below uses.
+On held-out text (about 273\,000 German and 292\,000 English tokens), 20\,000 separate merges give 1.11 (de) and 1.03 (en) symbols per word,
+and the share of word tokens outside a word-level vocabulary of the same size falls from 40.0\,\% to 4.1\,\% (de) and from 34.9\,\% to 0.9\,\% (en).
+German needs 2.1 to 3.4 times as many merges as English for the same word-level OOV rate.
+A joint model segments words that occur in both languages identically by construction (100\,\%), against 25.5\,\% with separate models, at a 5 to 14\,\% cost in sequence length.
+Translation quality (BLEU, rare-word F1), the paper's actual downstream claim, was not attempted. Every result is a single deterministic run on one held-out slice, so there are no seed intervals.
+\end{abstract}
+
+\section{The paper and its claims}
+BPE is a data-compression idea (Gage, 1994) adapted to build an open subword vocabulary. Words are split into characters plus an
+end-of-word symbol, and the most frequent adjacent pair $(A,B)$ over the frequency-weighted word list is repeatedly replaced by a new symbol $AB$:
+\begin{align}
+(A,B)_t &= \arg\max_{(x,y)}\ \sum_{w}\ n(w)\cdot \mathrm{count}_{(x,y)}(w^{(t-1)}), \qquad w^{(t)}=\mathrm{merge}\big(w^{(t-1)},(A,B)_t\big),\\
+|V_{\text{symbols}}| &= |V_{\text{chars}}| + \#\text{merges}.
+\end{align}
+Pairs never cross word boundaries. The paper states that the final vocabulary size is the initial vocabulary plus the number of merges, ``the only hyperparameter''.
+Segmenting a new word replays the learned merges in order. The paper evaluates two variants: one model per language, or one model learned on the union of the source and target vocabularies (joint BPE),
+which it argues makes segmentation of names and cognates consistent across the two languages at some cost in text length. Its experiments use 59\,500 separate merges and 89\,500 joint merges
+in WMT15 English-German and English-Russian translation, and the evidence it offers is BLEU and unigram F1 of a neural translation system (Tables 1 to 3).
+I read the paper PDF for the quotations in this paragraph (the PDF is kept locally and is not in the repository); the translation numbers were not reproduced, so none of them is quoted here.
+
+What this report tests is limited to the segmentation itself: (i) does an independent implementation reproduce the algorithm exactly, (ii) how do sequence length, out-of-vocabulary rate and
+compression behave as the merge count varies, and (iii) does joint BPE give the consistency the paper claims, and at what cost.
+
+\section{Implementation}
+\textbf{Code.} \texttt{bpe.py} (standard library only), \texttt{data.py}, \texttt{test\_bpe.py}, \texttt{compare\_subword\_nmt.py}, \texttt{run\_experiments.py} (NumPy and matplotlib for figures only), \texttt{kaggle\_main.py} (the Kaggle driver).
+
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Pre-tokenisation.} The paper used Moses tokenisation. I use the regular expression \verb|\w+|\,\verb/|/\,\verb|[^\w\s]| (words and single punctuation marks, case kept). The round trip is therefore exact at the token-sequence level, not for whitespace.
+\item \emph{Tie-breaking.} Algorithm~1 as printed takes the first maximum in dictionary order, which depends on insertion order and cannot be reproduced by an incremental learner. Both of my learners pick the maximum of $(\text{freq},\text{pair})$, the same rule as subword-nmt. On the paper's toy vocabulary this changes the merge order (the ten merges are \texttt{es, est, est</w>, lo, low, ne, new, newest</w>, low</w>, wi} with the verbatim rule and begin \texttt{t</w>, st</w>, est</w>, ow, low, west</w>} with the $(\text{freq},\text{pair})$ rule, journal Entry~4), so tie-breaking is a real degree of freedom of the algorithm.
+\item \emph{Printed example.} The test \texttt{test\_figure1\_toy\_matches\_paper\_order} pins the output of the paper's printed \emph{code} on the printed vocabulary. The paper's printed illustration of merges (\texttt{r\textperiodcentered, lo, lo w, e r\textperiodcentered}) is a different, illustrative sequence which the printed code does not produce; I did not find a printed list of the code's output in the paper text. The test name therefore overstates what is matched: it matches the transcribed code, not a published list.
+\item \emph{End-of-word symbol.} Paper convention (``separate''): \texttt{</w>} is its own initial symbol and can be merged (\texttt{r </w>}). subword-nmt fuses it into the last character. The separate convention is the default and is used for every result; the fused convention exists only to compare with subword-nmt exactly.
+\item \emph{No frequency floor.} \texttt{min\_freq}=1 everywhere (subword-nmt defaults to 2; I pass 1 to the reference). The paper has no floor. No byte-level variant.
+\item \emph{Data and scale.} Europarl v8 de-en, 200\,000 training lines per language, 10\,000 held-out lines. The paper used WMT15 and 59\,500 / 89\,500 merges. This work evaluates at most 20\,000 merges per model (the joint model was learned to 30\,000 merges, but every joint evaluation uses at most its first 20\,000).
+\end{itemize}
+
+\subsection{Learners}
+\textbf{Naive} (\texttt{learn\_bpe\_naive}): \texttt{get\_stats} and \texttt{merge\_vocab} exactly as in Algorithm~1, with the regular expression
+\verb|(?<!\S)A B(?!\S)| applied to every word at every merge, cost $O(W\bar L)$ per merge for $W$ distinct words of mean length $\bar L$.
+\textbf{Incremental} (\texttt{learn\_bpe}): a dictionary pair$\to$count, an inverted index pair$\to$set of word ids, and a max-heap with lazy deletion. A merge rewrites only the words in the index entry of the chosen pair, subtracting the old pair counts and adding the new ones, and a popped heap entry whose count is stale is re-pushed with the current count. Stale index entries are skipped by comparing the rewritten word with the old one. The paper itself suggests ``indexing all pairs, and updating data structures incrementally''.
+Overlapping pairs: for \texttt{a a a} and the pair \texttt{(a,a)} the count is 2 but the regular expression merges once, left to right, giving \texttt{aa a}; the incremental learner uses the same non-overlapping left-to-right rewrite so that the two agree.
+\textbf{Encoding} (\texttt{BPE.encode\_word}): repeatedly apply the present pair of lowest rank that is above the last applied rank; this equals replaying all merges in order but only looks at pairs present. \textbf{Decoding} closes a word at any symbol ending in \texttt{</w>}. The first version only recognised the bare symbol, which fails because in the separate convention \texttt{</w>} merges (\texttt{est</w>}); 2 of 11 tests failed on the first run for this reason (journal Entry~5, not a committed log) and the fix passed 11 of 11.
+
+\section{Verification}
+There is nothing to gradient-check, so there is no \texttt{gradcheck.log}. The checks below are equality tests, all with the raw record committed.
+
+\textbf{Unit tests} (\texttt{logs/test\_bpe.log}, run by the Kaggle driver on 20\,000 real training lines per language and 3\,000 held-out lines): 11 of 11 pass. They cover:
+(1) the toy vocabulary of the paper's Fig.~1 under the verbatim tie rule; (2) naive equals incremental on the 3\,000 most frequent real words for 150 merges, for de and en and for both end-of-word modes (merge lists and pair frequencies equal);
+(3) determinism and independence of dictionary order (shuffled input gives the same 200 merges); (4) the first 100 merges of a 300-merge run equal a 100-merge run;
+(5) encode equals literally replaying all 800 merges, on 1\,500 held-out words; (6) exact round trip on held-out text, more than 50\,000 tokens per language, with 1\,500 merges; (7) round trip in the fused mode on 500 lines;
+(8) unseen held-out words (more than 500 of them) segment into known symbols and more than 90\,\% split into more than one piece; (9) the 5 most frequent English words become at most one symbol plus marker, and at least 90 of the 100 most frequent do at 3\,000 merges; (10) edge cases including non-overlapping merging, empty input and unseen characters; (11) merge frequencies are at least 1 and the first is the global maximum.
+
+\textbf{Reference comparison.} The code released with the paper family, subword-nmt, was installed on Kaggle (the version 0.3.8 named in the script is not printed in the committed log, so it is unconfirmed) and its learner and its segmenter were compared with mine in the fused convention.
+Table~\ref{tab:ref} shows exact equality of the merge lists and of the segmentation of every unique held-out word.
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{llrrrrrr}\toprule
+lang & lines, merges & merges mine/ref & first diff & held-out unique words & disagreements & secs mine & secs ref\\\midrule
+de & 3\,000, 200 & 200/200 & none & 13\,994 & 0 & 0.9 & 0.6\\
+de & 5\,000, 300 & 300/300 & none & 13\,994 & 0 & 2.5 & 1.7\\
+de & 200\,000, 10\,000 & 10\,000/10\,000 & none & 13\,994 & 0 & 38.8 & 33.6\\
+en & 200\,000, 10\,000 & 10\,000/10\,000 & none & 8\,811 & 0 & 8.3 & 13.4\\\bottomrule
+\end{tabular}}
+\caption{Comparison with subword-nmt, fused end-of-word convention, \texttt{min\_frequency}=1. Source: \texttt{logs/compare\_subword\_nmt\_*.json}; the 3\,000- and 200\,000-line rows also appear in \texttt{logs/kaggle\_stdout.log}, the 5\,000-line file has no matching line there (origin not recorded, presumably a local run, unverified). The held-out sets are the first 5\,000 lines of the held-out block, unique tokens only.}
+\label{tab:ref}\end{table}
+Two caveats apply. The comparison is in the fused convention; every result in Section~5 is in the separate convention, whose only check at scale is naive-versus-incremental on 3\,000 words and 150 merges (test 2), plus the encode and round-trip tests. Equality with a reference on a deterministic algorithm is strong evidence for the fused case, but it is not a mutation test: I injected no bugs to confirm that the comparison would catch them.
+Timing is one measurement per cell on a shared kernel, with no repeats. The journal says the incremental learner is ``not slower'' than the reference; the German row shows it 1.15 times slower (38.8 against 33.6 s), the English row 1.6 times faster, so the honest statement is that the two are of the same order and no speed claim is supported.
+The naive-versus-incremental benchmark on the 3\,000 most frequent German words and 200 merges is 1.93 s against 0.254 s (7.6 times, \texttt{logs/results.json}); one measurement.
+
+\section{Experimental setup}
+\textbf{Data.} Europarl v8 de-en, OPUS Moses release. As quoted in the journal (the data is not committed, 340\,MB, gitignored), only the first 400\,000 lines are used.
+Training is lines 0 to 199\,999, held-out is lines 300\,000 to 309\,999, a later stretch of the proceedings, the same lines in both languages. Measured from \texttt{logs/results.json}:
+German 5\,330\,641 training tokens, 104\,496 types, 272\,654 held-out tokens; English 5\,687\,251 tokens, 39\,325 types, 291\,844 held-out tokens; 135 distinct characters in each language and 142 in the union.
+Licence as stated by OPUS: same as the original sources.
+
+\textbf{Configurations.} Separate models, 20\,000 merges per language; joint model on the union of both training texts (11\,017\,892 tokens, 133\,920 types), 30\,000 merges. Each model is evaluated at $k\in\{100,250,500,1000,2000,4000,8000,12000,16000,20000\}$ merges by using a prefix of the merge list, which is valid because the merge procedure is greedy and the lists are nested (test 4).
+\textbf{Platform and budgets.} A Kaggle CPU kernel (\texttt{kaggle\_main.py}, one version, journal calls it \texttt{bpe25-run} v1; no kernel metadata is committed). The driver ran, in order: a smoke run of all code paths on 3\,000 lines (15\,s, 150 and 200 merges), a 3\,000-line reference compare, the unit tests, the full reference compares, and the full experiment, with a per-stage timeout (300 to 14\,400 s) and a 7-hour whole-run deadline. Every stage produced its output on the first launch and there were no failed or partial runs of this kernel; the driver's own exit-code and timeout lines go to the console and are not in the committed log, so the absence of a timeout is inferred from the complete outputs. The full experiment took 185 s on the kernel (learning 44.2 s for de, 8.9 s for en, 57.7 s for joint); the journal's ``whole pipeline took 182 s'' is unsupported as written: 182 s (\texttt{total\_secs} in \texttt{results.json}) is this script only, and the timed learning in the reference compares plus the tests add at least about 140 s on top. The whole-pipeline wall time is not in a committed file.
+Weights and Biases ran offline on the kernel; the journal says they were synced afterwards, which I could not verify from a committed file, and nothing here depends on it.
+
+\textbf{Metrics, defined as computed in \texttt{run\_experiments.py}} (the journal wording is looser in two places and I follow the code).
+\emph{Symbols per word}: encoded symbols (including the end-of-word marker as part of a symbol) divided by held-out word tokens, punctuation counted as words.
+\emph{Characters per symbol}: (characters plus one marker per token) divided by symbols.
+\emph{Word-level OOV}: share of held-out tokens not among the $V$ most frequent training types, $V=|\text{chars}|+1+k$, the nominal BPE vocabulary size; this is a baseline for a word-level vocabulary of equal size, and BPE itself has no OOV tokens.
+\emph{Unseen words}: held-out tokens whose type never occurs in training.
+\emph{Unknown-character rate}: share of held-out \emph{tokens} containing a character absent from the training characters (the journal says ``characters'').
+\emph{Consistency}: among the 7\,003 alphabetic words of length at least 4 that occur in both training texts, the share segmented identically by the German and English models at $k=20000$.
+
+\textbf{Statistics.} The learner and encoder are deterministic (test 3), so there is no seed, and each number is one value from one held-out slice. The held-out slice holds about 0.27 to 0.29 million tokens; a binomial standard error for a 4\,\% rate on that many independent tokens would be about 0.04 points, but tokens in a parliamentary debate are not independent, and I did not measure the variation across other held-out windows. I therefore state no confidence intervals.
+
+\section{Results}
+\subsection{Sequence length and compression}
+\begin{table}[H]\centering\small
+\begin{tabular}{rrrrr|rrrr}\toprule
+ & \multicolumn{4}{c|}{symbols per word} & \multicolumn{4}{c}{word-level OOV (\%)}\\
+$k$ & de sep & en sep & de joint & en joint & de & en & de joint & en joint\\\midrule
+100 & 3.54 & 2.95 & 3.74 & 3.10 & 40.0 & 34.9 & 39.7 & 34.6\\
+500 & 2.43 & 2.00 & 2.66 & 2.24 & 30.2 & 23.9 & 30.1 & 23.7\\
+2000 & 1.71 & 1.42 & 1.92 & 1.62 & 18.2 & 11.4 & 18.2 & 11.4\\
+8000 & 1.26 & 1.10 & 1.38 & 1.21 & 8.1 & 2.8 & 8.1 & 2.8\\
+20000 & 1.11 & 1.03 & 1.17 & 1.08 & 4.1 & 0.9 & 4.1 & 0.9\\\bottomrule
+\end{tabular}
+\caption{Held-out symbols per word and word-level OOV against merge count $k$ (the nominal vocabulary is $k$ plus 136 for separate models and $k$ plus 143 for joint). All ten values of $k$ are in \texttt{logs/results.json}, key \texttt{res}. The joint model's OOV differs from the separate model's only by the 7 extra characters in $V$.}
+\label{tab:len}\end{table}
+Sequence length falls monotonically with $k$ and flattens towards one symbol per word. At $k=20000$, 93.0\,\% of German and 98.3\,\% of English held-out tokens are a single symbol, and the characters per symbol are 5.84 (de) and 5.32 (en).
+At $k=100$ a German word needs 3.54 symbols, about 20\,\% more than an English word (2.95), and the gap shrinks to 8\,\% at $k=20000$ (1.11 against 1.03).
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/vocab_vs_seqlen.png}
+\caption{Symbols per word and characters per symbol against vocabulary size, four settings (\texttt{figures/vocab\_vs\_seqlen.png}).}
+\end{figure}
+
+\subsection{Out-of-vocabulary behaviour and compounding}
+A word-level vocabulary of the same size as the BPE inventory leaves 40.0\,\% (de) and 34.9\,\% (en) of held-out tokens out of vocabulary at $k=100$ and 4.1\,\% and 0.9\,\% at $k=20000$.
+BPE never emits an unknown word: the share of held-out tokens that contain a character unseen in training is $1.1\times10^{-5}$ for German separate (3 tokens of 272\,654), $6.9\times10^{-6}$ for English (2 tokens of 291\,844) and $7.3\times10^{-6}$ for the German joint model (2 tokens), independent of $k$.
+Held-out tokens whose type never occurred in training are 1.28\,\% of German tokens (about 3\,494) and 0.40\,\% of English tokens (about 1\,172). Such a token costs on average 9.04 pieces at $k=100$ and 3.24 at $k=20000$ in German, and 5.73 and 2.79 in English.
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/oov_vs_vocab.png}
+\caption{Left: word-level OOV and BPE unknown-character rate against vocabulary size. Right: pieces per unseen word (\texttt{figures/oov\_vs\_vocab.png}).}
+\end{figure}
+The paper motivates BPE with German compounding. To quantify it, I log-interpolated the merge count at which each language's word-level OOV reaches the same level (a calculation on the ten-point curves of \texttt{results.json}, not a measured quantity).
+German needs 2.3 times as many merges at 30\,\% OOV, 2.1 at 18\,\%, 2.3 at 12\,\%, 2.7 at 8\,\%, 2.9 at 6\,\% and 3.4 at 4\,\%. The journal's ``about 2.5 times'' is the middle of this range; the ratio grows as the target OOV falls.
+Held-out words never seen in training are segmented into plausible pieces (Fig.~\ref{fig:seg}). At $k=20000$, \emph{Einfuhrsteuern} becomes \texttt{Einfuhr steuern} and \emph{fischverarbeitenden} becomes \texttt{fisch verarbeitenden}, and some splits are not morphological, for example \emph{Stahlerzeugnisse} $\to$ \texttt{Stah ler zeu gnisse} and \emph{Transdniestria} $\to$ \texttt{Trans d ni est ri a}.
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{figures/segmentation_examples.png}
+\caption{Segmentation of held-out words never seen in training at 250, 1\,000 and 20\,000 merges (\texttt{figures/segmentation\_examples.png}). The 14 words were chosen by a length and frequency rule in the script, not by hand.}
+\label{fig:seg}\end{figure}
+
+\subsection{Merge statistics and learning cost}
+The frequency of the merged pair falls from $1.22\times10^{6}$ (the first German merge, \texttt{n </w>}) and $1.08\times10^{6}$ (the first English merge, \texttt{e </w>}) to 30 for the 20\,000th German merge and about 11 for English; the curve is roughly straight on a log-log plot up to about the thousandth merge and then steepens (Fig.~\ref{fig:freq}). Joint merges are more frequent throughout because two corpora are counted.
+The incremental learner rewrites tens of thousands of words in the first merges and from the figure at most a few tens per merge later, which is the source of its speed advantage over rescanning every word.
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/merge_freq_curve.png}
+\caption{Left: frequency of the merged pair. Right: words rewritten per merge (\texttt{figures/merge\_freq\_curve.png}).}
+\label{fig:freq}\end{figure}
+
+\subsection{Joint versus separate BPE}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+at $k=20000$ & separate & joint\\\midrule
+shared words segmented identically (of 7\,003) & 25.5\,\% & 100\,\%\\
+distinct symbols used by de and en training text together & 35\,746 & 19\,814\\
+distinct symbols used, de / en alone & 19\,719 / 18\,791 & 15\,440 / 10\,644\\
+symbols per word, de / en, held-out & 1.112 / 1.025 & 1.167 / 1.075\\
+singleton symbols (used once in training), de / en & 1.18\,\% / 3.09\,\% & 5.40\,\% / 3.83\,\%\\
+symbols appearing in both separate segmentations & 2\,764 & --\\\bottomrule
+\end{tabular}
+\caption{Source: \texttt{logs/results.json}, keys \texttt{joint} and \texttt{res}. The joint model uses the first 20\,000 of its 30\,000 merges.}
+\end{table}
+The 100\,\% entry is a consequence of the design and not an observation. A joint model is a single deterministic function of the word string, so the same string gets the same segmentation in both languages whatever the data; the number would be 100\,\% for any merge list. The informative number is the 25.5\,\% of the separate models, which shows how often independently learned lists disagree on words both languages contain (names, loanwords and also shared spellings of different words, which I did not separate).
+The measured cost of joint learning at equal merge count is 0.05 to 0.24 more symbols per word (5.0 to 14.4\,\%; the relative cost peaks at 2\,000 merges, 12.0\,\% for German and 14.4\,\% for English, and is 5.0\,\% and 4.9\,\% at $k=20000$, that is $+0.055$ and $+0.050$ symbols per word).
+Whether the consistency gain is worth the cost for translation quality, the paper's actual question, is not measured here. The comparison also holds the merge count fixed, whereas the paper's joint model used 1.5 times the merges of the separate ones.
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/joint_vs_separate.png}
+\caption{Joint against separate: same-segmentation share, total vocabulary used, and the sequence-length cost (\texttt{figures/joint\_vs\_separate.png}).}
+\end{figure}
+
+\section{Analysis}
+\textbf{Trade-off.} The single hyperparameter behaves as the paper describes: each doubling of the merge count shrinks the text and the OOV rate with diminishing returns. From 8\,000 to 20\,000 merges German saves 0.15 symbols per word and English 0.07, while the vocabulary grows by 12\,000; this is the size of the text-length gain that a larger embedding table buys.
+\textbf{Fragmentation.} Singleton symbols are rare in the separate models (0.6 to 1.8\,\% in German up to 8\,000 merges) and rise at 20\,000 (1.18\,\% de, 3.09\,\% en); the joint model shows a higher singleton share in German (5.4\,\%), which is consistent with merges shared with English that German text uses rarely (this reading is not tested).
+The relative length cost of joint learning is not monotone: it rises to a peak near 2\,000 merges and then declines, and I did not test why.
+\textbf{What the numbers do not say.} A lower symbols-per-word value does not mean better translation, and the OOV baseline is a simple top-$V$ cut, not the paper's shortlist baselines. The ``singleton'' and ``vocabulary used'' figures count symbols in the training text, so they describe training-set coverage, not held-out behaviour.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item The paper's headline results (BLEU, unigram F1, rare-word F1 on WMT15 en-de and en-ru) are not reproduced and no translation model was trained. Only segmentation statistics are reported.
+\item Absolute numbers are for Europarl, 200\,000 lines, my pre-tokeniser and my tie rule, and are not comparable to the paper's data or merge counts (59\,500 and 89\,500).
+\item The results use the separate end-of-word convention, which has no full-scale reference check; only the fused convention was compared with subword-nmt at 200\,000 lines. The 3\,000-word, 150-merge equality test covers separate mode at small scale.
+\item The tie rule differs from Algorithm~1 as printed, and the paper's printed merge illustration is not reproduced by its own printed code (Section~2.1).
+\item One deterministic run and one held-out slice; no repeated windows, no confidence intervals. Timing numbers are single measurements on shared hardware.
+\item No bug-injection control was run for the reference comparison. The subword-nmt version is taken from the script's docstring and is not printed in the log.
+\item The 7\,003-word consistency set mixes names, cognates and accidental same spellings, and the word-level OOV baseline is a plain frequency cut.
+\item Data files are not committed, so the numbers cannot be regenerated from the repository alone; the committed logs are the record.
+\item Byte-level BPE, minimum-frequency pruning and merge counts above 20\,000 were not tried.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The incremental learner implements Algorithm~1: it equals the naive transcription on the tested real-word sets (11 of 11 tests, \texttt{logs/test\_bpe.log}) and matches subword-nmt on 10\,000 merges and 22\,805 held-out unique words with no disagreement in the fused convention (\texttt{logs/compare\_subword\_nmt\_*.json}). This is not shown at full scale for the paper's separate convention.
+\item The tie-breaking rule changes the merge list, even on the paper's toy example, and the paper's own printed illustration does not match its printed code.
+\item On held-out Europarl, 20\,000 merges bring German to 1.11 and English to 1.03 symbols per word, and BPE leaves only 2 to 3 tokens in about 0.27 to 0.29 million with an unseen character (\texttt{logs/results.json}).
+\item German needs 2.1 to 3.4 times the merges of English for the same word-level OOV rate, consistent with the compounding argument but measured on one corpus.
+\item Joint BPE yields identical segmentation of shared words by construction, against 25.5\,\% for separate models, and costs 5 to 14\,\% more symbols per word at equal merge count. Its effect on translation was not tested.
+\item The natural next steps are a reference comparison in the separate convention, a translation model for the downstream claim, and merge counts near the paper's.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+11 of 11 tests & \texttt{25\_bpe\_tokenizer/logs/test\_bpe.log}, \texttt{test\_bpe.py}\\
+subword-nmt comparison & \texttt{logs/compare\_subword\_nmt\_*.json}, \texttt{logs/kaggle\_stdout.log}\\
+corpus sizes, tokens per word, OOV, unseen-word, consistency, vocabulary, naive-versus-incremental timing & \texttt{logs/results.json}\\
+learning times (44.2, 8.9, 57.7 s), run length (185 s), stage order, smoke run & \texttt{logs/kaggle\_stdout.log}\\
+merge lists (20\,000, 20\,000 and 30\,000 merges) & \texttt{logs/merges\_de.txt}, \texttt{merges\_en.txt}, \texttt{merges\_joint.txt}\\
+OOV ratio between languages, joint cost percentages & computed for this report from \texttt{logs/results.json}\\
+data split, source, size of full slice & \texttt{data.py}; journal Entry~3 (data not committed)\\
+paper's merge counts and quotations & paper PDF, read locally (not committed)\\
+figures & \texttt{25\_bpe\_tokenizer/figures/}\\
+design decisions and failed first run & \texttt{25\_bpe\_tokenizer/JOURNAL.md}, Entries 1--6\\
+code & \texttt{bpe.py}, \texttt{run\_experiments.py}, \texttt{compare\_subword\_nmt.py}, \texttt{kaggle\_main.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

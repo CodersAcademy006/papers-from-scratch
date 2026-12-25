@@ -1,0 +1,196 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing VGG-A in NumPy with a hand-written backward pass\\[2pt]
+\large Simonyan and Zisserman, ICLR 2015, arXiv:1409.1556}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented VGG configuration A (8 convolutional and 3 fully connected layers) in NumPy with a hand-written backward pass,
+and trained it on a 5\,000-image subset of CIFAR-10. The backward pass matches central finite differences: isolated layers are within
+$5\times10^{-9}$, and the composed 22-tensor network has a worst relative error of $3.35\times10^{-4}$. The training result is
+negative. After 8 epochs (160 SGD steps) the test error is 85.70\,\%, against 90\,\% for chance, and the training loss is 2.284 against
+$\ln 10=2.303$ for a constant prediction. The network moved only slightly away from predicting the class prior, so this is
+\emph{not} a reproduction of the paper and says nothing about whether VGG-A works. Three changes from the paper were needed or forced:
+He initialisation in place of $\mathcal N(0,0.01^2)$, a learning rate of $10^{-3}$ in place of $10^{-2}$ (the paper's rate made the loss reach NaN in
+five batches), and a 10\,\% training subset, because a full epoch at batch 128 would take about 196 minutes. Every result is a single seed.
+The journal's explanation of the slow start (a multi-epoch warm-up) was not tested.
+\end{abstract}
+
+\section{The paper and what it claims}
+The paper studies how depth affects ImageNet accuracy with every convolution fixed at $3\times3$, stride 1, padding 1, and
+$2\times2$ stride-2 max-pooling five times. Table 1 of the paper lists configurations A to E, from 11 to 19 weight layers. This folder builds
+configuration A only:
+\begin{center}\small
+conv3-64, pool, conv3-128, pool, conv3-256 $\times2$, pool, conv3-512 $\times2$, pool, conv3-512 $\times2$, pool, FC-4096, FC-4096, FC-1000, softmax.
+\end{center}
+Training (Section 3.1): softmax cross-entropy, mini-batch SGD with momentum 0.9 and batch 256, weight decay $5\times10^{-4}$, dropout 0.5 on the first
+two FC layers, learning rate $10^{-2}$ divided by 10 when validation accuracy stops improving (three times over 74 epochs in the paper's run), weights from $\mathcal N(0,10^{-2}\text{ variance})$, biases 0.
+The update used is
+\begin{equation}
+v_{t+1}=0.9\,v_t-5\!\times\!10^{-4}\,\epsilon\,w_t-\epsilon\,\langle\partial L/\partial w\rangle_t,\qquad w_{t+1}=w_t+v_{t+1}.
+\end{equation}
+The paper's headline claims concern ImageNet top-1 and top-5 error with multi-scale training and dense evaluation. None of those numbers is quoted in the journal, and the paper PDF
+is not in the repository, so I give no paper numbers to compare against.
+
+\section{Implementation}
+\subsection{Deviations from the paper, stated first}
+\begin{enumerate}\itemsep0pt
+\item \textbf{Data volume.} A 5\,000-image subset of the CIFAR-10 training set (the first 5\,000 rows of the five concatenated training batches, i.e.\ half of the first batch;
+ class balance of this slice was not checked), with the full 10\,000-image test set. The per-pixel mean image is computed over all 50\,000 training images before slicing. Reason (journal Entry 5): one batch of 128 took
+ 7.4 s forward and 22.6 s backward, so a 391-batch epoch is about 196 minutes and eight epochs would exceed a day.
+\item \textbf{Initialisation.} He initialisation, $w\sim\mathcal N(0,2/\mathrm{fan}_{in})$, biases 0. The journal's reasoning is that the flat 0.01 standard deviation killed the
+ similar network in \texttt{07\_alexnet}, so the same failure was expected here. That failure was \emph{not} reproduced in this folder; He initialisation was used from the start, and I have no run with the paper's initialisation.
+\item \textbf{Learning rate.} $10^{-3}$ in place of $10^{-2}$. With He initialisation at $10^{-2}$ the 20-batch timing probe diverged (journal Entry 6; Section~\ref{sec:lr}).
+\item \textbf{Input and head.} $32\times32$ input, so five pools reduce the map to $1\times1$ and fc6 takes 512 inputs (the paper's takes $512\cdot7\cdot7=25\,088$). Channel widths are the paper's. Output is 10-way.
+ Parameter count by my own tally from the layer shapes: 9\,220\,480 in the convolutions plus 2\,101\,248, 16\,781\,312 and 40\,970 in fc6, fc7 and fc8, total 28\,144\,010.
+\item \textbf{Schedule.} The patience rule (divide by 10 after 3 epochs without test-error improvement of at least $10^{-4}$) stands in for the manual rule. It never fired, so the learning rate was constant.
+\item Batch size 256 (the paper's), 8 epochs (160 steps), no augmentation, no multi-scale or dense evaluation, no localisation, and no deeper configurations B to E. The test set both monitors training and drives the (unused) schedule;
+ there is no validation split.
+\end{enumerate}
+
+\subsection{Code}
+Convolution, max-pooling, dense and dropout layers are written from scratch and are shared in design with \texttt{07\_alexnet}. The convolution is \texttt{im2col}: with unfolded input $X$ and
+filter matrix $W$, the forward pass is $Y=WX+b$, and the backward pass is $\partial L/\partial W=\sum_n(\partial L/\partial Y_n)X_n^{\top}$, $\partial L/\partial b=\sum\partial L/\partial Y$,
+$\partial L/\partial X_n=\mathrm{col2im}(W^{\top}\partial L/\partial Y_n)$. Max-pooling ($2\times2$, stride 2, no overlap) records the arg-max of each window and routes the gradient there. ReLU masks are
+stored per layer and applied during the backward pass after undoing pooling. Dropout is the non-inverted original form (train: multiply by a Bernoulli(0.5) mask; test: multiply by 0.5), which the VGG paper does not specify
+beyond ``dropout ratio 0.5''. The loss and its gradient are $L=-\tfrac1N\sum\log p_{y}$ and $\partial L/\partial z=(p-y)/N$.
+
+\section{Verification}
+\textbf{What exists.} There is no \texttt{gradcheck.log} in this folder. The evidence is the committed \texttt{figures/gradcheck\_summary.png}, the two test scripts, and the numbers quoted in
+the journal. I re-ran both scripts and an eps sweep in a scratch copy of the folder so that the committed figure was not rewritten; the re-run output is not committed.
+
+\textbf{Isolated layers} (\texttt{test\_gradcheck.py}, $\epsilon=10^{-5}$, tolerance $10^{-3}$ relative or $10^{-4}$ absolute): $3\times3$ Conv2D with stride 1 and padding 1: $dx=1.85\times10^{-9}$, $dW=4.83\times10^{-9}$,
+$db=1.29\times10^{-9}$; non-overlapping $2\times2$ MaxPool $dx=2.27\times10^{-10}$. These match the figure (Figure~\ref{fig:gc}) and the journal.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures/gradcheck_summary.png}
+\caption{Isolated-layer gradcheck (\texttt{figures/gradcheck\_summary.png}). The dashed line is the $10^{-3}$ tolerance.}\label{fig:gc}
+\end{figure}
+
+\textbf{Composed network} (\texttt{test\_vgg\_gradcheck.py}): 2 random inputs scaled by 0.3, evaluation mode (deterministic dropout), 5 random entries per tensor, $\epsilon=10^{-8}$, initial He weights. There are 22 parameter tensors
+(8 conv and 3 FC layers, weight and bias each); the journal says ``all 16 parameter groups'', which is a carry-over from the AlexNet network and is wrong for this one. Worst relative error per tensor: maximum $3.35\times10^{-4}$ (\texttt{conv3\_2.b}),
+next $3.26\times10^{-4}$ (\texttt{conv3\_1.W}), median $1.7\times10^{-5}$, minimum $9.2\times10^{-8}$ (\texttt{fc8.b}). All 22 are below the $10^{-3}$ relative tolerance with no recourse to the absolute floor, and the maximum reproduces the journal's $3.35\times10^{-4}$.
+
+\textbf{Eps sweep, noise against bug.} The journal reports that $\epsilon=10^{-5}$ failed on \texttt{conv1\_1.b} ($3.3\times10^{-3}$), that $10^{-7}$ then failed \texttt{conv2\_1.b} ($3.6\times10^{-2}$), and that each parameter
+has its own sweet spot. I repeated a sweep with my own random entries (5 per tensor, the same inputs): worst relative error
+\begin{center}\small
+\begin{tabular}{lccccc}\toprule
+tensor & $10^{-3}$ & $10^{-5}$ & $10^{-7}$ & $10^{-8}$ & $10^{-9}$\\\midrule
+conv1\_1.b & $2.5\times10^{-1}$ & $4.6\times10^{-2}$ & $9.8\times10^{-7}$ & $3.5\times10^{-6}$ & $6.8\times10^{-5}$\\
+conv2\_1.b & $3.3\times10^{-2}$ & $3.0\times10^{-3}$ & $2.8\times10^{-7}$ & $2.8\times10^{-5}$ & $2.5\times10^{-4}$\\
+conv3\_1.W & $1.3\times10^{-2}$ & $2.0\times10^{-8}$ & $1.8\times10^{-6}$ & $1.9\times10^{-5}$ & $5.0\times10^{-4}$\\\bottomrule
+\end{tabular}\end{center}
+The error is V-shaped in $\epsilon$: truncation error (large near ReLU and max-pool kinks) dominates at large steps and round-off dominates at small ones. In this draw the minimum for the two biases is at $10^{-7}$, not at the journal's
+$10^{-8}$ for \texttt{conv2\_1.b}, so the exact ``sweet spot'' per tensor is draw-dependent and I do not rely on it. What does hold is that the chosen $10^{-8}$ is within about one order of the optimum for each tensor
+and that every error at that step is below $3\times10^{-5}$ in my draw. This is evidence that the analytic gradients are correct at the level of finite-difference resolution (about $10^{-6}$ to $10^{-4}$), not an exact match.
+
+\textbf{Bugs caught.} The journal reports no bug in the gradients of this network. No bugs were injected, so the margin between noise ($\sim10^{-5}$ to $10^{-4}$) and a realistic bug cannot be stated from this folder. A relative gradient error of order $10^{-2}$ or larger would stand well above that noise; one of order $10^{-3}$ or smaller would not be separated from it.
+
+\textbf{Coverage limits.} 5 entries per tensor, 2 images, one seed, inputs of scale 0.3, not the 0 to 255 range used in training, and no finite-difference check of the training-mode dropout path.
+
+\section{Experimental setup}
+\textbf{Configuration.} \texttt{run\_experiment.py}: 5\,000 training images, 10\,000 test images, batch 256 (19 batches of 256 and one of 136, 20 steps per epoch), 8 epochs, SGD momentum 0.9, weight decay $5\times10^{-4}$,
+learning rate $10^{-3}$, He initialisation (seed 0), data order from a generator seeded with 0. Single run, single seed. CPU-only NumPy, float64, on a laptop. Train NLL in the log is the running mean in training mode with dropout active.
+
+\textbf{Journal against code.} The journal's description of the subset (10\,\% of the training data), batch size, learning rate and epoch count agrees with the script. The journal's 8-epoch table agrees with the log in every entry.
+The wall-clock column contains a 37\,329.8 s epoch (epoch 1), which the journal does not mention for this run; by analogy with \texttt{07\_alexnet} it is probably a machine sleep, but the log cannot show that. Excluding it, the other seven epochs took
+3.62 h; all eight sum to 13.99 h. Epoch times of 1396 to 2898 s for 20 batches are 70 to 145 s per batch, above the journal's single-probe figure of about 59 s per batch at batch 256, again probably from machine load (untested). The epoch time also includes the 10\,000-image test pass.
+
+\section{Results}
+\subsection{Divergence at the paper's learning rate}\label{sec:lr}
+The first 20-batch probe at $\epsilon=10^{-2}$ (journal Entry 6, a batch-by-batch trace whose output is only in the journal and not in a committed log) shows exponential growth:
+\begin{center}\small
+\begin{tabular}{rccc}\toprule
+batch & max $|$logit$|$ & max $|$grad$|$ & max $|$w$|$\\\midrule
+0 & $3.18\times10^{2}$ & $3.05\times10^{1}$ & $1.05$\\
+1 & $2.92\times10^{4}$ & $1.02\times10^{3}$ & $1.01\times10^{1}$\\
+2 & $9.63\times10^{11}$ & $8.74\times10^{9}$ & $8.74\times10^{7}$\\
+3 & $6.27\times10^{73}$ & $1.18\times10^{67}$ & $1.18\times10^{65}$\\
+4 & NaN & & \\\bottomrule
+\end{tabular}\end{center}
+At $10^{-3}$ the journal's 10-batch trace is stable, with loss falling from 23.62 to 3.03. The first-batch logits already reach about 300 in magnitude, so the initial loss of 23.6 is far above $\ln10$; the cause (for example the width of fc7 and fc8 under He initialisation) was not investigated.
+Whether the paper's smaller initialisation would have avoided the divergence at $10^{-2}$ was not tested. I take these tables as the journal's report and have not independently reproduced them (no committed log, and a re-run costs hours on this machine).
+
+\subsection{Training run}
+\begin{table}[H]\centering\small
+\begin{tabular}{rcccc}\toprule
+epoch & train NLL (dropout on) & test error (\%) & learning rate & epoch time (s)\\\midrule
+0 & 6.610402 & 89.53 & 0.001 & 1798.1\\
+1 & 2.315225 & 88.91 & 0.001 & 37\,329.8\\
+2 & 2.303784 & 88.90 & 0.001 & 1732.3\\
+3 & 2.300627 & 88.18 & 0.001 & 2897.8\\
+4 & 2.296783 & 87.49 & 0.001 & 2269.9\\
+5 & 2.292630 & 86.76 & 0.001 & 1520.4\\
+6 & 2.288500 & 86.11 & 0.001 & 1396.5\\
+7 & 2.284060 & \textbf{85.70} & 0.001 & 1425.5\\\bottomrule
+\end{tabular}
+\caption{Copied from \texttt{logs/run\_vgg.log} (8 rows; my parse reproduces the journal's table). Chance is $\ln 10=2.302585$ in NLL and 90\,\% in error.}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures/training_curve.png}
+\caption{Training NLL (log scale) and test error by epoch (\texttt{figures/training\_curve.png}).}
+\end{figure}
+
+\textbf{Headline.} Final test error 85.70\,\% (accuracy 14.30\,\%), $n=1$. The binomial standard error from the finite test set is $\sqrt{0.857\times0.143/10^4}=0.35$ points. The final error is 4.3 points below chance, which is well outside that error, so
+the network is above chance; from epoch 3 on the error falls by 0.4 to 0.7 points per epoch, which the log shows as a monotone sequence of five consecutive decreases, though with one seed a single epoch-to-epoch step of that size is not separately resolvable. The learning rate never changed. The last-epoch training NLL of 2.284
+is $0.0185$ nats below $\ln10$.
+
+\section{Analysis}
+\textbf{The shape of the curve.} The epoch-0 mean loss (6.61) is dominated by the large initial logits, after which the loss settles near $\ln10$ within one epoch and decreases by about 0.004 per epoch thereafter. A loss that sits at the constant-prediction value
+and creeps down is what a network that has first learned the class prior looks like. The journal reads the slow phase as a ``warm-up'' that precedes learning and argues the steady improvement supports that over a stuck optimiser. The log shows
+the steady creep but contains nothing that distinguishes a warm-up from a very small learning rate times 160 steps; no longer run exists, so whether the loss would have dropped sharply later is unknown, and I do not claim it would.
+Candidate causes that were not tested: the 10x reduced learning rate; large initial logits from He initialisation at the output layer; only 160 optimisation steps; a 5\,000-image set that makes the 28\,M-parameter model overfit rather than generalise; and the
+absence of batch normalisation, which the original VGG also lacks and which is known to make plain deep stacks slow to start (a general remark, not something measured here).
+
+\textbf{What this implies.} The implementation is gradient-correct (Section~4) and does not blow up at $10^{-3}$, but the training experiment is too short and too small to say whether VGG-A trains well in this code. In particular this run cannot be compared with the
+\texttt{07\_alexnet} result (44.14\,\% on the full set at lr 0.01 with a smaller network); the data volume, learning rate, depth and step count all differ, so no ranking of the two architectures follows.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item Not a reproduction: 85.70\,\% test error on a CIFAR-10 subset is a negative, near-chance result, and no ImageNet number was attempted.
+\item One seed, one run; no variance estimate, so differences of a few points between configurations could not be resolved.
+\item The 10x lower learning rate and He initialisation are untested substitutions; the paper's initialisation was never run, so the claim that it fails here is an expectation carried over from \texttt{07\_alexnet}.
+\item The divergence trace and the 10-batch stable trace at $10^{-3}$ exist only in the journal.
+\item The subset is the first 5\,000 training rows with unverified class balance, and the mean image comes from the full training set.
+\item The composed gradcheck samples 5 entries per tensor with 2 images; no injected-bug test; training-mode dropout not checked.
+\item Configurations B to E, multi-scale training and evaluation, and the localisation and generalisation studies were not attempted.
+\item An unexplained 37\,329.8 s epoch; the log cannot say whether it was a sleep or a stall.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass of VGG-A matches finite differences: isolated layers below $5\times10^{-9}$ and the composed 22-tensor network at worst $3.35\times10^{-4}$ (re-run of \texttt{test\_vgg\_gradcheck.py}, \texttt{figures/gradcheck\_summary.png}).
+\item At the paper's learning rate of $10^{-2}$ with He initialisation the run diverged to NaN within five batches (journal Entry 6, unverified by a committed log); at $10^{-3}$ it was stable.
+\item Eight epochs on 5\,000 images ended at 85.70\,\% test error and 2.284 training NLL, only slightly below chance (90\,\%, 2.303), so VGG-A was barely trained and nothing about its capability follows (\texttt{logs/run\_vgg.log}).
+\item The journal's ``warm-up'' explanation is not supported or refuted by the log; the journal's ``all 16 parameter groups'' is wrong (22 tensors).
+\item A fair test of VGG-A would need more steps, the full training set and either the paper's initialisation or a tuned learning rate; none of that was run.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.40\textwidth}p{0.53\textwidth}}\toprule
+claim & source in repository\\\midrule
+per-epoch NLL, test error, lr, epoch seconds & \texttt{08\_vggnet/logs/run\_vgg.log}\\
+85.70\,\%, binomial s.e.\ 0.35, $\ln10$ comparison & computed from the log's last row and the 10\,000-image test set\\
+subset 5\,000, batch 256, lr $10^{-3}$, 8 epochs & \texttt{08\_vggnet/run\_experiment.py}\\
+architecture, parameter count 28\,144\,010 & \texttt{08\_vggnet/vgg\_cifar.py}, count recomputed from layer shapes\\
+isolated gradcheck values & \texttt{figures/gradcheck\_summary.png}; re-run of \texttt{test\_gradcheck.py} (not committed)\\
+composed gradcheck, 22 tensors, worst $3.35\times10^{-4}$, eps $10^{-8}$ & re-run of \texttt{test\_vgg\_gradcheck.py}; matches journal Entry 4\\
+eps-sweep table & small script run for this report (not committed), same network and inputs as the composed gradcheck\\
+divergence trace at $10^{-2}$, 10-batch trace at $10^{-3}$, forward 7.4 s, backward 22.6 s & \texttt{08\_vggnet/JOURNAL.md} Entries 5 and 6 only (no log; unverified)\\
+paper details (config A layers, training recipe) & as quoted in \texttt{JOURNAL.md} Entries 2 and 3; paper PDF not in repository, not re-read\\
+figures & \texttt{08\_vggnet/figures/}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

@@ -1,0 +1,188 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing GPT-2 in NumPy with a hand-written backward pass\\[2pt]
+\large Radford, Wu, Child, Luan, Amodei and Sutskever, OpenAI technical report, 2019 (no arXiv id)}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the GPT-2 architecture in NumPy with a hand-written backward pass: a causal decoder-only Transformer with learned positions,
+tied input and output embeddings, a byte-level BPE input representation, and the two modifications that the paper's Section~2.3 states
+(layer normalisation moved to the input of each sub-block, and residual output projections scaled by $1/\sqrt{N}$ at initialisation).
+The backward pass agrees with finite differences on all 36 tensors in both layer-norm placements (worst per-tensor median relative error
+$1.6\times10^{-7}$), five negative controls (four distinct injected bugs) are caught, and a numerical test shows no gradient or logit leakage from future tokens.
+The model is tiny (0.94M parameters, vocabulary 1\,024, context 128) and is trained on WikiText-2 (4.24M tokens), so the paper's zero-shot
+results are not reproduced. Three runs were trained for the full 5\,000 steps, one seed each; the final stage of every run
+(full-validation evaluation, context-length sweep, samples) timed out, so no result file exists and the numbers below are the periodic
+evaluations on 16\,384 validation tokens. At step 5\,000 the validation perplexity is $35.71$ for pre-LN with scaled initialisation, $33.93$ for
+post-LN and $35.05$ for pre-LN without scaled initialisation, against a bigram baseline of $65.0$. Post-LN is ahead at 18 of 20 evaluations,
+contrary to the expectation I wrote down beforehand; the scaled initialisation gives no benefit at 4 layers. With one seed per arm and no measured seed variance,
+none of the differences between arms is established.
+\end{abstract}
+
+\section{The paper and what it states that can be tested here}
+GPT-2 is a decoder-only Transformer language model. The paper's architecture section (Section~2.3 as read in the journal) says it follows GPT-1 with these changes:
+layer normalisation is moved to the input of each sub-block, an extra layer normalisation follows the final self-attention block, and the weights of residual
+layers are scaled at initialisation by $1/\sqrt N$ with $N$ the number of residual layers. Section~2.2 describes a byte-level BPE with a 256-symbol base vocabulary in which
+merges across character categories are forbidden (with an exception for spaces). With $x_0=E_{\mathrm{tok}}[\text{ids}]+E_{\mathrm{pos}}$,
+\begin{align}
+x_{l}' &= x_{l-1}+\mathrm{Attn}\big(\mathrm{LN}(x_{l-1})\big),\qquad x_l=x_l'+\mathrm{MLP}\big(\mathrm{LN}(x_l')\big),\\
+\text{logits}&=\mathrm{LN}_f(x_L)\,E_{\mathrm{tok}}^{\top},\qquad \mathcal L=-\tfrac1{BT}\sum\log\mathrm{softmax}(\text{logits})_{\text{next token}},
+\end{align}
+with a causal mask in $\mathrm{Attn}$. $N=2L$ because each block adds two residual contributions, so the output projections $W_o$ and $W_2$ are initialised with standard deviation
+$0.02/\sqrt{2L}$ ($0.00707$ for $L=4$). Reported quantities are token perplexity $\exp\mathcal L$ and bits per byte, $\mathcal L/(\bar b\ln2)$ with $\bar b=2.5766$ bytes per validation token; bits per byte is the number comparable across tokenisers.
+Several details are my choices and not in the paper text (journal Entry~1): the GELU nonlinearity, initialisation standard deviation 0.02, AdamW, a cosine schedule, dropout 0.1 and the weight tying.
+The paper's 117M-parameter model reports a word-level zero-shot WikiText-2 perplexity of 29.41 (as quoted in the journal); that is not comparable to a BPE-token perplexity of a 0.94M-parameter model and is not compared.
+
+I wrote down three hypotheses before the Kaggle run (journal Entry~5): (1) the pre-LN model beats the bigram baseline and extra context helps beyond 32 tokens; (2) post-LN at learning rate $10^{-3}$ is worse than pre-LN or needs warmup to survive; (3) the $1/\sqrt{2N}$ initialisation matters little at 4 layers.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Scale.} $d=128$, 4 heads, 4 layers, feed-forward width 512, context 128: 940\,800 parameters (pilot result file), versus 117M parameters and context 1\,024 for the smallest GPT-2. Vocabulary is $V=1\,024$ (256 bytes plus 768 merges) versus 50\,257.
+\item \emph{Data.} WikiText-2 raw (4\,240\,471 training tokens, 10\,914\,845 bytes; 444\,096 validation tokens, 1\,144\,248 bytes) instead of the 40\,GB WebText corpus. Merges are learned on the training split only.
+\item \emph{Tokeniser.} Written from scratch (\texttt{data.py}): GPT-2's pre-tokenisation regex keeps merges inside a character category and attaches a single space to the following word, as the paper describes. Encode and decode are an exact round trip on the validation split and on multi-byte unicode text (journal; the unicode test is in the gradcheck log).
+\item \emph{Optimiser.} AdamW with $\beta=(0.9,0.99)$, $\epsilon=10^{-8}$, weight decay 0.1 on matrices only (not biases, LayerNorm parameters or positions), learning rate $10^{-3}$, 200 warmup steps then cosine decay to 10\,\% of the peak, gradient clip 1.0, dropout 0.1, batch 16 windows of 128 tokens (2\,048 tokens per step), windows sampled with random start offsets. 5\,000 steps is 10.24M tokens, 2.41 passes over the training tokens.
+\item \emph{Position embeddings} are learned with initial standard deviation 0.01; all other matrices use 0.02. The post-LN variant has no final LayerNorm (the last block already ends with one).
+\item \emph{Evaluation.} The periodic evaluation uses the first 128 non-overlapping windows of 128 tokens of the validation split, that is 16\,384 tokens (3.7\,\% of the split). The baselines below use the full split. The two are different token sets; the gap to the baselines (more than a factor of 1.8) is large compared with any plausible difference between subsets, but I did not measure that difference for the final models.
+\item \emph{Zero-shot tasks} (LAMBADA, CBT, translation, QA) need a model trained on WebText and are not attempted.
+\end{itemize}
+
+\subsection{The hand-written backward pass}
+\texttt{gpt2.py} holds the forward and backward passes with a switch between the two layer-norm placements, and \texttt{train.py} the optimiser, evaluation and logging. No autodiff is used. The derivations used:
+\begin{itemize}\itemsep0pt
+\item Cross-entropy: $\partial\mathcal L/\partial\text{logits}=(\mathrm{softmax}-\text{onehot})/(BT)$. Because the output matrix is the embedding, $\partial\mathcal L/\partial E_{\mathrm{tok}}$ has an output-side term $(\partial\mathcal L/\partial\text{logits})^{\top}x_f$ and an input-side scatter-add into the rows of the input tokens (injected bug \texttt{tie}: omit the first).
+\item Attention with a causal mask (entries above the diagonal set to $-10^{30}$, so their probabilities and gradients are exactly zero): $\partial s=a\odot(\partial a-\sum a\,\partial a)/\sqrt{d_k}$ (injected bug \texttt{scale}: omit $1/\sqrt{d_k}$).
+\item LayerNorm: $\partial x=\sigma^{-1}(\partial\hat x-\overline{\partial\hat x}-\hat x\,\overline{\partial\hat x\odot\hat x})$ with $\partial\hat x=g\odot\partial y$.
+\item Pre-LN residual path: $\partial x_{l-1}=\partial x_l'+\mathrm{LN}^{\mathrm{back}}\big(\mathrm{Attn}^{\mathrm{back}}(\partial x_l')\big)$ and similarly for the MLP; the identity term is the gradient highway (injected bug \texttt{skip}: omit it). Post-LN backpropagates through $\mathrm{LN}(x+\mathrm{Sub}(x))$ first, so every residual gradient passes through a LayerNorm.
+\item tanh-GELU derivative as in the BERT report (injected bug \texttt{gelu}). The key bias has an exactly zero gradient because the softmax is shift invariant, and the final-LN parameters have zero gradient in post-LN.
+\end{itemize}
+
+\section{Verification}
+\textbf{Finite differences.} Float64, vocabulary 17, $d=8$, 2 layers, 2 heads, a batch of 3 sequences of length 7, parameters shifted by $\mathcal N(0,0.3^2)$ noise, dropout off, up to 30 random entries per tensor, central differences at $\varepsilon=10^{-6}$, relative error $|g-n|/\max(10^{-8},|g|+|n|)$ and a pass rule of median $<10^{-5}$ per tensor.
+All 36 tensors pass in both configurations. On the Kaggle log the worst per-tensor median is $9.5\times10^{-8}$ for pre-LN and $1.6\times10^{-7}$ for post-LN. A local run recorded in the journal gives $9.5\times10^{-8}$ and $1.4\times10^{-7}$, so the figures differ slightly between the two environments. Single entries are noisier than the medians: the largest single-entry errors are $1.6\times10^{-5}$ (pre-LN, \texttt{l1.W1}) and $2.4\times10^{-3}$ (post-LN, \texttt{l0.Wk}; $7.1\times10^{-3}$ in the local log). I did not investigate those entries; a gradient close to zero against the $10^{-8}$ floor, or an entry near a kink, are possible but untested explanations, and the medians of those tensors are $10^{-7}$.
+
+\textbf{Noise versus bug.} Sweeping $\varepsilon$ over $10^{-3},10^{-5},10^{-7}$ gives worst medians $3.6\times10^{-7}$, $1.3\times10^{-8}$, $7.1\times10^{-7}$ (Kaggle log): a fall and rise typical of truncation and round-off.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+injected bug & worst median relative error & result\\\midrule
+attention backward without $1/\sqrt{d_k}$ & 0.369 & caught\\
+wrong GELU derivative & 0.200 & caught\\
+tied-embedding output-side gradient dropped & 0.756 & caught\\
+residual-path gradient dropped (pre-LN) & 1.000 & caught\\
+residual-path gradient dropped (post-LN) & 1.000 & caught\\\bottomrule
+\end{tabular}
+\caption{Negative controls. Source: \texttt{logs\_kaggle/gradcheck.log} (the \texttt{logs\_kaggle\_long} copy is identical).}
+\end{table}
+
+\textbf{Causal leakage, numerically.} Changing the token at position $t$ leaves the logits at positions $<t$ unchanged (maximum difference exactly $0.0$; positions $\ge t$ change by at least $0.98$). The gradient of the loss at position $i$ with respect to the embedding of any token at $j>i$ is exactly $0.0$ (and $0.40$ for $j\le i$). Removing the mask in the forward pass (control) makes both visible, $0.89$ and $0.18$. The gradient half of the test uses distinct token ids per position and subtracts the tied output-side term, the only way a row of the shared table receives gradient from the input side.
+
+\textbf{Not covered.} Dropout is off in the gradcheck, and the toy size differs from the trained size. The full-size model was finite-difference checked in neither placement.
+
+\section{Experimental setup}
+\textbf{Runs.} Three configurations in parallel on a Kaggle CPU kernel, 2 BLAS threads each, one seed (0), 5\,000 steps planned: \texttt{main} (pre-LN, scaled residual init), \texttt{postLN} (post-LN, scaled residual init) and \texttt{noScaleInit} (pre-LN, residual projections at the ordinary standard deviation 0.02). Evaluation every 250 steps. Baselines on the full validation split: uniform $1\,024$; unigram (add-one) perplexity $402.9$ ($3.359$ bits per byte); interpolated bigram $p(w|v)=(c(v,w)+\alpha\,\mathrm{uni}(w))/(c(v)+\alpha)$ with $\alpha=100$ chosen on the last 10\,\% of the training data, perplexity $64.99$ ($2.337$ bits per byte).
+
+\textbf{Two Kaggle runs, both disclosed.}
+\begin{itemize}\itemsep0pt
+\item \emph{First run} (\texttt{logs\_kaggle/}, 185.8 minutes in the kernel log): deadline-limited. The pipeline killed all three runs at 178.0 minutes (return code $-9$ in \texttt{kaggle\_run.log}). The training loops had already ended at about step 3\,490 (last evaluation at 164 minutes) because the learning-rate schedule is tied to the time budget: the logged learning rate reaches the $10^{-4}$ floor by step 3\,450. The runs therefore had an annealed, shortened schedule of 3\,450 to 3\,500 steps (14 evaluations each) and were then killed, apparently during the final stage (inferred from the timing; the kernel log has no final-stage line). The per-run result files were never written. This is not the 5\,000-step schedule and is shown for reference only.
+\item \emph{Long rerun} (\texttt{logs\_kaggle\_long/}): same code and arguments, a 360-minute deadline. All three runs completed all 5\,000 steps (last evaluation at step 5\,000, 20 evaluations per run, 260.6 to 261.4 minutes, about 653 tokens per second each); the deadline was not reached. All three then failed in the \texttt{final} stage (900\,s limit): the traceback in each log is inside \texttt{nll\_windows} at the full-validation pass (\texttt{train.py} line 83), which follows the context-length sweep. So no result file, no full-validation perplexity, no context-length curve, no samples and no parameters were produced. The sweep itself is not logged: its \texttt{print} sits after the stage. I did not diagnose why the stage is slow on Kaggle; the three runs shared the same cores. A local 400-step pilot completed the same stage on the full validation split (perplexity 110.0), so the code path itself works.
+\end{itemize}
+wandb ran offline (no key); the offline directories are not committed. The record is the three training logs.
+
+\textbf{Statistic.} Each number is one run; there is no seed variance and no standard deviation. Differences are given in perplexity and in nats. Checkpoints at different steps are not independent samples.
+
+\section{Results}
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}\toprule
+run & val ppl & val bpb & val loss (nats) & ppl at step 3\,500 & first run, last eval\\\midrule
+pre-LN, scaled init (\texttt{main}) & 35.71 & 2.0021 & 3.5756 & 38.89 & 41.43 (step 3\,486)\\
+post-LN & 33.93 & 1.9733 & 3.5242 & 36.76 & 39.58 (step 3\,500)\\
+pre-LN, no scaled init & 35.05 & 1.9915 & 3.5568 & 38.49 & 41.43 (step 3\,492)\\\midrule
+bigram baseline (full split) & 64.99 & 2.337 & 4.1743 & -- & --\\
+unigram baseline (full split) & 402.9 & 3.359 & 5.9987 & -- & --\\\bottomrule
+\end{tabular}}
+\caption{Validation metrics at step 5\,000 of the long rerun (128 windows of 128 tokens), one seed each. Sources: \texttt{logs\_kaggle\_long/train\_*.log} (EVAL lines), \texttt{logs\_kaggle/summary.json}, \texttt{logs\_kaggle/data\_stats.json}.}
+\label{tab:final}\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{rccccc}\toprule
+step & pre-LN & post-LN & no scaled init & post $-$ pre & no-scale $-$ pre\\\midrule
+250 & 130.44 & 142.02 & 137.56 & $+11.58$ & $+7.12$\\
+500 & 89.01 & 90.01 & 90.68 & $+1.00$ & $+1.67$\\
+1\,000 & 69.32 & 63.15 & 70.79 & $-6.17$ & $+1.47$\\
+2\,000 & 49.52 & 45.09 & 49.39 & $-4.43$ & $-0.13$\\
+3\,000 & 41.28 & 38.66 & 41.13 & $-2.61$ & $-0.15$\\
+4\,000 & 37.16 & 35.17 & 36.69 & $-1.99$ & $-0.47$\\
+5\,000 & 35.71 & 33.93 & 35.05 & $-1.79$ & $-0.66$\\\bottomrule
+\end{tabular}
+\caption{Validation perplexity along the long rerun (subset of the 20 evaluations; same source as Table~\ref{tab:final}).}
+\label{tab:traj}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle_long/kaggle_long_curves.png}
+\caption{Long rerun, validation perplexity and bits per byte for the three arms (\texttt{figures\_kaggle\_long/kaggle\_long\_curves.png}, parsed from the EVAL lines of the training logs).}
+\end{figure}
+
+\subsection{Reading the three hypotheses}
+\textbf{(1) Beating the bigram baseline: yes.} All three arms reach 34 to 36 perplexity against 65.0, and are below the 65.0 line by step 1\,000 (post-LN) and by step 1\,250 (the other two). The comparison mixes a 16\,384-token validation subset with the full-split baseline, and the margin is large. The second half of the hypothesis, that context beyond 32 tokens keeps helping, was not tested, because the context-length sweep was never logged. A 400-step local pilot (the model at an early stage, not the Kaggle runs) gave a sweep of perplexity $122.5$ (context 1), $110.1$ (16), $109.3$ (32), $109.5$ (64), $109.9$ (128) on a 16k-token prefix (journal and \texttt{logs/pilot/pilot.json}); there the benefit saturates near 32 tokens, but that is an early-training model and says nothing about the final ones.
+
+\textbf{(2) Post-LN worse or unstable: contradicted at this scale.} Post-LN did not diverge, and after a slower start (perplexity 142.0 against 130.4 at step 250) it leads from step 750 on. It is ahead at 18 of the 20 evaluations (exceptions: steps 250 and 500) and at the end by 1.79 perplexity (5.0\,\%), that is $0.051$ nats or $0.029$ bits per byte. The evaluations share one set of validation windows, so the finite validation set affects all arms alike, but seed-to-seed variation is unmeasured, and the successive evaluations of one run are strongly correlated, so ``18 of 20'' is not 18 independent trials. A crude yardstick for run-to-run spread is the 0.66 perplexity by which the two pre-LN arms differ at step 5\,000, although those arms differ in initialisation scale on purpose. At face value the post-LN advantage is larger than that, but I make no significance claim. The residual-stream RMS printed in the logs at the last block output is 1.99 for post-LN and 0.76 to 0.84 for pre-LN at step 5\,000, so the two placements operate at different activation scales. What causes the post-LN lead is untested; candidate factors are the shallow depth (4 layers), the warmup of 200 steps, the missing final LayerNorm and the learning rate, and no experiment here separates them. A result at 4 layers says nothing about pre-LN versus post-LN at 117M parameters and 12 or more layers, where the paper's choice is motivated.
+
+\textbf{(3) Scaled initialisation matters little: consistent.} The no-scale arm is slightly better than the scaled arm at the end (35.05 against 35.71, $0.019$ nats, 0.011 bits per byte) and at 13 of 20 evaluations (all of the last 13). The sign reverses with step: the scaled arm is ahead in the first 7 evaluations (steps 250 to 1\,750). Because the difference is of the size of the crude spread above, I read this as no detectable benefit at 4 layers and do not read it as evidence that the scaling hurts. The first run's 41.427 against 41.426 was a coincidence of two different evaluation steps (3\,486 and 3\,492); the long rerun shows the arms are not identical.
+
+\subsection{Correction of a journal statement}
+The first journal entry says the first Kaggle run's learning rate was still at $10^{-4}$ and not annealed because the runs were cut by the deadline. The logs show the opposite: the learning rate reached the $10^{-4}$ floor at step 3\,450 (the cosine schedule is tied to the time budget), so that run was annealed over a shortened schedule. The journal's long-run entry corrects this; the first-run numbers are lower in quality simply because the schedule had fewer steps (41.43 against 35.71 for \texttt{main}).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\textwidth]{figures_kaggle/kaggle_curves.png}
+\caption{First, shortened run (about 3\,500 steps): training loss (dropout on, 10-step means) and validation perplexity (\texttt{figures\_kaggle/kaggle\_curves.png}).}
+\end{figure}
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item \textbf{The final stage failed in all three long runs.} There is no full-validation perplexity, no context-length curve, no samples and no saved parameters. All final numbers are periodic evaluations on 16\,384 validation tokens.
+\item One seed per arm. Seed variance is not measured; the post-LN versus pre-LN difference (1.8 perplexity) and the scaled-init difference (0.7 perplexity) are not resolved against it.
+\item One learning rate ($10^{-3}$), one depth, one dataset. The conclusions about layer-norm placement and initialisation scaling do not extend to the paper's scale.
+\item The paper's zero-shot results, its model sizes, and WebText were not reproduced; its perplexities are not comparable.
+\item The gradcheck runs at toy size without dropout. The residual-stream and block-gradient traces are in the logs and were not analysed, so the causes of the post-LN lead are untested.
+\item The baselines use the full validation split and the models a 16\,384-token subset; the difference between subsets was not measured for the final models.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass is correct for both layer-norm placements: worst per-tensor median error $1.6\times10^{-7}$ over 36 tensors, all five negative controls caught (errors $0.2$ to $1.0$), and exact zero leakage from future tokens in the logits and in the gradient.
+\item A 0.94M-parameter model trained from scratch for 5\,000 steps reaches validation perplexity 33.9 to 35.7 (about 1.97 to 2.00 bits per byte), well below the bigram baseline of 65.0 (2.337 bits per byte), measured on a 16\,384-token validation subset.
+\item Post-LN was better than pre-LN at this scale (33.93 against 35.71 at step 5\,000, ahead at 18 of 20 evaluations), the opposite of what I expected; this is a single-seed result at 4 layers and does not speak to the paper's setting.
+\item The $1/\sqrt{2N}$ residual initialisation made no detectable difference at 4 layers (35.71 scaled against 35.05 unscaled, single seed).
+\item The context-length behaviour, samples and full-validation numbers are missing because the final stage timed out; a rerun with a longer final-stage limit, or with the sweep logged before the full-validation pass, would close this. Seed repeats are the other open item.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, eps sweep, injected bugs, leakage & \texttt{20\_gpt2/logs\_kaggle/gradcheck.log} (identical in \texttt{logs\_kaggle\_long}); local run in \texttt{logs/gradcheck.log}\\
+validation perplexity per step, learning rate, tokens per second, residual RMS (long rerun) & \texttt{20\_gpt2/logs\_kaggle\_long/train\_main.log}, \texttt{train\_postLN.log}, \texttt{train\_noScaleInit.log}\\
+final stage timeout, traceback & same three logs (traceback, \texttt{TimeoutError: stage final > 900s})\\
+first run: return codes, evaluations, kernel time & \texttt{20\_gpt2/logs\_kaggle/kaggle\_run.log}, \texttt{train\_*.log}, \texttt{summary.json}\\
+data statistics, baselines, merge lists & \texttt{20\_gpt2/logs\_kaggle/data\_stats.json}\\
+parameter count, pilot sweep (110.0 perplexity) & \texttt{20\_gpt2/logs/pilot/pilot.json}\\
+figures & \texttt{20\_gpt2/figures\_kaggle\_long/}, \texttt{figures\_kaggle/}\\
+history, hypotheses, deviations & \texttt{20\_gpt2/JOURNAL.md}, Entries 1--5 and the two Kaggle results sections\\
+code & \texttt{20\_gpt2/gpt2.py}, \texttt{data.py}, \texttt{train.py}, \texttt{pipeline.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+Paper statements (Sections 2.2 and 2.3, and the 29.41 WikiText-2 perplexity) are taken from the journal's reading notes; the paper PDF is not in the repository
+and was not re-read for this report.
+
+\end{document}

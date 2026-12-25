@@ -1,0 +1,186 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype,array}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing U-Net in NumPy with a hand-written backward pass\\[2pt]
+\large Ronneberger, Fischer and Brox, MICCAI 2015, arXiv:1505.04597}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented a small U-Net in NumPy with every layer's backward pass written by hand: valid convolutions, max-pooling,
+a learned $2\times2$ up-convolution, centre-crop skip connections, and the paper's weighted pixel-wise cross-entropy with the border
+weight map of Eqn.~2 (connected components and distance transform written from scratch), plus elastic-deformation augmentation. The network is much
+smaller than the paper's (2 downsamplings, 8/16/32 channels, 29\,330 parameters, $68\times68$ input, $28\times28$ output) and was trained for 1\,500
+SGD steps on real ISBI-2012 electron-microscopy patches (25 training images, 5 held-out images). Isolated-layer gradients agree with finite differences
+(median relative error $\le6.4\times10^{-11}$). The composed-network check passes, but it uses $\varepsilon=10^{-4}$ and a loose median
+threshold ($5\times10^{-2}$) that lets a 1\% gradient error through; I show with an $\varepsilon$ sweep that the bias-gradient medians of about $10^{-2}$ in that
+check are finite-difference truncation error, which falls to $10^{-9}$ at $\varepsilon=10^{-6}$. Held-out pixel accuracy is $0.859$ over the last six epochs
+(per-epoch standard deviation $0.026$), against a majority-class rate of about $0.78$ quoted from the journal (not recomputed; the data are not in the repository).
+No segmentation metric from the paper (warping, Rand or pixel error) was computed, so this is not a reproduction of the paper's result and
+no comparison to it is made. The learning-rate schedule decayed five times and left the last nine epochs at $\le10^{-5}$, so the run was effectively
+finished at about epoch 21.
+\end{abstract}
+
+\section{The paper and the claims relevant here}
+U-Net is a fully convolutional segmentation network with a contracting path (repeated two $3\times3$ \emph{unpadded} convolutions with ReLU, then $2\times2$ max-pooling with stride 2, channels doubled
+at each step) and a symmetric expansive path (a $2\times2$ up-convolution that halves the channels, concatenation with the correspondingly cropped contracting-path feature map, two $3\times3$ convolutions), ending in a $1\times1$ convolution to $K$ classes.
+Because convolutions are valid, an input of $572\times572$ gives a $388\times388$ output, and large images are segmented by overlapping tiles. Training uses a pixel-wise softmax with a weighted cross-entropy:
+\begin{align}
+p_k(x)&=\frac{\exp a_k(x)}{\sum_{k'}\exp a_{k'}(x)},\qquad E=\sum_{x}w(x)\,\log p_{\ell(x)}(x)\quad(\text{minimised as }-E),\\
+w(x)&=w_c(x)+w_0\exp\!\Big(-\frac{(d_1(x)+d_2(x))^2}{2\sigma^2}\Big),\qquad w_0=10,\ \sigma\approx5\text{ px},
+\end{align}
+where $w_c$ balances class frequencies and $d_1,d_2$ are the distances to the border of the nearest and second-nearest cell, so that thin background seams between touching cells
+get a large weight. Other stated ingredients: weights drawn from a Gaussian with standard deviation $\sqrt{2/N}$ ($N$ the fan-in), batch size 1 with momentum $0.99$, and elastic deformation of the training images from random displacements on a
+coarse $3\times3$ grid (standard deviation 10 px) with bicubic interpolation. The paper evaluates on the ISBI-2012 EM segmentation challenge (30 training images of $512\times512$) and two cell-tracking
+datasets. I have not re-read the paper for this report; the description above is from the project journal (and, for the dropout sentence below, from memory). The paper's reported scores are not quoted in the journal and I do not quote them.
+
+What this report tests: (i) that the hand-derived backward pass, including the crop-concat skip path, is correct; (ii) that a heavily reduced U-Net trained with the paper's loss and augmentation learns something on the real data. It does not test the paper's accuracy.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Size.} 2 downsampling steps (3 resolution levels) with channels 8/16/32, instead of 4 steps and 64 to 1024 channels. The network has 11 convolutions and 2 up-convolutions (29\,330 parameters by my count)
+ against the paper's 23 convolutional layers. Channel doubling, valid convolutions, learned up-convolutions and cropped skips are kept.
+\item \emph{Input and output size.} $68\times68$ input patches, $28\times28$ output ($68\to64\to32\to28\to14\to10\to20\to16\to32\to28$ through the network), against $572\to388$. Patches are crops (not resizes) of the $512\times512$ images.
+\item \emph{Optimiser.} Batch 8, momentum $0.9$, learning rate $0.01$ with a patience rule (divide by 10 after 3 epochs without a validation-loss improvement of at least $10^{-4}$); the paper's batch 1 and momentum $0.99$ are not used and it gives no base learning rate. The value $0.01$ was found empirically; the journal says $0.1$ oscillated (validation accuracy $0.79\to0.18\to0.81\to0.21$) but no log of that smoke run is committed, so I take it as unverified.
+\item \emph{Elastic deformation} is applied to the 68-pixel patch, not the full image, with grid standard deviation $4$ px instead of 10 px (the journal chose it by eye after a $1.3$ px version looked unwarped, and measured a worst displacement of $16.2$ px over 200 random fields). Out-of-range source coordinates are clamped to the edge, which produces the visible edge striping in Figure~\ref{fig:elastic}.
+\item \emph{Weight map.} Computed on the $28\times28$ output label crop of each (deformed) patch, with 4-connected components of cell interior, so a cell cut by the crop window is treated as a separate cell and the crop edge counts as a cell border; $w_c$ is the inverse class frequency normalised per patch to mean 1 (the paper does not specify it); $w_0=10$ and $\sigma=5$ are the paper's values, unmodified. If a patch has fewer than two components, the Gaussian term is zero.
+\item \emph{Loss normalisation.} Sum of weighted losses divided by the number of pixels (the paper does not say).
+\item \emph{Evaluation.} Single-pass inference on fixed-size patches; no overlap-tile scheme and no test-time rotation averaging; only the EM dataset; one seed.
+\item \emph{Dropout.} I recall the paper placing dropout at the end of the contracting path; the code has none. The journal does not mention it.
+\end{itemize}
+
+\subsection{What was built}
+\textbf{Valid convolution} (\texttt{conv2d.py}): im2col without padding, He initialisation $\sqrt{2/\text{fan-in}}$. \textbf{Max-pool} (\texttt{maxpool2d.py}) stores the argmax index in each $2\times2$ window and routes the gradient to it (the journal notes it avoided a reshape that silently misgroups windows). \textbf{Up-convolution} (\texttt{transposed\_conv2d.py}): since kernel equals stride there is no overlap, so each input pixel maps to an independent $2\times2$ output block, $y_{:,:,2i+a,2j+b}=\sum_c W_{c,:,a,b}\,x_{c,i,j}+b$, and the backward pass is the transposed contraction for $x$ and the outer product for $W$ over the four $(a,b)$ offsets.
+\textbf{Crop-concat} (\texttt{crop\_concat.py}) takes the centre crop of the skip map and concatenates it on the channel axis; its backward splits the upstream gradient and places the skip part into a zero array at the crop position. In \texttt{unet.py}, the gradient into each skip feature map is the sum of two paths: the crop-concat path and the pooling path.
+\begin{equation}
+\frac{\partial L}{\partial\,\mathrm{skip}_\ell}=\mathrm{pad}\!\Big(\frac{\partial L}{\partial\,\mathrm{cat}_\ell}\Big|_{\text{skip channels}}\Big)+\mathrm{maxpool}^{\top}\!\Big(\frac{\partial L}{\partial\,\mathrm{pool}_\ell}\Big),\quad \ell\in\{0,1\}.
+\end{equation}
+\textbf{Loss} (\texttt{loss.py}): $L=-\frac1{NHW}\sum w\log p_\ell$ with $\partial L/\partial a_k=\frac{w}{NHW}(p_k-\mathbb 1[k=\ell])$. \textbf{Weight map} (\texttt{weight\_map.py}): flood-fill components, brute-force Euclidean distance to border pixels per component, $d_1$ and $d_2$ the two smallest over components. \textbf{Elastic} (\texttt{elastic.py}): cubic-convolution ($a=-0.5$) upsampling of a $3\times3$ random grid, bilinear sampling of the image, nearest-neighbour sampling of the label so it stays binary.
+
+\section{Verification of the backward pass}\label{sec:ver}
+\textbf{What exists.} There is no text log of the gradient checks. The record is the script \texttt{test\_gradcheck.py}, the summary figure, and the journal. I re-ran the script from a scratch copy for this report; its output agrees with the bars of the committed figure to the precision I could read off it. The pass criterion
+is on the \emph{median} relative error over the checked entries (fail if the median exceeds the threshold, or if more than half of entries exceed it), not the worst entry.
+
+\textbf{Isolated layers} ($\varepsilon=10^{-5}$, every entry checked, pass threshold $10^{-2}$): median relative errors are $\le6.4\times10^{-11}$ for Conv2D, up-convolution, CropConcat, MaxPool and the double convolution ($0$ for CropConcat's skip path and for MaxPool, which are exact index maps).
+The journal quotes ``worst relative error $5.8\times10^{-9}$ to $2.6\times10^{-8}$'' for these layers; that was the earlier worst-entry criterion, and it does not match the committed script's current output.
+
+\textbf{Composed network.} One $68\times68$ input, random labels and weights, $\varepsilon=10^{-4}$, pass threshold $5\times10^{-2}$ on the median. The input gradient (all 4\,624 entries) has median error $4.1\times10^{-9}$, with 111 of 4\,624 entries (2.4\%) above tolerance. Parameters: 8 random entries per tensor, or all entries for tensors of 32 or fewer. Weight tensors have medians from $7\times10^{-11}$ to $6\times10^{-3}$; bias tensors from $5\times10^{-11}$ to $1.7\times10^{-2}$, with nine of the 13 bias tensors above $10^{-3}$. All 26 parameter tensors pass the threshold.
+
+\textbf{The first full-network run failed, and what that was.} The journal records that the composed check initially reported $dx$ error $1.00$ and bias errors of 0.1 to 0.6. The investigation bisected the failure to a single double-convolution at the network's $68\times68$ scale and attributed it to ReLU units whose pre-activation lies within $\varepsilon$ of zero (34\,848 units in the first level alone), so that a central difference straddles two slopes. Using a bare convolution without ReLU as control, and counting 10 of 4\,624 outlier entries in a conv--ReLU--conv stack, supports the diagnosis; the fix was to the test (median instead of worst entry), not the implementation. I have not re-run that bisection; I take it from the journal.
+
+\textbf{Noise versus bug: $\varepsilon$ sweep (diagnostic run for this report; the script is not committed).} For the full network I recomputed the median relative error of 8 entries per tensor at several $\varepsilon$ (Table~\ref{tab:eps}).
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+tensor & $10^{-4}$ & $10^{-5}$ & $10^{-6}$ & $10^{-7}$\\\midrule
+enc0.conv2.b & $1.7\times10^{-2}$ & $4.7\times10^{-4}$ & $2.4\times10^{-9}$ & $2.4\times10^{-8}$\\
+enc0.conv1.b & $1.1\times10^{-2}$ & $6.1\times10^{-4}$ & $1.5\times10^{-9}$ & $3.4\times10^{-8}$\\
+up0.b & $9.0\times10^{-3}$ & $3.6\times10^{-10}$ & $3.0\times10^{-9}$ & $4.3\times10^{-8}$\\
+enc0.conv2.W & $2.2\times10^{-4}$ & $2.7\times10^{-9}$ & $3.4\times10^{-8}$ & $4.0\times10^{-7}$\\\bottomrule
+\end{tabular}
+\caption{Median relative error versus $\varepsilon$, correct backward pass, full network, 8 entries per tensor (the first 8 entries of each tensor, not the committed script's random sample, so the $10^{-4}$ column differs slightly from the committed run). Source: diagnostic script run for this report.}\label{tab:eps}
+\end{table}
+The curves have the V shape of a correct gradient, with a minimum near $10^{-6}$ of order $10^{-9}$. So the $10^{-2}$ medians in the committed check are truncation error at too large an $\varepsilon$ (consistent with, but not proof of, kink crossings; each bias perturbs every unit of a channel at once), not evidence of a wrong bias gradient. Two consequences: the committed check passed with errors up to 4 orders of magnitude larger than an optimal $\varepsilon$ gives, and its threshold of $5\times10^{-2}$ is the reason it passes.
+
+\textbf{Injected bugs (same diagnostic run, $\varepsilon=10^{-4}$, median over 8 entries).} Dropping the skip-path gradient at level 1 gives errors $0.43$ and $0.20$ on \texttt{enc0.conv1.W} and \texttt{enc1.conv1.W} (correct: $4.2\times10^{-3}$ and $2.6\times10^{-8}$); dropping the level-0 skip gives $0.62$ on \texttt{enc0.conv1.W}; dropping the pooling path at level 0 gives $0.84$. All three exceed the committed $5\times10^{-2}$ threshold, which is the class of error the skip-sum derivation could produce. A $1\%$ scaling of one tensor's gradient gives $5.0\times10^{-3}$ on that tensor (correct: $2.6\times10^{-8}$), which would pass the committed threshold. So the check detects gross composition errors but not small ones; the tight isolated-layer checks cover the latter for individual layers.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\textwidth]{figures/gradcheck_summary.png}
+\caption{Median relative error per layer and per parameter tensor (\texttt{figures/gradcheck\_summary.png}). The dashed line is $10^{-2}$; the full-network rows were judged against $5\times10^{-2}$, so bars between the two lines still count as passes.}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Data.} ISBI-2012 EM membrane segmentation training set as mirrored in the \texttt{zhixuhao/unet} repository: 30 images and binary masks, each $512\times512$ (30/30 pairs verified, per the journal). Label convention: 255 is cell interior (class 1), 0 is membrane (class 0). The journal measures a foreground fraction of about 78\%; the data directory is not in the repository, so I could not recompute this, nor the quoted $d_1+d_2$ statistics (minimum 4.0, median 5.16, 90th percentile 7.0 px).
+\textbf{Split.} By image: images 0 to 24 train, images 25 to 29 validation. There is no test set. Training patches are $68\times68$ random crops with elastic deformation; validation patches are random crops without deformation.
+
+\textbf{Training.} 30 epochs of 50 steps with batch 8 (12\,000 patch draws in total, 1\,500 steps), $\eta_0=0.01$, momentum 0.9, patience 3 on validation loss, decay factor 10; 273.7\,s on the author's CPU in float64, one seed (data seed 0, network seed 1). Each epoch is followed by an evaluation on 4 batches of 8 random validation patches, i.e.\ 32 patches or 25\,088 output pixels, drawn fresh each time (so the validation set is not fixed between epochs). Validation loss is the \emph{weighted} cross-entropy with the weight map computed from the validation labels; validation accuracy is plain pixel accuracy.
+
+\section{Results}
+\begin{table}[H]\centering\small
+\begin{tabular}{lccccc}\toprule
+epochs (n) & train loss & val loss & val acc mean & val acc std & val acc min--max\\\midrule
+1--10 (10) & $1.084\pm0.185$ & $1.019\pm0.162$ & 0.799 & 0.063 & 0.660--0.878\\
+11--20 (10) & $0.862\pm0.027$ & $0.797\pm0.088$ & 0.865 & 0.018 & 0.843--0.905\\
+21--30 (10) & $0.847\pm0.031$ & $0.873\pm0.155$ & 0.854 & 0.029 & 0.798--0.889\\
+25--30 (6) & $0.842\pm0.028$ & $0.809\pm0.096$ & 0.859 & 0.026 & 0.817--0.889\\\bottomrule
+\end{tabular}
+\caption{Mean $\pm$ sample standard deviation ($n-1$) over the epochs in each row, from \texttt{logs/training\_log.json}, recomputed. First-epoch train loss $1.537$, last $0.855$, minimum $0.804$ at epoch 26. Minimum validation loss $0.603$ and maximum validation accuracy $0.905$, both at epoch 15. The standard deviations mix trend and noise in rows 1 to 3.}
+\end{table}
+
+\textbf{Schedule.} The learning rate was $0.01$ for epochs 1 to 12, $10^{-3}$ for 13 to 18, $10^{-4}$ for 19 to 21, $10^{-5}$ for 22 to 24, $10^{-6}$ for 25 to 27 and $10^{-7}$ for 28 to 30. The patience rule fired six times in 30 epochs (the sixth, after epoch 30, had no effect), driven by a noisy validation loss measured on 32 random patches, so noise took the rate down to $10^{-5}$ by epoch 22. The journal does not mention that the last nine epochs trained essentially nothing.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\textwidth]{figures/training_curve.png}
+\caption{Training and validation loss, and validation pixel accuracy with the 0.78 majority line (\texttt{figures/training\_curve.png}, same data as \texttt{logs/training\_log.json}).}
+\end{figure}
+
+\textbf{Headline.} Mean validation pixel accuracy over the last six epochs, when the weights are essentially frozen, is $0.859$ (standard deviation per measurement $0.026$, so $0.011$ for the mean of six). This is 8 points above the 0.78 majority rate. Three caveats bound this: the 0.78 figure is the whole-dataset foreground fraction quoted in the journal, not the validation images' own; the six measurements are redrawn patches from the same five images, so the standard error does not include image-level variation; and pixel accuracy rewards the majority class. In 27 of 30 epochs validation accuracy exceeded $0.78$; epochs 2, 4 and 10 did not ($0.660$, $0.768$, $0.766$).
+
+\textbf{Noise floor.} Because the weights barely move in epochs 25 to 30, the spread across those epochs measures validation sampling noise alone: $0.026$ in accuracy and $0.096$ in loss. Differences in validation accuracy below about $0.05$ (two standard deviations of one measurement) between epochs cannot be separated from sampling noise, which means the journal's reading of individual epochs, and the selection of epoch 15 as best ($0.905$, $0.603$), is not meaningful. I report epoch 15 as the maximum of 30 noisy measurements and do not use it as a performance figure.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.46\textwidth]{figures/sample_predictions.png}
+\caption{Predictions of the final model on four held-out patches (\texttt{figures/sample\_predictions.png}; patches drawn with a fixed generator, not chosen for appearance). White is cell, black is membrane. The model follows the main membrane in rows 1 and 3, but adds membrane blobs where the label has none (rows 1 to 3), and fragments the wide membrane region in row 4.}
+\end{figure}
+
+\textbf{Qualitative reading.} The four predictions show a model that has learned the dominant membrane direction but produces spurious blobs, i.e.\ false positive membrane. The paper's central claim for Eqn.~2 is better separation of touching cells; with 25 images, a three-level network and 1\,500 steps, I cannot test that claim, since there is no ablation without the weight map and no measure of object splitting or merging.
+
+\section{Analysis}
+Training loss falls from $1.537$ to $0.85$ by epoch 14 and then stays within noise around $0.83$ to $0.90$ (epochs 14 to 30), consistent with the learning rate having been decayed away rather than with convergence: the model was still improving in the early epochs and the schedule stopped it. A frozen model gives $0.859\pm0.011$ validation accuracy. No train-versus-validation accuracy is logged, so I cannot say whether the model is over- or under-fitted; the weighted training loss (mean weight above 1) and the weighted validation loss are on a similar scale ($0.84$ and $0.81$, epochs 25 to 30), which does not suggest strong overfitting on this evidence.
+
+The weight-map figure (Figure~\ref{fig:wm}) shows the mechanism working as the paper describes on a hand-picked $68\times68$ region with 8 cells: weights of 7 to 9.5 along the membrane, close to the background level of the class weight inside cells. The patch was chosen by the author to contain touching cells (the journal and \texttt{figures.py} say so), and the training weight map is computed on the $28\times28$ crop, not on the $68\times68$ patch shown, so the figure illustrates the formula, not the average training weights.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/weight_map_example.png}
+\caption{Eqn.~2 on a hand-selected real patch (\texttt{figures/weight\_map\_example.png}). The caption's title in the image says high weight lies where two cells nearly touch; in the image the weight is also high along membranes that border a single cell.}\label{fig:wm}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.4\textwidth]{figures/elastic_deformation_example.png}
+\caption{Elastic deformation, grid standard deviation 4 px (\texttt{figures/elastic\_deformation\_example.png}). The striped band at one edge comes from clamping out-of-range sampling coordinates.}\label{fig:elastic}
+\end{figure}
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item No paper metric was computed and nothing is compared to the paper's numbers. The result is a pixel accuracy on 5 held-out images, at one seed and without a test set.
+\item The majority-class baseline of 0.78 is the whole-dataset foreground fraction from the journal, and the data are not in the repository, so I could not recompute it, nor the $d_1+d_2$ statistics used to justify $\sigma=5$.
+\item The learning-rate schedule collapsed to $\le10^{-5}$ by epoch 22 because of validation noise; the run is better described as 21 epochs of training plus 9 idle epochs. A better-scheduled run could differ.
+\item The $\eta=0.1$ instability and the $\eta=0.01$ choice rest on the journal's description; no log of those smoke runs is committed.
+\item No ablation exists for the weight map, elastic deformation, depth or width, so none of the paper's design claims is tested.
+\item The composed gradient check has a loose threshold and a non-optimal $\varepsilon$; gross errors are caught (my injected bugs), a $1\%$ error is not.
+\item The network is a 29\,330-parameter model on $28\times28$ outputs, a different regime from the paper's.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item Each hand-written layer (valid convolution, max-pool, up-convolution, crop-concat, double-convolution) agrees with central differences to a median $\le6.4\times10^{-11}$ (\texttt{test\_gradcheck.py}, \texttt{figures/gradcheck\_summary.png}).
+\item The composed backward pass, including the two-path skip gradient, is correct at the gross level: the full-network check passes and dropping either skip path or the pooling path produces errors of 0.2 to 0.8 (diagnostic run, not committed). The check cannot detect errors near 1\%.
+\item The $10^{-2}$ bias medians in the committed check are truncation error at $\varepsilon=10^{-4}$; at $\varepsilon=10^{-6}$ they are $\approx10^{-9}$ (diagnostic run).
+\item The reduced U-Net trains on real EM patches with the paper's loss and elastic augmentation. Weights-frozen validation pixel accuracy is $0.859\pm0.011$ (mean of six, last epochs), about 8 points above a 0.78 majority rate (\texttt{logs/training\_log.json}); this is a weak, five-image, pixel-accuracy result.
+\item The patience schedule stopped learning at about epoch 21; the effect of that on the final accuracy is not measured.
+\item The paper's segmentation quality, and the benefit of the border weight map, are not tested.
+\end{enumerate}
+
+\section{Provenance}
+\begin{table}[H]\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{8cm}}\toprule
+claim & file\\\midrule
+per-epoch losses, accuracy, learning rate; all statistics in Section 5 & \texttt{logs/training\_log.json} (recomputed), \texttt{logs/training\_stdout.txt}\\
+wall time 273.7\,s, six decay events & \texttt{logs/training\_stdout.txt}\\
+training curve, predictions, weight map, elastic example & \texttt{figures/*.png}\\
+isolated and composed gradcheck medians & \texttt{test\_gradcheck.py} output (re-run), \texttt{figures/gradcheck\_summary.png}\\
+$\varepsilon$ sweep, injected bugs & diagnostic run for this report, not committed\\
+architecture, 29\,330 parameters, deviations & \texttt{unet.py}, \texttt{train.py}, \texttt{data.py}, \texttt{weight\_map.py}, \texttt{elastic.py}, \texttt{loss.py}\\
+0.78 majority rate, $d_1+d_2$ statistics, $\eta=0.1$ instability, first-run gradcheck failure & \texttt{JOURNAL.md} entries 3, 5, 6 only; unverified here\\
+journal claims contradicted or unsupported & isolated gradcheck ``$5.8\times10^{-9}$ to $2.6\times10^{-8}$'' does not match the script's output (medians $\le6.4\times10^{-11}$); validation fluctuations read as epoch-level changes are within the noise floor; ``12 conv-like ops'' is 11 convolutions and 2 up-convolutions\\\bottomrule
+\end{tabular}
+\end{table}
+\end{document}

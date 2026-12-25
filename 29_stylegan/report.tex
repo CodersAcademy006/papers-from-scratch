@@ -1,0 +1,214 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing StyleGAN in NumPy with a hand-written backward pass\\[2pt]
+\large Karras, Laine and Aila, CVPR 2019, arXiv:1812.04948}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented a heavily scaled-down StyleGAN generator (mapping network, AdaIN style injection, learned constant input,
+per-pixel noise, style-mixing regularisation) and its discriminator in NumPy, with every backward pass derived and written by hand, and
+trained three variants on real MNIST at $16\times16$. The backward pass agrees with central finite differences on all 43 checked
+tensors (median relative error $2\times10^{-11}$ to $5\times10^{-9}$, worst single entry $5.5\times10^{-7}$), and the check catches three injected bugs
+(worst medians $1.35$, $0.50$, $0.25$). The paper's headline claims concern FFHQ at $1024^2$ and FID; none of them can be tested at this
+scale, and I do not report FID. With a Fr\'echet distance on the features of a small MNIST classifier (FD; real-versus-real floor $9.24$), 3 seeds
+and 2000 steps per run, the variant \emph{without} a mapping network scores $12.3\pm3.1$, better than the mapped one ($20.3\pm1.9$), the opposite
+of the paper's ablation; adding style-mixing regularisation was unstable ($145.8\pm179.5$, one of three seeds collapsed to a single non-digit blob, FD $352.7$).
+Swapping coarse styles between two latent codes moves the generated digit class toward the donor in $31\,\%$ of cases for the mapped model, which
+is directionally the paper's picture; fine-layer swaps almost never do. Per-pixel noise has almost no effect on the output. With $n=3$ these
+are observations about one tiny training budget, not evidence about the method at scale.
+\end{abstract}
+
+\section{The paper and its claims}
+StyleGAN replaces the usual latent-to-first-layer generator with a synthesis network that starts from a learned constant tensor and is
+controlled only through per-layer \emph{styles}. A mapping network $f$ (8 fully connected layers) turns a normalised latent $z$ into an intermediate
+latent $w=f(z)$. For layer $\ell$ a learned affine map $A_\ell$ produces a style $y_\ell=(y_{s},y_{b})=A_\ell(w)$, applied by adaptive instance normalisation
+\begin{equation}
+\mathrm{AdaIN}(x_i,y)=y_{s,i}\,\frac{x_i-\mu(x_i)}{\sigma(x_i)}+y_{b,i},
+\end{equation}
+where $\mu,\sigma$ are taken per sample and per feature map $x_i$. After each convolution, single-channel Gaussian noise is added with a learned
+per-channel scale $B$, $x\leftarrow x+B\odot n$, to give stochastic detail. \emph{Style mixing} trains with two latents $z_1,z_2$ for a fraction of examples: layers before a random crossover use $w_1=f(z_1)$ and the rest use $w_2=f(z_2)$. Truncation moves $w$
+toward the mean $\bar w$, $w'=\bar w+\psi(w-\bar w)$. The paper reports, on FFHQ (numbers as printed in the paper, Tables 1 to 4):
+adding the mapping network and styles lowers FID from $5.25$ (tuned baseline B) to $4.85$ (C); the full model (F, mixing 90\,\%) reaches $4.40$; with
+no mapping network the style-based generator scores FID $5.06$ and a perceptual path length (full path) of $283.5$, against $4.40$ and $234.0$ with 8 mapping layers;
+mixing regularisation leaves single-latent FID almost unchanged ($4.42\to4.40$) and mainly improves FID when several latents are mixed at test time
+($17.41\to9.03$ with four latents). Coarse styles ($4^2$ to $8^2$) control pose and face shape, middle styles smaller features, fine styles colour and microstructure.
+
+This report asks which of these directional claims survive a drastically reduced model on a different dataset, using metrics I could compute without Inception.
+
+\section{Implementation}
+\subsection{Deviations from the paper (before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Data and resolution.} Real MNIST digits, zero-padded to $32\times32$, $2\times2$ average-pooled to $16\times16$, scaled to $[-1,1]$. The paper uses FFHQ and CelebA-HQ at up to $1024^2$. The stack is $4\to8\to16$.
+\item \emph{Size.} Mapping network 4 layers of width 32 (paper: 8 of 512); $z$ and $w$ are 32-dimensional; synthesis channels $32/32/16$; $3\times3$ convolutions; 6 style injections (2 per resolution). Generator 45\,937 parameters without mapping, 50\,161 with it; discriminator 14\,561.
+\item \emph{No progressive growing}, no equalised learning rate (He initialisation instead), no R1 penalty, no minibatch-standard-deviation layer, no path-length regulariser. Upsampling is nearest-neighbour (paper: bilinear). Loss is the non-saturating logistic loss.
+\item \emph{Optimiser.} Adam with $\beta_1=0$, $\beta_2=0.99$, learning rate $10^{-3}$, batch 32. The paper's $0.01\times$ learning-rate multiplier on the mapping network is $0.1\times$ here, because $0.01\times$ would barely move a 2000-step run. This is a choice I made without testing alternatives and it matters for the main result (Section~5).
+\item \emph{Constant input} is initialised $\mathcal N(0,1)$, not ones. With ones and noise scale $B=0$ at initialisation, the first instance normalisation sees zero variance and its $1/\sigma$ backward diverges.
+\item \emph{Style mixing:} probability 0.9 per batch with one crossover per batch drawn from $\{1,\dots,5\}$ (paper: per sample).
+\item \emph{Truncation} is applied at evaluation only, toward an exponential moving average of $w$ (decay 0.995).
+\item \emph{Metrics are not the paper's.} FID needs Inception. I use a small NumPy MLP classifier (256--64--10, 95.48\,\% test accuracy on 16$\times$16 MNIST, from \texttt{clf\_test\_acc} in the run configs) and compute (a) a Fr\'echet distance (FD) on its 64-dimensional hidden features; (b) a perceptual path length (PPL) in the same feature space, step $\epsilon=10^{-2}$ along a linear interpolation in $w$ (in pixel-normalised $z$ for the no-mapping variant), noise shared between the two ends, top and bottom 1\,\% trimmed; (c) the entropy of the predicted class histogram (maximum $\ln10=2.303$); (d) a style-mixing ownership score. FD values are not comparable to published FID, and PPL is not comparable to the paper's VGG-based PPL.
+\item \emph{Training budget.} 2000 steps at batch 32 is 64\,000 images seen per run; the paper trains on tens of millions of images.
+\end{itemize}
+
+\subsection{Variants}
+\texttt{nomap}: $w=\mathrm{PixelNorm}(z)$, no mapping layers, no mixing. \texttt{map}: mapping network, no mixing. \texttt{map\_mix}: mapping network plus mixing with probability 0.9.
+All three share the same synthesis network and discriminator.
+
+\subsection{Hand-written backward passes}
+Every layer (convolution via im2col, linear, leaky ReLU with slope 0.2, nearest upsample, constant, noise, AdaIN) has a manual backward. Two are worth recording.
+
+\textbf{AdaIN.} With $\hat x=(x-\mu)/\sigma$, $d\hat x=g\odot y_s$ and $g=\partial L/\partial y$ (over the $H\times W$ positions of one channel),
+\begin{equation}
+\frac{\partial L}{\partial x}=\frac{1}{\sigma}\Big(d\hat x-\overline{d\hat x}-\hat x\,\overline{d\hat x\odot\hat x}\Big),\qquad
+\frac{\partial L}{\partial y_s}=\sum_{h,w}g\odot\hat x,\quad \frac{\partial L}{\partial y_b}=\sum_{h,w}g,
+\end{equation}
+with overbars denoting the mean over $H\times W$. \textbf{Style mixing.} The two latents are passed through the mapping network as one concatenated batch.
+The gradient with respect to $w$ of the combined batch is the sum of per-layer style gradients, routed to the first half of the batch for layers before the crossover and to the second half for the rest. The noise-scale gradient is $\partial L/\partial B_c=\sum_{n,h,w}g\,n$, and the learned constant receives the batch sum.
+
+\section{Verification of the backward pass}
+\textbf{Protocol.} Central differences in float64 on a tiny network (zdim 5, 2 mapping layers, channels $4/4/3$, discriminator channels $3/4/4$; 1053 generator and 355 discriminator parameters) on a batch of 4 real-shaped $16\times16$ images, with the style-mixing path active (crossover 3).
+Noise tensors are drawn once and held fixed, otherwise the loss is not a function of the weights. All weights are first lifted by $\mathcal N(0,0.2^2)$ so that every path is live; at the paper's initialisation $B=0$ and several gradients are almost zero, which would make the check weak. For each of the 43 tensors (8 discriminator, 35 generator) 20 random entries are checked at $\epsilon=10^{-5}$ with relative error $|a-n|/\max(|a|,|n|,10^{-6})$; entries that fail are retried at $\epsilon/100$ (leaky-ReLU kinks). The gate was median $<10^{-6}$ and maximum $<10^{-4}$.
+
+\textbf{Result} (\texttt{logs/gradcheck.log}). All 43 tensors pass: per-tensor medians from $2.3\times10^{-11}$ to $4.9\times10^{-9}$ (median over tensors $1.8\times10^{-10}$); worst single entry $5.5\times10^{-7}$ (\texttt{A.2.W}). Two caveats: the 2-layer mapping network and tiny channel counts differ from the trained model, and the \texttt{nomap} variant is the same code with the mapping layers omitted, not a separate check.
+
+\textbf{Noise versus bug.} Sweeping $\epsilon$ from $10^{-1}$ to $10^{-10}$ gives a V shape for the three tensors swept (\texttt{map.0.W}, \texttt{A.2.W}, \texttt{syn.0.const.c}): median error $0.35$, $0.22$, $0.18$ at $\epsilon=0.1$, minima of $4.7\times10^{-10}$, $1.6\times10^{-10}$, $6.9\times10^{-10}$ at $10^{-4}$ to $10^{-5}$, rising again to $2.0\times10^{-5}$, $2.6\times10^{-5}$, $2.3\times10^{-4}$ at $10^{-10}$ (round-off). A wrong gradient would stay flat in $\epsilon$.
+
+\textbf{Injected bugs} (all caught, \texttt{logs/gradcheck.log}):
+\begin{table}[H]\centering\small
+\begin{tabular}{p{0.40\textwidth}cp{0.33\textwidth}}\toprule
+injected bug & worst median error & note\\\midrule
+AdaIN backward without the $\overline{d\hat x\odot\hat x}$ term & $1.35$ & generator tensors upstream of the last AdaIN fail\\
+noise-scale gradient multiplied by 0.5 & $0.50$ & exactly 0.5 on all 6 scale tensors\\
+mixing gradient routed one layer past the crossover & $0.25$ & only the mapping layers fail\\\bottomrule
+\end{tabular}
+\caption{Negative controls. The gradcheck does not test that the intended layers are swapped by the mixing metric, only that gradients follow the forward routing.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures_kaggle/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures\_kaggle/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Data.} MNIST (60\,000 train, 10\,000 test) downloaded at run time. Classifier trained on the train split (test accuracy $0.9548$). FD floor: features of 2000 real training images against 2000 real test images, $9.24$.
+
+\textbf{Grid.} 3 variants $\times$ 3 seeds (0, 1, 2) $\times$ 2000 steps, batch 32, evaluation every 250 steps on 1000 generated images, final evaluation on 3000 generated images against the first 3000 test images. All 9 runs finished all 2000 steps (\texttt{stopped\_by\_deadline} is false in all 9 final files), about 420 s each, three in parallel, $23.1$ minutes in total (last line of \texttt{kaggle\_notebook\_run.log}). Platform: Kaggle CPU kernel. wandb ran offline because no API key was set, and the final \texttt{wandb sync} returned code 1, so there is no online experiment record; the per-run JSON and log files are the record.
+
+\textbf{Smaller runs also kept.} Three 6-step smoke runs (one per variant) on the same code, one local 100-step run (\texttt{map\_mix}, seed 0), and two local 800-step runs (\texttt{nomap}, \texttt{map\_mix}) that I stopped at step 200 for machine load; the last two are partial (FD $49.9$ and $60.2$ at step 200, one seed each) and support no conclusion.
+
+\textbf{Statistics.} Mean and \emph{sample} standard deviation ($n-1$) over 3 seeds. The journal and the results table quote population standard deviations, which are smaller by $\sqrt{2/3}$ (for example $12.3\pm2.6$ against $12.3\pm3.1$ here). Final FD uses 3000 generated against 3000 test images, whereas the floor uses 2000 against 2000, so the estimator bias is not identical and differences of a few FD units from the floor are not interpretable.
+
+\section{Results}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+variant & FD & FD, $\psi=0.7$ & PPL & class entropy\\\midrule
+\texttt{nomap} & $12.29\pm3.14$ & $25.57\pm4.18$ & $984.8\pm78.3$ & $2.228\pm0.025$\\
+\texttt{map} & $20.28\pm1.93$ & $32.30\pm6.12$ & $1561.2\pm151.0$ & $2.206\pm0.013$\\
+\texttt{map\_mix} & $145.8\pm179.5$ & $156.4\pm176.6$ & $1120.3\pm963.4$ & $1.399\pm1.211$\\
+\texttt{map\_mix}, seeds 0 and 1 only & $42.4\pm15.3$ & -- & -- & --\\\bottomrule
+\end{tabular}
+\caption{Final metrics, 2000 steps, $n=3$ seeds per row (last row $n=2$). FD floor 9.24; lower FD and PPL are better; maximum entropy 2.303. Source: \texttt{logs\_kaggle/final\_<variant>\_s<seed>.json}, recomputed for this report.}
+\label{tab:main}\end{table}
+
+Per-seed FD (seeds 0, 1, 2): \texttt{nomap} $9.49/11.69/15.68$; \texttt{map} $20.34/18.33/22.18$; \texttt{map\_mix} $53.16/31.57/\mathbf{352.67}$.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/ablation_all.png}
+\caption{Ablation summary (\texttt{figures\_kaggle/ablation\_all.png}); dots are seeds, bars are means with population-standard-deviation error bars (the plotting script uses $n$ in the denominator). The PPL axis for \texttt{map\_mix} includes the collapsed run (PPL 8.2).}
+\end{figure}
+
+\subsection{Mapping network (paper claim: it improves FID and path length)}
+In all 3 seeds the \texttt{nomap} FD is lower than every \texttt{map} FD: the three \texttt{nomap} values ($9.5$ to $15.7$) lie entirely below the three \texttt{map} values ($18.3$ to $22.2$). The same ordering holds seed by seed for FD at $\psi=0.7$ ($24.9/21.8/30.0$ against $36.9/25.3/34.7$) and for PPL ($922/960/1072$ against $1700/1400/1584$). Welch's $t$-test gives $p=0.028$ for FD and $p=0.010$ for PPL, but with 3 versus 3 samples the exact permutation test cannot go below two-sided $p=0.10$, and normality cannot be assessed, so I treat these as a consistent direction rather than a significant result.
+This is the opposite of the paper (FID $5.06\to4.40$, path length $283.5\to234.0$ with mapping). The PPL comparison also mixes spaces (pixel-normalised $z$ against $w$), so absolute path lengths are not like-for-like. The cause is untested; the obvious suspects are the short run (the mapping network has a reduced learning rate; \texttt{map} is behind \texttt{nomap} at every 1000-sample evaluation from step 750 on in all three seeds, \texttt{history\_*.json}), the $0.1\times$ multiplier, and the depth and width of the mapping network. I did not run longer training or other multipliers, so this says nothing about the idea at scale.
+
+\subsection{Style-mixing regularisation (paper: harmless for FID, helpful when latents are mixed)}
+\texttt{map\_mix} was unstable. Seed 2 collapsed to a single mode: class entropy $0.00$, all 3000 samples predicted as the digit 6 (class 6 share $1.0$), PPL $8.2$, FD $352.7$. Samples are one repeated blob (Figure~\ref{fig:collapse}), so the classifier's confidence ($0.998$) reflects a classifier assigning an out-of-distribution image to one class, not a good sample. The collapse developed during training: evaluation entropy was $1.71$ at step 250, $0.83$ at 500, $0.18$ at 1000 and $0.00$ at 2000, while FD rose from $91$ to $355$. The other two seeds trained (FD $53.2$ and $31.6$) but are above the \texttt{map} seeds ($18.3$ to $22.2$). With three seeds I cannot say whether mixing hurts on average or seed 2 is one unlucky initialisation; two of three working seeds are worse than the unmixed model at the same step count, which the paper does not report. The mixing metric for this variant (mean over seeds 0 and 1: coarse $0.18$, middle $0.27$, fine $0.02$ digit follows donor B) is computed on two seeds only.
+
+\subsection{Style mixing as a measured effect}
+For two latent codes A and B with different predicted classes, styles of one layer group are taken from B and the rest from A; I record how often the predicted class of the result equals A's or B's (600 pairs per run; the number of pairs kept after dropping equal-class pairs is not logged). Groups: coarse = layers 0 and 1 ($4\times4$), middle = $8\times8$, fine = $16\times16$. If the output class were unrelated to either source, about $1/9\approx0.11$ would match B.
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccc}\toprule
+ & \multicolumn{3}{c}{class equals donor B} & \multicolumn{3}{c}{class equals A}\\
+variant & coarse & middle & fine & coarse & middle & fine\\\midrule
+\texttt{nomap} (3 seeds) & 0.22 & 0.23 & 0.06 & 0.30 & 0.28 & 0.62\\
+\texttt{map} (3 seeds) & 0.31 & 0.12 & 0.04 & 0.16 & 0.39 & 0.67\\
+\texttt{map\_mix} (2 seeds) & 0.18 & 0.27 & 0.02 & 0.31 & 0.20 & 0.78\\\bottomrule
+\end{tabular}
+\caption{Mixing ownership, means over seeds. Per-seed values for \texttt{map}, coarse-to-B: $0.23/0.36/0.33$; middle-to-B: $0.13/0.13/0.09$. Source: \texttt{mixing} fields of the \texttt{final\_*.json} files.}
+\end{table}
+For the \texttt{map} model, coarse swaps transfer the donor's digit class more often than middle swaps in all three seeds, and fine swaps change the class in only $4\,\%$ of cases, which is the paper's ordering. Without a mapping network coarse and middle swaps are about equal. For \texttt{map\_mix}, the variant that is the same configuration as the earlier 100-step run, the middle swap transfers at least as much as the coarse swap (seed 0: $0.14$ against $0.33$; seed 1: $0.22$ against $0.21$), so I do not claim that mixing regularisation sharpens the coarse-to-fine hierarchy here. I looked at the mixing grid of one mapped run (Figure~\ref{fig:mix}): coarse swaps give hybrid, often degraded digits, middle swaps change strokes, fine swaps alter little beyond intensity and texture; I did not inspect every figure.
+The 100-step local run (\texttt{map\_mix}, seed 0) showed the reverse, coarse swaps 4\,\% to B and fine swaps 47\,\% (\texttt{logs/final\_local100\_map\_mix.json}); it was an under-trained network and one seed, and I regard it as superseded, not as a contradiction.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/mixing_map_s0.png}
+\caption{Style-mixing grid, \texttt{map}, seed 0: row = source A, column = source B, top row and left column are the sources (\texttt{figures\_kaggle/mixing\_map\_s0.png}).}
+\label{fig:mix}\end{figure}
+
+\subsection{Noise inputs}
+The standard deviation over 8 noise draws, at fixed $w$ and averaged over 100 images and all pixels, is $0.004$ ($\texttt{nomap}$ mean $0.004$, \texttt{map} $0.004$, \texttt{map\_mix} $0.002$ including the collapsed run at $0.001$), on a pixel range of $[-1,1]$. The learned noise scales are small (mean $|B|$ between $0.014$ and $0.022$ across runs, \texttt{history\_*.json}). The noise inputs therefore change the output by a few thousandths of the dynamic range; the paper's claim that noise controls stochastic detail is not demonstrated at this scale, and I did not test whether it would appear with more training.
+
+\subsection{Truncation}
+Truncation with $\psi=0.7$ raises FD in every variant ($12.3\to25.6$, $20.3\to32.3$, $145.8\to156.4$) and $\psi=0.4$ raises it further (\texttt{nomap} $80.3$, \texttt{map} $71.5$). This is expected because truncation lowers diversity and FD penalises that; it is not a quality measurement, and the paper uses truncation for visual samples, not for FID.
+
+\subsection{Training dynamics}
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\textwidth]{figures_kaggle/training_curve_nomap_s0.png}\hfill
+\includegraphics[width=0.49\textwidth]{figures_kaggle/training_curve_map_mix_s2.png}
+\caption{Training curves, \texttt{nomap} seed 0 (left) and \texttt{map\_mix} seed 2, the collapsed run (right). \texttt{figures\_kaggle/training\_curve\_*.png}.}
+\label{fig:curves}\end{figure}
+Within 250 steps FD falls from $744$ to $1980$ at initialisation to between $28$ and $91$ in all runs. \texttt{nomap} then keeps improving to $11$ to $17$ (1000-sample evaluation, last point) while \texttt{map} reaches $20$ to $23$ and the two working \texttt{map\_mix} seeds $32$ to $54$. FD was still decreasing at step 2000 for the working runs, so none had converged and the end-point gaps include any difference in speed of learning. Samples of a healthy run and of the collapsed run:
+\begin{figure}[H]\centering
+\includegraphics[width=0.34\textwidth]{figures_kaggle/samples_nomap_s0.png}\hspace{2em}
+\includegraphics[width=0.34\textwidth]{figures_kaggle/samples_map_mix_s2.png}
+\caption{Left: \texttt{nomap} seed 0 (FD 9.5). Right: \texttt{map\_mix} seed 2 (collapsed, FD 352.7). \texttt{figures\_kaggle/samples\_*.png}.}
+\label{fig:collapse}\end{figure}
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item None of the paper's absolute results (FID on FFHQ and CelebA-HQ, path lengths, separability) were attempted or reproduced; the metrics here are different and the dataset is MNIST at $16\times16$.
+\item $n=3$ seeds per variant and 2000 steps. The ordering \texttt{nomap} $<$ \texttt{map} in FD is seen in 3 of 3 seeds but the budget is $10^{-3}$ of the paper's, so it may be a speed-of-learning effect.
+\item The mapping network configuration (4 layers, width 32, $0.1\times$ learning rate) was chosen once and not tuned; the mixing probability (0.9) and the one-crossover-per-batch simplification were also not varied.
+\item The \texttt{map\_mix} instability is one collapse in three seeds; its rate and cause (for example the interaction of mixing with instance normalisation at this size) are untested.
+\item FD and PPL use a 95.5\,\% accurate MLP; the FD floor $9.24$ and the final FD use different sample sizes. FD values near the floor are not interpretable, and PPL is measured in different latent spaces for \texttt{nomap} and the mapped variants.
+\item The gradcheck covers a 2-layer-mapping tiny network, not the trained sizes, and the nearest-neighbour upsample and instance normalisation have no separate check beyond the whole-network pass.
+\item No progressive growing, equalised learning rate, R1, minibatch-stddev or path-length regulariser; any of these might change the findings.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass is correct for the generator and discriminator including AdaIN, noise scales and the mixing route: 43 of 43 tensors pass with medians below $5\times10^{-9}$, an eps sweep traces a V shape, and three injected bugs are caught with errors from $0.25$ to $1.35$ (Section~3).
+\item In this setting the mapping network did not improve quality: FD $20.3\pm1.9$ with against $12.3\pm3.1$ without, in all 3 seeds, and PPL is also higher. This contradicts the direction of the paper's ablation at tiny scale and short training; it is not evidence against it at the paper's scale (Section~5.1).
+\item Style-mixing regularisation was unstable: one of three seeds collapsed to a single blob, and the two working seeds had higher FD than the unmixed model (Section~5.2).
+\item Style mixing as an operation behaves as the paper describes for the mapped model without mixing regularisation: coarse swaps move the digit class toward the donor in $31\,\%$ of cases against $4\,\%$ for fine swaps (Section~5.3). The same ordering is not seen for the \texttt{map\_mix} model on 2 seeds.
+\item Per-pixel noise has a negligible effect at this scale (output std $0.004$ on a range of 2), so the stochastic-detail claim is not demonstrated.
+\item Natural follow-ups: longer training with the mapping learning rate multiplier varied, more seeds for \texttt{map\_mix}, and a dataset with more structure.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, eps sweep, negative controls & \texttt{29\_stylegan/logs/gradcheck.log}; \texttt{figures\_kaggle/gradcheck\_summary.png}\\
+FD, PPL, entropy, mixing, noise std, per-seed values & 9 files \texttt{29\_stylegan/logs\_kaggle/final\_*.json} (variant, seed)\\
+evaluation curves, $|B|$, collapse trajectory & \texttt{logs\_kaggle/history\_*.json}, \texttt{train\_*.log}\\
+run time, wandb sync status & \texttt{logs\_kaggle/kaggle\_notebook\_run.log}\\
+aggregate table (population std) & \texttt{logs\_kaggle/results\_table.md}\\
+100-step local run, partial 200-step runs & \texttt{logs/final\_local100\_map\_mix.json}, \texttt{logs/partial\_killed\_*.log}\\
+Welch and permutation statements & recomputed from the final json files for this report\\
+figures & \texttt{29\_stylegan/figures\_kaggle/}\\
+journal & \texttt{29\_stylegan/JOURNAL.md} (its standard deviations are population, not sample)\\
+code & \texttt{stylegan.py}, \texttt{layers.py}, \texttt{metrics.py}, \texttt{train.py}, \texttt{run\_kaggle.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+Paper numbers were read from the paper PDF (Tables 1 to 4) for this report. The journal's statement that the coarse swap result ``resolves'' the 100-step observation holds for the \texttt{map} model only, as stated in Section~5.3.
+
+\end{document}

@@ -1,0 +1,190 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Proximal Policy Optimization in NumPy with a hand-written backward pass\\[2pt]
+\large Schulman et al., 2017, arXiv:1707.06347}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented PPO with a NumPy actor-critic whose gradient (clipped surrogate, KL-penalty surrogate, value loss) is derived and
+coded by hand, for a softmax policy and a diagonal-Gaussian policy. The paper's MuJoCo and Atari benchmarks were not attempted; the study uses
+CartPole-v1 (5 seeds, 200\,k steps) and Pendulum-v1 (3 or 5 seeds, 400\,k steps), so this tests the paper's clipping-versus-penalty ablation in two small environments and is not a
+reproduction of its scores. The gradient agrees with central differences with a largest per-tensor median relative error of $5.6\times10^{-8}$ over 75 tensor cases, and two injected bugs sit
+at flat floors of $0.14$ and $0.94$ against a correct floor of $1.7\times10^{-8}$. Removing the clip is clearly harmful: the post-update KL is
+$61$ to $1043$ times that of the clipped arms on CartPole and on Pendulum the no-clip policy stays at a mean greedy return of $-1525$ (every one of the 5 seeds between $-1628$ and $-1457$), against
+$-219\pm21$ for clip 0.2. On CartPole all other arms reach 500 in every seed, and no-clip reaches 500 in 3 of 5 final evaluations, but all five no-clip seeds
+dip below 400 in later interim evaluations while none of the 25 clipped or KL-penalty runs does. On Pendulum the adaptive-KL arm ($-177\pm10$, 5 seeds) beats clip 0.2
+($-219\pm21$, 5 seeds; Welch $p=0.008$), the opposite order to the paper's MuJoCo Table 1, which I treat as a difference between settings and not a contradiction.
+The clip-width comparison (0.1, 0.2, 0.3) rests on 3 seeds for two of its arms and is not resolved.
+\end{abstract}
+
+\section{The paper and the claims tested}
+With ratio $r_t(\theta)=\pi_\theta(a_t|s_t)/\pi_{\theta_{\mathrm{old}}}(a_t|s_t)$ and advantage estimate $\hat A_t$, the paper's clipped objective is
+\begin{equation}
+L^{\mathrm{CLIP}}(\theta)=\hat{\mathbb E}_t\big[\min\big(r_t\hat A_t,\ \mathrm{clip}(r_t,1-\epsilon,1+\epsilon)\hat A_t\big)\big],
+\end{equation}
+a pessimistic bound that removes the incentive to move $r_t$ outside the band in the direction that helps ($\hat A_t>0$ and $r_t>1+\epsilon$, or $\hat A_t<0$ and $r_t<1-\epsilon$) but keeps the gradient when the move made the objective worse. The alternative is the KL-penalised surrogate,
+\begin{equation}
+L^{\mathrm{KLPEN}}(\theta)=\hat{\mathbb E}_t\big[r_t\hat A_t-\beta\,\mathrm{KL}[\pi_{\theta_{\mathrm{old}}}(\cdot|s_t),\pi_\theta(\cdot|s_t)]\big],
+\end{equation}
+with $\beta$ either fixed or adapted after each update from $d=\hat{\mathbb E}[\mathrm{KL}]$: $\beta\leftarrow\beta/2$ if $d<d_{\mathrm{targ}}/1.5$ and $\beta\leftarrow2\beta$ if $d>1.5\,d_{\mathrm{targ}}$.
+The combined objective is $L=\hat{\mathbb E}[L^{\mathrm{CLIP}}-c_1L^{\mathrm{VF}}+c_2S]$, with generalised advantage estimation
+$\hat A_t=\sum_{k\ge0}(\gamma\lambda)^k\delta_{t+k}$, $\delta_t=r_t+\gamma V(s_{t+1})-V(s_t)$, and Algorithm 1 runs $N$ actors for $T$ steps, then $K$ epochs of minibatch Adam on that batch.
+The paper's Table 1 (MuJoCo, 7 tasks, 3 seeds, normalised score), as quoted in the journal and not re-read from the paper, ranks no clip/penalty at $-0.39$, clip $0.2$ at $0.82$ and the KL variants between $0.62$ and $0.74$.
+This report tests two things: that the implementation is correct, and whether the paper's qualitative ordering (clip $>$ KL penalty $>$ no constraint) appears in two small environments.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Environments.} CartPole-v1 (discrete, softmax) and Pendulum-v1 (continuous, Gaussian), not MuJoCo (1\,M steps) or Atari. LunarLander was left out to save CPU budget.
+\item \emph{Ablation scope.} The paper's Table 1 grid (clip $\epsilon\in\{0.1,0.2,0.3\}$, adaptive KL with $d_{\mathrm{targ}}\in\{0.003,0.01,0.03\}$, fixed KL with $\beta\in\{0.3,\dots,10\}$, no clip) on 7 tasks is replaced here by: clip $0.1/0.2/0.3$, no clip, adaptive KL ($d_{\mathrm{targ}}=0.01$, $\beta_0=1$), and one fixed KL setting ($\beta=1$), on 2 tasks. The other adaptive and fixed-KL settings were not run.
+\item \emph{Seed counts differ between arms by design.} On Pendulum clip 0.1, clip 0.3 and fixed-KL have 3 seeds, all other arms 5; this is written into the job grid in \texttt{run\_kaggle.py} (\texttt{range(3)} for those three arms). An earlier journal entry attributed it to a deadline; that was wrong (Section~4).
+\item \emph{Details the paper does not list but I use} (standard practice): advantages normalised per minibatch, global gradient-norm clip $0.5$, orthogonal initialisation (policy head gain $0.01$), separate policy and value networks (64--64 tanh), $c_1=0.5$, $c_2=0$ (no entropy bonus, as in the paper's MuJoCo setting), no learning-rate annealing, GAE with $\gamma=0.99$, $\lambda=0.95$. Pendulum additionally uses $\gamma=0.9$, learning rate $10^{-3}$, rewards scaled by $0.1$, running observation normalisation and an initial log-standard-deviation of $-0.5$. The gradient-norm clip and the advantage normalisation also apply to the no-clip arm, so it is not a completely unconstrained update.
+\item \emph{Hyperparameters} follow the paper's Table 3 where they transfer: $T\times N=256\times8=2048$ samples per iteration, 10 epochs, minibatch 64, Adam learning rate $3\times10^{-4}$. Iterations are whole, so runs end at 200\,704 (CartPole) and 401\,408 (Pendulum) steps, not exactly 200\,k and 400\,k.
+\item \emph{Time-limit truncation} (CartPole at 500 steps) is not a terminal: GAE bootstraps with $V$ of the true last observation and cuts the $\lambda$-sum there (checked against a brute-force GAE).
+\item \emph{Evaluation.} Greedy (argmax or Gaussian mean) on a separate environment copy: 50 episodes at the end of training, and 5 episodes every 5 iterations (every 10\,240 steps) during training. These interim evaluations are coarse and noisy; first-hit steps below are multiples of 10\,240.
+\end{itemize}
+
+\subsection{Code and backward pass}
+\texttt{nn.py} holds the tanh MLPs with hand-written backward, the actor-critic (softmax logits or Gaussian mean plus a state-independent log-standard-deviation vector), the loss for the three modes, and Adam with gradient-norm clipping; \texttt{ppo.py} holds the environment wrapper, GAE and the running observation normaliser; \texttt{train.py} is Algorithm 1. Only NumPy is used for the learner; gymnasium is the simulator.
+With $N$ samples and $\mathrm{active}_i=\mathbb 1[\text{unclipped term}\le\text{clipped term}]$ (ties keep the gradient), $\partial r/\partial\log\pi=r$ gives
+\begin{equation}
+\frac{\partial L}{\partial\log\pi_i}=-\frac{\mathrm{active}_i\,r_i\hat A_i}{N},
+\end{equation}
+which is exactly zero when the clipped branch is the smaller one. For the softmax policy, $\partial L/\partial z=\frac{\partial L}{\partial\log\pi}(\mathbf e_a-p)$ and the KL term adds $\beta(p-p_{\mathrm{old}})/N$. For the Gaussian, $\partial L/\partial\mu=\frac{\partial L}{\partial\log\pi}(a-\mu)/\sigma^2$ and
+$\partial L/\partial\log\sigma=\sum_i\frac{\partial L}{\partial\log\pi_i}\big(((a-\mu)/\sigma)^2-1\big)$, with the closed-form diagonal-Gaussian KL
+$\log\sigma-\log\sigma_{\mathrm{old}}+\frac{\sigma_{\mathrm{old}}^2+(\mu_{\mathrm{old}}-\mu)^2}{2\sigma^2}-\frac12$ per dimension. The KL penalty is $\mathrm{KL}(\pi_{\mathrm{old}}\Vert\pi)$, the direction the paper uses, and the quantity used to adapt $\beta$ is measured on the whole batch after the 10 epochs, not on the last minibatch.
+
+\section{Verification of the backward pass}
+No console log of the gradient check was saved for this paper (there is no \texttt{gradcheck.log}); the record is \texttt{logs/gradcheck.json} (local) and \texttt{logs\_kaggle/gradcheck.json} (the same script run on Kaggle), which hold every per-tensor median and maximum, the GAE difference and the eps sweep.
+\textbf{Per-tensor check.} Float64, small random network (5 inputs, 12-12 hidden), 16 samples, two-point central difference with $\epsilon=10^{-6}$ and relative error $|a-n|/\max(|a|,|n|,10^{-8})$, 10 random entries per tensor.
+Six configurations (discrete and Gaussian policy, each in clip, no-clip and KL mode), with the full loss including value, entropy ($c_2=0.01$) and KL terms ($\beta=0.7$), give 75 tensor cases. The old policy is a perturbed copy so that ratios are away from 1 and part of the samples fall outside the clip band (the script prints the clipped fraction; the journal quotes 38 to 50\,\%, which I could not confirm because the output was not saved).
+Pass rule: median per tensor $<10^{-6}$. All 75 pass; the medians range from $7.4\times10^{-11}$ to $5.6\times10^{-8}$ locally and $3.3\times10^{-11}$ to $2.1\times10^{-8}$ on Kaggle (the journal states $10^{-11}$ to $6\times10^{-8}$). Single entries can be larger than the medians: the largest is $2.8\times10^{-5}$ (Gaussian clip, first-layer weights, local run) and $3.5\times10^{-6}$ (discrete KL, Kaggle run). The pass rule is on the median, so these entries do not fail it, and I did not investigate their cause.
+GAE against a brute-force double loop with terminals and truncations differs by at most $4.4\times10^{-16}$.
+
+\textbf{Noise versus bug.} I sweep the step $\epsilon$ from $10^{-1}$ to $10^{-12}$ and take the worst per-tensor median (a median over two sampled entries per tensor, a coarse statistic, so one broken tensor is not averaged away). The correct gradient traces a V: $7\times10^{-1}$ at $\epsilon=10^{-1}$, $1.7\times10^{-8}$ at $10^{-5}$, back up to $6\times10^{-2}$ (local) or $10^{-1}$ (Kaggle) at $10^{-12}$. Two injected bugs show floors that do not move with $\epsilon$.
+\begin{table}[H]\centering\small
+\begin{tabular}{lcl}\toprule
+variant & min over $\epsilon$ & behaviour\\\midrule
+correct & $1.7\times10^{-8}$ (at $10^{-5}$) & V shape\\
+clip mask ignored (gradient always passes) & $0.94$ & flat at $0.9$ for every $\epsilon$\\
+entropy gradient dropped & $0.14$ & flat at $0.1$ from $\epsilon=10^{-3}$ down\\\bottomrule
+\end{tabular}
+\caption{Eps sweep with injected bugs, Gaussian policy in clip mode with $c_2=0.05$. Source: \texttt{logs/gradcheck.json}; the Kaggle copy gives the same minima.}
+\end{table}
+Both bug floors exceed $10^{-4}$ and 100 times the correct minimum, which the script asserts. Only two bugs were injected (the entropy gradient is used in verification with $c_2>0$ but is never exercised in the experiments, which use $c_2=0$). The journal records a first sweep that missed the entropy bug because it took a median over all coordinates and the bug lives in a 2-element tensor; the sweep now uses the worst tensor.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures_kaggle/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures\_kaggle/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Runs.} Kaggle CPU notebook, 54 jobs, 4 in parallel (\texttt{logs\_kaggle/driver\_summary.json}: all 54 exit code 0, per-job time 3.1 to 6.6 minutes; the driver log reports ``jobs ok in 64.9 min'' and the notebook as a whole finished in 66.6 min, which is the journal's figure). The grid is CartPole $6\text{ arms}\times5$ seeds ($0$--$4$) with 200\,k steps, and Pendulum with 5 seeds for clip 0.2, no clip and adaptive KL and 3 seeds for clip 0.1, clip 0.3 and fixed KL, with 400\,k steps.
+\textbf{Failed or partial runs.} None. The 68 JSON files in \texttt{logs\_kaggle} are these 54 jobs, 12 smoke tests, the driver summary and the gradcheck record, and every run file has stop reason \texttt{steps} and the full step count (200\,704 or 401\,408), so no job hit its deadline; the driver log has no ``dropping queued jobs'' line.
+The journal's Entry 5 said the run deadline cut the Pendulum seeds of three arms. The grid code and the logs contradict that, and the journal's Entry 6 corrects it. Entry 6 also says an identical rerun with a 300-minute deadline gave identical results; that rerun is not committed, so I could not check it, and it is not needed for the conclusion because the committed run already shows the 54 completed jobs.
+A separate earlier local run (Mac, 3 seeds, 100\,k steps) covers CartPole with clip 0.2, adaptive KL and no clip, and one Pendulum clip-0.2 seed (400\,k steps, the single arm). wandb ran offline and its sync failed on Kaggle (no API key), so the per-run JSON files are the record.
+
+\textbf{Statistic.} The unit is the seed; per seed the quantity is the mean of 50 final greedy episodes. Means and standard deviations are over seeds, with the sample standard deviation ($n-1$); the journal quotes means only. Tests are Welch's $t$-test on per-seed values.
+The within-seed standard deviation over the 50 evaluation episodes is 90 to 210 for the Pendulum seeds that learned (585 for one clip 0.3 seed; the starting state is random), so each seed mean carries a standard error of roughly 15 to 30, which is of the same order as the between-seed spreads of the best arms; small between-arm differences there are partly evaluation noise.
+
+\section{Results}
+\subsection{CartPole}
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccl}\toprule
+arm (5 seeds) & final eval & seeds at 500 & mean KL & max clip frac. & first eval $\ge475$ (k) & later evals $<400$\\\midrule
+clip 0.1 & $500\pm0$ & 5 & 0.0013 & 0.25 & 28.7 & 0 of 5 seeds\\
+clip 0.2 & $500\pm0$ & 5 & 0.0036 & 0.19 & 20.5 & 0 of 5\\
+clip 0.3 & $500\pm0$ & 5 & 0.0087 & 0.25 & 16.4 & 0 of 5\\
+adaptive KL & $500\pm0$ & 5 & 0.0223 & 0.59 & 22.5 & 0 of 5\\
+fixed KL ($\beta=1$) & $500\pm0$ & 5 & 0.0028 & 0.27 & 20.5 & 0 of 5\\
+no clip & $426.5\pm114.7$ & 3 & 1.3558 & 0.77 & 26.6 & 5 of 5 (9, 2, 8, 10, 4 evals)\\\bottomrule
+\end{tabular}}
+\caption{CartPole, 200\,704 steps, seeds 0--4. ``final eval'': mean over seeds of the 50-episode greedy score, per-seed values for no clip $500,500,394,239,500$. ``mean KL'': full-batch $\mathrm{KL}(\pi_{\mathrm{old}}\Vert\pi)$ after the update, averaged over iterations and seeds. ``max clip frac.'': largest per-iteration fraction of ratios outside $[1-\epsilon,1+\epsilon]$ in any run (for the KL and no-clip arms $\epsilon=0.2$ is used only for this diagnostic). The last column counts interim 5-episode evaluations below 400 after the first evaluation $\ge475$, with the per-seed counts for no clip. First-hit values have a resolution of 10.2\,k steps. Source: \texttt{logs\_kaggle/cartpole-*-s*.json}.}
+\label{tab:cp}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/cartpole_ablation.png}
+\caption{CartPole, mean $\pm$ standard deviation over 5 seeds (\texttt{figures\_kaggle/cartpole\_ablation.png}). The KL panel is on a log axis; the no-clip arm sits two to three orders of magnitude above the others, and its greedy return and entropy are the only ones that depart from the plateau.}
+\end{figure}
+CartPole saturates at the 500-step limit, so it separates stable from unstable and nothing finer: the five constrained arms are indistinguishable (all 25 seeds at 500, time to first evaluation $\ge475$ between 16 and 29\,k steps with a 10\,k resolution).
+For no clip, the final-evaluation mean of $426.5$ against $500$ is not significant at $n=5$ on its own (Welch $p=0.23$; 2 of 5 seeds below 500 against 0 of 5, Fisher exact $p=0.44$).
+The stronger evidence is the dynamics: every no-clip seed has at least two interim evaluations below 400 after first reaching 475, while none of the 25 runs in the other five arms has any, and the post-update KL is $377$ times that of clip 0.2 ($1.3558$ against $0.0036$) and $61$ times that of adaptive KL.
+The final 500 of three no-clip seeds is therefore a snapshot of an oscillating policy rather than a stable solution. In the local 3-seed run the picture is the same: clip 0.2 and adaptive KL end at 500 in all seeds with KL $0.0043$ and $0.0212$; no clip ends at $500, 402, 500$ ($467\pm57$) with KL $0.748$ and dips in two of three seeds (\texttt{logs/cartpole-*-s*.json}).
+I note that the paper's observation that the clip arm does not lose to the penalty arms cannot be tested on this saturated task, and that no-clip reached 475 earliest in the local run (10\,k steps in two of three seeds), so clipping did not buy speed here, only stability.
+
+\subsection{Pendulum}
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}\toprule
+arm & seeds & final eval (mean $\pm$ sd) & per-seed values & mean KL & max clip & final log-std\\\midrule
+clip 0.1 & 3 & $-299.8\pm203.6$ & $-534,-196,-169$ & 0.022 & 0.48 & --\\
+clip 0.2 & 5 & $-219.0\pm21.2$ & $-207,-227,-246,-190,-224$ & 0.078 & 0.42 & $-1.8$\\
+clip 0.3 & 3 & $-388.8\pm247.2$ & $-267,-673,-226$ & 0.573 & 0.70 & --\\
+adaptive KL & 5 & $-176.5\pm9.5$ & $-188,-182,-165,-168,-179$ & 0.012 & 0.44 & $-0.9$\\
+fixed KL ($\beta=1$) & 3 & $-186.1\pm12.8$ & $-200,-185,-174$ & 0.028 & 0.39 & --\\
+no clip & 5 & $-1525.1\pm71.2$ & $-1478,-1628,-1457,-1495,-1567$ & 2064 & 1.00 & $-4.4$\\\bottomrule
+\end{tabular}}
+\caption{Pendulum, 401\,408 steps. Final log-std is the mean over seeds of the last logged value, shown for the arms where I recomputed it (5-seed arms). Source: \texttt{logs\_kaggle/pendulum-*-s*.json}. The journal gives per-seed values for clip 0.1 and 0.3 as ``$-534$ to $-169$'' and ``$-673$ to $-226$''; those ranges agree.}
+\label{tab:pd}\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/pendulum_ablation.png}
+\caption{Pendulum, mean $\pm$ standard deviation over seeds (\texttt{figures\_kaggle/pendulum\_ablation.png}; 3 seeds for clip 0.1, clip 0.3 and fixed KL, 5 for the others).}
+\end{figure}
+\textbf{Removing the clip.} On Pendulum, no-clip never leaves the random-policy region: greedy return stays between $-1478$ and $-1628$ in all 5 seeds, KL per update averages $2064$ nats (maximum $2.98\times10^{4}$), the largest ratio seen is $5.6\times10^{6}$, essentially every sample is outside the band, and the policy log-standard-deviation collapses to $-4.4$ (a standard deviation of about 0.012, against $-1.8$ for clip 0.2). The collapse is measured; that it is the cause of the failure is not tested. This is the clear result of the study, and its direction matches the paper (no clip scored $-0.39$ there).
+
+\textbf{KL penalty against clip.} Adaptive KL ($-176.5$) is $42.4$ points better than clip 0.2 ($-219.0$; Welch $p=0.008$, both $n=5$); fixed KL with 3 seeds is $32.9$ better ($p=0.034$, which with $n=3$ I do not rely on); adaptive against fixed KL, $p=0.33$. The paper ranks clip 0.2 above all KL variants on MuJoCo. I read this as the ordering not carrying over to this task and setting rather than as a contradiction: the arms were not tuned equally (clip uses one learning rate and one $\epsilon$ copied from the paper; the KL arms have $d_{\mathrm{targ}}=0.01$ and $\beta_0=1$ chosen once), Pendulum is a one-dimensional control problem with a different learning rate and discount, and the evaluation noise noted above is of the same order as the between-arm gap in the 5-seed comparison.
+The clip arm's KL per update is 6.6 times the adaptive arm's ($0.078$ against $0.012$) while the adaptive arm keeps a wider policy (final log-std $-0.9$ against $-1.8$), both measured; I did not test whether either explains the gap.
+
+\textbf{Clip width.} Clip 0.2 is best and 0.3 worst among the clip arms, which agrees with the paper's trend, but the Welch tests against clip 0.2 give $p=0.56$ (clip 0.1, difference $-80.8$) and $p=0.36$ (clip 0.3, difference $-169.8$) with 3 seeds against 5 and standard deviations of $204$ and $247$ for the small arms; the ordering is not established. A larger clip also drives much larger KL per update ($0.022$, $0.078$, $0.573$ for 0.1, 0.2, 0.3), which is measured and monotone in $\epsilon$.
+The five tests in this subsection (KL, fixed KL, clip 0.1, clip 0.3, adaptive against fixed) are uncorrected; only the adaptive-KL against clip 0.2 comparison survives a Bonferroni threshold of $0.01$.
+
+\textbf{Local single-seed sanity run.} Pendulum with clip 0.2 and one seed (400\,k steps) ended at $-218.1$ (50-episode standard deviation $137$, worst episode $-513$), consistent with the five Kaggle clip-0.2 seeds ($-219\pm21$) (\texttt{logs/pendulum-clip0.2-s0.json}). The journal's quoted random-policy score ($-1200$ to $-1500$) and ``good controller'' score ($-150$) were not re-measured here; the first logged interim evaluations of the Kaggle runs are about $-900$ to $-1150$.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item None of the paper's MuJoCo or Atari numbers is reproduced; the comparison with its Table 1 is by direction only and the paper values are as quoted in the journal. The paper PDF is not committed.
+\item CartPole is saturated at 500, so it cannot rank clip against KL penalty. Only the stable-versus-unstable distinction is measured there.
+\item The Pendulum KL-versus-clip result rests on one task, 5 seeds per arm and untuned arms; it says the paper's ordering did not appear here, not that it is wrong.
+\item Clip 0.1, clip 0.3 and fixed KL on Pendulum have 3 seeds by design; their comparisons are not resolved. Only one fixed-KL value ($\beta=1$) and one adaptive target ($d_{\mathrm{targ}}=0.01$) were run, against the paper's grids.
+\item The final-evaluation snapshot hides oscillation on CartPole; the interim evaluations (5 episodes) that show it are coarse. I did not study why no-clip oscillates beyond the measured KL, clip fraction and entropy.
+\item The gradient check uses a small network; two bug types were injected; the entropy path is verified but not used in the experiments. The log of its first-pass output was not saved, so the clipped-fraction claim in the journal is unconfirmed.
+\item The journal's description of a 300-minute rerun cannot be checked from the repository.
+\item Hyperparameters such as learning rate, batch layout and the gradient-norm clip $0.5$ were fixed once from the paper and common practice and not tuned per arm.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written PPO gradient is correct for softmax and Gaussian policies in clip, no-clip and KL modes: all 75 tensor cases pass, largest median relative error $5.6\times10^{-8}$, with injected bugs at flat floors 7 to 8 orders above the correct one (\texttt{logs/gradcheck.json}).
+\item Removing the clip destroys learning on Pendulum (all 5 seeds near $-1525$, KL per update $2064$) and makes CartPole oscillate (all 5 seeds dip below 400 after reaching 475; final evaluation $426.5\pm114.7$), in the direction the paper reports.
+\item With the clip, all arms solve CartPole in every seed and the clip width has no visible effect on the outcome there; on Pendulum the clip-width ordering is unresolved at $n=3$.
+\item On Pendulum the adaptive KL penalty gave better returns than clip 0.2 ($-176.5$ versus $-219.0$, $p=0.008$), the reverse of the paper's MuJoCo ordering; this is a task-and-tuning difference that I did not test further.
+\item The seed counts of three Pendulum arms are a grid choice, not a deadline effect; 54 of 54 jobs completed and no deadline was hit.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.34\textwidth}p{0.6\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, eps sweep, GAE difference & \texttt{36\_ppo/logs/gradcheck.json}; Kaggle repeat \texttt{logs\_kaggle/gradcheck.json}\\
+CartPole table, interim evaluation counts & 30 files \texttt{36\_ppo/logs\_kaggle/cartpole-<arm>-s<seed>.json}\\
+Pendulum table, final log-std, KL extremes & 24 files \texttt{36\_ppo/logs\_kaggle/pendulum-<arm>-s<seed>.json}\\
+54 jobs exit 0, per-job minutes & \texttt{36\_ppo/logs\_kaggle/driver\_summary.json}; run log \texttt{kaggle\_run.log}\\
+seed counts by design & \texttt{36\_ppo/run\_kaggle.py} (job grid)\\
+local 3-seed CartPole and 1-seed Pendulum runs & \texttt{36\_ppo/logs/cartpole-*.json}, \texttt{pendulum-clip0.2-s0.json}\\
+Welch tests, Fisher test, ratios & recomputed from those files for this report\\
+aggregate table & \texttt{36\_ppo/logs\_kaggle/results\_table.md} (agrees with the recomputation)\\
+figures & \texttt{36\_ppo/figures\_kaggle/}, \texttt{36\_ppo/figures/}\\
+paper Table 1 values, 300-minute rerun, random-policy scores & \texttt{36\_ppo/JOURNAL.md}, Entries 1, 4, 6 (not independently verified)\\
+code & \texttt{36\_ppo/nn.py}, \texttt{ppo.py}, \texttt{train.py}, \texttt{run\_kaggle.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

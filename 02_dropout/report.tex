@@ -1,0 +1,197 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Dropout in NumPy with a hand-written backward pass\\[2pt]
+\large Hinton, Srivastava, Krizhevsky, Sutskever and Salakhutdinov, 2012, arXiv:1207.0580}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented the dropout recipe of the 2012 report (Bernoulli masks on hidden units and inputs, the ``mean network'' at
+test time, a per-unit max-norm constraint and the scheduled-momentum update of its Appendix A.1) in a NumPy multilayer perceptron with
+hand-derived gradients. This is \emph{not} a reproduction of the paper's headline MNIST numbers: I trained a $784\!-\!256\!-\!128\!-\!10$ network on a
+2\,000-image subset of MNIST for 300 epochs, with one seed per condition. Against the same code with dropout switched off, dropout lowered the test error on the
+full 10\,000-image test set from $10.32$\,\% (1032 errors) to $8.68$\,\% (868 errors) and the train-test gap from $10.32$ to $5.73$ points. The no-dropout network
+fits the training set exactly (0 errors from epoch 130 on) and the dropout network does not (2.95\,\% at epoch 299). Three
+conclusions are limited by the design. With one seed per condition no significance test is possible; the test-set sampling error alone (about 0.3 points per run)
+does not account for the 1.64-point difference, but seed-to-seed variation was not measured. Dropout was worse than no dropout at every logged epoch up to 190, so
+the sign of the result depends on the training length. And hidden-layer and input dropout were switched on together, so their separate contributions are unknown.
+The backward pass passes a finite-difference check, but the committed check is weak for the first layer (Section~3).
+\end{abstract}
+
+\section{The paper and its claims}
+For a layer with activation $a=\sigma(Wh+b)$ the report drops each hidden unit independently with probability $0.5$ on every
+training case and drops each input unit with probability $0.2$, so each training step updates a random sub-network. With a mask $m\sim\mathrm{Bernoulli}(q)$
+($q$ the keep probability),
+\begin{equation}
+\tilde h^{(l)} = m^{(l)}\odot h^{(l)},\qquad
+\text{test time:}\ \ h^{(l+1)}=\sigma\big(q_l\,W^{(l)}h^{(l)}+b^{(l)}\big),
+\end{equation}
+where $q_l$ is the keep probability of the \emph{sending} layer (the ``mean network'': halve the outgoing weights, scale the input weights by $0.8$). The
+paper constrains the squared length of each hidden unit's incoming weight vector to at most $l=15$ instead of using an L2 penalty and trains with
+\begin{equation}
+\Delta w_t = p_t\,\Delta w_{t-1}-(1-p_t)\,\epsilon_t\,\langle\nabla_w L\rangle_t,\qquad \epsilon_t=\epsilon_0 f^{t},\quad p_t:\ 0.5\to0.99\ \text{over }T=500\text{ epochs},
+\end{equation}
+with $\epsilon_0=10$, $f=0.998$, minibatch 100, initial weights $\mathcal N(0,0.01^2)$, 3\,000 epochs and a $784\!-\!800\!-\!800\!-\!10$ architecture (all as quoted in the journal
+from Appendix A.1; the PDF is not in the repository and I did not re-read it). The headline MNIST numbers quoted in the journal are 160 test errors for the best published
+standard network and 110 with dropout, out of 10\,000 test images, with the full 60\,000-image training set. The paper's opening claim is that a large
+network trained on a small set overfits, and that dropout reduces this. That qualitative claim is what this report tests.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Scale.} 784--256--128--10 instead of 784--800--800--10; a random 2\,000-image subset of the 60\,000 training images (drawn with NumPy seed 0) instead of all of them; 300 epochs
+ instead of 3\,000. The scale was cut so the run is feasible in NumPy on a laptop CPU (the journal's estimate of the paper-scale cost is a back-of-envelope figure, not measured).
+\item \emph{Learning rate $\epsilon_0=1.0$ instead of $10$.} With $\epsilon_0=10$ the network collapsed to a constant prediction at this scale. The journal reports a sweep over
+ $\{10,1,0.5,0.2\}$ with 40 epochs each, choosing $1.0$ by training error and a check that the second hidden layer stayed active. That sweep has no log in the repository, so those numbers (and
+ the quoted activation statistics) are unverified. The journal does not say whether the sweep used dropout.
+\item \emph{Momentum ramp.} The journal says the formula as extracted from the paper text, $p_t=(t/T)p_i+(1-t/T)p_f$, runs from 0.99 down to 0.5 and jumps back to 0.99 at $t=T$, which contradicts the paper's own prose
+ (``starts at 0.5 and is increased linearly to 0.99 over the first 500 epochs''). I implemented the prose, $p_t=p_i+(t/T)(p_f-p_i)$. This is a judgement; I could not check the printed
+ formula against the PDF. Because only 300 of the 500 ramp epochs are run, momentum never exceeds $p_{299}=0.793$, and the learning rate at epoch 299 is $\epsilon=0.550$.
+\item \emph{Gradient averaged over the minibatch.} The paper's rule uses the mean gradient; \texttt{backward} returns the sum (to match the first paper's convention and keep its tested code), and the training loop divides by the batch size.
+\item \emph{Hidden activation is a logistic sigmoid.} The paper does not state the nonlinearity for this experiment (only for its convolutional nets, where it is ReLU). The loss is softmax cross-entropy, which the Appendix names.
+\item \emph{Baseline.} The comparison is the same code with dropout off (keep probabilities 1.0; max-norm and the optimiser unchanged), not the paper's baseline of 160 errors, which came from a different setup. This is a cleaner ablation but its numbers cannot be compared with the paper's.
+\item \emph{One seed per condition.} Both runs use seed 1 for initialisation and batch order. The same 2\,000 images are used in both.
+\item Other experiments of the paper (TIMIT, CIFAR-10, ImageNet, Reuters, convolutional nets) were not attempted. Dropout rates (0.5 hidden, 0.2 input) and max-norm $l=15$ are the paper's values and were not tuned.
+\end{itemize}
+
+\subsection{Code}
+\texttt{mlp.py} holds \texttt{DropoutMLP}. The network has $235{,}146$ parameters. \texttt{forward\_with\_masks} computes $a_l=\sigma(W_la_{l-1}+b_l)\odot m_l$ for hidden layers and a softmax output with no mask;
+the input is multiplied by its mask. With softmax and cross-entropy the output error is $\partial L/\partial x_{\mathrm{out}}=y-d$. Going down, with $a_l$ already masked,
+\begin{equation}
+\frac{\partial L}{\partial W_l}=\delta_l^{\top}a_{l-1},\qquad
+\delta_{l-1}=\Big(\delta_lW_l\odot m_{l-1}\Big)\odot a_{l-1}\odot(1-a_{l-1}).
+\end{equation}
+The explicit factor $m_{l-1}$ is redundant, because a dropped unit has $a_{l-1}=0$ and so contributes $a(1-a)=0$ anyway (see Section 3). \texttt{step} applies the momentum rule and then rescales every hidden unit's weight row whose squared length
+exceeds 15 (max-norm on hidden layers only; the output layer is unconstrained). \texttt{predict} is the mean network: each weight matrix is multiplied by the keep probability of its sending layer. Training and test error are both computed with the mean network, so the ``train error'' below is the
+noise-free error of the deterministic network, not the noisy error seen during dropout training.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} holds the masks fixed during the $\pm\varepsilon$ evaluations (otherwise the loss depends on the mask draw) and compares analytic and central-difference gradients,
+$\varepsilon=10^{-5}$ (one value), on a $10\!-\!8\!-\!6\!-\!4$ network (170 parameters) with hidden keep 0.5, input keep 0.8, 6 random cases, max-norm disabled. It samples 4 random entries from each of the 6 tensors, 24 parameters in all. The pass rule is \texttt{np.isclose} with rtol $10^{-4}$ and atol $10^{-6}$.
+The journal records a first failure caused by the check itself, not by the gradient: a sampled weight of a dropped unit had a true gradient near $5\times10^{-8}$, both values agreed to 8 decimals, and pure relative error
+was $1.0\times10^{-3}$. Adding the absolute floor fixed it. The committed run passes with a worst \emph{relative} error of $1.78\times10^{-3}$, which comes from a near-zero-gradient entry (about $10^{-8}$) of the same kind; the artifact is
+\texttt{figures/gradcheck\_summary.png} (per-tensor worst relative error). No \texttt{gradcheck.log} exists. I re-ran the committed script and reproduced the line ``24 params sampled across 3 layers, worst relative error $1.78\times10^{-3}$''.
+
+\textbf{Weaknesses of the committed check, measured here.} I ran extra checks with the same code (scripts not committed). On the sampled entries the absolute disagreement is at most $1.4\times10^{-10}$ in all six tensors (layer 0 weights: $\le9\times10^{-11}$). On all 80 entries of the first-layer weights the largest absolute error against central differences was
+$1.3\times10^{-11}$, $1.3\times10^{-11}$, $8.8\times10^{-11}$, $1.3\times10^{-9}$, $9.5\times10^{-9}$ at $\varepsilon=10^{-3},10^{-4},10^{-5},10^{-6},10^{-7}$. The error grows as $\varepsilon$ shrinks, which is the signature of round-off and not of a wrong gradient. The first-layer
+gradients are tiny (largest entry $2.4\times10^{-5}$, because the weights start at standard deviation 0.01), so the absolute floor $10^{-6}$ is about 4\,\% of the largest first-layer gradient, and the committed test cannot see a first-layer error below that level.
+I injected three errors:
+\begin{table}[H]\centering\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{lccc}\toprule
+variant & layer 0: max abs err (max $|g|$) & layer 1 & layer 2\\\midrule
+correct & $8.8\times10^{-11}$ ($2.4\times10^{-5}$) & $7.8\times10^{-11}$ ($2.3\times10^{-3}$) & $1.1\times10^{-10}$ ($0.76$)\\
+factor $(1-a)$ omitted & $7.2\times10^{-5}$ ($9.5\times10^{-5}$) & $2.3\times10^{-3}$ ($4.7\times10^{-3}$) & $1.1\times10^{-10}$\\
+all gradients $\times1.01$ & $2.4\times10^{-7}$ ($2.4\times10^{-5}$) & $2.3\times10^{-5}$ ($2.3\times10^{-3}$) & $7.6\times10^{-3}$ ($0.76$)\\
+explicit mask omitted in \texttt{backward} & $8.8\times10^{-11}$ & $7.8\times10^{-11}$ & $1.1\times10^{-10}$\\\bottomrule
+\end{tabular}}
+\caption{Extra check run for this report (not committed): largest absolute error over all entries of the weight tensors, in parentheses the largest gradient magnitude. Test network, masks and $\varepsilon=10^{-5}$ as in the committed check.}
+\end{table}
+Omitting $(1-a)$ is detected in layers 0 and 1 at the level of the gradient itself. A uniform 1\,\% scaling is detected in layers 1 and 2 ($2.3\times10^{-5}$ and $7.6\times10^{-3}$ against the atol of $10^{-6}$), but in layer 0 the
+disagreement $2.4\times10^{-7}$ lies below the committed atol, so a pure 1\,\% layer-0 error would pass the committed test. Omitting the explicit mask changes nothing, as expected from Section 2.2; it is a redundant line, not a gradient the check can be expected to catch.
+The committed check does not exercise the max-norm step, the momentum update or \texttt{predict} (the mean network), so the test-time weight scaling is verified only through the end-to-end result.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.7\textwidth]{figures/gradcheck_summary.png}
+\caption{Worst relative error per tensor, committed check (\texttt{figures/gradcheck\_summary.png}). The large bar for \texttt{layer0.W} is the near-zero-gradient entry described above.}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Data.} MNIST from the public \texttt{ossci-datasets} mirror (60\,000 train, 10\,000 test images, pixels in $[0,1]$). Training subset: 2\,000 images drawn without replacement with NumPy seed 0. Test: all 10\,000 test images.
+The data are not committed (gitignored), so I could not re-tabulate the class balance of the 2\,000-image subset.
+
+\textbf{Conditions.} (a) no dropout: hidden keep 1.0, input keep 1.0. (b) dropout: hidden keep 0.5, input keep 0.8. Both: 784--256--128--10 sigmoid network, minibatch 100 (20 updates per epoch, 6\,000 in total),
+$\epsilon_0=1.0$, $f=0.998$, momentum ramp 0.5 upward, max-norm $l=15$, 300 epochs, weights $\mathcal N(0,0.01^2)$, seed 1. The final epoch is reported (no model selection; the test set is only monitored). Error is logged every 10 epochs and at epoch 299 (31 points per run).
+Platform: CPU, NumPy (README: MacBook Air, Apple M5, numpy 2.1.0). Runtime was not logged. No run was dropped, restarted or excluded after seeing results; the earlier failed configurations
+(Section 2.1) are described in the journal only.
+
+\section{Results}
+\begin{table}[H]\centering\small
+\begin{tabular}{rcccccc}\toprule
+ & \multicolumn{3}{c}{no dropout} & \multicolumn{3}{c}{dropout}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+epoch & train & test & gap & train & test & gap\\\midrule
+50 & 12.70 & 16.72 & 4.02 & 49.35 & 50.85 & 1.50\\
+100 & 0.65 & 11.23 & 10.58 & 14.80 & 17.10 & 2.30\\
+150 & 0.00 & 10.64 & 10.64 & 8.55 & 12.65 & 4.10\\
+200 & 0.00 & 10.42 & 10.42 & 5.50 & 10.13 & 4.63\\
+250 & 0.00 & 10.38 & 10.38 & 3.95 & 9.22 & 5.27\\
+299 & 0.00 & 10.32 & 10.32 & 2.95 & 8.68 & 5.73\\\bottomrule
+\end{tabular}
+\caption{Mean-network error in \% on the 2\,000 training images and the 10\,000 test images; gap is test minus train. One seed per condition. Source: \texttt{logs/run\_nodropout.log}, \texttt{logs/run\_dropout.log}.}
+\label{tab:main}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/overfitting_comparison.png}
+\caption{Train and test error, no dropout (left) and dropout (right) (\texttt{figures/overfitting\_comparison.png}).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.6\textwidth]{figures/generalization_gap.png}
+\caption{Test error minus train error over epochs (\texttt{figures/generalization\_gap.png}).}
+\end{figure}
+
+\textbf{Headline.} At epoch 299 the test error is $10.32$\,\% without dropout (1032 of 10\,000 images wrong) and $8.68$\,\% with it (868), a 1.64-point or 15.9\,\% relative reduction; the train-test gap falls from $10.32$ to $5.73$ points. For the paper, using the numbers quoted in the journal, the same comparison is 160 to 110
+errors (a 31\,\% reduction) at a different scale and against a different baseline, so the sizes of the effects cannot be compared. Only the direction agrees.
+
+\textbf{What the logs say about the training curves.} The no-dropout network reaches 0.05\,\% training error at epoch 120 and exactly 0 from epoch 130 (the journal says ``exactly 0.0000 by epoch 120''; the log has 0.0005 at epoch 120, and it is logged only every 10 epochs). Its test error does not stay flat from epoch 90 as the journal says:
+it is $11.17$\,\% at epoch 90, $11.23$\,\% at epoch 100 and then falls slowly to $10.28$\,\% at epoch 290, an improvement of about 0.95 points over the last 190 epochs. Its generalisation gap peaks at $10.89$ points at epoch 110. The dropout network
+fits more slowly: at epochs 10 and 20 its training error is $88.7$\,\% (the no-dropout run is at 71.60\,\% and 64.95\,\%), and its gap rises, with fluctuations, from about zero at epoch 20 to $5.77$ points at epoch 290. At epoch 0 both runs have the same training error, $90.35$\,\%, as expected from the shared seed.
+
+\section{Analysis}
+\textbf{How large is the difference compared with the noise I can estimate?} Test-set sampling alone gives a binomial standard error of $0.30$ points at $10.32\,\%$ and $0.28$ points at $8.68\,\%$, so the difference of 1.64 points is about four standard errors of the \emph{difference} ($0.41$)
+if only the test sample varied. The runs share the test images, so a paired test would be tighter, but the per-image predictions were not saved, so I cannot compute it. The larger sources of variation, the random initialisation, the batch order and the choice of 2\,000 training images, vary only
+with $n=1$ here and were not measured. I therefore make no significance claim; the data say that this configuration shows a difference of this sign and size, not that a repeat would.
+
+\textbf{Dependence on training length.} Dropout is worse than no dropout at every logged epoch up to 190 and better from epoch 200 (10.13 against 10.42, a 0.29-point margin at that epoch). At epoch 100 the figures are 17.10 against 11.23. A run stopped at 100 or 150 epochs would have shown the opposite conclusion. The dropout run was also still improving at the end:
+$9.22$\,\% at epoch 250, $8.68$\,\% at 299. Where it would settle was not tested. The no-dropout run improves by well under a point over the same interval.
+
+\textbf{Why dropout helps here: what is measured and what is not.} The measured facts are the higher training error and lower test error of the dropout network at epoch 299, and the persistent smaller gap. The explanation in the paper, that a hidden unit cannot rely on others being present and so co-adaptation is reduced, was not tested: I did not measure
+co-adaptation, per-unit weight norms or activation statistics. The effect could equally come partly from the regularisation of the max-norm constraint interacting with slower fitting, or from the input noise alone. Hidden and input dropout were changed together, and the max-norm bound, momentum schedule and learning rate were not ablated
+(they were identical in the two conditions, so they cannot explain the difference between the conditions, but they could change its size).
+
+\textbf{Sensitivity not explored.} Dropout rates, the max-norm bound, the number of training images, the nonlinearity (the journal flags that ReLU is less prone to the saturation collapse seen at $\epsilon_0=10$), width and epochs were each tried at one value only. The $\epsilon_0$ sweep was
+for the stability of training, and is only in the journal.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item Not a reproduction of the paper's MNIST numbers (160 and 110 errors): different network, 2\,000 instead of 60\,000 training images, 300 instead of 3\,000 epochs, a changed learning rate, an interpreted momentum schedule.
+\item One seed and one 2\,000-image subset per condition. Seed-to-seed spread and the training-subset effect are unmeasured; no significance test is possible.
+\item The conclusion depends on the epoch at which one stops: dropout is behind until epoch 190 and was still improving at 299.
+\item Hidden dropout, input dropout and their combination are not separated, and no component of the recipe (max-norm, momentum) was ablated.
+\item The learning-rate sweep, the diagnosis of the collapse at $\epsilon_0=10$ (saturated second layer) and the discovery of the three early bugs are described only in the journal; the repository has no log for them. I did not re-run them.
+\item The committed gradient check samples 24 of 170 parameters at one $\varepsilon$, has no injected bugs and cannot detect a first-layer error below about $10^{-6}$ in absolute terms. The extra checks in Section 3 are not committed. The mean-network test-time scaling and the max-norm step have no unit test.
+\item The momentum ramp follows the paper's prose; the printed formula was not verified against the PDF.
+\item No timing or memory was recorded, and there is no wandb record. The two log files are the record.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass for the masked network agrees with finite differences (all 24 committed samples within tolerance; all 80 first-layer weights within $10^{-10}$ absolute in my extra check). Injected errors of the $(1-a)$ type are detected, and a 1\,\% error is detected in layers 1 and 2 but would pass in layer 0 under the committed tolerance.
+\item In this one comparison (2\,000 images, 300 epochs, one seed each) dropout reduced test error from $10.32$\,\% to $8.68$\,\% and the train-test gap from $10.32$ to $5.73$ points, in the direction the paper reports. (\texttt{logs/run\_*.log}.)
+\item The no-dropout network memorises the 2\,000 images exactly; the dropout network does not reach exact memorisation within 300 epochs (2.95\,\% training error), in line with the paper's description of overfitting on a small training set.
+\item The size of the effect, its dependence on seed, its dependence on training length (dropout is worse before epoch 200), and the contributions of the different parts of the recipe are not established.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.4\textwidth}p{0.52\textwidth}}\toprule
+claim & source in repository\\\midrule
+train/test error per epoch, final errors, gaps, crossover at epoch 200, gap maxima & \texttt{02\_dropout/logs/run\_nodropout.log}, \texttt{run\_dropout.log}, recomputed for this report\\
+binomial standard errors, relative reductions, momentum and learning rate at epoch 299, parameter count & computed from the above and from \texttt{run\_experiment.py}, \texttt{mlp.py}\\
+gradcheck pass, 24 parameters, worst relative error $1.78\times10^{-3}$ & \texttt{02\_dropout/test\_gradcheck.py} (re-run for this report), \texttt{figures/gradcheck\_summary.png}\\
+all-80-entry $\varepsilon$ sweep and injected-bug table & run for this report with the committed \texttt{mlp.py}; scripts not committed\\
+$\epsilon_0$ sweep, saturation diagnostics, early failures & \texttt{02\_dropout/JOURNAL.md}, Entries 5--6 only (no log; unverified)\\
+paper values (160 and 110 errors, $\epsilon_0=10$, schedule, architecture) & quoted in \texttt{JOURNAL.md}; PDF not in repository, not re-read\\
+figures & \texttt{02\_dropout/figures/}\\
+code & \texttt{mlp.py}, \texttt{mnist\_data.py}, \texttt{run\_experiment.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

@@ -1,0 +1,227 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype,array}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing the Vision Transformer in NumPy with a hand-written backward pass\\[2pt]
+\large Dosovitskiy et al., ICLR 2021, arXiv:2010.11929}
+\author{}
+\date{}
+
+\renewcommand{\_}{\textunderscore\allowbreak{}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented a small Vision Transformer (4 layers, width 64, 4 heads, patch size 4, 211\,146 parameters) in NumPy with
+every backward pass derived and coded by hand, and trained it from scratch on a 5\,000-image subset of CIFAR-10. The gradients agree
+with central finite differences (step $10^{-6}$) with per-tensor median relative errors between $7\times10^{-11}$ and $3.4\times10^{-9}$ and a worst sampled entry of $1.4\times10^{-6}$,
+on a smaller configuration (7\,770 parameters, no dropout). No injected-bug control was run. With the paper's literal Table 3 recipe
+the first 30-epoch run collapsed to chance; a five-arm, 4-epoch diagnostic traced this to the combination of Adam, L2-in-the-gradient and weight decay 0.3, and
+decoupled decay at the same value trains. The resulting run reaches $54.34\,\%$ test error after 30 epochs (best epoch $54.24\,\%$, chosen on the test set; one seed;
+test-set binomial standard error $0.50$ points). A comparison with this repository's ResNet-20 on the same subset does not support a conclusion in either direction,
+because the ResNet's own test error swings by 15 points between consecutive epochs. A position-embedding ablation (none, 1-D, 2-D) gives final errors of $55.25$, $55.15$ and
+$55.20\,\%$, an ordering that matches the paper's Table 8 but spans 0.1 points against a standard error of 1.1. The paper's headline claim, that ViT overtakes CNNs after
+pre-training on very large datasets, is not tested here, and nothing in this report is a reproduction of its accuracy numbers.
+\end{abstract}
+
+\section{The paper and its claims}
+The Vision Transformer (ViT) applies a standard pre-LN Transformer encoder to a sequence of linearly projected image patches. For an image
+$x\in\mathbb R^{H\times W\times C}$ cut into $N=HW/P^2$ patches $x_p^i\in\mathbb R^{P^2C}$,
+\begin{align}
+z_0 &= [x_{\mathrm{class}};\,x_p^1E;\dots;x_p^NE]+E_{\mathrm{pos}}, & E&\in\mathbb R^{P^2C\times D}\\
+z'_\ell &= \mathrm{MSA}(\mathrm{LN}(z_{\ell-1}))+z_{\ell-1}, & z_\ell&=\mathrm{MLP}(\mathrm{LN}(z'_\ell))+z'_\ell\\
+y &= \mathrm{LN}(z_L^0)
+\end{align}
+with $E_{\mathrm{pos}}\in\mathbb R^{(N+1)\times D}$. The self-attention of Appendix A is
+\begin{gather}
+[q,k,v]=zU_{qkv},\quad A=\mathrm{softmax}\!\big(qk^{\top}/\sqrt{D_h}\big),\quad \mathrm{SA}(z)=Av,\\
+\mathrm{MSA}(z)=[\mathrm{SA}_1(z);\dots;\mathrm{SA}_k(z)]\,U_{msa},
+\end{gather}
+with $D_h=D/k$ and no bias terms. The paper's from-scratch ImageNet recipe (Table 3, row ViT-*) is Adam with $\beta=(0.9,0.999)$, base learning rate $3\times10^{-3}$,
+cosine decay with linear warm-up, weight decay $0.3$, dropout $0.1$, batch size 4096, 300 epochs and gradient clipping at global norm 1.
+
+The paper's claims, as the journal transcribes them (the paper PDF is not in the repository; the quotations below are as recorded in \texttt{JOURNAL.md} and I did not re-read the paper):
+(i) pre-trained on JFT-300M, ViT-H/14 reaches $88.55\,\%$ on ImageNet and $94.55\,\%$ on CIFAR-100; (ii) on mid-sized data without strong regularisation ViT is a few points
+below comparable ResNets because it lacks locality and translation equivariance; (iii) the choice between 1-D and 2-D position embeddings matters little, while removing position information
+costs more (Table 8, ImageNet 5-shot linear, ViT-B/16: none 0.61382, 1-D 0.64206, 2-D 0.64001). Claim (i) needs a private 303M-image dataset and is out of reach. This report tests the
+small-data half of (ii) and the ordering in (iii), at a scale five orders of magnitude below the paper's.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Scale.} Input $32\times32\times3$ (CIFAR-10), $P=4$ ($N=64$, sequence length 65), $L=4$, $D=64$, $k=4$, $D_h=16$, MLP width $256$ ($4D$). The paper's ViT-Base has $L=12$, $D=768$, 86M parameters.
+\item \emph{Data.} The first 5\,000 training images of CIFAR-10 (concatenated \texttt{data\_batch\_1}..\texttt{5} order, not class-balanced by construction) and the full 10\,000-image test set. Preprocessing is subtraction of the per-pixel training mean only; pixel values are not divided by 255. No augmentation (the paper prescribes none for this regime).
+\item \emph{Optimisation.} Batch 64 (paper 4096), 30 epochs of 78 steps (2\,340 steps), warm-up 234 steps (10\%, paper 10k steps), cosine decay to zero, learning rate $3\times10^{-3}$, dropout 0.1, clip at 1.
+\item \emph{Weight decay form.} Table 3 gives a weight-decay value but not its form. The literal reading (L2 added to the gradient before Adam) destroyed the model in my first run (Section~5.2). The reported run uses decoupled (AdamW-style) decay at the paper's value $0.3$. I do not claim the paper used the decoupled form; its released code was not checked.
+\item \emph{GELU} is the tanh approximation of Hendrycks and Gimpel (maximum deviation from exact erf about $10^{-3}$ according to the journal; I did not re-measure), differentiated exactly.
+\item \emph{Initialisation}, which the paper gives only in code: Glorot uniform for projections, $\mathcal N(0,0.02)$ for the class token and position embeddings, LayerNorm $\varepsilon=10^{-5}$. These are my choices.
+\item \emph{Head.} $\mathrm{Linear}\!\to\tanh\!\to\mathrm{Linear}$ (hidden width $D$), the pre-training form of Appendix D.3. Label smoothing, the hybrid architecture, high-resolution fine-tuning with interpolated position embeddings, relative position embeddings and self-supervised pre-training are not implemented.
+\item \emph{No bias} on $E$, $U_{qkv}$, $U_{msa}$, following the equations; biases are present in the MLP and head linear layers and in LayerNorm.
+\end{itemize}
+
+\subsection{Code and backward derivations}
+All files are NumPy; no autodiff library is used. \texttt{attention.py} caches $A$ and, with $g=\partial L/\partial\,\mathrm{out}$ and $\tilde g=\mathrm{split}(gU_{msa}^{\top})$ per head, computes
+\begin{align*}
+\partial U_{msa}&=\mathrm{ctx}^{\top}g, & \partial A&=\tilde g\,v^{\top}, & \partial v&=A^{\top}\tilde g,\\
+\partial S&=A\odot\big(\partial A-\textstyle\sum_j\partial A\odot A\big), & \partial q&=\partial S\,k/\sqrt{D_h}, & \partial k&=\partial S^{\top}q/\sqrt{D_h},
+\end{align*}
+and a single concatenated $\partial U_{qkv}=z^{\top}[\partial q;\partial k;\partial v]$ (the sum in $\partial S$ is the row-wise softmax Jacobian).
+\texttt{layernorm.py} uses the closed form
+\[\partial x=\tfrac{\sigma^{-1}}{D}\big(D\,\partial\hat x-\textstyle\sum\partial\hat x-\hat x\sum\partial\hat x\odot\hat x\big)\]
+with $\gamma,\beta$ gradients summed over every leading axis.
+Eq.~(4) is a real layer: the backward pass routes gradient into the class-token slot of $z_L$ only, so other tokens are reached solely through attention in earlier blocks.
+The 2-D position variant stores $D/2$-wide row and column tables plus a free class-token vector, and its backward sums the token gradient over rows and columns respectively.
+Dropout (rate 0.1) follows Appendix B.1: after $U_{msa}$, in both MLP layers, and on $z_0$; there is none on the attention matrix.
+\texttt{optimizer.py} implements Adam with bias correction, optional decoupled decay, global-norm clipping and the warm-up-plus-cosine schedule.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} compares analytic gradients with central differences, step $\varepsilon=10^{-6}$, in float64, on 25 randomly chosen entries per parameter tensor and on the inputs.
+The gate is the \emph{median} relative error per tensor ($<10^{-6}$), with the worst entry reported but not gated; relative error is $|a-b|/(|a|+|b|)$. Modules checked: LayerNorm, Linear, MSA,
+MLP, an encoder block, the three position-embedding variants, and the composed model under softmax cross-entropy (67 tensor rows in \texttt{logs/gradcheck.log}, all PASS).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{p{0.38\textwidth}p{0.24\textwidth}p{0.26\textwidth}}\toprule
+what & median rel.\ error range & worst sampled entry\\\midrule
+modules, $D=16$, $k=4$, 5 tokens (38 rows) & $7.1\times10^{-11}$ to $1.6\times10^{-9}$ & $1.4\times10^{-6}$ (\texttt{EncoderBlock.ln1.beta})\\
+composed ViT, $8\times8$ image, $L=2$, $D=16$ (7\,770 parameters, 29 tensors) & $9.3\times10^{-11}$ to $3.4\times10^{-9}$ & $6.3\times10^{-7}$ (\texttt{head2.W})\\\bottomrule
+\end{tabular}
+\caption{Gradient check summary recomputed from \texttt{logs/gradcheck.log}: 67 rows, all medians in $[7.1\times10^{-11},\,3.4\times10^{-9}]$, largest worst-entry $1.4\times10^{-6}$.}
+\end{table}
+
+\textbf{What this does not establish.} (a) The composed check uses a 7\,770-parameter model, not the trained 211\,146-parameter one (the journal's phrase ``all 211146 parameters'' describes what an exhaustive check would cost, not what ran). (b) Dropout is off, so the mask paths
+of the backward pass are never differentiated numerically. (c) There is a single step size and no $\varepsilon$ sweep, so noise and bug are not separated by a V-shaped curve as in a full protocol. (d) No bug was injected, so the sensitivity of this test is untested; a tolerance of
+$10^{-6}$ on the median is tight enough that a gross error would be caught, but a subtle one is not demonstrated to be. (e) The journal gives the median range as $10^{-11}$ to $3.4\times10^{-9}$; the log's smallest median is $7.1\times10^{-11}$.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\textwidth]{figures/gradcheck_summary.png}
+\caption{Per-tensor median (bar) and worst sampled entry (dot), log scale (\texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Platform.} Apple M5, CPU, NumPy; one seed (0) for every run, so repeat-to-repeat variation is unmeasured. Test accuracy is evaluated on the full 10\,000-image test set after every epoch for the main run; for the two 4-epoch and 15-epoch studies on the first 2\,000 test images.
+
+{\sloppy\textbf{Runs.} (1) First 30-epoch run, Table 3 literal (L2-in-gradient, decay 0.3): \emph{no log file or history is committed for it}; the journal reports it (wandb run \texttt{ih8v53p0}) and I cite its numbers as journal-only. (2) Five 4-epoch diagnostic arms (\texttt{logs/history\_wdinv\_*.json}, 2\,000 test images). (3) Main run, 30 epochs, decoupled decay 0.3 (\texttt{logs/train\_vit\_main.log}, \texttt{history\_vit\_main.json}). (4) Three 15-epoch position-embedding arms (\texttt{logs/pos\_embed\_ablation.json}, 2\,000 test images). Wall-clock: 20.9 min for run (3), 5.9--6.5 min per ablation arm, 0.253 s per step in the timing run (\texttt{logs/train\_timing.log}). Parameter counts: 211\,146 (1-D), 207\,562 (2-D), 206\,986 (none).}
+
+\textbf{Statistics.} At the observed error, the binomial standard error is $0.50$ points for 10\,000 test images and $1.11$ points for 2\,000. These bound sampling noise on a fixed model; they do not include variation over training seeds.
+
+\section{Results}
+\subsection{Main run and comparison with ResNet-20}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+epoch & train loss & train err (\%) & test err (\%) & lr (last step)\\\midrule
+1 & 2.161 & 79.2 & 74.24 & $1.0\times10^{-3}$\\
+8 & 1.637 & 59.3 & 61.16 & $2.8\times10^{-3}$\\
+15 & 1.446 & 52.6 & 57.35 & $1.8\times10^{-3}$\\
+30 & 1.113 & 39.1 & 54.34 & $1.7\times10^{-9}$\\\bottomrule
+\end{tabular}
+\caption{Main run (\texttt{logs/train\_vit\_main.log}, \texttt{history\_vit\_main.json}). Best test error $54.24\,\%$ at epoch 27; this is a minimum over 30 test evaluations and is optimistic; the mean of the last five epochs is $54.41\pm0.26\,\%$ (sample std, $n=5$ epochs of one run).}
+\end{table}
+Test loss reaches its minimum ($1.547$) at epoch 27 and is flat from epoch 22 onward while train loss keeps falling (train error $39.1\,\%$ against test error $54.3\,\%$, a gap of 15 points), so the model overfits the 5\,000 images. The global gradient norm exceeds the clip threshold on 2\,327 of 2\,340 steps ($99.4\,\%$): the clip is active almost throughout, so the clip rescales almost every update. The journal's epoch-1 line (loss 2.2214, error 0.7405, parameter norm 44.95) does not match the log (2.1614, 0.7424, 46.07); the log is the authority and the other journal checkpoints (epochs 8, 15, 20, 30) agree with it.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/training_curve.png}
+\caption{Main run: loss, error and gradient/parameter norms (\texttt{figures/training\_curve.png}). The dashed line is the single-epoch ResNet-20 value $56.13\,\%$ discussed below.}
+\end{figure}
+
+\textbf{Against ResNet-20.} The repository's \texttt{09\_resnet} trained on the same 5\,000-image subset for 8 epochs (constant learning rate $0.1$, with pad-4 crop and flip augmentation, which the ViT run does not use). Its per-epoch test error is in \texttt{09\_resnet/logs/run\_resnet.log}.
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccccc}\toprule
+epoch & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\\midrule
+ResNet-20 test err (\%) & 74.44 & 69.57 & 64.85 & 69.29 & 60.93 & 55.42 & 70.88 & 56.13\\
+ViT (this run) test err (\%) & 74.24 & 70.75 & 70.15 & 69.65 & 64.75 & 64.41 & 62.51 & 61.16\\\bottomrule
+\end{tabular}
+\caption{Per-epoch test error, same subset, same 10\,000 test images. Sources: \texttt{09\_resnet/logs/run\_resnet.log} (epoch column 0--7 shifted by one) and \texttt{11\_vit/logs/train\_vit\_main.log}.}
+\end{table}
+The journal states that at equal epochs the ResNet wins ``and it is not close'' (56.13 against 61.16 at epoch 8), and that the 30-epoch ViT (54.34) passes the ResNet's final value. The per-epoch table does not support either sentence as stated. The ResNet's curve moves by $15$ points between epochs 6 and 7 ($55.42\to70.88$) and back, so its epoch-8 value is a draw from a very wide distribution, and at epoch 7 the ViT is 8 points \emph{better}. The two networks also differ in augmentation, schedule, parameter count (the journal quotes about 272k for the ResNet) and epochs. What the data do show is that the ViT's curve is smooth while the ResNet's is not, and that the ResNet reaches a lower error at epochs 3, 5, 6 and 8 and the ViT at epoch 7 (differences at epochs 1, 2 and 4 are 0.2, 1.2 and 0.4 points). I draw no conclusion about the paper's claim (ii) from this comparison; testing it would need several seeds per network, matched augmentation and a decayed ResNet schedule.
+
+\subsection{Position-embedding ablation (paper Table 8)}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+arm & final test err (\%) & best-epoch test err (\%) & final train loss & paper Table 8 (5-shot acc.)\\\midrule
+none & 55.25 & 55.25 & 1.3065 & 0.61382\\
+1-D & 55.15 & 54.80 & 1.2979 & 0.64206\\
+2-D & 55.20 & 55.20 & 1.2999 & 0.64001\\\bottomrule
+\end{tabular}
+\caption{15 epochs, seed 0, 2\,000 test images, decoupled decay 0.3 (\texttt{logs/pos\_embed\_ablation.json}; paper column as quoted in the journal, different metric and task, listed only to show the ordering).}
+\end{table}
+The ordering (1-D $\approx$ 2-D better than none) matches the paper, but the three finals span $0.10$ points and the three best-epoch values span $0.45$ points, against a binomial standard error of $1.11$ points on a fixed model and an unmeasured seed-to-seed spread. The arms share the seed and batch order, which reduces but does not remove the noise from initialisation differences. This result is consistent with the paper but does not support it: the resolvable difference at this design is a few points, the paper's own gap is 2.8 points on a different metric. The one reasonably firm observation is that, in this regime, all three arms train to within about half a point of each other, so position information is not the binding constraint. The journal's explanation (the model never needs the geometry with 5\,000 images) is a hypothesis, not a measurement.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures/pos_embed_ablation.png}
+\caption{Position-embedding ablation (\texttt{figures/pos\_embed\_ablation.png}). The right panel plots the paper's Table 8 values on a separate axis as an ordering check only.}
+\end{figure}
+
+\section{Analysis}
+\subsection{Attention statistics}
+During training, \texttt{train.py} measures, on 128 test images, the mean attention distance (in pixels, patch tokens only) and the entropy of each layer's attention. For uniform attention over the $8\times8$ patch grid the mean distance is $16.55$ px (computed here) and the entropy is $\ln64=4.159$ nats. In the main run the mean distance is $16.3$--$16.8$ px in all four layers at both epoch 1 and epoch 30, i.e. indistinguishable from uniform. Entropy falls only in the upper layers, from $4.09$/$4.06$/$4.07$/$4.06$ (layers 0--3, epoch 1) to $4.13$/$4.02$/$3.96$/$3.90$ (epoch 30). The model therefore did not learn the local-then-global attention pattern the paper's Section 4.5 shows for large pre-trained models; it attends close to uniformly over the image. This is a measured statement about attention averaged over heads on 128 images; the per-head picture was not examined.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures/attention_distance.png}
+\caption{Mean attention distance and entropy per layer during the main run (\texttt{figures/attention\_distance.png}).}
+\end{figure}
+
+\subsection{Why the literal recipe failed: weight decay}
+The first 30-epoch run used Adam with L2 added to the gradient (decay 0.3, lr $3\times10^{-3}$). The journal reports test accuracy $21.35\,\%$ at epoch 1, a decline from epoch 3, and exactly $10.00\,\%$ with loss $2.3026=\ln10$ from epoch 7, and that a checkpoint inspection showed every weight matrix at exactly zero and LayerNorm gains near $5\times10^{-4}$ of their initial norm. Those numbers are journal-only; no log of that run is committed.
+The committed evidence is the five 4-epoch arms (same seed, so identical batches), with a 4-epoch cosine schedule and 2\,000 test images:
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}\toprule
+arm & final train loss & final parameter norm & test err (\%)\\\midrule
+decay 0.3, L2 in gradient (Table 3 literal) & 2.193 & 13.98 & 80.15\\
+decay 0.3, decoupled & 1.701 & 41.89 & 64.25\\
+decay 0.3, L2, norms/biases/tokens exempt & 2.137 & 25.24 & 80.30\\
+decay 0.03, L2 & 1.977 & 14.31 & 73.35\\
+decay 0, control & 1.693 & 47.92 & 63.25\\\bottomrule
+\end{tabular}
+\caption{Weight-decay diagnostic (\texttt{logs/weight\_decay\_investigation.json}; figure \texttt{figures/weight\_decay\_investigation.png}). Standard error of each error value is about 1.1 points.}
+\end{table}
+The L2 arms train poorly within four epochs and their parameter norm shrinks, while the decoupled arm tracks the no-decay control; the 16-point gap between L2 and decoupled is far outside the 1.1-point standard error, whereas the 1.0-point gap between decoupled and no decay is not resolved. Exempting gains, biases and tokens from L2 does not help (80.30 versus 80.15), which rules out the hypothesis I held first, that a zeroed LayerNorm gain alone explained the collapse. The mechanism offered in the journal (once $\lambda p$ dominates the loss gradient, Adam's normalisation makes each step shrink the weight by about the learning rate regardless of its size) fits these observations but was not tested directly, for example by logging the ratio $|\lambda p|/|g_{\text{loss}}|$. The 4-epoch arms do not reach zero weights; that stage is documented only for the lost 30-epoch run. Finally, no 30-epoch run without decay exists, so the report cannot say whether decay 0.3 helps or hurts the final accuracy of the working run.
+
+\subsection{What the learned representation looks like}
+The journal reports a flat spectrum for the patch projection $E$ (top-5 explained variance $0.128/0.111/0.085/0.069/0.066$) and a correlation of $-0.2482$ between position-embedding cosine similarity and grid distance. These come from \texttt{inspect\_model.py}, which needs a checkpoint that is not committed and prints to a console without a saved log, so I could not recompute them and quote them as journal values. The committed figures (\texttt{figures/pos\_embed\_similarity.png}, \texttt{figures/embedding\_filters.png}) are the only record. In the similarity figure most tiles show a bright spot at their own grid location and little neighbourhood halo, consistent with weak positional structure; I make no quantitative claim beyond that.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.5\textwidth]{figures/pos_embed_similarity.png}
+\caption{Cosine similarity of each patch's 1-D position embedding to all others on the $8\times8$ grid (\texttt{figures/pos\_embed\_similarity.png}).}
+\end{figure}
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item The paper's central claim (pre-training on hundreds of millions of images makes ViT competitive or better) is untested; everything here is in the small-data regime where the paper expects ViT to be weak.
+\item One seed per configuration; no variance across initialisations, so no difference of less than about two points between runs is interpretable.
+\item The main accuracy is reported on the test set at the final epoch, and a best epoch is also quoted, chosen on that same test set. There is no validation split.
+\item The gradient check covers a small model, no dropout, one step size, and no injected bugs (Section 3).
+\item The collapse of the first run is documented only in the journal. The committed diagnostic shows the L2 recipe failing and decoupled decay working at 4 epochs, not the full collapse.
+\item Not controlled: ResNet-versus-ViT augmentation, schedule, epoch count and seeds.
+\item The patch-projection spectrum and position-similarity correlation are journal values that I could not recompute from committed files.
+\item Pixel inputs are not rescaled to unit range, which may interact with the Glorot-initialised embedding and the gradient clipping; this was not tested.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item A from-scratch NumPy ViT with a hand-written backward pass is numerically consistent with finite differences on a small configuration (medians $7\times10^{-11}$ to $3.4\times10^{-9}$, worst $1.4\times10^{-6}$; \texttt{logs/gradcheck.log}), with the caveats of Section 3.
+\item Table 3's weight decay of 0.3 with Adam and L2-in-gradient trains badly here, and the decoupled form at the same value trains (4-epoch arms, $80.15$ versus $64.25\,\%$ error, 2\,000 test images; \texttt{logs/weight\_decay\_investigation.json}). The full collapse to zero weights is journal-only.
+\item The decoupled-decay model reaches $54.34\,\%$ test error on 10\,000 test images after 30 epochs ($\pm0.5$ sampling, one seed; \texttt{logs/train\_vit\_main.log}), with a 15-point train--test gap, and gradient clipping active on $99.4\,\%$ of steps.
+\item The ViT-versus-ResNet comparison is inconclusive: the ResNet's per-epoch error varies by up to 15 points, and augmentation and schedule differ.
+\item The position-embedding ordering matches the paper but the arms differ by less than one standard error; it is not evidence for or against the paper.
+\item Attention in the trained model is close to uniform in distance (16.3--16.8 px against 16.55 px for uniform), so it has not developed the structure the paper reports at large scale.
+\end{enumerate}
+
+\section{Provenance}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.52\textwidth}p{0.40\textwidth}}\toprule
+claim & file\\\midrule
+gradcheck medians and worst entries & \texttt{logs/gradcheck.log}\\
+main run: 54.34\,\% final, 54.24\,\% best, 99.4\,\% clipped, attention stats & \texttt{logs/train\_vit\_main.log}, \texttt{logs/history\_vit\_main.json}\\
+weight-decay arms & \texttt{logs/weight\_decay\_investigation.json}, \texttt{logs/history\_wdinv\_*.json}\\
+position-embedding arms & \texttt{logs/pos\_embed\_ablation.json}, \texttt{logs/train\_posabl\_*.log}\\
+ResNet-20 per-epoch errors & \texttt{09\_resnet/logs/run\_resnet.log}\\
+cost per step, parameter count & \texttt{logs/train\_timing.log}\\
+first-run collapse; PCA spectrum; similarity correlation $-0.2482$; paper numbers & \texttt{JOURNAL.md} only (no log or paper PDF committed)\\
+uniform-attention distance 16.55 px & computed for this report from the grid geometry\\\bottomrule
+\end{tabular}
+\end{table}
+\end{document}

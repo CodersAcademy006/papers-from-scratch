@@ -1,0 +1,217 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Word2Vec in NumPy with a hand-written backward pass\\[2pt]
+\large Mikolov, Chen, Corrado and Dean, arXiv:1301.3781 (2013); Mikolov, Sutskever, Chen, Corrado and Dean, NeurIPS 2013, arXiv:1310.4546}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented all four Word2Vec variants (skip-gram and CBOW, each with negative sampling or hierarchical softmax) as one
+NumPy kernel with a hand-written backward pass, and trained each for 3 epochs on text8 (16.7 million in-vocabulary tokens, 71\,290 words).
+The gradient agrees with central finite differences on real text8 batches, with per-tensor medians of $2.5\times10^{-8}$ to $8.6\times10^{-8}$
+and a worst entry of $6.8\times10^{-6}$, for both embedding matrices of all four variants. On the Google analogy set (17\,827 of 19\,544 questions in vocabulary, 3CosAdd, full vocabulary)
+skip-gram with hierarchical softmax reaches $0.275$ and skip-gram with negative sampling $0.213$; CBOW reaches $0.127$ (hierarchical softmax) and $0.022$ (negative sampling).
+WordSim353 Spearman $\rho$ is $0.694$, $0.657$, $0.529$ and $0.358$ in the same order. These are single-seed results on a corpus about a thousand times
+smaller than the papers', trained for only 3 epochs with accuracy still rising at the end of every run, and CBOW received six times fewer parameter updates than skip-gram in the same
+epochs. The ordering skip-gram above CBOW is therefore confounded with training amount, and the ordering of the two skip-gram losses is a single-seed observation. The papers' absolute accuracies are not reproduced and were not expected to be on this data.
+\end{abstract}
+
+\section{The papers and what they claim}
+Both papers learn word vectors from co-occurrence. Skip-gram predicts a context word $w_O$ from a centre word $w_I$; CBOW predicts the centre word from the mean of its context vectors. With input vectors $v$ and output vectors $v'$,
+the full softmax $p(w_O|w_I)=\exp(v'^{\top}_{w_O}v_{w_I})/\sum_{w}\exp(v'^{\top}_{w}v_{w_I})$ costs $O(V)$ per example. The papers give two cheaper surrogates.
+
+\textbf{Negative sampling} (1310.4546, Eq.~4) replaces the log-probability by
+\begin{equation}
+\log\sigma\big(v'^{\top}_{w_O}v_{w_I}\big)+\sum_{i=1}^{K}\mathbb E_{w_i\sim P_n(w)}\log\sigma\big(-v'^{\top}_{w_i}v_{w_I}\big),\qquad P_n(w)\propto U(w)^{3/4},
+\end{equation}
+with $K=5$ noise words here. Frequent words are discarded with probability $1-\sqrt{t/f(w)}$ (Eq.~5).
+\textbf{Hierarchical softmax} (1301.3781, Section 2.1) codes each word by its path in a Huffman tree over word counts and replaces the softmax by $L(w)-1$ binary logistic decisions at inner nodes,
+$p(w|w_I)=\prod_{j}\sigma\big([\![\,n(w,j{+}1)=\mathrm{ch}(n(w,j))]\!]\;v'^{\top}_{n(w,j)}v_{w_I}\big)$.
+The first paper evaluates on a semantic-syntactic analogy set of 19\,544 questions (``$a$ is to $b$ as $c$ is to ?'', answered by the word closest in cosine to $b-a+c$, the 3CosAdd rule). The papers' claims
+are that the vectors encode relations as approximately linear offsets, that skip-gram beats CBOW on the semantic questions, and that negative sampling and subsampling make training both faster and better.
+The papers' numbers are on corpora of one to thirty billion words. The papers are not in the repository and were not re-read for this report, and the journal quotes none of their accuracies, so I make no table of comparison
+with the papers' numbers.
+
+\section{Implementation}
+\subsection{Deviations from the papers (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Corpus.} text8 (a cleaned Wikipedia extract of about 17 million tokens): after \texttt{min\_count}=5 the vocabulary is 71\,290 words and 16\,718\,844 in-vocabulary tokens (from the run logs). Absolute accuracies are not comparable to the papers'. Only the ordering of variants on the same data carries information.
+\item \emph{Optimiser.} Plain minibatch SGD of 2\,048 examples with duplicate rows summed (\texttt{np.add.at}), not the per-example asynchronous SGD of the released C code. Learning rate $0.025$ decayed linearly to zero over the 3 epochs; this follows the schedule of the C code, not a tuned value.
+\item \emph{Hyper-parameters} were chosen for the size of text8 and not tuned or taken from the papers: dimension 100, window 5 (dynamic: each position draws $R\sim U\{1..5\}$), 5 negatives, subsampling $t=10^{-4}$ (the second paper suggests $10^{-5}$ for far larger corpora; expected kept fraction after subsampling here is $0.504$), 3 epochs.
+\item \emph{Equal epochs, unequal updates.} Epoch count is the same for all four variants, so CBOW, which makes one example per centre word, receives about $25.3$ million examples and 12.4\,k steps against $151.7$ million examples and 74\,k steps for skip-gram (a factor of 6.0 in steps).
+\item \emph{Single seed.} Seed 0 for every variant, no repeats.
+\item \emph{Evaluation conventions.} Three accuracies are reported, defined in Section~\ref{sec:setup}. The headline numbers are the strictest of the three that is still conventional (full vocabulary candidates, covered questions).
+\end{itemize}
+
+\subsection{One kernel for four variants}
+\texttt{w2v.py} writes each variant as a mean-pooled input vector $h=\tfrac1{|c|}\sum_{i\in c}W_{\mathrm{in}}[i]$ (one word for skip-gram, up to 10 for CBOW) and $M$ output units with vectors $W_{\mathrm{out}}[j]$, labels $y_m\in\{0,1\}$ and a mask:
+$s_m=h^{\top}W_{\mathrm{out}}[j_m]$ and loss $\sum_m\mathrm{mask}_m\,\mathrm{BCE}(\sigma(s_m),y_m)$. For negative sampling the units are the target and $K$ noise words with labels $(1,0,\dots,0)$ and a noise word equal to the target masked out; for hierarchical
+softmax they are the inner nodes on the Huffman path with $y_j=1-\mathrm{code}_j$ (the convention of the released C code) and a mask that gives the path length. The hand-derived backward pass is
+\begin{align}
+\frac{\partial L}{\partial s_m}&=\mathrm{mask}_m(\sigma(s_m)-y_m),&
+\frac{\partial L}{\partial h}&=\sum_m\frac{\partial L}{\partial s_m}W_{\mathrm{out}}[j_m],\\
+\frac{\partial L}{\partial W_{\mathrm{out}}[j_m]}&=\frac{\partial L}{\partial s_m}h,&
+\frac{\partial L}{\partial W_{\mathrm{in}}[i]}&=\frac{\mathrm{mask}_i}{|c|}\frac{\partial L}{\partial h}.
+\end{align}
+Gradients are returned as sparse row blocks, so a step touches only rows that occur in the batch. The sigmoid is computed as $\tfrac12(1+\tanh\tfrac x2)$ and the loss as the numerically stable form $\max(s,0)-sy+\log(1+e^{-|s|})$. Subsampling, vocabulary and pair generation are in \texttt{data.py} and evaluation in \texttt{evaluate.py}.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} runs in float64 on real text8: the first 40\,000 tokens (6\,411 distinct words), dimension 12, one batch of 64 examples (window 3), embeddings drawn from $\mathcal N(0,0.3^2)$,
+for all four variants and for both $W_{\mathrm{in}}$ and $W_{\mathrm{out}}$. For each tensor it perturbs 40 randomly chosen entries from the rows the batch actually touches by $\pm\varepsilon$ with
+$\varepsilon=10^{-6}$ (one value) and compares with the analytic gradient using $|a-b|/\max(10^{-12},|a|+|b|)$. The gate is a median below $10^{-6}$; the worst entry is printed but not gated. It also asserts that every row not touched by the batch has exactly zero gradient, so the sparse output is complete.
+Entries are drawn from touched rows only, because otherwise most entries would have exactly zero gradient and the median would be trivially zero.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+variant & $W_{\mathrm{in}}$ median & $W_{\mathrm{in}}$ worst & $W_{\mathrm{out}}$ median & $W_{\mathrm{out}}$ worst\\\midrule
+skip-gram, neg.\ sampling & $2.8\times10^{-8}$ & $3.1\times10^{-6}$ & $4.1\times10^{-8}$ & $8.3\times10^{-7}$\\
+skip-gram, hier.\ softmax & $2.5\times10^{-8}$ & $6.0\times10^{-7}$ & $6.0\times10^{-8}$ & $4.2\times10^{-6}$\\
+CBOW, neg.\ sampling & $4.7\times10^{-8}$ & $6.8\times10^{-6}$ & $6.9\times10^{-8}$ & $8.4\times10^{-7}$\\
+CBOW, hier.\ softmax & $5.5\times10^{-8}$ & $4.8\times10^{-7}$ & $8.6\times10^{-8}$ & $2.5\times10^{-6}$\\\bottomrule
+\end{tabular}
+\caption{Relative error of the analytic gradient against central differences. Source: \texttt{logs/gradcheck.log}; all eight rows pass and the untouched-row check passes for all.}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\textwidth]{figures_kaggle/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures\_kaggle/gradcheck\_summary.png}), produced by the same script on Kaggle.}
+\end{figure}
+What this check does not do: there is a single $\varepsilon$ and no $\varepsilon$ sweep, so finite-difference noise is not separated from a small systematic error by a V-shaped curve; there is no injected-bug negative control, so I have not shown that the check would have caught a wrong gradient (the observed
+errors, about $10^{-8}$ in median and $10^{-5}$ or smaller in the worst entry, are in the range expected of a correct gradient at this $\varepsilon$ in float64, but this is an argument and not a test); and the batch is small (64 examples). The scale of the final result, with the learned vectors giving sensible neighbours and $\rho=0.66$ on WordSim353, is further indirect evidence that the gradients are right.
+
+\section{Experimental setup}\label{sec:setup}
+\textbf{Data.} text8 for training; the Google questions-words set (19\,544 questions in 14 sections, 17\,827 with all four words in the vocabulary) and WordSim353 (351 of 353 pairs in vocabulary) for evaluation.
+
+\textbf{Accuracy definitions.} \emph{Covered}: accuracy over the 17\,827 in-vocabulary questions, candidates drawn from the full vocabulary of 71\,290 words, with the three question words excluded (the headline number).
+\emph{Uncovered counted wrong}: the same correct count divided by all 19\,544. \emph{Top-30k}: both the questions and the candidate set are restricted to the 30\,000 most frequent words (12\,268 questions), a common convention that gives higher numbers.
+Semantic is the first five sections (7\,416 covered questions) and syntactic the other nine (10\,411).
+
+\textbf{Platform and runs.} A Kaggle CPU script kernel ran gradcheck, a smoke run of all four variants on 200\,k real tokens, and then the four full runs in parallel, one process per core, wandb offline. Training times in seconds were 2\,133 (skip-gram, negative sampling),
+5\,449 (skip-gram, hierarchical softmax), 957 (CBOW, negative sampling) and 1\,709 (CBOW, hierarchical softmax). The raw results files report \texttt{timed\_out=False} for all four (deadline 19\,440\,s) and no stage timed out. Because the four processes shared a machine,
+throughput in the logs is contended: skip-gram examples per second in the log rise from about 58\,000 to about 100\,000 partway through the run, which I attribute (unverified) to CBOW processes finishing, so the ratio of 2.6 between the two skip-gram losses' times is not a clean cost ratio. No failed or partial full run exists. A local smoke
+on up to 600\,k tokens produced accuracies of $0.0000$ to $0.0002$ and a local 2-million-token pilot of skip-gram with negative sampling (stopped at 83\% of its epoch) moved WordSim $\rho$ from $-0.028$ to $0.173$ with analogy accuracy near $0.001$; these show that the code runs and learns something, nothing more.
+The journal also records that two Kaggle kernels' outputs came back with swapped names and were assigned by file content; I did not re-verify this.
+
+\section{Results}
+\subsection{Final accuracy}
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}\toprule
+variant & semantic & syntactic & all (covered) & all (unc.\ wrong) & all (top-30k) & WordSim $\rho$\\\midrule
+skip-gram, neg.\ sampling & 0.146 & 0.260 & 0.213 & 0.194 & 0.286 & 0.657\\
+skip-gram, hier.\ softmax & 0.326 & 0.239 & 0.275 & 0.251 & 0.354 & 0.694\\
+CBOW, neg.\ sampling & 0.019 & 0.024 & 0.022 & 0.020 & 0.028 & 0.358\\
+CBOW, hier.\ softmax & 0.125 & 0.128 & 0.127 & 0.116 & 0.163 & 0.529\\\bottomrule
+\end{tabular}
+\caption{One seed per row, full-vocabulary candidates unless marked. Source: \texttt{logs\_kaggle/*\_results.json}, identical to \texttt{logs\_kaggle/results\_table.md}; the ``all (uncovered wrong)'' column was recomputed from correct counts.}
+\label{tab:main}\end{table}
+The binomial standard error from the finite question set is $0.003$ for ``all (covered)'' near $0.21$ and about $0.004$ to $0.005$ for the semantic half. This reflects question sampling only. Seed-to-seed variation of training is unmeasured, so the gaps below are descriptive, not tested.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/comparison_variants.png}
+\caption{Left and middle: top-30k analogy accuracy and WordSim $\rho$ at five evenly spaced points of training; right: per-section accuracy at the end with full-vocabulary candidates (\texttt{figures\_kaggle/comparison\_variants.png}).}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+progress & sg, ns & sg, hs & CBOW, ns & CBOW, hs\\\midrule
+0.17 & 0.034 / 0.447 & 0.067 / 0.617 & 0.003 / 0.073 & 0.011 / 0.304\\
+0.33 & 0.115 / 0.576 & 0.122 / 0.633 & 0.006 / 0.269 & 0.061 / 0.452\\
+0.50 & 0.176 / 0.601 & 0.167 / 0.639 & 0.017 / 0.318 & 0.101 / 0.499\\
+0.67 & 0.227 / 0.626 & 0.254 / 0.689 & 0.022 / 0.349 & 0.138 / 0.522\\
+0.83 & 0.260 / 0.642 & 0.317 / 0.669 & 0.026 / 0.356 & 0.157 / 0.530\\
+final & 0.286 / 0.657 & 0.354 / 0.694 & 0.028 / 0.358 & 0.163 / 0.529\\\bottomrule
+\end{tabular}
+\caption{Top-30k analogy accuracy / WordSim $\rho$ during training. Source: \texttt{evals} and \texttt{final\_top} of \texttt{logs\_kaggle/*\_results.json}.}
+\label{tab:curve}\end{table}
+
+\subsection{Per-section accuracy}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+section & sg, ns & sg, hs & CBOW, ns & CBOW, hs\\\midrule
+capital-common-countries & 0.387 & 0.601 & 0.012 & 0.164\\
+capital-world & 0.134 & 0.349 & 0.013 & 0.087\\
+currency & 0.087 & 0.126 & 0.000 & 0.022\\
+city-in-state & 0.094 & 0.275 & 0.016 & 0.178\\
+family & 0.329 & 0.374 & 0.121 & 0.260\\\midrule
+adjective-to-adverb & 0.091 & 0.057 & 0.014 & 0.038\\
+opposite & 0.067 & 0.052 & 0.004 & 0.011\\
+comparative & 0.403 & 0.284 & 0.032 & 0.150\\
+superlative & 0.096 & 0.060 & 0.004 & 0.016\\
+present-participle & 0.198 & 0.142 & 0.044 & 0.061\\
+nationality-adjective & 0.600 & 0.611 & 0.037 & 0.283\\
+past-tense & 0.165 & 0.174 & 0.024 & 0.130\\
+plural & 0.306 & 0.375 & 0.032 & 0.240\\
+plural-verbs & 0.169 & 0.123 & 0.005 & 0.062\\\bottomrule
+\end{tabular}
+\caption{Accuracy by section (covered questions, full vocabulary); the first five rows are the semantic sections. Source: \texttt{final\_full.per\_section} in \texttt{logs\_kaggle/*\_results.json}.}
+\end{table}
+
+\subsection{Nearest neighbours}
+For skip-gram with negative sampling the cosine neighbours are clean for common words: \emph{january} gives march, december, february, april, september, november, july, june; \emph{two} gives three, zero, five, four, six, one, seven, eight; \emph{red} gives blue, yellow, green, white, purple, black.
+Rare words are noisier, as expected from few occurrences in 17 million tokens: \emph{dog} gives keeshond, dogs, breed, cat, hound; \emph{good} gives bad, luck, everybody, egun (text8 has little evaluative text); \emph{paris} mixes city and city-related names (rodin, venice, montparnasse, bordeaux, conservatoire, france, louvre).
+CBOW with negative sampling is visibly under-trained: \emph{dog} gives quixote, shirt, ain, wanna, while CBOW with hierarchical softmax gives dogs, cat, breed, bear, which is clean. Full lists for all four variants are in \texttt{logs\_kaggle/results\_table.md}. These are single examples chosen by the probe list in \texttt{train.py}, fixed before training, not a quantitative metric.
+
+\section{Analysis}
+\textbf{Skip-gram against CBOW.} Skip-gram scores $0.213$ and $0.275$ against CBOW's $0.022$ and $0.127$. This gap cannot be attributed to the architecture. With the same number of epochs CBOW makes 12\,418 steps and skip-gram about 74\,150, a factor of six, and the learning-rate decay is stretched over those steps in each case. The CBOW curves
+in Table~\ref{tab:curve} are still rising at the last evaluation (CBOW, negative sampling gains $0.004$ from 0.67 to 0.83, hierarchical softmax $0.019$) and CBOW with negative sampling is close to untrained at $0.028$ top-30k. A fair comparison needs equal updates (more CBOW epochs or per-example updates); that was not run, so it is untested whether CBOW would close the gap.
+
+\textbf{Hierarchical softmax against negative sampling.} For skip-gram, hierarchical softmax is ahead on analogies ($0.275$ against $0.213$) and WordSim ($0.694$ against $0.657$), and it wins all five semantic sections but only three of the nine syntactic ones (past tense, plural and nationality adjective, by $0.009$ to $0.069$);
+negative sampling wins the other six syntactic sections. The semantic gap is the largest: capital-world $0.349$ against $0.134$, city-in-state $0.275$ against $0.094$, capital-common-countries $0.601$ against $0.387$. With one seed, I treat the semantic gap
+as an observation and not as an established effect. Both the papers and common practice report negative sampling as the better choice at scale, so this result is the reverse of what one would expect on large corpora. I did not test why. Candidate causes, none tested: text8 is small and 3 epochs is short, the NS setting ($t=10^{-4}$, 5 negatives, $\alpha=0.025$) was not tuned,
+and in the minibatch implementation summed duplicate rows may interact differently with the two objectives. HS costs about $2.6\times$ the time of NS in these runs, with the contention caveat above, and carries about $14$ output units per example against $6$ for NS (\texttt{units\_per\_example} in the logs).
+
+\textbf{Metric choice matters for the numbers but not the order.} The three accuracy definitions give $0.213/0.194/0.286$ for skip-gram with negative sampling; the order of the four variants is the same under all three and under $\rho$. Restricting to the top 30\,000 words raises accuracy by about $0.07$ to $0.08$ for the skip-gram variants, because rare candidate words are removed.
+
+\textbf{Training diagnostics.} For skip-gram with negative sampling the loss per output unit falls from $0.605$ to about $0.38$, and the mean sigmoid score of positives settles near $0.30$ against $0.14$ for negatives. Mean row norms grow steadily (input $0.17\to1.88$, output $0.23\to2.14$). \texttt{figures\_kaggle/sg\_ns\_curves.png} and the other per-variant plots show the same quantities.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle/sg_ns_curves.png}
+\caption{Skip-gram with negative sampling: loss per unit, positive and negative sigmoid scores, learning rate, throughput, mean row norms and mid-run evaluations (\texttt{figures\_kaggle/sg\_ns\_curves.png}). Throughput jumps near step 30\,000, about when the CBOW (negative sampling) process finished at 957\,s; I take this as contention on the shared machine but did not verify it.}
+\end{figure}
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item Single seed per variant, so no seed variance and no significance claim. The only resolvable difference is the order of magnitude: skip-gram against CBOW-ns, and hierarchical-softmax CBOW against negative-sampling CBOW, are far beyond question-sampling error ($\approx0.003$), but seed variance is unmeasured.
+\item No equal-update comparison of CBOW and skip-gram, so the architecture effect is not separated from training amount.
+\item Three epochs with accuracy still rising: the numbers are not converged values.
+\item No hyper-parameter sweep (dimension, window, negatives, subsampling, learning rate), and one corpus. Nothing reproduces the papers' absolute accuracies, which use corpora of billions of words.
+\item The gradient check has one $\varepsilon$ and no injected bug (Section~3).
+\item Minibatch SGD with summed duplicate rows differs from per-example asynchronous SGD; the effect on the result at full scale is untested.
+\item The wandb runs were offline and are not in the repository.
+\item The paper tables are not quoted in the repository, so no comparison table is given.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass agrees with finite differences for all four variants and both embedding matrices (medians $2.5\times10^{-8}$ to $8.6\times10^{-8}$, worst $6.8\times10^{-6}$), with the caveats of Section~3.
+\item On text8 for 3 epochs, skip-gram with hierarchical softmax is the best variant measured ($0.275$ analogy accuracy, $\rho=0.694$), followed by skip-gram with negative sampling ($0.213$, $0.657$), CBOW with hierarchical softmax ($0.127$, $0.529$) and CBOW with negative sampling ($0.022$, $0.358$). Single seed.
+\item The skip-gram advantage over CBOW is confounded with a sixfold difference in updates and is not evidence about the architectures.
+\item The hierarchical softmax advantage on semantic questions ($0.326$ against $0.146$) runs against the usual expectation and has not been checked with a second seed.
+\item Not shown: seed variance, equal-update CBOW, tuned hyper-parameters, convergence, and the papers' absolute accuracies.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians and worst entries & \texttt{24\_word2vec/logs/gradcheck.log}, \texttt{test\_gradcheck.py}\\
+accuracy, WordSim, examples, steps, train seconds, \texttt{timed\_out} & \texttt{24\_word2vec/logs\_kaggle/*\_results.json} (4 files: sg/cbow, ns/hs)\\
+table of results and neighbours & \texttt{24\_word2vec/logs\_kaggle/results\_table.md}\\
+accuracy during training & \texttt{evals} field of the same JSON files; raw logs \texttt{logs\_kaggle/*.log}\\
+local smoke and 2M-token pilot & \texttt{24\_word2vec/logs/smoke\_*\_results.json}, \texttt{logs/pilot\_sg\_ns\_2M.log}\\
+kernel stages, deadline & \texttt{24\_word2vec/kaggle/run\_kaggle.py}\\
+swapped kernel outputs, setup narrative & \texttt{24\_word2vec/JOURNAL.md}, \texttt{HANDOFF.md} (not independently verifiable)\\
+figures & \texttt{24\_word2vec/figures\_kaggle/}, \texttt{figures/}\\
+code & \texttt{w2v.py}, \texttt{data.py}, \texttt{evaluate.py}, \texttt{train.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

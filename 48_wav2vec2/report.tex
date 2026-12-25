@@ -1,0 +1,209 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing wav2vec 2.0 in NumPy with a hand-written backward pass\\[2pt]
+\large Baevski, Zhou, Mohamed and Auli, NeurIPS 2020, arXiv:2006.11477}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the wav2vec 2.0 pretraining objective (convolutional feature encoder, masked transformer, Gumbel-softmax
+product quantiser, contrastive and diversity losses) in NumPy, with every backward pass derived and coded by hand, at a scale of
+115\,536 parameters. The paper's setting (960 h of LibriSpeech, 64 GPUs, word error rate) is out of reach, so the experiment is a
+toy few-label test: pretrain on 3\,328 unlabelled one-second Speech Commands clips for 2\,500 steps, then classify 12 word classes
+from 2 to 25 labelled clips per class. The gradients agree with central finite differences (worst per-tensor median relative
+error $4.5\times10^{-7}$ on the training gradient) and four injected bugs are caught. Pretraining helps: a frozen pretrained encoder
+with a ridge probe reaches $0.300\pm0.031$ test accuracy at 25 labels per class against $0.171\pm0.018$ for a frozen random encoder
+(chance $0.083$; mean $\pm$ sample std over 3 label draws, one pretraining seed). Removing the diversity loss did not hurt
+($0.342\pm0.014$ at 25 labels, $p=0.13$ against the full model), so the paper's claim that the diversity term is needed is not
+supported here. No word error rate is reported, there is one pretraining run per arm, and nothing about scaling is shown.
+\end{abstract}
+
+\section{The paper and its claims}
+wav2vec 2.0 learns speech representations from raw audio without labels. A feature encoder $f$ maps the waveform to latent frames
+$z_t$. A transformer $g$ reads the sequence with a random subset of frames replaced by a learned mask embedding and outputs
+context vectors $c_t$. In parallel a product quantiser turns each (unmasked) $z_t$ into $q_t$: with $G$ groups of $V$ entries,
+group logits $l\in\mathbb R^{G\times V}$ give
+$p_{g,v}=\dfrac{\exp((l_{g,v}+n_v)/\tau)}{\sum_k\exp((l_{g,k}+n_k)/\tau)}$ with Gumbel noise $n$; the forward pass takes the hard
+arg-max entry in each group and the backward pass uses the softmax (straight-through). The entries are concatenated and
+linearly projected to give $q_t$. The training loss is
+\begin{align}
+\mathcal L_m &= -\log\frac{\exp(\mathrm{sim}(c_t,q_t)/\kappa)}{\sum_{\tilde q\in Q_t}\exp(\mathrm{sim}(c_t,\tilde q)/\kappa)},\qquad
+\mathrm{sim}(a,b)=\frac{a^\top b}{\|a\|\|b\|},\\
+\mathcal L_d &= \frac1{GV}\sum_{g=1}^{G}\sum_{v=1}^{V}\bar p_{g,v}\log\bar p_{g,v},\qquad
+\mathcal L=\mathcal L_m+\alpha\,\mathcal L_d,
+\end{align}
+where $Q_t$ holds the true $q_t$ and $K$ distractors drawn from other masked frames of the same utterance, $\bar p$ is the softmax
+averaged over a batch, $\kappa=0.1$ and $\alpha=0.1$. The diversity term pushes all codebook entries to be used. The paper pretrains
+on 960 h of unlabelled LibriSpeech, fine-tunes with CTC on as little as 10 minutes of labels and reports word error rates.
+This report tests the mechanism at toy scale: does the objective train, does pretraining help with few labels, and is the diversity
+term needed. The paper's WER numbers are not reproduced and are not quoted.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Scale.} Paper: 7 conv layers of 512 channels (stride 320 at 16\,kHz), 12 or 24 transformer layers, $d=768$ or 1024. Here: 4 conv layers
+ of 32 channels (kernels 10/8/4/4, strides 5/4/4/2), 2 transformer layers, $d=64$, 4 heads, FFN width 192, 115\,536 parameters
+ (\texttt{params} in \texttt{logs\_kaggle/pre\_main\_summary.json}). The frame hop is 20 ms and a clip gives 48 frames, the same frame rate as the paper.
+\item \emph{Data.} Speech Commands v0.02 \emph{test} tarball (4\,890 one-second clips, 12 classes: ten words, \texttt{\_silence\_}, \texttt{\_unknown\_}), averaged to 8\,kHz.
+ Speaker-disjoint split by hash of the speaker id: 3\,328 train (used without labels for pretraining), 275 validation, 1\,287 test (printed in the notebook log). Not LibriSpeech.
+\item \emph{Task.} 12-way word classification on mean-pooled context vectors, not CTC speech recognition. Metric is accuracy, not WER.
+\item \emph{Architecture details.} No group norm in the first conv layer and no convolutional positional embedding: LayerNorm after the conv stack and
+ sinusoidal positions. Post-LN transformer blocks reused from an earlier folder of this repository (\texttt{transformer18.py}), ReLU FFN instead of GELU in the transformer.
+\item \emph{Quantiser.} $G=2$ groups, $V=40$ entries (paper $2\times320$), entry dimension 32, $\tau$ annealed from 2 to 0.5 by $\times0.999$ per step (paper $\times0.999995$). Distractors that carry the same codes as the positive are removed from the softmax (the paper is silent; the journal says the reference implementation does this).
+\item \emph{Masking.} Start probability 0.1 and span 4 (paper 0.065 and 10, on far longer sequences); the logged mask fraction is about 0.30 to 0.38 of frames. $K=10$ distractors, $\kappa=0.1$, $\alpha=0.1$.
+\item \emph{Left out.} The feature-encoder L2 penalty, the tri-stage learning-rate schedule, encoder freezing in fine-tuning, SpecAugment-style masking in fine-tuning, language-model decoding.
+ Optimiser Adam $(0.9,0.98)$, peak learning rate $10^{-3}$ with 150 warm-up steps and linear decay, gradient clip 5, dropout 0.1, batch 16.
+\item \emph{Probe.} A closed-form ridge classifier on one-hot targets replaces logistic regression; $\lambda\in\{1,10,100,1000\}$ is chosen on the validation split with the same grid for every arm.
+\end{itemize}
+
+\subsection{What was built}
+Everything is NumPy: strided convolution by im2col with a col2im backward over kernel taps, GELU, LayerNorm, multi-head attention and
+FFN blocks, the product quantiser with straight-through Gumbel softmax, the cosine contrastive loss with sampled distractors, the
+diversity loss, Adam and the ridge probe (\texttt{w2v.py}; data in \texttt{data.py}; loops in \texttt{pretrain.py},
+\texttt{downstream.py}). The key hand derivations are three. (i) The Gumbel softmax backward is the softmax Jacobian divided by $\tau$,
+$\partial L/\partial l=\tfrac1\tau\,p\odot(g-\langle p,g\rangle)$, and the straight-through estimator passes the gradient of the soft output
+through the hard one-hot forward. (ii) The cosine similarity backward has the norm term,
+$\partial\,\mathrm{sim}/\partial a=\big(b/\|b\|-\mathrm{sim}\cdot a/\|a\|\big)/\|a\|$. (iii) The diversity gradient is
+$\tfrac1{GV}(\log\bar p+1)$ pushed through the softmax and averaged over the batch.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} runs in float64 with central differences on a tiny model (4 conv channels, $d=8$, 2 heads, 2 layers, $G=2$, $V=3$, 5 frames),
+20 random entries per tensor, an absolute floor of $10^{-8}$ in the denominator and $\varepsilon=10^{-6}$. Gumbel noise, masks and distractors are fixed by the seed, so the loss is a deterministic function of the parameters.
+The training forward is piecewise constant in the logits (one-hot), so finite differences cannot see the straight-through gradient directly. Two views handle this. In the \emph{soft} view the forward uses the softmax. In the \emph{ste} view
+$y=\mathrm{hard}_{\rm ref}+\mathrm{softmax}(l)-\mathrm{softmax}_{\rm ref}$ has the value of the hard forward at the base point and its true derivative equals the straight-through gradient used in training, so that check covers the actual training backward.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{p{0.5\textwidth}cc}\toprule
+view & tensors & worst median rel.\ error\\\midrule
+pretraining, soft & 44 & $3.0\times10^{-7}$\\
+pretraining, ste (training gradient) & 44 & $4.5\times10^{-7}$\\
+classification (conv, LN, projection, 2 transformer layers, head) & 38 & $2.3\times10^{-8}$\\\bottomrule
+\end{tabular}
+\caption{Gradcheck at $\varepsilon=10^{-6}$, all tensors marked OK by the script. Source: \texttt{logs/gradcheck.log}, \texttt{logs/gradcheck.json}. The Kaggle notebook repeated the check on its own machine with the same outcome (worst medians $2.3\times10^{-7}$, $3.0\times10^{-7}$, $1.3\times10^{-8}$; \texttt{logs\_kaggle/gradcheck.json}).}
+\end{table}
+
+\textbf{Noise versus bug.} Sweeping $\varepsilon$ from $10^{-2}$ to $10^{-8}$ for the worst median of the \texttt{ste} view gives
+$2.9\times10^{-2}$, $9.2\times10^{-4}$, $4.6\times10^{-7}$, $3.1\times10^{-8}$ (at $10^{-5}$, the minimum), $4.5\times10^{-7}$, $3.1\times10^{-6}$, $3.5\times10^{-5}$.
+Truncation error falls and round-off rises, a V shape; a wrong gradient would leave a floor. The classification view has the same shape (minimum $1.7\times10^{-9}$ at $10^{-5}$).
+Four bugs were injected into the backward and all were caught (threshold $10^{-3}$): Gumbel backward without $1/\tau$ (worst median 0.60), cosine backward without the norm term (0.22), diversity gradient with flipped sign (1.0), attention backward without $1/\sqrt{d_k}$ (0.61).
+This does not show that the model learns; a correct gradient of a too-hard objective still trains nothing. The sampled distractors and the duplicate mask are treated as constants, which is the correct derivative but was not tested against another sampling scheme.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Platform and budget.} Kaggle CPU kernel (4 CPUs), notebook \texttt{run\_kaggle.py}. wandb ran offline (no API key on the kernel), so the record is the \texttt{jsonl} and \texttt{json} files. Pretraining runs had a 65 minute deadline and downstream runs a 99 minute deadline;
+both pretraining runs took about 6.5 minutes and reached step 2\,500 of 2\,500 (\texttt{minutes}: 6.47 and 6.51 in the two summary files), so no deadline cut occurred. About 110 clips/s.
+
+\textbf{Pretraining.} Two arms, each one seed (0): \texttt{main} ($\alpha=0.1$) and \texttt{nodiv} ($\alpha=0$), 2\,500 steps, batch 16. A 12-step smoke run came first (\texttt{logs\_kaggle/smoke*.json*}); its numbers are meaningless and are not used.
+Two short local pilots on the Mac were killed when compute moved off the machine (step 575 and 275); they left only \texttt{logs/aborted/pre\_local.*} and are not results.
+
+\textbf{Downstream.} On the 1\,287-clip speaker-disjoint test split, label subsets of $n\in\{2,5,10,25\}$ clips per class drawn with 3 label seeds (0, 1, 2; run as three files \texttt{down\_main\_s0..2.json}, one seed each). Four arms:
+ridge probe on a frozen random-init encoder, ridge probe on the frozen pretrained encoder, random init trained end to end on the labels (150 Adam steps, lr $5\times10^{-4}$, batch 32), and the pretrained encoder fine-tuned the same way.
+The \texttt{nodiv} checkpoint was evaluated with the probe only. The random-init baseline uses the same label draws as the pretrained arm.
+
+\textbf{Statistics.} Mean and standard deviation are over the 3 label seeds, with the \emph{sample} standard deviation ($n-1$). The journal and the logged tables quote the population standard deviation, which is smaller by $\sqrt{2/3}=0.82$ (for example $0.018$ versus $0.0215$ for the 2-label random probe).
+The $\pm$ reflects label sampling only; the pretraining seed is not varied. A single accuracy on 1\,287 test clips has a binomial standard error of about 0.013 at accuracy 0.3.
+
+\section{Results}
+\subsection{Pretraining dynamics}
+Contrastive loss sits near chance ($\ln 11=2.40$) for about the first 250 steps, then falls. At the end the \texttt{main} run has training-batch contrastive accuracy 0.537 (chance 0.09), validation accuracy 0.516, code perplexity 12.8 of a possible 80, and mean $\bar p$ entropy 1.85 nats (maximum $\ln 40=3.69$ per group). Code perplexity falls from 76.6 to about 13 even with the diversity loss, so most of the 80 codebook entries are unused. The full diversity term is therefore too weak to keep the codebook spread at this scale and weight $\alpha=0.1$; I did not try a larger $\alpha$.
+\begin{table}[H]\centering\small
+\begin{tabular}{lccccc}\toprule
+run (step 2500) & train acc & val acc & val loss & code ppl & dup.\ distractor frac.\\\midrule
+\texttt{main} $\alpha=0.1$ & 0.537 & 0.516 & 1.507 & 12.8 & 0.189\\
+\texttt{nodiv} $\alpha=0$ & 0.643 & 0.626 & 1.289 & 10.2 & 0.262\\\bottomrule
+\end{tabular}
+\caption{Final pretraining metrics, one seed per arm (\texttt{logs\_kaggle/pre\_main\_summary.json}, \texttt{pre\_nodiv\_summary.json}). ``dup.\ distractor frac.'' is the share of sampled distractors identical to the positive (masked out of the softmax).}
+\end{table}
+The no-diversity run reaches a higher contrastive accuracy. This comparison is partly an artefact: with fewer active codes more distractors coincide with the positive, and those are removed from the softmax, so the contrastive task has fewer effective negatives (0.262 against 0.189 duplicates). I did not run a control that holds the effective number of negatives fixed, so how much of the 0.11 gap is this effect is unmeasured.
+The validation ridge probe (6 labelled clips per class on 275 validation clips, so very noisy) moves from 0.301 at step 250 to 0.440 at step 2\,500 for \texttt{main} (0.431 for \texttt{nodiv}), with a dip at steps 1\,000 to 1\,500 (0.368, 0.344, 0.364).
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/pretrain_main.png}
+\caption{Pretraining curves for the main run (\texttt{figures\_kaggle/pretrain\_main.png}); the learning rate in the lower left panel is plotted on the same axis as $\tau$ and looks flat for that reason. The same plot for the \texttt{nodiv} run is \texttt{figures\_kaggle/pretrain\_nodiv.png}.}
+\end{figure}
+
+\subsection{Few-label classification}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+labels/class & random+probe & pretrained+probe & random, trained & pretrained, tuned\\\midrule
+2 & $0.139\pm0.022$ & $0.195\pm0.013$ & $0.150\pm0.015$ & $0.171\pm0.012$\\
+5 & $0.147\pm0.008$ & $0.246\pm0.019$ & $0.168\pm0.015$ & $0.199\pm0.031$\\
+10 & $0.154\pm0.010$ & $0.265\pm0.029$ & $0.197\pm0.006$ & $0.256\pm0.037$\\
+25 & $0.171\pm0.018$ & $0.300\pm0.031$ & $0.219\pm0.023$ & $0.270\pm0.026$\\\bottomrule
+\end{tabular}
+\caption{Test accuracy, mean $\pm$ sample std over $n=3$ label seeds, chance $0.083$. Recomputed from the 12 rows of \texttt{logs\_kaggle/down\_main\_s\{0,1,2\}.json}. Means agree with \texttt{down\_main\_sall\_table.md}; the stds there are population stds.}
+\label{tab:down}\end{table}
+Paired differences (same label draw) with a one-sample $t$-test on the three differences, uncorrected for the 12 tests:
+frozen pretrained minus frozen random is $+0.055$ ($p=0.053$), $+0.099$ ($p=0.020$), $+0.112$ ($p=0.038$), $+0.130$ ($p=0.013$) at 2, 5, 10, 25 labels; fine-tuned pretrained minus random init is $+0.022$ ($p=0.005$), $+0.030$ ($0.13$), $+0.059$ ($0.08$), $+0.051$ ($0.11$). With $n=3$ these tests have very little power and the $p$-values are indicative only. The probe gap is large relative to its spread at every label count; the fine-tuning gap is positive in all twelve paired comparisons but resolved clearly only at 2 labels, where the paired difference has an unusually small spread (0.003).
+Frozen-probe beats fine-tuning for the pretrained encoder at every count (differences $-0.023$, $-0.047$, $-0.009$, $-0.031$, none with $p<0.05$): with 150 steps on at most 300 clips, fine-tuning gains nothing over the probe.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/downstream_main.png}
+\caption{Left: test accuracy against labels per class (error bars are population std as plotted by \texttt{plot.py}, so about 18\% narrower than the sample std in Table~\ref{tab:down}). Right: fine-tuning loss at 25 labels (\texttt{figures\_kaggle/downstream\_main.png}).}
+\end{figure}
+
+\subsection{Diversity-loss ablation}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+labels / class & 2 & 5 & 10 & 25\\\midrule
+probe, $\alpha=0.1$ & $0.195\pm0.013$ & $0.246\pm0.019$ & $0.265\pm0.029$ & $0.300\pm0.031$\\
+probe, $\alpha=0$ & $0.172\pm0.005$ & $0.253\pm0.013$ & $0.277\pm0.016$ & $0.342\pm0.014$\\
+difference ($\alpha=0$ minus $0.1$) & $-0.022$ & $+0.007$ & $+0.012$ & $+0.041$\\
+Welch $p$ & 0.077 & 0.63 & 0.58 & 0.13\\\bottomrule
+\end{tabular}
+\caption{Probe accuracy on the frozen pretrained encoder, $n=3$ label seeds (\texttt{logs\_kaggle/down\_nodiv\_s0.json}, \texttt{down\_main\_s*.json}).}
+\end{table}
+No difference reaches $p<0.05$, and the sign flips between 2 and 5 labels. The honest reading is that the diversity loss made no resolvable difference here. The largest gap (25 labels, $+0.041$ for no diversity) is about 1.3 standard deviations of the main arm. One pretraining seed per arm means a gap of this size can be a seed effect, which this design cannot separate from a loss effect.
+
+\section{Analysis}
+Pretraining on the unlabelled clips produces features that a linear classifier can use: all four probe gaps are between 0.055 and 0.130 absolute, i.e. the probe accuracy rises by a factor of 1.4 at 2 labels and 1.8 at 25 labels compared with random features. A random transformer already gives about 0.14 to 0.17, roughly twice chance, which I attribute (untested) to mean-pooled random conv features carrying some word information. The pretrained features carry more of it, but even at 25 labels per class the best accuracy is 0.30 on a 12-way task, far from a usable classifier. Part of the gap to a supervised system is the model size (115\,k parameters) and 3\,328 clips; I did not test which.
+Pretrained fine-tuning exceeds random-init training at every count by 0.02 to 0.06, but both fine-tuned arms stay below the frozen pretrained probe at 5 to 25 labels, so these 150-step fine-tunes mostly add noise (fine-tuning at a lower learning rate or with a frozen encoder early on, as the paper does, was not tried).
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item One pretraining seed per arm; the $\pm$ values are over label sampling, with $n=3$. Pretraining-seed variance is unknown, and the diversity ablation in particular cannot be separated from seed luck.
+\item No WER, no CTC, no LibriSpeech, no scaling study. The only paper-level claim tested is the qualitative few-label benefit of pretraining.
+\item The paper's quantitative results are not quoted: the paper PDF is not in the repository and was not re-read for this report.
+\item The diversity result is specific to $G=2$, $V=40$, $\alpha=0.1$ and 2\,500 steps. Code perplexity collapsed to about 13 of 80 in both arms; whether a larger $\alpha$ would change the conclusion is untested.
+\item The higher contrastive accuracy of the \texttt{nodiv} run is confounded by more duplicate distractors (Table 2); untested.
+\item Validation has no \texttt{\_unknown\_} clips (noted in the journal, from the hash split), so it is only a rough guide for choosing the ridge $\lambda$.
+\item The test set of the Speech Commands release is small and was split three ways; test accuracies near 0.15 to 0.30 are close to the binomial noise floor of 0.013 on a single draw.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass, including the straight-through quantiser, matches finite differences (worst median $4.5\times10^{-7}$) and four injected bugs are caught, with error floors of 0.22 to 1.0 against $4.5\times10^{-7}$ for the correct backward (about six orders of magnitude).
+\item The pretraining objective trains at toy scale: contrastive accuracy rises from chance (0.09) to 0.54 on training batches and 0.52 on validation in 2\,500 steps, 6.5 minutes on CPU.
+\item Pretraining helps few-label classification: $0.300\pm0.031$ against $0.171\pm0.018$ at 25 labels per class for a frozen probe, positive at every count, with $n=3$ label seeds and one pretraining seed.
+\item The diversity loss gave no resolvable benefit ($0.342\pm0.014$ without against $0.300\pm0.031$ with, $p=0.13$). The paper's claim that it is needed is not supported in this setting, and not refuted either.
+\item No claim is made about WER, about the paper's scale, or about pretraining-seed variance.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, eps sweep, negative controls & \texttt{48\_wav2vec2/logs/gradcheck.log}, \texttt{gradcheck.json}; Kaggle repeat in \texttt{logs\_kaggle/gradcheck.json}\\
+pretraining curves, final metrics, 6.5 min, 2500 steps & \texttt{logs\_kaggle/pre\_main.jsonl}, \texttt{pre\_nodiv.jsonl}, \texttt{pre\_*\_summary.json}\\
+split sizes 3328/275/1287 & \texttt{logs\_kaggle/notebook.log} (\texttt{clips 4890 \ldots} line), \texttt{data.py}\\
+few-label table, paired tests & \texttt{logs\_kaggle/down\_main\_s0.json}, \texttt{s1}, \texttt{s2}; recomputed for this report\\
+diversity ablation & \texttt{logs\_kaggle/down\_nodiv\_s0.json}; Welch tests recomputed\\
+figures & \texttt{48\_wav2vec2/figures/}, \texttt{figures\_kaggle/}\\
+history, killed pilots, deviations & \texttt{48\_wav2vec2/JOURNAL.md}, Entries 1--5; \texttt{logs/aborted/}\\
+code & \texttt{w2v.py}, \texttt{data.py}, \texttt{pretrain.py}, \texttt{downstream.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+\end{document}

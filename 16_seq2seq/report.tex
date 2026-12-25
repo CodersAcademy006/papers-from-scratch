@@ -1,0 +1,200 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Sequence to Sequence Learning with LSTMs in NumPy with a hand-written backward pass\\[2pt]
+\large Sutskever, Vinyals and Le, NIPS 2014, arXiv:1409.3215}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented the LSTM encoder-decoder of Sutskever et al. in NumPy, with back-propagation through time derived and coded by hand for a
+two-layer encoder and decoder, and used it to test the paper's most distinctive claim: that reversing the order of the source words
+improves translation. The backward pass matches central finite differences on all 12 parameter tensors (float64, padded source and target;
+worst per-tensor median relative error $1.1\times10^{-7}$, worst single entry $3.7\times10^{-6}$), at one step size and without an injected-bug
+control. On a small German-to-English corpus (24\,994 training pairs of 3--10 words), one run per condition at one seed, the reversed-source
+model scores greedy test BLEU $6.05$ against $5.54$ for the forward model on 2\,000 test pairs (+0.51), and $5.96$ against $5.67$ with beam size 5 on the first 500 pairs (+0.29).
+The direction agrees with the paper, whose single-model gain was $25.9\to30.6$ BLEU, but the gain here is about a tenth of the paper's in
+absolute terms, rests on one seed, and is of the same order as the epoch-to-epoch fluctuation of validation BLEU (standard deviation 0.3 to 0.4).
+I therefore do not call it confirmed. A first pair of runs with a learning-rate schedule that decayed too fast stalled and is reported as a
+discarded failure. The experiment is a tiny-scale test of one trick, not a reproduction of the paper's WMT'14 English-French results.
+\end{abstract}
+
+\section{Paper and its claims}
+The model factorises the conditional probability of a target sentence $y_1..y_T$ given a source sentence $x_1..x_S$ through a fixed vector $v$,
+the last hidden state of an encoder LSTM:
+\begin{equation}
+p(y_1,\dots,y_T\mid x_1,\dots,x_S)=\prod_{t=1}^{T}p(y_t\mid v,y_1,\dots,y_{t-1}),
+\end{equation}
+where the decoder is another LSTM whose initial state is $v$ and each factor is a softmax over the target vocabulary. An end-of-sentence symbol
+lets the model define a distribution over lengths. The LSTM cell used is the standard one with forget gate:
+\begin{align}
+(i,f,g,o)&=(\sigma,\sigma,\tanh,\sigma)\big(W[x_t;h_{t-1}]+b\big),\\
+c_t&=f\odot c_{t-1}+i\odot g,\qquad h_t=o\odot\tanh c_t .
+\end{align}
+The paper's headline training details are: four layers of 1000 cells (384M parameters, with a 160\,000-word source and 80\,000-word target vocabulary),
+parameters initialised uniformly in $[-0.08,0.08]$, plain SGD with learning rate 0.7 (halved every half epoch after epoch 5, 7.5 epochs in total), batches of 128 sentences with the gradient divided by 128,
+and a hard gradient-norm constraint (rescale to norm 5 when the norm exceeds 5). Decoding uses beam search.
+The distinctive claim (Section 3.3) is that \emph{reversing the source words, not the target} helps: ``the LSTM's test perplexity dropped from 5.8 to 4.7, and the test BLEU scores of its decoded translations increased from 25.9 to 30.6'';
+Table 1 of the paper lists 26.17 (single forward LSTM, beam 12) and 30.59 (single reversed LSTM, beam 12). The stated reason is that reversal introduces many short-term dependencies between corresponding source and target words.
+
+\textbf{Source of paper facts.} \texttt{paper.pdf} is in the folder and I read these figures from it.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Task and scale.} German to English on 24\,994 Europarl pairs of 3--10 words, 4\,000-word vocabularies (the corpus built for the GRU study, \texttt{../15\_gru/data}), against 12M WMT'14 English-French sentences. Two layers of 256 cells with 128-d embeddings (3\,891\,104 parameters, counted from \texttt{init}) instead of four layers of 1000.
+\item \emph{Absolute BLEU is not comparable} to the paper. It is my own unsmoothed, lowercased, word-token corpus BLEU computed in \texttt{train.py}.
+\item \emph{Training length and schedule.} 30 epochs on the small corpus, batch 64. The learning rate is 0.7 for epochs 1--18 and then halved every 3 epochs (epoch 21 onward), rather than the paper's schedule of halving every half epoch after epoch 5 of 7.5.
+ The command-line arguments of the reported runs are not written to the logs. This schedule is taken from the journal (\texttt{--decay\_start 18 --decay\_every 3}); it is consistent with the log, where the training-loss decrease speeds up at epoch 21 in both runs (forward: 3.276 to 3.194), but I could not verify it directly.
+\item \emph{Gradient normalisation.} The loss is the mean over target tokens in the batch (mean greedy hypothesis length is about 7 words), not the sum divided by the number of sentences as in the paper, so my gradient is several times smaller for the same learning rate.
+ The clip threshold of 5 is applied to this smaller gradient. I did not test the effect of this.
+\item \emph{Beam search} finished hypotheses are compared on raw log-probability as in the paper; beam width 5 (paper: up to 12), evaluated only on the first 500 test pairs, one sentence at a time.
+\item \emph{Seed.} One seed (0) for initialisation and data order, one run per condition.
+\item \emph{Decoder initialisation.} The decoder starts from the encoder's final $(h,c)$ in every layer, which is my reading of the paper's multi-layer setup.
+\end{itemize}
+
+\subsection{What was built}
+\texttt{seq2seq.py} (about 90 lines) holds initialisation, an LSTM cell and its backward, the stacked batched forward and BPTT, greedy decoding and beam search.
+Padded source positions keep the previous state through a mask, and padded target positions are masked out of the loss. Source reversal is a data transform applied per sentence on the real length (\texttt{d[::-1]} before padding), so the network is identical in the two conditions. No autodiff is used.
+
+\subsection{Backward pass}
+For a cell with pre-activation $z=[x;h_{t-1}]W+b$ split into $(i,f,g,o)$ and cell $c_t=f\odot c_{t-1}+i\odot g$, given $\delta h$ and $\delta c$ from later steps:
+\begin{align}
+\delta c&\mathrel{+}=\delta h\odot o\odot(1-\tanh^2c_t),\\
+\delta z&=\big[\delta c\odot g\odot i(1-i),\ \ \delta c\odot c_{t-1}\odot f(1-f),\ \ \delta c\odot i\odot(1-g^2),\ \ \delta h\odot\tanh c_t\odot o(1-o)\big],\\
+\delta W&\mathrel{+}=[x;h_{t-1}]^\top\delta z,\quad \delta b\mathrel{+}=\textstyle\sum\delta z,\quad [\delta x;\delta h_{t-1}]=\delta z\,W^\top,\quad \delta c_{t-1}=\delta c\odot f .
+\end{align}
+The decoder loop runs backwards through layers at each step; the gradient entering the encoder is the decoder's initial-state gradient. In the encoder, where mask $m=0$ the incoming gradient bypasses the cell, which gives $\delta h\leftarrow\text{cell}(m\,\delta h)+(1-m)\,\delta h$ and the same for $\delta c$.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} checks a 2-layer model in float64 ($V_s=11$, $V_t=13$, $E=5$, $H=7$, batch 4, source lengths 5,3,4,2 and target lengths 6,4,5,3, so padding on both sides is exercised).
+Weights are initialised uniformly in $[-0.5,0.5]$ and the biases are perturbed by Gaussian noise of standard deviation 0.3. For every tensor, 40 random entries (all if fewer) are perturbed
+by $\pm\varepsilon$ with $\varepsilon=10^{-4}$. The error is $|g-n|/\max(|g|,|n|,10^{-6})$, and a tensor passes if its median is below $10^{-5}$.
+
+\textbf{Result} (\texttt{logs/gradcheck.log}): all 12 tensors pass, with medians from $5.6\times10^{-10}$ (\texttt{Wo}) to $1.1\times10^{-7}$ (\texttt{We0}) and worst single entries up to $3.7\times10^{-6}$ (\texttt{We0}). The loss is 2.565.
+\texttt{logs/gradcheck\_rerun\_1224.log} was produced after the merge from a clean checkout; it is identical to the first log apart from one appended line with the exit status, so it confirms the numbers are
+deterministic and not stale. The journal's summary of the rerun (``median 1e-9 to 4e-8'') understates the range; the log gives $5.6\times10^{-10}$ to $1.1\times10^{-7}$.
+
+\textbf{What this does not show.} Only one step size is logged. The comment in the script says $10^{-6}$ and $10^{-7}$ were tried and were dominated by round-off, but no log of those attempts is committed, so I treat it as unverified.
+No injected bug was run to show that the check can fail, so I cannot say how large a bug this check would miss; the median criterion tolerates a few wrong entries. The test also does not exercise beam search or greedy decoding, which are checked only by the BLEU numbers below.
+
+\section{Experimental setup}
+\textbf{Data.} The shared corpus, built from Europarl v7 de-en (3 to 10 words on both sides, lowercased, duplicates dropped): 24\,994 train, 2\,000 validation and 2\,000 test pairs, top-4\,000 words per side. These sizes are from the journal of the GRU study; the data folder is not committed, and \texttt{train.py} here reads \texttt{../15\_gru/data}.
+Validation BLEU during training uses the first 500 validation pairs.
+
+\textbf{Runs.} Two final runs, \texttt{forward} and \texttt{reversed} (files \texttt{train\_*.json} in \texttt{logs/}), identical except for source order. 30 epochs, 390 updates per epoch, SGD without momentum,
+$H=256$, $E=128$, 2 layers, clip 5, seed 0, float32 on CPU (platform not recorded; 105.5\,s and 106.9\,s mean per epoch, 3\,166\,s and 3\,206\,s in total). Both completed all 30 epochs; neither log contains a deadline message.
+wandb runs \texttt{seq2seq-forward} and \texttt{seq2seq-reversed} were synced online (the log headers say so).
+After training, \texttt{eval\_test.py} computes BLEU on all 2\,000 test pairs with greedy decoding, and on the first 500 pairs with greedy and with beam 5 (\texttt{logs/test\_bleu\_*.json}).
+
+\textbf{Discarded failure.} A first pair of runs (\texttt{logs/run1\_fast\_decay/}) used the paper's idea of halving the learning rate from epoch 5 but at one halving per epoch, which drives the rate to $0.7\cdot2^{-5}=0.022$ by epoch 10 on this short schedule.
+Training loss froze at 4.24 (forward) and 4.26 (reversed); final validation BLEU was 2.01 (forward) and 0.00 (reversed). The journal calls this a 30-epoch run, but the stored logs contain 25 epochs for both conditions; I report 25 and do not know why.
+These runs are not used for any conclusion about reversal, since both were stopped by the schedule rather than by the model.
+A 3-epoch smoke run (\texttt{logs/train\_t\_smoke.json}) exists for code-path checking.
+
+\section{Results}
+\subsection{Test BLEU}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+evaluation & $n$ pairs & forward & reversed & reversed $-$ forward\\\midrule
+greedy, test & 2\,000 & 5.54 & 6.05 & $+0.51$\\
+greedy, test (first 500) & 500 & 4.96 & 5.62 & $+0.66$\\
+beam 5, test (first 500) & 500 & 5.67 & 5.96 & $+0.29$\\\bottomrule
+\end{tabular}
+\caption{Corpus BLEU of the final (epoch-30) models, one seed. Source: \texttt{logs/test\_bleu\_forward.json} and \texttt{logs/test\_bleu\_reversed.json}.}
+\label{tab:bleu}\end{table}
+The journal's table agrees with these files. Beam 5 improves the forward model by 0.71 over greedy on the 500 pairs and the reversed model by 0.34.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/reversal_comparison.png}
+\caption{Left: training loss, with the discarded run1 dotted. Middle: greedy validation BLEU per epoch. Right: test BLEU. The left title is clipped in the committed image (\texttt{figures/reversal\_comparison.png}).}
+\end{figure}
+
+\subsection{Training and validation curves}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+quantity & forward & reversed\\\midrule
+training NLL per token, epoch 1 & 5.536 & 5.539\\
+training NLL per token, epoch 9 & 4.024 & 4.028\\
+training NLL per token, epoch 30 & 3.014 & 2.963\\
+training perplexity at epoch 30 ($e^{\text{NLL}}$) & 20.4 & 19.4\\
+validation BLEU, epoch 30 & 4.72 & 5.36\\
+validation BLEU, epochs 26--30 (mean, sample std) & $4.89\pm0.31$ & $5.39\pm0.36$\\
+first epoch with validation BLEU $>0$ & 6 & 9\\\bottomrule
+\end{tabular}
+\caption{From \texttt{logs/train\_forward.json} and \texttt{logs/train\_reversed.json}. Training perplexity is the epoch mean under the schedule at that time, not a held-out perplexity.}
+\label{tab:curves}\end{table}
+Training loss of the two conditions is practically the same up to epoch 9 (the reversed model is slightly higher by at most 0.02 in epochs 1--9), then the reversed model drops below the forward model from epoch 13 and the gap grows to
+0.050 by epoch 24, where it stays flat as the learning rate falls. Validation BLEU is zero for the first 5 (forward) and 8 (reversed) epochs because the unsmoothed BLEU is exactly zero when no 4-gram matches, so those zeros mark a floor of the metric and not a total failure to learn
+(the loss is already falling from epoch 1).
+
+\subsection{Comparison with the paper}
+\begin{table}[H]\centering\small
+\begin{tabular}{p{0.2\textwidth}p{0.32\textwidth}p{0.36\textwidth}}\toprule
+ & paper (WMT'14 En-Fr, 4$\times$1000) & here (de-en, 2$\times$256)\\\midrule
+forward BLEU & 26.17 (beam 12) & 5.54 greedy; 5.67 beam 5 (500 pairs)\\
+reversed BLEU & 30.59 (beam 12) & 6.05 greedy; 5.96 beam 5 (500 pairs)\\
+gain & $+4.4$ (relative $+17\,\%$) & $+0.51$ greedy (relative $+9\,\%$); $+0.29$ beam 5\\
+test perplexity & $5.8\to4.7$ & not measured; training perplexity $20.4\to19.4$\\\bottomrule
+\end{tabular}
+\caption{Paper figures from \texttt{paper.pdf} (the text of Section 3.3 gives 25.9 and 30.6, Table 1 gives 26.17 and 30.59; I did not establish why they differ). Figures here from Table~\ref{tab:bleu} and Table~\ref{tab:curves}. The two columns differ in data, language pair, scale and BLEU implementation, so only the sign of the gain is comparable.}
+\end{table}
+
+\section{Analysis}
+\textbf{How strong is the evidence for reversal?} Three things point the same way: higher test BLEU for the reversed model in all three evaluations (+0.51, +0.66, +0.29), higher validation BLEU in the last five epochs ($+0.51$), and lower training loss from epoch 13 (by 0.05 at the end).
+These are not independent evidence: the test comparisons share one pair of trained models, and the same test sentences. The only noise estimate I have is the spread of validation BLEU between neighbouring epochs of the same run (standard deviation 0.31 and 0.36 over the last five epochs, which are correlated with each other), and the observed difference of 0.5 is about 1.5 times that. With a single seed I cannot say whether a second seed would reproduce the sign. I did not run a significance test and no bootstrap
+over test sentences was possible, because the trained parameters and hypotheses were not committed. A fair summary is: consistent with the paper's direction, effect size not resolved.
+
+\textbf{Why the effect may be smaller here (untested).} (i) The corpus has sentences of at most 10 words, so the ``minimal time lag'' that reversal shortens is already short. (ii) With a hidden size of 256 and 2 layers the models may be limited by capacity or data (loss floor about 3.0), not by long-range credit assignment. (iii) The smaller effective gradient from per-token normalisation, mentioned in Section 2, may slow training and leave both models under-trained.
+I did not test any of these.
+
+\textbf{Training dynamics.} The reversed model learned to produce 4-gram matches three epochs later than the forward model, yet ended with lower loss. If reversal makes early learning easier (the paper's rationale), the loss curve should lead, not trail, in the first epochs; here the reversed curve is marginally higher (by $\le0.02$) until epoch 9 and ahead only afterwards. The differences are small, one seed, and I did not follow this up.
+
+\textbf{Beam search.} Beam 5 improved both models over greedy on the 500-pair subset, and more for the forward model (+0.71 against +0.34), which shrinks the reversal gain from +0.66 to +0.29 on that subset. This agrees in direction with the paper's remark that a small beam captures most of the benefit, but I did not run beam sizes other than 5.
+
+\textbf{The failed run.} The same code with a faster decay stalls at a loss of 4.24 for both conditions, showing that the schedule, not the model or the reversal, caused it; the plateau is identical to within 0.02 for the two orderings.
+A schedule-sensitivity of this size also means that the final 5.5 to 6.0 BLEU of the second pair of runs depends on a schedule chosen after seeing the first failure; I chose it for the two conditions together, not per condition.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item One seed, one run per condition, one data split. The reversal gain of 0.3 to 0.7 BLEU is smaller than or comparable to epoch-to-epoch validation fluctuation. It is not shown to be real.
+\item No held-out perplexity was computed, so the paper's perplexity claim (5.8 to 4.7) is not tested; only training loss is available.
+\item The gradient check uses one $\varepsilon$ and has no injected-bug control. The learning-rate schedule and other command-line arguments of the reported runs are not recorded in the logs and rest on the journal.
+\item Beam search was run for width 5 on 500 pairs only. The paper's beam sizes, ensembles, rescoring of SMT n-best lists (Section 3.6) and long-sentence analysis were not attempted.
+\item The corpus is not committed, and corpus statistics are from the journal of paper 15.
+\item BLEU is an unsmoothed custom corpus BLEU on lowercased word tokens with a 4\,000-word vocabulary, so values are not comparable to published figures.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written two-layer LSTM encoder-decoder backward pass matches finite differences for all 12 tensors (medians $\le1.1\times10^{-7}$, worst entry $3.7\times10^{-6}$ at $\varepsilon=10^{-4}$), with padding on both sides; the check has no injected-bug control.
+\item At small scale, the reversed-source model has higher test BLEU than the forward model in all three evaluations (6.05 versus 5.54 greedy on 2\,000 pairs; 5.96 versus 5.67 with beam 5 on 500 pairs) and ends with lower training loss (2.963 versus 3.014). The direction matches the paper.
+\item The effect is small (about 9\,\% relative, against the paper's 17\,\%), from a single seed, and comparable to validation noise, so the paper's claim is neither confirmed nor refuted here.
+\item The decay schedule matters more than the source order at this scale: halving every epoch from epoch 5 stalled both orderings at a loss of 4.24 to 4.26.
+\item Natural follow-ups: several seeds per condition, a held-out perplexity, normalisation of the loss per sentence as in the paper, and a longer-sentence corpus where reversal should matter more.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, maxima, loss 2.565 & \texttt{16\_seq2seq/logs/gradcheck.log}, \texttt{gradcheck\_rerun\_1224.log}\\
+test BLEU (greedy 2000, greedy 500, beam 5 on 500) & \texttt{16\_seq2seq/logs/test\_bleu\_forward.json}, \texttt{test\_bleu\_reversed.json}\\
+per-epoch loss, validation BLEU, seconds, hypothesis length & \texttt{16\_seq2seq/logs/train\_forward.json}, \texttt{train\_reversed.json} (and \texttt{.log})\\
+discarded fast-decay run & \texttt{16\_seq2seq/logs/run1\_fast\_decay/}\\
+parameter count, hyperparameters, defaults & \texttt{16\_seq2seq/seq2seq.py}, \texttt{train.py}, \texttt{eval\_test.py}\\
+paper numbers (5.8, 4.7, 25.9, 30.6, 26.17, 30.59, schedule) & \texttt{16\_seq2seq/paper.pdf}, Sections 3.3--3.4 and Table 1\\
+corpus sizes & \texttt{15\_gru/JOURNAL.md} Entry 2 (data not committed)\\
+figure & \texttt{16\_seq2seq/figures/reversal\_comparison.png}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

@@ -1,0 +1,218 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing DCGAN in NumPy with a hand-written backward pass\\[2pt]
+\large Radford, Metz and Chintala, ICLR 2016, arXiv:1511.06434}
+\author{}
+\date{}
+
+\sloppy
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented the DCGAN architecture and training recipe in NumPy, with the backward pass of convolution, transposed
+convolution, batch normalisation, activations and both GAN losses derived and coded by hand, and trained a small version on real
+MNIST (60\,000 images, 12 epochs, one seed). Finite-difference checks in float64 pass for every parameter tensor of both networks
+(median relative error $2.4\times10^{-11}$ to $3.9\times10^{-8}$, worst entry $1.2\times10^{-6}$). That check has no injected-bug controls and no
+$\varepsilon$ sweep, so it shows agreement with finite differences but not that it would catch a bug, and one tensor needed a
+second evaluation at a smaller step to pass (Section~3). Training was stable: after epoch 4 the discriminator outputs settle at
+$D(x)=0.813\pm0.010$ and $D(G(z))=0.186\pm0.010$ (epochs 5--12), with no divergence. A separate MLP classifier (test accuracy $0.9718$) assigns all ten
+digit classes to generated samples, with class-prediction entropy $2.283$ against a maximum of $2.303$, but its mean confidence is lower on generated
+digits than on real ones ($0.859$ against $0.958$), and the class mix differs measurably from uniform (a $\chi^2$ test gives
+$p<10^{-30}$ against uniform and $p\approx10^{-14}$ against real test images). Interpolating between random latent vectors gives smooth
+frame-to-frame changes. This is a single-seed MNIST demonstration with a small network. It does not reproduce the paper's LSUN, faces or ImageNet
+results, no FID or Inception score was computed, and none of the paper's architectural guidelines was ablated.
+\end{abstract}
+
+\section{The paper and what it claims}
+A generator $G$ maps $z\sim p_z$ to an image, a discriminator $D$ outputs the probability that its input is real, and the two play
+\begin{equation}
+\min_G\max_D\; \mathbb E_{x\sim p_{\mathrm{data}}}[\log D(x)]+\mathbb E_{z\sim p_z}[\log(1-D(G(z)))].
+\end{equation}
+In practice $G$ minimises the non-saturating form $-\mathbb E_z[\log D(G(z))]$. The paper's contribution is a set of architectural
+guidelines that made convolutional GANs train stably: replace pooling by strided convolutions (discriminator) and fractionally strided
+convolutions (generator); use batch normalisation in both networks except the generator output layer and the discriminator input layer; remove fully
+connected hidden layers; use ReLU in the generator with Tanh at the output; use LeakyReLU (slope 0.2) in the discriminator. Training uses Adam with
+learning rate $2\times10^{-4}$ and $\beta_1=0.5$, weights drawn from $\mathcal N(0,0.02^2)$, and minibatches of 128. The paper trains on LSUN bedrooms, a
+faces set and ImageNet-1k, evaluates features on CIFAR-10 and SVHN, and shows latent interpolation and vector arithmetic. Its claims are
+qualitative apart from the classification numbers, and this report compares against none of those numbers. The paper PDF is not in this worktree and
+was not re-read for this report.
+
+This report tests three things: (i) that the hand-derived backward pass is correct, (ii) that the recipe above trains stably in this
+implementation on a dataset I can afford, and (iii) what a post-hoc evaluation of the resulting samples can and cannot say.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated first)}
+\begin{itemize}\itemsep0pt
+\item \emph{Dataset and scale.} Real MNIST train (60\,000 images, 28$\times$28 zero-padded with the background value to 32$\times$32, scaled to $[-1,1]$) instead of
+ LSUN, faces and ImageNet-1k. Nothing here speaks to the paper's bedroom or face results.
+\item \emph{Small networks.} The Kaggle run used \texttt{--c 64 --d 32}: $G$ has 144\,864 parameters and $D$ has 166\,785 (counted by building the
+ networks with the committed code). The generator is $100\to1024\to64{\times}4{\times}4\to32{\times}8{\times}8\to16{\times}16{\times}16\to1{\times}32{\times}32$,
+ the discriminator has 32, 64 and 128 convolution channels. The paper's networks are much wider.
+\item \emph{12 epochs, one seed (0), one run.} No error bars. 468 minibatches per epoch (60\,000 images, batch 128, last partial batch dropped), 5\,616 updates in total.
+\item \emph{Separate real and fake batches in $D$.} The real and generated minibatches pass through $D$ one after the other, so batch-norm statistics
+ are computed separately for each. Concatenating them would give different statistics. I did not test whether this matters.
+\item \emph{Discriminator head.} The last layer is a linear map to one logit (the loss uses $\mathrm{softplus}$ for numerical stability) instead of a
+ final convolution. The generator has a bias in its input projection; convolutions have no bias because batch norm follows.
+\item \emph{Sampling mode.} The saved parameter file holds weights only, no batch-norm running averages. Per-epoch sample grids in \texttt{train.py} use running statistics
+ collected during training. The evaluation script generates with batch statistics (batches of 250), the usual DCGAN sampling mode, so the grids and the evaluation images are produced in slightly different modes.
+\end{itemize}
+
+\subsection{Code}
+\texttt{layers.py} implements convolution and transposed convolution through \texttt{im2col} and \texttt{col2im}, a linear layer, batch norm over $(N,H,W)$
+per channel, ReLU, LeakyReLU and Tanh, and a sequential container; every layer stores its gradients next to its parameters.
+\texttt{dcgan.py} builds the networks, the two loss functions and Adam. \texttt{train.py} trains, \texttt{eval\_gen.py} evaluates, and
+\texttt{test\_gradcheck.py} checks gradients. No autodiff library is used; \texttt{matplotlib} is used for figures and \texttt{wandb} for logging.
+
+\textbf{Backward derivations.} For a convolution with columns matrix $C$ (from \texttt{im2col}) and weights $W$, $y=CW^\top$, so
+$\partial L/\partial W=(\partial L/\partial y)^\top C$ and the input gradient is \texttt{col2im}$\big((\partial L/\partial y)\,W\big)$. A transposed convolution
+is the transpose of this operator: its forward pass is \texttt{col2im} and its backward pass is \texttt{im2col} of the upstream gradient. Batch norm
+uses the standard closed form with $m=N H W$ values per channel and $\hat x$ the normalised input:
+\begin{equation}
+\frac{\partial L}{\partial x}=\frac{\gamma}{m\sqrt{\sigma^2+\epsilon}}\Big(m\,\frac{\partial L}{\partial \hat y}-\sum\frac{\partial L}{\partial \hat y}-\hat x\sum\frac{\partial L}{\partial \hat y}\,\hat x\Big).
+\end{equation}
+The discriminator loss is $\mathrm{softplus}(-\ell_r)+\mathrm{softplus}(\ell_f)$ averaged over the batch, with logit derivatives
+$-\sigma(-\ell_r)/B$ and $\sigma(\ell_f)/B$. The generator loss is $\mathrm{softplus}(-\ell_f)$ and its gradient is back-propagated through $D$ into $G$.
+During that pass $D$'s own parameter gradients are overwritten and are never applied, because only the generator's optimiser steps.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} builds a tiny pair of networks ($z$-dimension 5, $G$ with $c=8$, $D$ with $d=4$, batch of 6, float64). Because the paper's initialisation
+($\sigma=0.02$) makes gradients tiny and batch norm scale invariant, every parameter is perturbed by $\mathcal N(0,0.3^2)$ first. For each tensor, 24 randomly chosen
+entries (all entries for the 1-element bias) are compared with central differences at $\varepsilon=10^{-5}$ using relative error with an absolute floor of $10^{-6}$.
+The run passes if the median over entries is below $10^{-6}$ and the maximum below $10^{-4}$. If the maximum exceeds $10^{-4}$ the tensor is re-evaluated at
+$\varepsilon/100$ and the second numbers are the ones recorded.
+
+All 20 parameter tensors pass (9 discriminator tensors through the discriminator loss, 11 generator tensors through the generator loss and $D$). Medians lie between
+$2.4\times10^{-11}$ and $3.9\times10^{-8}$, and the worst single entry is $1.2\times10^{-6}$ (\texttt{logs/gradcheck.log}). The same script run before training on the Kaggle
+kernel passed with medians $2.4\times10^{-11}$ to $2.7\times10^{-8}$ and worst entry $9.6\times10^{-7}$ (\texttt{logs\_kaggle/kaggle\_stdout.log}); I also re-ran it locally for this report and reproduced the committed local log line for line.
+
+\textbf{What this check does not show.} (a) There is no $\varepsilon$ sweep and there are no injected-bug controls, so the check was never shown to fail on a wrong gradient. (b) In both logs the tensor
+\texttt{G 7.ConvT.W} carries an ``eps/100'' annotation. By the logic of the script that means its first evaluation at $\varepsilon=10^{-5}$ had a maximum error of at least
+$10^{-4}$ and the logged numbers are from the repeat. The first-pass numbers were not logged. The journal's statement that the repeat ``gave the same error'' is therefore not supported by the log, which only
+holds the repeat values. The likely explanation, a ReLU sign flip inside the finite-difference interval, is consistent with an ad hoc sweep I ran for this report on different random entries of the same tensor (maximum
+error $0.88$ at $\varepsilon=10^{-3}$, $0.04$ at $10^{-4}$, $3\times10^{-8}$ at $10^{-5}$; not committed, so do not cite it as evidence), but it is a likelihood, not a logged result. (c) Replacing a failing
+first pass by a better second pass makes the pass criterion softer than a single-$\varepsilon$ rule. (d) The check covers a tiny network and one batch.
+
+\section{Experimental setup}
+\textbf{Data.} MNIST train, 60\,000 images, from the public mirror \texttt{ossci-datasets.s3.amazonaws.com} via \texttt{mnist\_data.py}. Evaluation uses the first 5\,000 MNIST test images as the real reference and
+the first 10\,000 train images for the nearest-neighbour check.
+
+\textbf{Training.} \texttt{train.py --epochs 12 --c 64 --d 32 --deadline 149 --wandb --tag kaggle}: batch 128, Adam ($2\times10^{-4}$, $\beta_1=0.5$, $\beta_2=0.999$) for both networks, $z\sim U[-1,1]^{100}$,
+non-saturating generator loss, seed 0, fixed 64-vector $z$ (seed 123) for the per-epoch sample grids. Each iteration does one discriminator update then one generator update, with a fresh $z$ for the generator step.
+
+\textbf{Platform.} A Kaggle CPU kernel. The twelve epochs took $441\pm6$\,s each (sample std), $5\,292$\,s in total (88.2 min); the kernel log reports 88.9 min for the whole job including the gradient check.
+The 149-minute deadline was not reached. wandb ran offline because the kernel had no API key, and the final \texttt{wandb sync} returned code 1, so there is no online wandb record, only the JSON and log files. The Kaggle stdout log prints every
+line twice; the epoch table below is read from \texttt{train\_kaggle.json}, which holds twelve rows, one per epoch. The journal records that the outputs of this kernel and of paper 24 came back with swapped kernel slugs
+and were assigned by file content; I cannot re-check that from the files here.
+
+\textbf{Evaluation} (\texttt{eval\_gen.py}, 4\,s on a laptop CPU). A $784\!-\!256\!-\!10$ ReLU MLP is trained for 3 epochs on real MNIST train (SGD with momentum 0.9, learning rate 0.05, batch 128; test accuracy on all 10\,000 test images
+$0.9718$). It then classifies 5\,000 generated digits (cropped back to 28$\times$28, batch-statistics mode), 5\,000 real test digits, and 1\,000 uniform-noise images. I report the predicted-class histogram and its entropy, the mean maximum softmax probability (confidence),
+the share with confidence $>0.9$, and the mean Euclidean distance from each image to its nearest neighbour among 10\,000 real training images. This is a weak proxy: the classifier never saw padded 32$\times$32 inputs or generator artefacts, and it is
+not FID or Inception score.
+
+\section{Results}
+\subsection{Training dynamics}
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rccccc}\toprule
+epoch & $D$ loss & $G$ loss & $D(x)$ & $D(G(z))$ & $G$ grad norm\\\midrule
+1 & 0.238 & 3.885 & 0.934 & 0.077 & 33.6\\
+2 & 0.285 & 3.695 & 0.922 & 0.075 & 21.8\\
+4 & 0.484 & 2.512 & 0.838 & 0.162 & 16.7\\
+8 & 0.553 & 2.199 & 0.799 & 0.200 & 26.9\\
+12 & 0.463 & 2.502 & 0.832 & 0.169 & 39.5\\\midrule
+mean $\pm$ std, ep.\ 5--12 & $0.514\pm0.028$ & $2.301\pm0.103$ & $0.813\pm0.010$ & $0.186\pm0.010$ & $29.2\pm6.7$\\\bottomrule
+\end{tabular}
+\caption{Epoch averages of the per-batch quantities (single run, seed 0). The last row is mean and sample std ($n-1$) over the eight epoch values, a measure of drift across epochs, not of seed variability. Source: \texttt{logs\_kaggle/train\_kaggle.json}.}
+\end{table}
+The discriminator wins early ($D(x)=0.93$, $D(G(z))=0.08$ in epoch 1), then the game settles near $D(x)\approx0.81$ and $D(G(z))\approx0.19$. Neither loss collapses toward zero and nothing diverges in 12 epochs. The generator gradient norm
+falls to a minimum of 16.7 in epoch 4 and then rises steadily to 39.5 in epoch 12, above its epoch-1 level of 33.6. I do not know what drives the rise (more confident
+discriminator features, growing parameter norms, or the start of an instability); with 12 epochs I cannot say whether it would continue.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle/training_curves_kaggle.png}
+\caption{Losses, discriminator outputs and generator gradient norm per epoch (\texttt{figures\_kaggle/training\_curves\_kaggle.png}).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\begin{minipage}{0.3\textwidth}\centering\includegraphics[width=\textwidth]{figures_kaggle/samples_kaggle_ep001.png}\\ epoch 1\end{minipage}\hspace{0.05\textwidth}
+\begin{minipage}{0.3\textwidth}\centering\includegraphics[width=\textwidth]{figures_kaggle/samples_kaggle_ep012.png}\\ epoch 12\end{minipage}
+\caption{The same 64 latent vectors after epochs 1 and 12, generated with running batch-norm statistics (\texttt{figures\_kaggle/samples\_kaggle\_ep001.png}, \texttt{samples\_kaggle\_ep012.png}). Epoch-12 samples are recognisable but imperfect, with broken strokes and some malformed digits; the images are visibly rougher than the interpolation frames below, which use batch statistics.}
+\end{figure}
+
+\subsection{Classifier evaluation of generated samples}
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}\toprule
+set & $n$ & mean confidence & share $>0.9$ & class entropy (max 2.303) & mean NN distance\\\midrule
+generated & 5\,000 & 0.859 & 0.607 & 2.283 & 5.48\\
+real test & 5\,000 & 0.958 & 0.885 & 2.299 & 4.77\\
+uniform noise & 1\,000 & 0.590 & 0.021 & 0.995 & 15.05\\\bottomrule
+\end{tabular}
+\caption{Classifier statistics (single generator, single sample of images, no repeats). Source: \texttt{logs\_kaggle/eval\_gen\_kaggle.json}.}
+\end{table}
+Predicted-class shares of generated images range from $0.067$ (class 5) to $0.131$ (class 7); for real test images the same classifier gives $0.088$ to $0.117$ (\texttt{figures\_kaggle/class\_hist\_kaggle.png}).
+Counts for the ten classes (generated): 631, 493, 442, 582, 436, 337, 471, 656, 394, 558.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.55\textwidth]{figures_kaggle/class_hist_kaggle.png}
+\caption{Predicted class shares, generated against real test (\texttt{figures\_kaggle/class\_hist\_kaggle.png}).}
+\end{figure}
+
+\textbf{Class coverage.} Every class appears, so there is no collapse to a few digits. A Pearson $\chi^2$ test on the counts above (recomputed for this report, not in the logs) rejects a uniform class mix ($\chi^2=195.5$, 9 degrees of freedom, $p<10^{-30}$), but the
+real test sample also deviates from uniform ($\chi^2=36.4$, $p=3\times10^{-5}$), because MNIST is itself not balanced. The more relevant comparison, generated against real test counts, gives $\chi^2=86.4$, $p\approx10^{-14}$. The entropy deficit of the generated set ($2.303-2.283=0.020$) is about 20 times
+what 5\,000 draws from an exactly uniform source would give (about $9/(2\cdot5000)=0.0009$), and about five times that of the real set ($0.004$). So the generator's class mix is mildly but measurably skewed: it over-produces
+class 0 (by 3.2 points over the real sample's share) and class 7 (2.5 points) and under-produces class 5 (2.1 points). Whether the skew is the generator's or the classifier's (it may read some malformed generated digits as 0 or 7) cannot be told from this test.
+
+\textbf{Quality.} The classifier is less sure of generated digits (mean confidence $0.86$ against $0.96$, confident share $61\%$ against $88\%$), consistent with the visible roughness in Figure~2. Mean NN distance to real training images is $5.5$ for generated and $4.8$ for real test digits, against $15.1$ for noise,
+so generated samples are not near-copies of the 10\,000 training images searched. That is a crude check against a one-sixth subset of the training set; it does not rule out memorisation of the others, and within-class diversity is not measured.
+
+\subsection{Latent interpolation}
+Eight random $z$ pairs, ten linear steps each, generated in one batch of 250 with batch statistics.
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{figures_kaggle/interpolation_kaggle.png}
+\caption{Interpolation paths with classifier predictions below each frame (\texttt{figures\_kaggle/interpolation\_kaggle.png}).}
+\end{figure}
+Frames change smoothly in thickness, slant and topology (for example a 7 closing into a 9, a 5 thickening into a 3 and then a 6). The predicted class changes at plausible points, though several paths contain ambiguous mid-path frames
+and some paths change class two or three times. This shows the latent mapping is continuous at this scale, which the paper cites as evidence against memorisation. No attribute or vector arithmetic was attempted, so nothing is shown about disentangled directions. The paths come from one random draw and were not selected.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item The paper's actual experiments (LSUN, faces, ImageNet, feature-classification on CIFAR-10 and SVHN, vector arithmetic) were not attempted. This is not a reproduction of the paper's results.
+\item One seed, one 12-epoch run. Stability under other seeds and longer training is unknown, and the generator gradient norm is rising at the end of the run.
+\item No ablation of any guideline (batch norm, LeakyReLU against ReLU, strided convolution against pooling, separate real and fake batches). The paper's central claim, that these choices are what stabilise training, is untested here.
+\item No FID, Inception score or precision and recall. The only sample-quality measurement is an MLP classifier with $97.2\%$ test accuracy, which is a coarse judge.
+\item The gradient check lacks injected-bug controls and an $\varepsilon$ sweep, and one tensor passed only after a repeat evaluation whose first-pass numbers were not saved (Section~3).
+\item Sample grids and evaluation images use different batch-norm modes, and the saved weights lack running statistics, so a user cannot reproduce the epoch-12 grid exactly from the saved parameter file.
+\item No online wandb record exists for the Kaggle run (offline, sync failed).
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward passes of all layers and both GAN losses agree with central finite differences to a median of $2.4\times10^{-11}$ to $3.9\times10^{-8}$ on a tiny float64 network (\texttt{logs/gradcheck.log}); the strength of this evidence is limited as stated in Section~3.
+\item The DCGAN recipe trains stably in this implementation on MNIST for 12 epochs: no divergence, $D(x)=0.813\pm0.010$ and $D(G(z))=0.186\pm0.010$ over epochs 5--12 (\texttt{logs\_kaggle/train\_kaggle.json}). One seed only.
+\item Generated digits cover all ten classes and are not near-copies of the first 10\,000 training images, but they are measurably sloppier than real digits to a 97\%-accurate classifier (confidence $0.86$ against $0.96$) and the class mix is mildly skewed (\texttt{logs\_kaggle/eval\_gen\_kaggle.json}).
+\item The latent space is smooth under linear interpolation at this scale (\texttt{figures\_kaggle/interpolation\_kaggle.png}).
+\item The natural follow-ups are several seeds, the guideline ablations, a stronger sample metric, and a run longer than 12 epochs to see whether the generator gradient norm keeps rising.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.36\textwidth}p{0.57\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians and maxima (local) & \texttt{27\_dcgan/logs/gradcheck.log}\\
+gradcheck on Kaggle & \texttt{27\_dcgan/logs\_kaggle/kaggle\_stdout.log}\\
+epoch table, timing, $D(x)$, $D(G(z))$, gradient norm & \texttt{27\_dcgan/logs\_kaggle/train\_kaggle.json}\\
+classifier accuracy, class histograms, confidence, NN distance & \texttt{27\_dcgan/logs\_kaggle/eval\_gen\_kaggle.json}, \texttt{eval\_gen\_kaggle.log}\\
+$\chi^2$ tests, entropy deficits, parameter counts, epoch-mean statistics & recomputed from those files and the committed code for this report\\
+figures & \texttt{27\_dcgan/figures\_kaggle/}\\
+smoke runs (1 epoch, 2\,000 images) & \texttt{logs/train\_t\_smoke.json}, \texttt{logs\_kaggle/train\_smoke.json}\\
+history, deviations, swapped-slug note & \texttt{27\_dcgan/JOURNAL.md}\\
+code & \texttt{27\_dcgan/layers.py}, \texttt{dcgan.py}, \texttt{train.py}, \texttt{eval\_gen.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+\end{document}

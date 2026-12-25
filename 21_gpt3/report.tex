@@ -1,0 +1,260 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing GPT-3's architecture and scaling methodology in NumPy with a hand-written backward pass\\[2pt]
+\large Brown et al., NeurIPS 2020, arXiv:2005.14165}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented the one architectural change that GPT-3 makes to GPT-2 (alternating dense and locally banded attention
+layers) in NumPy with a hand-written backward pass, trained a ladder of five models from 6.6\,k to 671\,k non-embedding
+parameters on WikiText-2 with a fixed budget of 4.10\,M tokens, and probed in-context learning. The scale is about $10^{-6}$ of
+the paper's (largest model 0.78\,M parameters against 175\,B, 4.2\,M training tokens against 300\,B). The backward pass matches
+central finite differences (worst per-tensor median relative error $1.4\times10^{-7}$ in float64), and five injected bugs are all caught. Validation loss falls monotonically with size from $5.060$ to $4.163$ nats per token (banded
+variant). The banded-alternating variant is lower than full dense attention at all five sizes, by 0.009 to 0.041 nats; with
+one seed for the dense runs and a seed standard deviation of 0.0105 nats measured on two sizes, only the largest gaps are
+distinguishable from noise and I make no significance claim. A pure power law fitted to the five points gives
+$\alpha=0.042$, but it leaves systematic residuals of up to 0.05 nats (about 4.7 seed standard deviations), and when the
+offset $c$ is left free the exponent is not identified (bootstrap 95\,\% interval $[0.040,\,0.224]$). In-context learning, which
+is the paper's headline result, is \emph{not} reproduced: every word-task cell is at chance or at the frequency prior, and even
+a prefix that contains the exact target text lowers the loss by at most 0.017 nats. The largest model only reaches the loss of
+a smoothed bigram model (4.174 nats).
+\end{abstract}
+
+\section{The paper and what is testable here}
+GPT-3 uses the GPT-2 model (pre-normalisation, modified initialisation, reversible BPE tokenisation) with one stated change in
+Section~2.1: \emph{alternating dense and locally banded sparse attention patterns in the layers of the transformer, similar to the
+Sparse Transformer}. For layer $\ell$ with window $w$, attention is
+\begin{equation}
+\mathrm{Attn}_\ell(X)=\mathrm{softmax}\!\Big(\tfrac{QK^{\top}}{\sqrt{d_k}}+M_\ell\Big)V,\qquad
+(M_\ell)_{ij}=\begin{cases}0 & j\le i\ \text{and, for banded layers, } i-j<w\\ -\infty & \text{otherwise.}\end{cases}
+\end{equation}
+The paper does not give the band width. Section~3 and Figure~3.1 report that validation loss follows a power law in compute,
+and Section~3.9.2 reports few-shot accuracy on word-scrambling tasks that rises smoothly with model size, with small models
+near zero. Table~2.1 lists eight sizes from 125\,M to 175\,B parameters, $d_{ff}=4d_{model}$, all trained on 300\,B tokens.
+Everything else the paper evaluates (LAMBADA, SuperGLUE, translation, arithmetic) needs a model roughly $10^{6}$ times larger and was not
+attempted. The paper PDF is not in the repository; paper statements here are taken from the journal's reading of it
+(\texttt{21\_gpt3/JOURNAL.md}, Entry 1) and were not re-read for this report.
+
+Three questions are therefore testable at this scale: (i) is the banded-alternating backward pass correct; (ii) how do loss and
+its power-law fit behave on a small ladder, and does the banded pattern cost or gain accuracy relative to dense attention;
+(iii) is any in-context learning measurable.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Scale.} Context 128 (paper 2048), vocabulary 1\,024 from a byte-level BPE with 768 merges learned on the train split (paper 50\,257),
+ 4\,240\,471 training tokens and 444\,096 validation tokens of WikiText-2 raw (paper: 300\,B filtered tokens). Every model sees the same
+ budget, $2000\times16\times128=4.096$\,M tokens, which is 0.966 of an epoch, with windows drawn at random.
+\item \emph{Ladder.} Sizes follow the shape of Table~2.1 (depth grows with width, $d_{head}=16$, $d_{ff}=4d$) but not its numbers
+ (layers, width, heads): xxs (2, 16, 1), xs (2, 32, 2), s (3, 48, 3), m (4, 64, 4), l (6, 96, 6). Non-embedding parameters are 6\,560, 25\,408,
+ 84\,816, 199\,936 and 671\,040. The paper's smallest model already has 12 layers and $d=768$.
+\item \emph{One learning rate.} $10^{-3}$ for every size (paper: $6\times10^{-4}$ falling to $0.6\times10^{-4}$ with size). No sweep was done.
+\item \emph{Band width.} $w=16$ of 128, my choice. Layer 0 is dense and odd layers are banded, so xxs and xs (2 layers) have one banded layer,
+ s has one, m has two, l has three.
+\item \emph{Mask instead of a kernel.} The band is a mask on the dense score matrix. Numerically this equals a banded kernel, but there is no
+ speed or memory gain in NumPy, so nothing here speaks to the cost side of sparse attention.
+\item \emph{Loss against $N$ instead of compute.} At a fixed token budget compute is proportional to $N$, so the two axes coincide up to embedding and attention terms.
+ Exponents are not directly comparable to Figure~3.1, which plots against compute.
+\item \emph{Own task constructions.} The paper's word list for scrambling is not available. Words are the most frequent 5 to 10 letter words of the WikiText-2 train split.
+ The ``related passages'' cloze probe is my own design.
+\item \emph{Precision.} Training is float32 and gradcheck is float64 on the same code.
+\end{itemize}
+
+\subsection{What was built}
+\texttt{gpt3.py} starts from the GPT-2 model of paper 20 (pre-LN, GELU, tied output embedding, residual projections scaled by
+$1/\sqrt{2L}$) and adds a per-layer window (\texttt{win\_of}) with modes \texttt{dense}, \texttt{alt} and \texttt{band}. The backward pass needs
+no new derivation: masked scores carry weight exactly zero after the softmax, so the usual softmax backward
+$\partial s_{ij}=a_{ij}(\partial a_{ij}-\sum_k a_{ik}\partial a_{ik})/\sqrt{d_k}$ gives exactly zero gradient to them. That is the property the
+gradcheck tests. Training (\texttt{train.py}) uses AdamW ($\beta=(0.9,0.99)$, weight decay 0.1 on matrices only), 200 warmup steps then cosine to 10\,\% of the peak,
+gradient clipping at 1.0, dropout 0.1, batch 16. \texttt{icl.py} holds the probes of Section~5, \texttt{fit.py} the scaling fit and figures,
+\texttt{pipeline.py} the job pool (14 single-thread jobs, 4 in parallel).
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} runs in float64 on a 2-layer model with $d=8$, 2 heads, $V=17$, $T=8$, batch 3, window 3 (so the band is active), with parameters
+perturbed by $0.3\,\mathcal N(0,1)$ to avoid a degenerate initialisation. For every tensor it draws 30 entries, computes central differences with $\varepsilon=10^{-6}$
+and the relative error $|g-n|/\max(10^{-8},|g|+|n|)$, and reports the median per tensor. The pass rule is a median below $10^{-5}$.
+Note that the rule is on the median, so single entries can be worse; the log also prints the maximum, and the largest is $1.9\times10^{-5}$
+(\texttt{l1.Wq}, alt). The tensors \texttt{bk} have exactly zero gradient (the softmax is invariant to a shift of the key bias) and are checked by a separate rule: gradient below $10^{-12}$ and finite difference below $10^{-8}$.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{p{0.52\textwidth}p{0.40\textwidth}}\toprule
+check & result\\\midrule
+worst per-tensor median, dense / alt / band (36 tensors each) & $7.9\times10^{-8}$ / $1.0\times10^{-7}$ / $1.4\times10^{-7}$\\
+eps sweep, alt, worst median at $\varepsilon=10^{-3},10^{-5},10^{-7}$ & $1.1\times10^{-6}$, $9.5\times10^{-9}$, $1.4\times10^{-6}$\\
+negative control \texttt{bandstale} (backward uses the unbanded attention) & 0.45 (alt), 0.39 (band)\\
+negative control wrong \texttt{scale} / wrong GELU derivative / dropped residual & 0.34 / 0.30 / 1.0\\
+attention outside band; row sums & exactly 0.0; error $2.2\times10^{-16}$\\
+$w\ge T$ against dense; banded against dense & 0.0 difference; 0.65 difference\\
+receptive field, 1 banded layer ($w=3$, reach 2) / 2 layers (reach 4), change beyond reach & 0.0 / 0.0 (sanity inside reach 0.74 / 0.017)\\
+negative control \texttt{noband} (mask removed) & change beyond reach 1.3\\
+causality, dense and alt, change at positions before the edited token & 0.0\\
+byte-level BPE round trip on mixed unicode text & exact, 2.53 bytes per token\\\bottomrule
+\end{tabular}
+\caption{Gradcheck summary. Source: \texttt{21\_gpt3/logs/gradcheck.log}, final line \texttt{RESULT PASS}.}
+\end{table}
+
+\textbf{Noise versus bug.} The error of a correct gradient traces a U against $\varepsilon$ (truncation falling as $\varepsilon^2$, round-off rising as $1/\varepsilon$),
+whereas an incorrect gradient leaves a floor. The sweep above shows the U for the banded variants, with a minimum of about $10^{-8}$ at $10^{-5}$, and each injected bug sits at
+$0.3$ to $1$, seven or more orders of magnitude above that minimum. The receptive-field test is the one that is specific to this paper:
+$L$ stacked banded layers of window $w$ reach back $L(w-1)$ positions, and the test finds exactly zero influence beyond that distance and non-zero influence inside it.
+Consequence worth noting for the model: in the alternating pattern every dense layer gives each position the whole prefix, so the banded layers leave the total reach unchanged.
+The re-run of this log on the build before the full run is described in the journal (Entry 6); the log committed is the one quoted here.
+
+\section{Experimental setup}
+\textbf{Platform.} A single Mac, local run of \texttt{python3 pipeline.py full 120 2000}, single-thread BLAS, up to 4 jobs in parallel. The pool of 14 jobs finished in 65.3 minutes wall time
+(last line of \texttt{logs\_local\_full.out}; the journal says ``about 100 min'', which the log does not support) and all 14 exit codes are 0. wandb ran offline and was not synced, so there is no online record; the raw per-run JSON files are the record.
+The journal states that a Kaggle copy of this run was never launched, and no Kaggle output is in the repository.
+
+\textbf{Runs.} Five sizes $\times$ {alt, dense} at seed 0, plus seeds 1 and 2 of alt for xxs and xs, 14 runs in total. All 14 completed 2000 steps (\texttt{stopped\_early} false, \texttt{diverged\_at} null in every file),
+so no run is excluded and no gap is filled. Job durations were 4.8 min (xxs) to 50.0 min (l). Seed 0 for alt and dense uses the same initial weights, the same batch order and the same dropout stream; only the mask differs.
+
+\textbf{Metric.} Validation loss in nats per BPE token on all 444\,032 validation positions (3\,469 windows of 128), field \texttt{final\_full\_val.val\_loss}. The per-run field \texttt{final\_val\_loss} is the last in-training evaluation on only 128 windows
+and differs from it by up to 0.014 nats (for example xs dense $4.719$ against $4.705$); all fits and tables use the full value.
+
+\textbf{Baselines on the same tokens} (\texttt{logs/data\_stats.json}): uniform $\ln1024=6.931$, unigram 5.999, interpolated bigram 4.174 nats (smoothing weight chosen on the last 10\,\% of train).
+
+\textbf{Statistics.} Means and standard deviations over seeds use the sample standard deviation ($n-1$). Only xxs and xs have replicate seeds (three each, alt only), so the seed noise $\sigma$ rests on 4 degrees of freedom.
+
+\section{Results}
+\subsection{Loss against size, banded-alternating against dense}
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrrc}\toprule
+size & non-emb.\ params & val loss alt & val loss dense & alt $-$ dense & gap / $(\sqrt2\sigma)$ & minutes (alt)\\\midrule
+xxs & 6\,560 & 5.0600 & 5.0692 & $-0.0092$ & $-0.62$ & 4.8\\
+xs & 25\,408 & 4.6906 & 4.7049 & $-0.0143$ & $-0.96$ & 7.0\\
+s & 84\,816 & 4.4766 & 4.5054 & $-0.0288$ & $-1.94$ & 13.6\\
+m & 199\,936 & 4.3353 & 4.3765 & $-0.0412$ & $-2.77$ & 24.2\\
+l & 671\,040 & 4.1627 & 4.1817 & $-0.0190$ & $-1.28$ & 50.0\\\bottomrule
+\end{tabular}
+\caption{Validation loss at seed 0 (single run per cell), recomputed from \texttt{logs/<size>\_<attn>\_s0.json}. The last column of the gap block scales each gap by the standard deviation of a difference of two independent
+runs, $\sqrt2\,\sigma$ with $\sigma=0.0105$ nats from Table~\ref{tab:rep}. Because alt and dense share initialisation and batch order the true difference noise is probably smaller, but I did not measure it.}
+\label{tab:ladder}\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lccccc}\toprule
+size (alt) & seed 0 & seed 1 & seed 2 & mean & sample std\\\midrule
+xxs & 5.0600 & 5.0841 & 5.0598 & 5.0680 & 0.0140\\
+xs & 4.6906 & 4.6838 & 4.6806 & 4.6850 & 0.0051\\\bottomrule
+\end{tabular}
+\caption{Seed replicates. Pooled $\sigma=\sqrt{(0.0140^2+0.0051^2)/2}=0.0105$ nats, which is the value used by \texttt{fit.py}. Source: \texttt{logs/xxs\_alt\_s*.json}, \texttt{logs/xs\_alt\_s*.json}.}
+\label{tab:rep}\end{table}
+
+Loss decreases at every step up the ladder for both variants. The banded-alternating model is lower than dense at all five sizes. In units of the seed spread the gaps are 0.6, 1.0, 1.9, 2.8 and 1.3, so only the m gap
+is clearly beyond what two independent runs would produce (and with 4 degrees of freedom for $\sigma$ the corresponding $t$ quantile is 2.78, so even that is borderline). The sign is the same at all five sizes, which has probability $2/2^{5}=0.0625$ under a coin-flip null if the sizes were independent, and they are not (same data, same seed).
+I therefore report the direction as consistent and the size of the effect as unresolved. The curves in Figure~\ref{fig:alt} show the same ordering throughout training.
+A context sweep on the final models (\texttt{ctx\_sweep}) gives, for l, a loss of 4.165 (alt) and 4.181 (dense) at context 128 and nearly equal values (4.505 and 4.506) at context 1, as expected when there is no context to restrict.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures/alt_vs_dense.png}
+\caption{Left: validation loss during training (every 250 steps, 128-window evaluation), darker is larger. Right: final alt minus dense per size (\texttt{figures/alt\_vs\_dense.png}).}
+\label{fig:alt}\end{figure}
+
+\textbf{How good are the models.} The bigram baseline is 4.174 nats. The l model with banded-alternating attention is 4.163, 0.012 below it; the l dense model is 4.182, 0.007 above it. The journal says the largest model ``only just reaches the bigram baseline'', which is accurate for alt and
+slightly generous for dense. Per byte the l alt model is 2.331 bits (unigram 3.359, bigram 2.337). These are small-scale loss curves of models that do not yet model language well.
+
+\subsection{Power-law fit}
+The paper's form is $L(N)=aN^{-\alpha}+c$. With five points the three parameters cannot be separated, and \texttt{fit.py} reports both the free-$c$ fit and the $c=0$ fit, with a parametric bootstrap (500 redraws, noise $\sigma=0.0105$; for dense $\sigma$ is borrowed from alt).
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccc}\toprule
+variant & $c=0$: $\alpha$ (95\,\% boot.) & $c$ free: $\alpha$ (95\,\% boot.) & $c$ free: $c$ (95\,\% boot.) & share of redraws with $c=0$\\\midrule
+alt & 0.0417 [0.0405, 0.0429] & 0.042 [0.040, 0.224] & 0.00 [0.00, 3.69] & 77\,\%\\
+dense & 0.0407 [0.039, 0.042] & 0.041 [0.039, 0.042] & 0.00 [0.00, 0.00] & 99\,\%\\\bottomrule
+\end{tabular}}
+\caption{Fits to the five seed-0 points (\texttt{logs/ladder\_fit.json}, \texttt{figures/summary.md}). The interval covers seed noise only and excludes the choice of functional form. The $c=0$ $\alpha$ for dense is 0.0407 in my recomputation from the raw losses and printed as 0.041 in the log.}
+\end{table}
+Two problems with reading these numbers. First, the $c=0$ power law is a poor description of the data. The log-space fit residuals are small (root-mean-square 0.0076 in $\ln L$), but \texttt{fit.py} labels this number ``rmse'' in nats. In loss units
+the residuals of the alt fit are $+0.050,\,-0.045,\,-0.026,\,-0.010,\,+0.032$ nats from xxs to l (rmse 0.035), up to 4.7 seed standard deviations, and have the opposite signs at the two ends, which indicates curvature.
+The local slope $-\Delta\ln L/\Delta\ln N$ between neighbouring sizes falls from 0.056 to 0.034 for alt and from 0.055 to 0.034--0.038 for dense. Second, when $c$ is free the exponent is not identified: the alt bootstrap interval for $\alpha$ is [0.040, 0.224] and $c$ reaches 3.7.
+A direct loss-space least-squares fit with free $c$ that I ran for this report (not a committed number) gives for alt $\alpha=0.20$, $c=3.6$, rmse 0.010 nats, which is consistent with that wide interval and says the data cannot distinguish a slow power law from a power law with a large floor.
+The journal quotes the paper's Kaplan-style exponent as about 0.076 for parameters. My $c=0$ value of 0.042 is lower, but given the misfit and the unidentifiability I claim neither agreement nor disagreement.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/scaling_law.png}
+\caption{Left: loss against $N$ with fits and the seed-noise bootstrap band. Centre: bootstrap distribution of $\alpha$ with $c$ free; the alt histogram has a second mode near 0.2. Right: loss at context 128 from the final context sweep (\texttt{figures/scaling\_law.png}).}
+\end{figure}
+
+\subsection{In-context learning}
+Entry 5 of the journal fixed the claim rule before the run: a probe counts as showing in-context learning only if its interval excludes the chance or zero value and the $k>0$ result beats the $k=0$ result by more than the interval.
+\textbf{Probe A (cloze).} 300 target blocks of 40 tokens from the validation split, scored on tokens 8 to 39 (32 tokens each), with a prefix of $k=0,1,2$ other blocks: random, or the most similar by tf-idf cosine (adjacent blocks excluded), or the target itself (copy control).
+The quantity of interest is the paired difference loss(random $k$) $-$ loss(related $k$), with a 2000-resample bootstrap over the 300 targets. \textbf{Probe B (word tasks).} Reversed word (RW), shuffled interior letters (A1) and copy (COPY), with $K=0,1,5$ demonstrations, 100 words per cell,
+scored by ranking the true word among 20 same-length candidates (chance 0.05), Wilson 95\,\% intervals. The model-free baseline that picks the most frequent candidate scores 0.06.
+\begin{table}[H]\centering\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{llcccccc}\toprule
+size & attn & loss $k{=}0$ & random, $k{=}1$ & related, $k{=}1$ & gain (random $-$ related) [95\,\% CI] & related $-$ $k{=}0$ & copy gain [95\,\% CI]\\\midrule
+xxs & alt & 5.0409 & 5.0428 & 5.0400 & +0.0027 [+0.0014, +0.0042] & $-0.0009$ & +0.0018 [+0.0008, +0.0028]\\
+xs & alt & 4.6693 & 4.6767 & 4.6671 & +0.0096 [+0.0072, +0.0121] & $-0.0022$ & +0.0056 [+0.0036, +0.0075]\\
+s & alt & 4.4596 & 4.4779 & 4.4585 & +0.0194 [+0.0154, +0.0234] & $-0.0011$ & +0.0104 [+0.0071, +0.0136]\\
+m & alt & 4.3117 & 4.3353 & 4.3118 & +0.0235 [+0.0189, +0.0281] & $+0.0001$ & +0.0106 [+0.0071, +0.0144]\\
+l & alt & 4.1397 & 4.1738 & 4.1435 & +0.0303 [+0.0238, +0.0374] & $+0.0038$ & +0.0119 [+0.0069, +0.0168]\\\midrule
+xxs & dense & 5.0469 & 5.0506 & 5.0452 & +0.0055 [+0.0037, +0.0076] & $-0.0017$ & +0.0040 [+0.0030, +0.0050]\\
+xs & dense & 4.6732 & 4.6893 & 4.6734 & +0.0159 [+0.0118, +0.0202] & $+0.0002$ & +0.0035 [+0.0012, +0.0058]\\
+s & dense & 4.4779 & 4.5096 & 4.4860 & +0.0236 [+0.0175, +0.0294] & $+0.0081$ & $-0.0002$ [$-0.0045$, +0.0040]\\
+m & dense & 4.3346 & 4.3811 & 4.3534 & +0.0277 [+0.0209, +0.0344] & $+0.0188$ & $-0.0062$ [$-0.0115$, $-0.0009$]\\
+l & dense & 4.1602 & 4.1945 & 4.1613 & +0.0332 [+0.0267, +0.0400] & $+0.0011$ & +0.0166 [+0.0113, +0.0219]\\\bottomrule
+\end{tabular}}
+\caption{Cloze probe, nats per token, seed 0, one trained model per row; the intervals resample the 300 targets and do not include training-seed variance. Source: \texttt{icl} field of \texttt{logs/<size>\_<attn>\_s0.json}.
+The last-but-one column is $\text{loss}(k{=}1\text{ related})-\text{loss}(k{=}0)$ and is confounded with absolute position, so it is descriptive only.}
+\label{tab:icl}\end{table}
+\textbf{Reading.} The related-versus-random gain is positive in all ten rows with intervals that exclude zero, and it grows with size for both variants (0.003 to 0.030 for alt). That is the only trend in the probes. It is a small effect (under 1\,\% of the loss) and it comes
+mostly from the random prefix hurting: random $-$ $k{=}0$ ranges from $+0.002$ to $+0.047$ nats, while related $-$ $k{=}0$ is within $\pm0.02$ of zero, so a topically matched prefix does not clearly help relative to no prefix at all (the comparison is position-confounded). A plausible reading, which I did not test, is that larger models are more harmed by an off-topic prefix. The copy control is the sharpest check: giving the model the exact target text in the prefix lowers the loss by at most 0.017 nats, and below 0.005 (one negative) for xxs and xs dense and for s and m dense.
+A model with working in-context copying would reduce this loss by a large amount, so there is no usable induction behaviour at any of these sizes after 2000 steps.
+
+\textbf{Word tasks.} Across the 90 cells (2 variants $\times$ 5 sizes $\times$ 3 tasks $\times$ 3 shot counts) accuracy lies between 0.03 and 0.11. Only one cell has a Wilson interval that excludes 0.05, xs alt RW with one demonstration (0.11, [0.063, 0.186]);
+its 5-shot value is 0.06 and its 0-shot value 0.04, so it fails the second half of the claim rule, and one exclusion in 90 cells is about what noise produces. No size shows accuracy rising with shots or with size. The paper's few-shot-improves-with-scale result is not reproduced.
+The models here have between 6.6\,k and 671\,k non-embedding parameters; the journal records that even 13\,B-parameter models are near zero on most of the paper's scrambling tasks, so a null at this scale is expected and says little about the method.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/icl.png}
+\caption{Left: related-versus-random cloze gain with 95\,\% intervals. Centre: copy control. Right: 5-shot word tasks with $n=100$ per point, which resolves roughly $\pm9$ points (\texttt{figures/icl.png}).}
+\end{figure}
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item Scale. Nothing here bears on the behaviour of a 175\,B model. The loss curves are for models that barely reach a bigram baseline.
+\item The banded-versus-dense gap is measured once per size for dense. Its sign is consistent (5 of 5), its size is unresolved, and the dense variant has no replicate seeds. Whether the gap comes from the band acting as a locality prior at 4\,M tokens or from something else was not tested. A run with a longer context or a different window would be needed to say.
+\item The band is a mask, so nothing is said about speed or memory.
+\item The scaling fit has five points and one seed per size apart from xxs and xs. The functional form with $c=0$ is visibly inadequate and with $c$ free it is unidentified, so no exponent comparison with the paper is made.
+\item The ICL probes use one trained model per cell. Intervals do not include training-seed variance, which was measured for loss only.
+\item No learning-rate sweep and no sweep over window width, so the sizes may not be at their best and the alt-versus-dense ordering could depend on $w=16$.
+\item The paper PDF was not re-read. All paper numbers are as quoted in the journal.
+\item The Kaggle copy of the run was never launched. All results come from one local run.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass for dense, alternating and fully banded attention is correct: worst per-tensor median relative error $1.4\times10^{-7}$ against finite differences, a U-shaped eps sweep, and all five injected bugs (six control runs) caught at 0.3 to 1.3. The banded structure is exact (zero weight outside the band, zero influence beyond the receptive field).
+\item Validation loss falls from 5.060 to 4.163 nats across a 100-fold range of parameters. The largest model beats a smoothed bigram by 0.012 nats (banded) or trails it by 0.007 (dense).
+\item Banded-alternating attention gives lower loss than dense at all five sizes (by 0.009 to 0.041 nats), with the clearest gap at size m. The data support the direction but not a quantified effect, because dense has one seed and $\sigma$ rests on two sizes.
+\item A single power law fits the ladder poorly (residuals to 0.05 nats), and with a free offset its exponent is unidentified, so no scaling exponent is claimed.
+\item In-context learning is absent at this scale. Word tasks are at chance or the frequency prior in 89 of 90 cells, and an exact copy of the target in the prefix helps by at most 0.017 nats. The one measurable trend, a growing advantage of related over random prefixes, is small and is mostly explained by random prefixes hurting.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.40\textwidth}p{0.53\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, eps sweep, negative controls, structure tests & \texttt{21\_gpt3/logs/gradcheck.log}\\
+validation losses, parameter counts, minutes, steps & 14 files \texttt{21\_gpt3/logs/<size>\_<attn>\_s<seed>.json} (fields \texttt{final\_full\_val}, \texttt{params\_nonemb}, \texttt{minutes}, \texttt{steps\_done})\\
+seed replicates, $\sigma$, fits, bootstrap & \texttt{21\_gpt3/logs/ladder\_fit.json}, \texttt{21\_gpt3/figures/summary.md}\\
+loss-space residuals and local slopes, loss-space free-$c$ fit & recomputed for this report from the five seed-0 losses (not committed)\\
+baselines, token counts & \texttt{21\_gpt3/logs/data\_stats.json}\\
+ICL tables & \texttt{icl} field of the 10 seed-0 JSON files; \texttt{21\_gpt3/figures/summary.md}\\
+wall time 65.3 min, exit codes & \texttt{21\_gpt3/logs\_local\_full.out}\\
+figures & \texttt{21\_gpt3/figures/*.png}\\
+deviations, probe design, history & \texttt{21\_gpt3/JOURNAL.md}, Entries 1--6\\
+code & \texttt{21\_gpt3/gpt3.py}, \texttt{train.py}, \texttt{icl.py}, \texttt{fit.py}, \texttt{pipeline.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+Smoke-run files in \texttt{logs\_smoke/} and \texttt{figures\_smoke/} (40 steps per model) exercise every code path and carry no result; they are not used above.
+
+\end{document}

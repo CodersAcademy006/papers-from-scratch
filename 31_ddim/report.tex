@@ -1,0 +1,222 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{array}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Denoising Diffusion Implicit Models in NumPy with a hand-written backward pass\\[2pt]
+\large Song, Meng and Ermon, ICLR 2021, arXiv:2010.02502}
+\author{}
+\date{}
+
+\sloppy
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented the DDIM sampler (generalised reverse step with a variance parameter $\eta$, strided time sub-sequences,
+the deterministic encoder and spherical interpolation) in NumPy, on top of a small MNIST DDPM whose U-Net and training are from the
+previous paper in this series (414\,016 parameters, 7\,550 training steps). Nothing was retrained. Six unit tests verify the
+algebra: at $\eta=1$ on the full sequence the step has exactly the DDPM posterior mean and variance (tolerance $10^{-10}$), and with the true noise
+plugged in, $\eta=0$ recovers $x_0$ exactly for $S\in\{1,5,50\}$. The network's backward pass was not re-checked here; its gradcheck belongs to the previous paper.
+On 64 samples per cell, a $4\times4$ grid of $\eta\in\{0,0.2,0.5,1\}$ and $S\in\{10,20,50,100\}$ plus $S=1000$ for $\eta\in\{0,1\}$ (32 samples) gives classifier
+confidence between $0.67$ and $0.77$ everywhere, against $0.68$ for pure noise and $0.94$ for real digits. The metric cannot
+separate the settings, so the paper's central sample-quality result (deterministic sampling is better at few steps) is neither confirmed nor refuted.
+What does reproduce is structural: encode-then-decode error falls from $0.202$ per-pixel MSE at $S=10$ to $1.6\times10^{-3}$ at $S=100$
+and $9.7\times10^{-6}$ at $S=1000$ (the last on 8 images); at $\eta=0$ the outputs at $S=10,20,50,100$ approach the $S=1000$ output
+(MSE $1.7\times10^{-2}$ down to $1.4\times10^{-4}$); and spherical interpolation preserves the latent norm while linear interpolation shrinks it by $\approx1/\sqrt2$.
+No FID was computed, and the underlying DDPM is under-trained, so sample quality claims are out of reach.
+\end{abstract}
+
+\section{The paper and its claims}
+A DDPM is trained on the marginals $q(x_t\mid x_0)=\mathcal N(\sqrt{\bar\alpha_t}x_0,(1-\bar\alpha_t)I)$ only. DDIM observes that the same trained
+noise predictor $\epsilon_\theta$ serves a family of non-Markovian reverse processes with the same marginals. With
+$\hat x_0(x_t)=(x_t-\sqrt{1-\bar\alpha_t}\,\epsilon_\theta(x_t,t))/\sqrt{\bar\alpha_t}$ and a sub-sequence $\tau_1<\dots<\tau_S$, the step (the paper's eq.~12) is
+\begin{align}
+x_{\tau_{i-1}} &= \sqrt{\bar\alpha_{\tau_{i-1}}}\,\hat x_0 + \sqrt{1-\bar\alpha_{\tau_{i-1}}-\sigma_{\tau_i}^2}\;\epsilon_\theta(x_{\tau_i},\tau_i) + \sigma_{\tau_i} z,\\
+\sigma_{\tau_i}(\eta) &= \eta\sqrt{\tfrac{1-\bar\alpha_{\tau_{i-1}}}{1-\bar\alpha_{\tau_i}}}\sqrt{1-\tfrac{\bar\alpha_{\tau_i}}{\bar\alpha_{\tau_{i-1}}}} .
+\end{align}
+$\eta=1$ on the full sequence is the DDPM ancestral sampler (with the posterior variance $\tilde\beta_t$), and $\eta=0$ is deterministic: it defines an ODE
+whose Euler discretisation can be run backwards (the paper's eq.~14), giving an encoder from $x_0$ to $x_T$. The claims tested here are: (i)
+the deterministic sampler produces better samples than stochastic ones when $S$ is small (the paper reports this on FID); (ii) with $\eta=0$, $x_T$ determines
+the high-level content of $x_0$, regardless of $S$; (iii) the encoder reconstructs the input with error that falls as $S$ grows;
+(iv) interpolation in $x_T$ should be spherical. The paper's FID table is not in the repository and no paper numbers are quoted in the journal, so I make no numeric comparison to the paper's tables.
+
+\section{Implementation}
+\subsection{Deviations and approximations (before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Tiny, under-trained base model.} The base DDPM is the previous paper's 414\,016-parameter U-Net, trained on MNIST padded to $32\times32$
+ for 7\,550 steps (the final step in \texttt{30\_ddpm/logs/train\_kaggle.json}); its samples are stroke-like, not clean digits. The
+ 53 saved EMA tensors in \texttt{logs/ddpm30\_ema\_params.npz} total exactly 414\,016 parameters.
+\item \emph{No FID.} Quality is judged by a NumPy MLP (784-256-10, 3 epochs on 20\,000 training images, 94.89\,\% test accuracy):
+ mean maximum class probability (``conf''), mean entropy, fraction with confidence above 0.9, class balance (entropy of the predicted-class histogram divided by $\ln10$), and the mean $L_2$ distance of each
+ sample (28$\times$28 crop, $[0,1]$) to its nearest MNIST test image. These are rough proxies and not comparable to published numbers.
+\item \emph{Encoder first step.} The encoder queries the network at timestep index 0 (where $\bar\alpha=1$) for its first step. This is my approximation; the paper does not specify it.
+\item \emph{$\eta=1$ is not the previous paper's sampler.} DDPM used $\sigma_t^2=\beta_t$; DDIM at $\eta=1$ uses $\tilde\beta_t<\beta_t$. The means agree and the variances differ (unit-tested below).
+\item \emph{Clipping.} The final image is clipped to $[-1,1]$ (the encoder-decoder round trip for inversion is not clipped); no clipping of $\hat x_0$ inside the loop.
+\item \emph{Only the linear $\tau$ sub-sequence was run.} The quadratic option is implemented and tested for monotonicity but was not used in any experiment.
+\item \emph{Small samples, one seed, Mac CPU.} See Section~4.
+\end{itemize}
+
+\subsection{What was built}
+\texttt{ddim.py} (62 lines) holds \texttt{tau\_seq} (the paper's appendix D.2 linear and quadratic sub-sequences, $\tau_i=\lfloor ci\rfloor$ or $\lfloor ci^2\rfloor$), \texttt{sigma}, \texttt{step}, \texttt{sample}, \texttt{encode}
+and \texttt{slerp}, with $\bar\alpha_0:=1$. The network is imported from the previous paper's folder. \texttt{run\_ddim.py} runs the experiment grid and writes figures and JSON. There is no new backward pass:
+the sampler is forward-only, so ``hand-written backward'' applies to the inherited network only.
+
+\section{Verification}
+\texttt{logs/test\_ddim.log} lists six tests, all passing (the log has one ``ok'' line per test and no test counts or timings; the six names below are the six lines):
+\begin{enumerate}\itemsep0pt
+\item \texttt{test\_tau}: $S=1000$ reproduces all timesteps; $S=10$ gives steps of exactly 100; the quadratic sequence ends at 999 and is strictly increasing.
+\item \texttt{test\_variance\_budget}: $1-\bar\alpha_{\rm prev}-\sigma^2\ge-10^{-12}$ for $\eta\in\{0,0.2,0.5,1\}$ and $S\in\{10,50,1000\}$, and $\sigma\equiv0$ at $\eta=0$.
+\item \texttt{test\_eta1\_is\_ddpm\_posterior}: at $\eta=1$, $S=T$, $\sigma^2=\tilde\beta_t$ ($10^{-15}$), and the step mean equals both the analytic DDPM posterior mean and the previous paper's Algorithm~2 mean ($10^{-10}$, $t\in\{1,10,500,999\}$).
+\item \texttt{test\_oracle\_eps\_exact}: with the true noise as the network output, $\eta=0$ recovers $x_0$ to $10^{-10}$ for $S\in\{1,5,50\}$; this shows the update is consistent with the forward marginals for any sub-sequence.
+\item \texttt{test\_deterministic\_and\_stochastic}: $\eta=0$ gives bitwise identical output for equal $x_T$; $\eta=1$ differs across noise seeds and repeats for the same seed.
+\item \texttt{test\_slerp\_and\_encode\_shapes}: shape checks only.
+\end{enumerate}
+The tests show that the algebra of eq.~(12) is right. They cannot show that the learned network is good, and I added no injected-bug controls (an incorrect $\sigma$ or sign would fail tests 3 and 4, but this was not run as a negative control).
+The float64 central-difference gradcheck of the network is inherited from \texttt{30\_ddpm/logs/gradcheck.log}, which ends with ``ALL GRADCHECKS PASSED''; no network code changed in this paper, and I did not rerun it.
+
+\section{Experimental setup}
+\textbf{Platform.} The run executed on the author's Mac (CPU, NumPy), not on Kaggle. The Mac was under heavy load (the journal records a load average above 20 for the first, small run).
+The Kaggle version of this experiment was built but not launched, so there is no Kaggle record.
+
+\textbf{Runs.} Two runs exist, both with seed 0 and the same weights. \emph{Small run} (\texttt{logs/results\_local.json}): $n=16$ samples per cell, $S\in\{10,20,50\}$, four $\eta$, inversion on 8 images, 9.95 min.
+\emph{Full run} (\texttt{logs/results\_local\_full.json}): $n=64$ per cell for $S\in\{10,20,50,100\}\times\eta\in\{0,0.2,0.5,1\}$ (16 cells), $n=32$ for $S=1000$ at $\eta\in\{0,1\}$, inversion on 32 images
+for $S\le100$ and on 8 images for $S=1000$, deadline setting 120 min, total 69.9 min. No deadline stop occurred in either run (the JSON shows every planned cell present, and the log has no deadline message).
+Within each run, all cells share the same initial noise $x_T$ (first $n$ rows of one draw), so differences between cells are paired and not independent; no variance can be computed from the stored aggregates because per-sample scores were not saved. The Full run is the one reported below; the small run is reported only as a disclosed lower-$n$ replicate.
+
+\textbf{Reference rows.} Real MNIST training digits and pure Gaussian noise (sample counts not stored in the JSON) are scored by the same classifier (Table~\ref{tab:grid}).
+
+\textbf{Warnings.} The log contains numerous ``divide by zero / overflow / invalid value encountered in matmul'' RuntimeWarnings from the NumPy matrix multiplications (classifier, U-Net, nearest-neighbour search). The reported values are finite and the classifier reaches the expected accuracy,
+so I treat them as warnings of the BLAS backend, not as corrupt output; I did not investigate their cause.
+
+\section{Results}
+\subsection{Sample quality over $\eta$ and $S$}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{lrrrrrrr}\toprule
+$\eta$ & $S$ & $n$ & conf & entropy & conf$>0.9$ & class bal. & NN $L_2$\\\midrule
+real train & -- & -- & 0.939 & 0.209 & 0.828 & 0.985 & 4.94\\
+pure noise & -- & -- & 0.683 & 0.778 & 0.047 & 0.373 & 16.12\\\midrule
+0 & 10 & 64 & 0.674 & 0.924 & 0.203 & 0.950 & 6.01\\
+0.2 & 10 & 64 & 0.673 & 0.885 & 0.266 & 0.903 & 5.95\\
+0.5 & 10 & 64 & 0.705 & 0.818 & 0.281 & 0.930 & 5.79\\
+1 & 10 & 64 & 0.731 & 0.745 & 0.359 & 0.948 & 5.75\\\midrule
+0 & 20 & 64 & 0.705 & 0.844 & 0.234 & 0.955 & 6.28\\
+0.2 & 20 & 64 & 0.738 & 0.752 & 0.281 & 0.969 & 6.23\\
+0.5 & 20 & 64 & 0.683 & 0.890 & 0.234 & 0.937 & 6.07\\
+1 & 20 & 64 & 0.700 & 0.842 & 0.219 & 0.982 & 5.90\\\midrule
+0 & 50 & 64 & 0.726 & 0.805 & 0.250 & 0.947 & 6.36\\
+0.2 & 50 & 64 & 0.717 & 0.778 & 0.250 & 0.941 & 6.24\\
+0.5 & 50 & 64 & 0.708 & 0.793 & 0.266 & 0.881 & 6.16\\
+1 & 50 & 64 & 0.745 & 0.723 & 0.313 & 0.961 & 5.98\\\midrule
+0 & 100 & 64 & 0.732 & 0.790 & 0.266 & 0.948 & 6.42\\
+0.2 & 100 & 64 & 0.728 & 0.762 & 0.297 & 0.949 & 6.35\\
+0.5 & 100 & 64 & 0.751 & 0.687 & 0.344 & 0.975 & 6.38\\
+1 & 100 & 64 & 0.756 & 0.692 & 0.359 & 0.973 & 5.78\\\midrule
+0 & 1000 & 32 & 0.735 & 0.770 & 0.344 & 0.860 & 6.24\\
+1 & 1000 & 32 & 0.771 & 0.628 & 0.406 & 0.927 & 6.10\\\bottomrule
+\end{tabular}
+\caption{Full run, one seed, shared $x_T$. ``conf'' is mean maximum class probability of the MNIST classifier (94.89\,\% test accuracy), entropy is the mean predictive entropy, class bal.\ is predicted-class entropy over $\ln 10$,
+NN $L_2$ the mean distance to the nearest MNIST test image. Source: \texttt{logs/results\_local\_full.json} (cells), recomputed from the JSON for this report. No standard deviations exist: per-sample scores were not stored.}
+\label{tab:grid}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/quality_vs_S_local_full.png}
+\caption{Confidence, class balance and nearest-neighbour distance against $S$ (\texttt{figures/quality\_vs\_S\_local\_full.png}). The dotted line is real training data.}
+\end{figure}
+
+\textbf{Reading.} The paper's claim~(i) does not show up. At $S=10$, $\eta=1$ scores a confidence of $0.731$ and $\eta=0$ scores $0.674$ (the stochastic sampler looks better, the opposite of the paper), and
+the fraction above 0.9 is $0.359$ against $0.203$. The binomial standard error of a proportion near 0.3 at $n=64$ is about $0.057$; the difference in the $S=10$ proportion is $0.156$, about $2.0$ standard errors of the difference
+(0.078), ignoring that the two cells share $x_T$. I would not call it established. For $S\ge20$ the cells are not ordered consistently in $\eta$ (for example confidence at $S=20$ is highest for $\eta=0.2$, and lowest for $\eta=0.5$).
+All 18 cells lie between $0.673$ and $0.771$ in confidence, and pure noise already scores $0.683$, so the metric has almost no dynamic range; the nearest-neighbour distance is the only quantity that separates samples (5.75--6.42) from noise (16.1), and
+it is also far from real digits (4.94). The cause of the flat result is most likely the weak underlying DDPM (its samples are not clean digits), but I did not test that, and a single seed at $n=64$ could hide differences of about $0.05$ in confidence.
+The honest summary is that this experiment cannot discriminate samplers at this model quality.
+
+Confidence and the nearest-neighbour distance both rise with $S$ for most $\eta$, from about $0.67$--$0.73$ and $5.8$--$6.0$ at $S=10$ to $0.73$--$0.77$ and $5.8$--$6.4$ at $S\ge100$ (the NN distance is slightly \emph{larger}, not smaller, at high $S$ for $\eta=0$; again no seed variance is available).
+Run time is linear in $S$ as expected: $\eta=0$ takes 12\,s at $S=10$, 82\,s at $S=50$, 325\,s at $S=100$ and 872\,s at $S=1000$ for 32 images. (Wall times in the $S=100$ row are not monotone in $\eta$ (325, 271, 257, 235\,s), reflecting machine load rather than the algorithm.)
+
+\subsection{Consistency of $\eta=0$ across $S$ (claim ii)}
+With $x_T$ fixed and $\eta=0$, the output at the other values of $S$ is compared to the $S=1000$ output (first 32 images).
+Mean squared difference (pixels in $[-1,1]$): $1.66\times10^{-2}$ ($S=10$), $4.15\times10^{-3}$ (20), $9.5\times10^{-4}$ (50), $1.40\times10^{-4}$ (100); source: \texttt{mse\_to\_ref\_S} in the $\eta=0$ cells of \texttt{results\_local\_full.json}.
+The decrease is monotone (4.0 times from $S=10$ to 20, 4.4 times from 20 to 50, 6.8 times from 50 to 100), consistent with $x_T$ fixing the content and $S$ controlling detail. The small run agrees ($S=10$: $1.03\times10^{-2}$, $S=20$: $1.6\times10^{-3}$ against $S=50$; \texttt{results\_local.json}).
+The samples in Figure~\ref{fig:s0} show the same strokes at the different $S$ and the stochastic samples in Figure~\ref{fig:s1} do not (the rows change). Only $\eta=0$ is compared quantitatively.
+\begin{figure}[H]\centering
+\includegraphics[width=0.48\textwidth]{figures/samples_eta0.0_local_full.png}\hfill
+\includegraphics[width=0.48\textwidth]{figures/samples_eta1.0_local_full.png}
+\caption{Rows are $S=10,20,50,100$ from the same $x_T$; left $\eta=0$ (the same strokes in all rows), right $\eta=1$ (\texttt{figures/samples\_eta0.0\_local\_full.png}, \texttt{samples\_eta1.0\_local\_full.png}).}
+\label{fig:s0}\label{fig:s1}
+\end{figure}
+
+\subsection{Inversion (claim iii)}
+Real test digits are encoded to $x_T$ with $S$ steps and decoded with the same $S$ at $\eta=0$ (no clipping); per-pixel MSE:
+\begin{table}[H]\centering\small
+\begin{tabular}{rrrrr}\toprule
+$S$ & $n$ images & recon MSE & std of encoded $x_T$ & mean of encoded $x_T$\\\midrule
+10 & 32 & $2.02\times10^{-1}$ & 0.724 & $-0.039$\\
+20 & 32 & $5.14\times10^{-2}$ & 0.819 & $-0.023$\\
+50 & 32 & $5.73\times10^{-3}$ & 0.876 & $-0.009$\\
+100 & 32 & $1.63\times10^{-3}$ & 0.899 & $-0.004$\\
+1000 & 8 & $9.68\times10^{-6}$ & 0.941 & $-0.006$\\\bottomrule
+\end{tabular}
+\caption{Source: \texttt{inversion} in \texttt{logs/results\_local\_full.json}. The $S=1000$ row uses 8 images, not 32 as the journal states.}
+\end{table}
+Error falls by $3.9\times$ from $S=10$ to 20, $9\times$ from 20 to 50 and $3.5\times$ from 50 to 100, down to $10^{-5}$ at $S=1000$, the paper's qualitative trend (its numbers are not quoted in this repository). The latent standard deviation rises toward 1 with $S$: the encoding becomes more like a standard Gaussian as the step count grows, though it remains below 1 even at $S=1000$ ($0.94$, 8 images).
+\begin{figure}[H]\centering
+\includegraphics[width=0.40\textwidth]{figures/recon_vs_S_local_full.png}\hfill
+\includegraphics[width=0.55\textwidth]{figures/recon_S50_local_full.png}
+\caption{Left: reconstruction MSE against $S$ (\texttt{figures/recon\_vs\_S\_local\_full.png}). Right: eight test digits (top) and their $S=50$ reconstructions (bottom) (\texttt{figures/recon\_S50\_local\_full.png}).}
+\end{figure}
+
+\subsection{Interpolation (claim iv)}
+Two random Gaussian $x_T$ vectors ($d=1024$) are interpolated in nine steps and decoded ($S=50$, $\eta=0$). The mean norm of the midpoint latent is $32.50$ for slerp and $23.33$ for linear interpolation, consistent with the
+expected $\approx32\cdot\sqrt{1/2}\approx22.6$ for independent high-dimensional Gaussians.
+Decoded linear midpoints are dimmer (mean pixel $0.048$ against $0.121$ for slerp; pixel standard deviation $0.164$ against $0.269$). The classifier is
+\emph{more} confident on the linear midpoints ($0.979$ against $0.581$), which I do not read as better quality: the images are thin, washed-out strokes
+(Figure~\ref{fig:interp}) and the classifier rewards simple shapes. These midpoint metrics are computed over only three images from a single pair (indices 3--5 of one interpolation row), so they are anecdotal.
+Interpolation between encoded real digits (\texttt{figures/interp\_real\_local\_full.png}) behaves the same way on one pair.
+\begin{figure}[H]\centering
+\includegraphics[width=0.55\textwidth]{figures/interp_slerp_vs_linear_local_full.png}
+\caption{Rows 1--2: slerp, rows 3--4: linear, two pairs, $S=50$, $\eta=0$ (\texttt{figures/interp\_slerp\_vs\_linear\_local\_full.png}).}
+\label{fig:interp}\end{figure}
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item Whether deterministic sampling beats stochastic sampling at small $S$ is \textbf{not} tested in a way that could resolve it: confidence barely moves from the pure-noise value, one seed, $n=64$, no per-sample scores, no FID, and a weak base model.
+\item DDIM at $\eta=1$ uses $\tilde\beta$ where the previous paper's sampler uses $\beta$, so it is not a re-run of that sampler.
+\item Only linear $\tau$ was used; the paper's comparison of sub-sequence types was not attempted. Larger-image datasets (CIFAR-10, CelebA, LSUN) were not attempted.
+\item The inversion errors come from 8 or 32 test images; the $S=1000$ value rests on 8. The first-step timestep convention of the encoder is my own approximation.
+\item The interpolation quality statements rest on one pair and three midpoint images.
+\item No Kaggle run exists for this paper; both runs were on a loaded laptop CPU. The journal's ``about 100 min'' for the full run is contradicted by the log (69.9 min total).
+\item The matmul RuntimeWarnings in the log were not investigated.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The sampler algebra matches the paper: $\eta=1$ equals the DDPM posterior step ($10^{-10}$), $\eta=0$ with the oracle noise recovers $x_0$ ($10^{-10}$), the variance budget is non-negative on all tested grids (\texttt{logs/test\_ddim.log}).
+\item The deterministic mapping is stable across step counts: with the same $x_T$ the $\eta=0$ output at $S=10$ to $100$ converges toward the $S=1000$ output (MSE $1.7\times10^{-2}\to1.4\times10^{-4}$), and inversion error falls from $0.20$ to $1.6\times10^{-3}$ ($S=10\to100$) and $10^{-5}$ ($S=1000$, 8 images).
+\item Spherical interpolation preserves the latent norm (32.5) while linear interpolation shrinks it (23.3), with visibly thinner decodings for linear.
+\item The paper's sample-quality ranking of $\eta$ and $S$ could not be tested with this metric and model: all 18 cells give classifier confidence $0.67$--$0.77$ against $0.68$ for noise.
+\item Suggested follow-up: a better-trained base model, per-sample scores to give intervals, an FID-style feature-space distance with a floor, and several seeds.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+unit tests (six) & \texttt{31\_ddim/logs/test\_ddim.log}, \texttt{test\_ddim.py}\\
+quality grid, reference rows, run time, consistency MSE & \texttt{31\_ddim/logs/results\_local\_full.json}, \texttt{logs/local\_full.out}\\
+inversion and interpolation values & \texttt{inversion}, \texttt{interp} in the same file\\
+small replicate ($n=16$) & \texttt{31\_ddim/logs/results\_local.json}, \texttt{logs/run\_local.log}\\
+base model weights, 414\,016 parameters, 7\,550 steps & \texttt{logs/ddpm30\_ema\_params.npz}; \texttt{30\_ddpm/logs/train\_kaggle.json}\\
+network gradcheck (inherited) & \texttt{30\_ddpm/logs/gradcheck.log}\\
+figures & \texttt{31\_ddim/figures/*\_local\_full.png}\\
+code & \texttt{31\_ddim/ddim.py}, \texttt{run\_ddim.py}, \texttt{test\_ddim.py}\\
+history & \texttt{31\_ddim/JOURNAL.md}, Entries 1--2\\\bottomrule
+\end{tabular}
+\end{table}
+Differences between the journal and the logs: the journal says the full run took about 100 min, the JSON records 69.9 min; the journal says $S=1000$ inversion used 32 images, the JSON records 8. Paper numbers are not quoted in the repository and the paper PDF is not in it.
+
+\end{document}

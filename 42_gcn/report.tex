@@ -1,0 +1,200 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Graph Convolutional Networks in NumPy with a hand-written backward pass\\[2pt]
+\large Kipf and Welling, ICLR 2017, arXiv:1609.02907}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the two-layer Graph Convolutional Network (GCN) in NumPy, with the backward pass derived and coded by hand,
+and trained it on the Planetoid Cora citation graph (2\,708 nodes, 140 labelled training nodes). The backward pass agrees with
+central finite differences in float64 on the real graph for 16 configurations (median relative error $3\times10^{-10}$ to
+$4\times10^{-8}$, worst entry $2.4\times10^{-6}$), and three injected bugs, including a 1\,\% gradient scaling, are separated from
+noise by 7 to 9 orders of magnitude of relative error in an $\varepsilon$ sweep. Over 10 seeds the GCN reaches
+$81.67\pm0.62$\,\% test accuracy (sample std), against $81.5$\,\% quoted for the paper, a difference of $+0.17$ points or 0.9 standard errors of my mean.
+Three further rows of the paper's propagation-matrix ablation reproduce within about one point (79.3 against 79.2, 80.6 against 80.5, and a graph-free MLP at 56.1 against 55.1, the last being 3 standard errors above), and their order is the paper's. A depth sweep shows
+2 layers best (81.7), with 1 layer at 72.8 and 3 and 4 layers at 79.4 and 77.0. All runs are on one fixed split of one dataset
+and one machine; the paper's 100-run protocol, Citeseer, Pubmed, NELL and the residual deep-network experiment were not attempted,
+and a queued Kaggle run has no results.
+\end{abstract}
+
+\section{The paper and its claims}
+Kipf and Welling approximate a spectral graph convolution to first order and add a renormalisation trick. With adjacency $A$,
+$\tilde A=A+I$, $\tilde D_{ii}=\sum_j\tilde A_{ij}$ and $\hat A=\tilde D^{-1/2}\tilde A\tilde D^{-1/2}$, a layer is
+\begin{equation}
+H^{(l+1)}=\sigma\!\big(\hat A\,H^{(l)}W^{(l)}\big),
+\end{equation}
+and the two-layer node classifier is $Z=\mathrm{softmax}\big(\hat A\,\mathrm{ReLU}(\hat A X W^{(0)})W^{(1)}\big)$, trained with cross
+entropy on the labelled nodes. The paper's Cora recipe is 16 hidden units, dropout $0.5$ on the input of every layer, L2 weight
+decay $5\times10^{-4}$ on the first layer only, Glorot initialisation, row-normalised features, Adam with learning rate $0.01$, at most
+200 epochs and early stopping when the validation loss has not decreased for 10 epochs. The paper compares propagation models
+(its Table 3: renormalised GCN, Eq.~7 without the trick, first-order term only, an MLP with no graph) and reports in an appendix that
+accuracy falls as depth grows beyond 2 to 3 layers unless residual connections are added.
+The values I compare against (81.5, 79.2, 80.5 and 55.1 on Cora) are as quoted in the journal; the paper PDF is not in the repository
+and was not re-read for this report. The paper averages 100 runs; I use 10.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Edge count.} The graph has 5\,278 undirected edges after symmetrising and removing self loops; the paper's Table 1 lists 5\,429, which the journal attributes to duplicate and directed entries. I did not verify that explanation.
+\item \emph{Early stopping} follows the paper's text (stop after 10 epochs without a decrease of validation loss). The authors' code uses a different rule (current validation loss above the mean of the last 10). As recorded, this rule almost never fires on the 2-layer GCN (stop epoch 199.8 on average, Table~\ref{tab:main}), so the 200-epoch cap decides.
+\item \emph{Test accuracy} is taken at the epoch where training stopped, without restoring a best checkpoint. The accuracy at the best-validation-accuracy epoch is reported alongside.
+\item \emph{Input dropout} is applied only to the non-zero entries of the sparse input matrix, as in the authors' sparse dropout; the distribution is the same as dense dropout and it is about 15 times faster. Hidden layers use dense dropout.
+\item \emph{Protocol.} 10 seeds (0 to 9) instead of 100 runs. Seeds change the initialisation and the dropout masks; the split (140 train, 500 validation, 1000 test) is fixed.
+\item \emph{Depth ablation} uses the same recipe at depth 1 to 4 with no residual connections; the paper's appendix adds residuals for deeper nets and I did not.
+\item \emph{Additions.} The un-normalised adjacency $A$ is an extra ablation row that is not in the paper's Table 3. Hidden size, dropout and L2 are the paper's values and were not tuned.
+\end{itemize}
+
+\subsection{Code and backward pass}
+\texttt{gcn.py} holds the model; SciPy is used only to unpickle the Planetoid files (through an unpickler that allows numpy, scipy, collections and builtins only) and to hold sparse matrices. No autodiff library is used. Features are row-normalised and kept sparse.
+
+With $P=H_d W$, $Z=\hat AP$ for the dropout-masked input $H_d=H\odot m$ of a layer, and $\partial L/\partial Z$ known,
+\begin{equation}
+\frac{\partial L}{\partial P}=\hat A^{\top}\frac{\partial L}{\partial Z},\qquad
+\frac{\partial L}{\partial W}=H_d^{\top}\frac{\partial L}{\partial P},\qquad
+\frac{\partial L}{\partial H}=\Big(\frac{\partial L}{\partial P}W^{\top}\Big)\odot m,
+\end{equation}
+and the gradient passed to the layer below is multiplied by the ReLU mask $\mathbb 1[Z^{(l-1)}>0]$. At the output, $\partial L/\partial Z=(\mathrm{softmax}(Z)-\mathrm{onehot})/|\mathcal{Y}_L|$ on the labelled nodes and zero elsewhere. The first-layer weight gets the extra term $\lambda W^{(0)}$ from the L2 penalty $\tfrac{\lambda}{2}\lVert W^{(0)}\rVert^2$, $\lambda=5\times10^{-4}$.
+Because $\hat A$ is symmetric, a missing transpose in $\hat A^{\top}$ would not be visible to the gradient check; the transpose is kept in the code for that reason. The propagation matrices of the ablation are
+\texttt{renorm} $\tilde D^{-1/2}\tilde A\tilde D^{-1/2}$, \texttt{ipa} $I+D^{-1/2}AD^{-1/2}$, \texttt{sym} $D^{-1/2}AD^{-1/2}$ (no self loop), \texttt{raw} $A$, and \texttt{mlp} $I$.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} loads the real Cora graph and compares the analytic gradient with central differences in float64. For each weight matrix 25 entries are sampled among those with analytic gradient above $10^{-9}$ in absolute value (so entries with exactly zero gradient are not tested), and each entry is tried at $\varepsilon\in\{10^{-4},10^{-5},10^{-6}\}$ with the best relative error counted; the denominator has an absolute floor of $10^{-6}$. A configuration passes if its worst entry is below $10^{-5}$.
+
+\textbf{What went wrong first, from the journal.} A single $\varepsilon=10^{-5}$ failed 8 of 16 configurations with errors near $10^{-5}$, because some gradient entries are about $10^{-6}$ against a loss near 2, so double-precision round-off in the numerator is already $10^{-5}$ relative. Moving to $\varepsilon=10^{-4}$ and keeping the absolute floor repaired this. At $\varepsilon=10^{-4}$ a few entries in ReLU configurations still showed errors of $3\times10^{-3}$ to 1, because the perturbation moves a hidden pre-activation (of order $10^{-3}$ on Cora with row-normalised features) across zero and the difference straddles the ReLU kink. Hence the best-of-three rule, which is only safe because a real bug does not shrink with $\varepsilon$ (next paragraph). These were faults of the check, not of the backward pass.
+
+\textbf{Result.} All 16 configurations pass: depths 1 and 2 for all five propagation matrices, depths 3 and 4 for \texttt{renorm} and \texttt{mlp}, and depths 2 and 3 with dropout 0.5 and frozen masks. Per-configuration medians range from $3.4\times10^{-10}$ (depth 2, \texttt{raw}) to $4.0\times10^{-8}$ (depth 4, \texttt{renorm}) and the worst entry overall is $2.4\times10^{-6}$ (depth 2 with dropout; \texttt{logs/gradcheck.log}).
+
+\textbf{Noise versus bug.} For depth 2 \texttt{renorm}, 15 first-layer entries, the median relative error is computed for $\varepsilon$ from $10^{-1}$ to $10^{-12}$, for the correct backward and for three injected bugs (Table~\ref{tab:gc}). The correct backward traces a V, with truncation error at large $\varepsilon$ and round-off at small $\varepsilon$, bottoming at $4.3\times10^{-10}$ ($\varepsilon=10^{-2}$). Each bug has a flat floor that $\varepsilon$ does not move; even a 1\,\% scaling of the gradient sits at $5.0\times10^{-3}$. The pass rule was that the correct minimum is below $10^{-7}$ and every bug stays above $10^{-4}$ at every $\varepsilon$; the check ends with PASS.
+
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lccl}\toprule
+variant & min over $\varepsilon$ & value at $\varepsilon=10^{-3}\ldots10^{-8}$ & behaviour\\\midrule
+correct & $4.3\times10^{-10}$ & $2.2\times10^{-9}$ to $2.2\times10^{-4}$ & V shape\\
+L2 gradient omitted & $1.4\times10^{-1}$ & $1.4\times10^{-1}$ at every $\varepsilon$ & flat floor\\
+gradient scaled by 1.01 & $4.9\times10^{-3}$ & $4.9\times10^{-3}$ to $5.0\times10^{-3}$ & flat floor\\
+ReLU mask omitted & $2.9\times10^{-1}$ & $3.2\times10^{-1}$ at every $\varepsilon$ & flat floor\\\bottomrule
+\end{tabular}}
+\caption{Eps sweep, depth 2 \texttt{renorm} (\texttt{logs/gradcheck.log}). At $\varepsilon=10^{-12}$ every variant reaches 1.0 (pure round-off) and at $10^{-1}$ all have $\ge2\times10^{-2}$.}
+\label{tab:gc}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{figures/gradcheck_summary.png}
+\caption{Left: $\varepsilon$ sweep; right: worst error per configuration (\texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Data.} Planetoid Cora from the public \texttt{kimiyoung/planetoid} raw files, downloaded at run time: 2\,708 nodes, 5\,278 undirected edges, 1\,433 bag-of-words features, 7 classes, 140 training, 500 validation and 1\,000 test nodes, no isolated nodes.
+
+\textbf{Configurations.} Eight, each with seeds 0 to 9 (80 runs): the 2-layer \texttt{renorm} GCN (main), depth 1, 3 and 4 with \texttt{renorm}, and the 2-layer models with \texttt{ipa}, \texttt{sym}, \texttt{raw} and \texttt{mlp} propagation. All use 16 hidden units, dropout 0.5, L2 $5\times10^{-4}$ on the first layer, Adam learning rate 0.01, at most 200 epochs, patience 10.
+
+\textbf{Platform.} One run of \texttt{run\_experiments.py --seeds 10 --tag local} on a laptop CPU, 4.8 minutes in total (about 3.8 s per run for the main model). wandb ran offline, with 19 logged keys per run according to the journal; its run directories are not committed, so that record is unavailable. The per-run JSON files in \texttt{logs/} are the record. A second, Kaggle CPU run (seeds 100 to 109) was built and queued but, per the journal, not launched; there are no Kaggle results in the repository and none are used here. No run failed and none was cut by a deadline: the 80 files, seeds 0 to 9 for each of the eight configurations, are all present.
+
+\textbf{Statistic.} Test accuracy over the 1\,000 test nodes. Means and standard deviations are over 10 seeds, with the \emph{sample} standard deviation ($n-1$). The journal's table prints the population standard deviation, smaller by $\sqrt{9/10}$ (0.59 against 0.62 for the main model); I recomputed all values from the 80 files.
+
+\section{Results}
+\subsection{Main result and ablations}
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}\toprule
+configuration & mean (\%) & std & min--max & test at best-val epoch & stop epoch & paper (\%)\\\midrule
+GCN 2 layers, \texttt{renorm} & 81.67 & 0.62 & 81.0--82.8 & 81.58 & 199.8 & 81.5\\
+1 layer & 72.78 & 0.32 & 72.5--73.3 & 72.38 & 200.0 & --\\
+3 layers & 79.35 & 1.49 & 76.6--81.1 & 79.93 & 103.2 & --\\
+4 layers & 77.04 & 1.15 & 74.5--78.5 & 77.75 & 77.6 & --\\
+$I+D^{-1/2}AD^{-1/2}$ (\texttt{ipa}) & 79.28 & 0.97 & 77.6--80.1 & 79.45 & 129.2 & 79.2\\
+$D^{-1/2}AD^{-1/2}$ (\texttt{sym}) & 80.64 & 0.33 & 80.1--81.1 & 80.45 & 199.9 & 80.5\\
+$A$ (\texttt{raw}, no paper row) & 74.71 & 0.89 & 73.4--76.5 & 76.54 & 42.2 & --\\
+MLP ($A=I$) & 56.07 & 1.03 & 54.7--57.9 & 55.90 & 196.1 & 55.1\\\bottomrule
+\end{tabular}}
+\caption{Test accuracy at the epoch where training stopped, $n=10$ seeds per row, sample std. ``Paper'' values are as quoted in the journal. Source: \texttt{logs/local\_results.json} (80 runs), recomputed. The journal's table agrees on every mean; its stds are population stds.}
+\label{tab:main}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/local_ablations.png}
+\caption{Mean test accuracy with standard-deviation bars for the depth and propagation ablations; the dotted line is the paper's 81.5 (\texttt{figures/local\_ablations.png}).}
+\end{figure}
+
+\textbf{Against the paper.} The main model is $0.17$ points above the quoted 81.5; the standard error of my mean is $0.20$, so the two are consistent. The \texttt{ipa} and \texttt{sym} rows differ from the quoted values by $+0.08$ and $+0.14$ points (standard errors $0.31$ and $0.10$). The MLP row is $0.97$ points above 55.1, about $3$ standard errors (s.e.\ $0.33$); the paper's own spread for that row is not quoted in the journal, so I treat this as a small unexplained difference rather than a match, and I did not test a cause. The paper's ordering (\texttt{renorm} $>$ first-order only $>$ Eq.~7 without the renormalisation $\gg$ MLP) is reproduced, and the gaps to the main model (1.0 and 2.4 points) are close to the quoted paper gaps (1.0 and 2.3). Paper values here are 100-run means and mine are 10-run means, so the comparison resolves differences of roughly half a point or more.
+
+\textbf{Pairwise differences from the main model.} Welch tests and bootstrap intervals (10\,000 resamples) on the difference of means:
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}\toprule
+comparison (main minus variant) & difference (pts) & Welch $p$ & bootstrap 95\,\% CI\\\midrule
+1 layer & $+8.89$ & $2\times10^{-15}$ & $[+8.50,+9.31]$\\
+3 layers & $+2.32$ & $6.5\times10^{-4}$ & $[+1.42,+3.30]$\\
+4 layers & $+4.63$ & $2.5\times10^{-8}$ & $[+3.90,+5.44]$\\
+\texttt{ipa} & $+2.39$ & $7.8\times10^{-6}$ & $[+1.75,+3.10]$\\
+\texttt{sym} (no self loop) & $+1.03$ & $4\times10^{-4}$ & $[+0.63,+1.44]$\\
+\texttt{raw} & $+6.96$ & $7\times10^{-13}$ & $[+6.32,+7.57]$\\
+MLP & $+25.60$ & $1\times10^{-19}$ & $[+24.89,+26.27]$\\\bottomrule
+\end{tabular}
+\caption{Computed from the same 80 runs. The \texttt{ipa}, \texttt{sym}, MLP and depth rows are comparisons the paper also makes; \texttt{raw} is an addition. No multiplicity correction is applied; a Bonferroni factor of 7 would still leave every $p$ below 0.005.}
+\end{table}
+Every variant is below the main model by more than seed noise. The smallest gap, \texttt{sym} (1.03 points), has an interval that excludes zero.
+
+\subsection{Depth and normalisation}
+Depth: one layer reaches only 72.8\,\%, as expected from a one-hop receptive field. Two layers are best. Three and four layers lose 2.3 and 4.6 points and become noisier (std 1.5 and 1.2 against 0.6), and early stopping fires earlier (mean epoch 103 and 78), consistent with faster overfitting of the 140 labels. The depth-4 runs have a mean best validation-loss epoch of about 68 and a training loss of 0.52 at the stop epoch, against 0.62 for the main model, but I did not separate optimisation difficulty from overfitting; the paper's appendix attributes the decline to both.
+Normalisation: removing it (\texttt{raw}) costs 7 points, and early stopping fires at epoch 42 (28 to 51) with the best validation-loss epoch between 18 and 41; the first-layer gradient norm at the start is 1.0 against 0.016 for the main model, a 60-fold difference. Hypothesis from this: the un-normalised propagation lets high-degree nodes dominate the loss, which is how the journal explains it; I did not test it directly. The mild version, \texttt{ipa} (eigenvalues up to 2), costs 2.4 points and has a higher seed spread (0.97).
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/local_curves.png}
+\caption{Per-epoch training curves (loss, accuracies, gradient norm) of the configurations (\texttt{figures/local\_curves.png}). Runs that stopped early are padded with their last value.}
+\end{figure}
+
+\subsection{Training dynamics of the main model}
+The main runs reach 99.8\,\% training accuracy on average. In 9 of 10 seeds the validation loss is still at its minimum at epoch 200 (best epoch 188 in the remaining one), and only 1 of 10 runs stops before the cap; the average accuracy at the best-validation-accuracy epoch (81.58) is nearly identical to the accuracy at the end (81.67). The mean validation loss at epoch 200 is 0.814 and the test accuracy of the maximum epoch is on average 0.5 points above the final one, so checkpoint choice matters little here. The model is therefore not trained to convergence under its early-stopping rule; I did not test whether more epochs help. The Frobenius norm of $W^{(0)}$ at the end averages 32.2 and 15.3\,\% of hidden units are zero after the ReLU.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.55\textwidth]{figures/local_seed_spread.png}
+\caption{Histogram of the main model's test accuracy over 10 seeds (\texttt{figures/local\_seed\_spread.png}).}
+\end{figure}
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item One dataset (Cora), one fixed split, one machine; $n=10$ seeds against the paper's 100. The tests describe variability of training under a fixed split, not of the data split.
+\item The Kaggle replication (seeds 100 to 109) was queued but never launched, so there is no second-machine run. The journal's text that it is ``a second machine and 10 more seeds'' is an intention, not a result.
+\item Citeseer, Pubmed, NELL, the paper's t-SNE figure and the residual deep-network experiment were not attempted.
+\item The paper's numbers (81.5, 79.2, 80.5, 55.1) are as quoted in the journal. The paper PDF is not in the repository and was not re-read, and the journal does not quote the paper's spread.
+\item The early-stopping rule almost never fires on the main model, so the reported accuracy is accuracy after a fixed 200 epochs, and the authors' differing stopping rule was not run.
+\item Gradient entries with zero gradient were excluded from the check by construction; random sampling of 25 entries per matrix does not cover all entries. The backward is checked on the loss with frozen dropout masks; the training-time randomness is not itself checked.
+\item The MLP row is about 1 point above the quoted paper value; no cause was investigated.
+\item Per-run wandb records are not in the repository.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass is correct on real Cora for depth 1 to 4, five propagation matrices and dropout: medians $3\times10^{-10}$ to $4\times10^{-8}$, worst entry $2.4\times10^{-6}$; injected bugs, down to a 1\,\% gradient scale, sit on flat floors of $5\times10^{-3}$ to $0.3$ against a correct minimum of $4.3\times10^{-10}$.
+\item The paper's Cora accuracy is reproduced under this protocol: $81.67\pm0.62$ (10 seeds) against the quoted 81.5, with all ten seeds between 81.0 and 82.8.
+\item The ordering and approximate size of the paper's propagation ablation are reproduced (79.3 and 80.6 against 79.2 and 80.5; the graph-free MLP at 56.1 against 55.1, with a residual difference of about 3 standard errors).
+\item Two layers are best; fewer layers lose 8.9 points and more layers lose 2.3 and 4.6 points, and removing the normalisation costs 7 points. These effects are many standard deviations larger than seed noise.
+\item The 200-epoch cap, not early stopping, decides the main result; this is a stated difference from the authors' code, whose effect was not measured.
+\item Open: Citeseer, Pubmed and NELL, the 100-run protocol, residual deep GCNs, and a second-machine replication.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, eps sweep, bug floors & \texttt{42\_gcn/logs/gradcheck.log}, \texttt{gradcheck.json}\\
+accuracies, stop epochs, best-val accuracy (Table~\ref{tab:main}) & \texttt{42\_gcn/logs/local\_results.json} and 80 files \texttt{logs/local\_<cfg>\_s<seed>.json}, recomputed\\
+Welch tests, bootstrap intervals, standard errors & recomputed from those files for this report\\
+training dynamics (validation-loss epoch, hidden zeros, gradient norms) & \texttt{history} fields of the per-run files\\
+journal's summary table & \texttt{42\_gcn/logs/local\_summary.md}\\
+run time, edge and split counts & \texttt{42\_gcn/logs/local\_run.log}\\
+figures & \texttt{42\_gcn/figures/}\\
+code & \texttt{42\_gcn/gcn.py}, \texttt{run\_experiments.py}, \texttt{test\_gradcheck.py}\\
+history, deviations, paper values & \texttt{42\_gcn/JOURNAL.md}, Entries 1 to 4\\\bottomrule
+\end{tabular}
+\end{table}
+\textbf{Journal statements adjusted here.} Entry 3 prints the population standard deviation (0.59 for the main model); I report the sample value (0.62). Entry 2 gives the median range as $5\times10^{-10}$ to $4\times10^{-8}$; the log's smallest median is $3.4\times10^{-10}$. Entry 3 says three of the paper's rows reproduce within 1 point, which is literally true; the MLP row is $0.97$ points off, and I add that this is 3 standard errors of my mean.
+
+\end{document}

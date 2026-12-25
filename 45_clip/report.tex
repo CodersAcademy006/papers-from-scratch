@@ -1,0 +1,223 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{array,booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing CLIP in NumPy with a hand-written backward pass\\[2pt]
+\large Radford et al., ICML 2021, arXiv:2103.00020 (Learning Transferable Visual Models From Natural Language Supervision)}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I built a toy version of CLIP in NumPy: a 4-layer convolutional image tower and a 2-layer causal transformer text tower, trained with the paper's symmetric InfoNCE loss
+and a learned temperature, with every backward pass written by hand. The whole model matches central finite differences with a maximum relative error of $6.3\times10^{-8}$
+(median $4.8\times10^{-11}$, 213 entries over 37 tensors), and five injected bugs are caught with a floor of $9\times10^{-2}$ to $1.0$ against $6\times10^{-11}$ to $3\times10^{-10}$ for the correct code.
+The data are the 50\,000 CIFAR-10 training images paired with \emph{generated} captions (a random template plus a class name or synonym), so the text carries exactly the label information and nothing else; this
+tests the contrastive mechanics only, and absolute numbers cannot be compared with the paper. After 700 steps at batch 128 (1.8 epochs, one seed, 13 minutes of Kaggle CPU per configuration)
+the base model reaches $55.5\,\%$ zero-shot accuracy on the 10\,000 CIFAR-10 test images against $9.6\,\%$ for a random-initialised model, and a linear probe on its frozen features reaches $57.6\,\%$ against $38.1\,\%$ for the random encoder.
+A learned against a fixed temperature gives $55.5$ against $55.7\,\%$, but the learned temperature moved only from $0.0700$ to $0.0713$, so that ablation tests almost nothing. Training on a single caption template scored 1.6 points higher
+than the base model; with one seed I cannot say whether that exceeds training noise. The paper's scaling behaviour, ImageNet-scale zero-shot and natural-language captions were not attempted.
+\end{abstract}
+
+\section{The paper and its claims}
+CLIP trains an image encoder and a text encoder jointly so that in a batch of $N$ image--caption pairs the $N$ matching pairs score highest among the $N^2$ combinations. With $\ell_2$-normalised embeddings $\hat u_i,\hat v_j$ and a learned scale $s=e^{\lambda}$,
+\begin{equation}
+\ell_{ij}=s\,\hat u_i^{\top}\hat v_j,\qquad
+\mathcal L=\tfrac12\Big[-\tfrac1N\sum_i\log\frac{e^{\ell_{ii}}}{\sum_j e^{\ell_{ij}}}\;-\;\tfrac1N\sum_j\log\frac{e^{\ell_{jj}}}{\sum_i e^{\ell_{ij}}}\Big].
+\end{equation}
+The temperature $1/s$ is a trained parameter, initialised at $0.07$ and clipped so that $s\le100$. At test time a classifier is built from text alone (zero-shot): the class prototype is the renormalised mean of the normalised text embeddings of prompts such as ``a photo of a \{class\}'' (prompt ensembling, Section 3.1.4 of the paper), and an image is assigned to the class with the highest cosine.
+The paper also compares zero-shot performance with a linear probe on frozen image features. The paper trains on 400 million web pairs with batch 32\,768 for 32 epochs, with ResNet or ViT image encoders and a 12-layer BPE text transformer; the details quoted here are those recorded in my journal, the paper PDF is not in the repository and was not re-read, and the journal records no accuracy figures from it. No comparison with a published number is therefore made.
+The claims I test are mechanical: (i) the symmetric loss and its gradients can be implemented correctly by hand, (ii) contrastive training on image--caption pairs produces zero-shot classification far above chance and features that beat a random encoder under a linear probe, (iii) the learned temperature and the diversity of training captions matter.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{enumerate}\itemsep0pt
+\item \emph{Data.} CIFAR-10 (50\,000 train, 10\,000 test, $32\times32$) and not web pairs. The caption of an image is generated from its label: one of 16 training templates (``a photo of a \{\}.'', ``this is a \{\}.'', \dots) with the class name (probability 0.5) or one of two synonyms (for example plane, jet for airplane). The text side therefore carries the label and nothing else. Flickr8k and COCO were not used because I had not verified a stable download.
+\item \emph{False negatives.} With 10 classes and batch 128, a batch holds on average 12.7 other images of the same class, whose captions are near-equivalent but are treated as negatives. The paper has the same effect at negligible rate; here it caps the achievable in-batch accuracy (see Section~5.2) and acts as label noise on the objective. I did not mask them, to keep the loss as in the paper's pseudocode.
+\item \emph{Towers.} Image: 4 convolutional blocks (width 32/64/128/128, $3\times3$, stride 1 then 2, BatchNorm, ReLU) and global average pooling to a 128-dimensional feature $h$, then a bias-free linear projection to 64 dimensions. Text: word-level vocabulary of 62 tokens, 2 post-LayerNorm transformer layers with width 64, 4 heads, feed-forward width 128, sinusoidal positions, a causal mask, and the feature read at the end-of-sequence token as in the paper, then a bias-free linear projection to 64. The paper uses ResNet-50 or ViT and a 12-layer BPE transformer with learned positions. The image tower is copied unchanged from \texttt{49\_simclr}, and the text tower reuses the attention, feed-forward and LayerNorm functions of \texttt{18\_transformer}.
+\item \emph{Augmentation.} Random resized crop with area 0.5 to 1, no flip (the paper uses a random square crop).
+\item \emph{Optimiser.} Adam, learning rate $10^{-3}$, 50 warm-up steps, cosine decay to 1\,\% of the peak, weight decay $10^{-6}$ \emph{added to the gradient} (coupled L2), batch 128. The paper uses an Adam variant with decoupled weight decay and batch 32\,768.
+\item \emph{Temperature.} Learned as $\lambda=\log s$, initialised at $\log(1/0.07)$, clipped at $\log100$, as in the paper; the ablation \texttt{fixed\_tau} freezes it at $0.07$.
+\item \emph{Budget.} 700 steps $=1.79$ epochs of the 50\,000 images, one seed. This is short, and the results show direction only.
+\end{enumerate}
+
+\subsection{Backward pass of the loss, derived by hand}
+Let $P^{r}$ be the row-wise softmax of $\ell$ (image to text) and $P^{c}$ the column-wise softmax (text to image). Then
+\begin{equation}
+\frac{\partial\mathcal L}{\partial\ell}=\frac{1}{2N}\Big[(P^{r}-I)+(P^{c}-I)^{\top}\Big],\qquad
+\frac{\partial\mathcal L}{\partial C}=s\frac{\partial\mathcal L}{\partial\ell},\qquad
+\frac{\partial\mathcal L}{\partial\lambda}=\sum_{ij}\frac{\partial\mathcal L}{\partial\ell_{ij}}\,\ell_{ij},
+\end{equation}
+where $C=\hat u\hat v^\top$ is the cosine matrix, and the last identity holds because $\ell$ is linear in $s=e^\lambda$. The cosine gradient gives $d\hat u=(\partial\mathcal L/\partial C)\,\hat v$ and $d\hat v=(\partial\mathcal L/\partial C)^{\top}\hat u$, which pass through the normalisation by $dz=(d\hat z-\hat z(\hat z^\top d\hat z))/\lVert z\rVert$. The transposed term (the text-to-image half) and the gradient of the log-scale are the two easily missed pieces; both are checked, and one is injected as a bug. The text backward scatters the gradient to the end-of-sequence position, through the transformer layers, and into the embedding table with a factor $\sqrt d$ (the embedding is scaled by $\sqrt d$ in the forward pass). The convolution, BatchNorm, attention, feed-forward and LayerNorm backward functions are inherited from the copied files.
+
+\subsection{Evaluation}
+All evaluations use the 10\,000 CIFAR-10 test images; labels are used only to score. BatchNorm running statistics are re-estimated on 8 clean batches of training images before each evaluation. Five zero-shot protocols are reported: \texttt{held\_ens} (ensemble of 8 templates never seen in training, class name only), \texttt{held\_single} (mean accuracy of each of those 8 templates used alone), \texttt{plain} (the single prompt ``a \{\}.''), \texttt{train\_ens} (the 16 training templates) and \texttt{all\_names} (held-out templates crossed with all three names per class). Words that occur only in held-out templates (good, bright, dark, pixelated, shows, example, my) map to \texttt{<unk>}. The linear probe is multinomial logistic regression on the standardised frozen feature $h$ (128 dimensions), full-batch Adam, 300 steps, learning rate $0.05$, L2 $10^{-4}$, trained on the 50\,000 labelled training images. Baselines: a random-initialised encoder with the same probe and zero-shot readout, and chance ($0.10$).
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} uses float64, real CIFAR-10 images with their generated captions and a tiny model (convolution widths 4/6/6 on $16\times16$ crops, text width 16 with 2 heads and 2 layers, embedding 8, batch 6). For every sampled entry the best relative error over $\varepsilon\in\{10^{-4},10^{-5},10^{-6}\}$ is taken, with relative error defined as $|a-n|/\max(|a|+|n|,10^{-8})$, and the tolerance is $10^{-6}$. The same script produced two logs, one on the Mac (\texttt{logs/gradcheck.log}) and one inside the Kaggle notebook (\texttt{logs\_kaggle/gradcheck.log}); both end with ALL PASS.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+check & local log & Kaggle log\\\midrule
+loss alone: $d\hat u$, $d\hat v$ (70 entries), median / max & $5.9\times10^{-11}$ / $2.5\times10^{-9}$ & $6.6\times10^{-11}$ / $2.5\times10^{-9}$\\
+loss alone: $d\lambda$ & $4.2\times10^{-12}$ & $4.2\times10^{-12}$\\
+whole model: 213 entries, 37 tensors, median & $4.8\times10^{-11}$ & $5.4\times10^{-11}$\\
+whole model: maximum (first convolution $W$) & $6.3\times10^{-8}$ & $9.5\times10^{-8}$\\\bottomrule
+\end{tabular}
+\caption{Gradient checks. Sources: \texttt{logs/gradcheck.log}, \texttt{logs\_kaggle/gradcheck.log}. The tensors are the convolution weights, BatchNorm scale and shift, the token embedding, per layer $W_q,W_k,W_v,W_o$, two LayerNorms and the feed-forward weights and biases, both projections and the log-scale. Six entries are sampled per tensor, so one wrong entry could be missed.}
+\label{tab:gc}\end{table}
+
+\textbf{Noise versus bug.} A small error can be finite-difference noise or a wrong gradient. Sweeping $\varepsilon$ from $10^{-1}$ to $10^{-10}$ over 12 entries of one tensor shows the V of a correct gradient (truncation error on the left, float64 round-off on the right) and a flat floor for a bug.
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccccccc}\toprule
+$\varepsilon$ & $10^{-1}$ & $10^{-2}$ & $10^{-3}$ & $10^{-4}$ & $10^{-5}$ & $10^{-6}$ & $10^{-7}$ & $10^{-8}$ & $10^{-9}$ & $10^{-10}$\\\midrule
+convolution $W$ & 7.9e-2 & 3.7e-2 & 2.3e-2 & 1.5e-4 & \textbf{6.3e-11} & 2.0e-10 & 3.0e-9 & 2.8e-8 & 1.7e-7 & 1.9e-6\\
+text $W_q$ & 7.2e-3 & 8.8e-6 & 4.3e-8 & 4.5e-10 & \textbf{2.8e-10} & 4.7e-9 & 5.7e-8 & 3.3e-7 & 2.6e-6 & 3.7e-5\\\bottomrule
+\end{tabular}
+\caption{Median relative error against $\varepsilon$ for the real backward pass (local log). Minimum $6.3\times10^{-11}$ (convolution) and $2.8\times10^{-10}$ (text $W_q$).}
+\end{table}
+Five deliberately broken backward passes were each swept the same way. The floor is the minimum over $\varepsilon$ of the median error, and ``detected'' means the floor exceeds $10^{-3}$.
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+injected bug & tensor swept & floor (min over $\varepsilon$)\\\midrule
+text-to-image half of the loss gradient dropped & convolution $W$ & $0.995$\\
+factor $1/\lVert z\rVert$ of the normalisation Jacobian dropped & convolution $W$ & $0.109$\\
+BatchNorm backward without the batch-mean terms & convolution $W$ & $0.093$\\
+attention backward without $1/\sqrt{d_k}$ & text $W_q$ & $0.578$\\
+end-of-sequence pooling gradient sent to position 0 & text $W_q$ & $1.000$\\\bottomrule
+\end{tabular}
+\caption{Negative controls, identical in both logs. All five are flat in $\varepsilon$ and 8 to 10 orders of magnitude above the correct minimum.}
+\end{table}
+One development incident is worth recording. The first run of the check gave relative error $1.0$ for every text tensor. The cause was in the checker: perturbing an earlier tensor called \texttt{zero\_grad}, which zeroes the gradient buffers in place, before later tensors had read their saved gradients. The fix was to snapshot all gradients after the first backward pass. The convolution gradients were unaffected because those layers overwrite instead of accumulating. A checker blind to this would have reported a real bug in the text tower as zeros.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures/gradcheck_summary.png}
+\caption{Left: median relative error against $\varepsilon$ for the real backward (convolution, text $W_q$) and the five broken variants. Right: maximum relative error per parameter tensor, with the $10^{-6}$ tolerance. \texttt{figures/gradcheck\_summary.png}.}
+\end{figure}
+The token-embedding row is the weakest test: most of the 62 words do not occur in a batch of 6 captions, so most sampled entries have gradient exactly zero on both sides (median error $0$). Its maximum of $2.7\times10^{-10}$ shows that at least some entries with nonzero gradient were compared.
+
+\section{Experimental setup}
+\textbf{Run.} Kaggle CPU kernel \texttt{pfs45-clip-cpu} with 4 CPUs, from \texttt{logs\_kaggle/notebook.log}. Stages in order: pip install, gradcheck, a smoke run (4 steps, batch 64, 1\,000 images, 500 probe images; it proves that every code path executes and nothing more), then
+\begin{center}\small\texttt{run\_experiments.py --tag kaggle --steps 700 --batch 128 --configs random,base,fixed\_tau,one\_template --eval-every 175 --log-every 25 --deadline-min 111}\end{center}
+The elapsed time was 49.9 minutes against the 111-minute budget. No ``time cap hit'' or ``deadline reached'' line appears in the log, so no configuration was cut and all four ran to completion (700 steps each, 13.1, 13.0 and 12.9 minutes of training plus about 138\,s of evaluation each; the random-init model needed only the evaluation). wandb ran offline and the final sync failed for lack of an API key (``rc 1'' in the log), so the per-step records in the run files (700 entries with 29 fields each) are the record; no online experiment page exists.
+
+\textbf{Journal discrepancy.} Entry 4 of the journal says batch 64. The command line above and the \texttt{batch} field of all four run files say 128, which also matches the journal's own count of 1.8 epochs ($700\times128/50\,000=1.79$; batch 64 would give 0.9). I use 128.
+
+\textbf{Configurations.} \texttt{random}: no training, same readouts. \texttt{base}: the full recipe above. \texttt{fixed\_tau}: as base with the temperature frozen at $0.07$. \texttt{one\_template}: a single training template (``a photo of a \{\}.'') and no synonyms; its class-name words other than the CIFAR name never occur in training, so their embedding rows stay at initialisation.
+All four use seed 0, so initial weights and batch order are identical across \texttt{base}, \texttt{fixed\_tau} and \texttt{one\_template}, which differ only in the stated switch (and, for \texttt{one\_template}, in the captions sampled). \textbf{There is one seed per configuration.} No confidence interval over training runs exists.
+
+\textbf{Test-set sampling error.} For an accuracy near $0.55$ on 10\,000 images the binomial standard error is $0.005$. The same images score every configuration, so differences are paired, but the saved files hold no per-image predictions and a paired test cannot be run. As a rule of thumb, a difference below $\approx0.014$ ($2\sqrt2$ standard errors) is inside test-set sampling noise before any training variation is counted.
+
+\section{Results}
+\subsection{Zero-shot accuracy and linear probe}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{lcccccccc}\toprule
+config & steps & ZS ens. & ZS single & ZS plain & ZS train & ZS names & ZS top-3 & probe\\\midrule
+random init & 0 & 0.0958 & 0.0949 & 0.0957 & 0.0936 & 0.0974 & 0.2995 & 0.3810\\
+base (learned $\tau$) & 700 & 0.5554 & 0.5540 & 0.5484 & 0.5550 & 0.5581 & 0.8613 & 0.5756\\
+fixed $\tau$ & 700 & 0.5567 & 0.5561 & 0.5525 & 0.5564 & 0.5577 & 0.8593 & 0.5748\\
+one template & 700 & 0.5714 & 0.5699 & 0.5601 & 0.5703 & 0.5454 & 0.8702 & 0.5936\\\bottomrule
+\end{tabular}
+\caption{CIFAR-10 test accuracy (10\,000 images), one seed. ZS = zero-shot: ens.\ = ensemble of the 8 held-out templates, single = mean of each held-out template alone, plain = ``a \{\}.'', train = ensemble of the 16 training templates, names = held-out templates crossed with all three names, top-3 = held-out ensemble top-3; probe = linear probe on the frozen feature. Chance is $0.10$ (top-3 chance $0.30$). Source: \texttt{logs\_kaggle/kaggle\_*\_s0.json}, \texttt{logs\_kaggle/kaggle\_summary.md}; recomputed values agree. The standard error from test-set sampling alone is about $0.005$.}
+\label{tab:main}\end{table}
+
+\textbf{Zero-shot works, and the random model is at chance.} Base reaches $0.555$ against $0.096$ for the random encoder. The random model's zero-shot readout is a degenerate classifier: its per-class accuracy is $0.953$ for ``bird'' and about zero elsewhere, so it predicts a single class for nearly every image; accuracy equals the class frequency, $0.10$. Its top-3 accuracy of $0.30$ is the same constant predictor.
+Zero-shot top-3 is $0.861$. The base model's confusions are the semantically plausible ones: cat$\to$dog (280 of 1\,000 cats), truck$\to$automobile (175), airplane$\to$ship (169), automobile$\to$truck (163), dog$\to$cat (159), deer$\to$bird (147); per-class accuracy ranges from $0.32$ (cat) to $0.69$ (automobile, frog). Those are the errors a supervised CIFAR classifier of this size also makes, which is some evidence that the text embeddings carry the class structure.
+
+\textbf{Probe.} The probe on the frozen image feature gives $0.576$ for base against $0.381$ for the random encoder, an improvement of $19.5$ points, so the image tower learned features that separate the classes better than a random convolutional network does. Zero-shot ($0.555$) is $2.0$ points below the probe, which is trained on 50\,000 labels. The probe itself is modest: its training accuracy is $0.600$ and its test accuracy $0.576$, and it uses 300 full-batch Adam steps. Whether a longer or better-conditioned probe would score higher was not tested, so the zero-shot to probe gap is not a measurement of what the features could support.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/kaggle_zeroshot_vs_probe.png}
+\caption{Left: zero-shot protocols and linear probe for the three trained configurations; the dashed line is the random-initialised encoder's probe. Right: base, per-class zero-shot accuracy (held-out ensemble). \texttt{figures\_kaggle/kaggle\_zeroshot\_vs\_probe.png}.}
+\end{figure}
+
+\subsection{Training dynamics}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+steps & loss & image$\to$text top-1 & text$\to$image top-1 & matching / non-matching cosine\\\midrule
+1--25 & 4.954 & 0.009 & 0.011 & 0.013 / 0.011\\
+26--100 & 4.534 & 0.021 & 0.026 & 0.161 / 0.106\\
+326--375 & 3.965 & 0.036 & 0.060 & 0.550 / 0.390\\
+651--700 & 3.843 & 0.042 & 0.061 & 0.605 / 0.421\\\bottomrule
+\end{tabular}
+\caption{Base configuration, mean over the step window, batch 128 (chance loss $\ln128=4.852$, chance top-1 $0.0078$). Source: the \texttt{history} field of \texttt{logs\_kaggle/kaggle\_base\_s0.json}.}
+\end{table}
+With about $12.7$ same-class images per batch, a model that identified the class perfectly but could not tell captions of one class apart would reach in-batch top-1 of $(1-0.9^{128})/12.8\approx0.078$ and a loss near $\ln12.8\approx2.5$ (my back-of-envelope figure, assuming balanced independent labels, not measured). The observed values after 700 steps are top-1 $0.042$ (image to text) and $0.061$ (text to image), and a loss of $3.84$. The model is thus somewhere between 54 and 78\,\% of the way to the top-1 ceiling and has closed about 44\,\% of the gap in loss between chance ($4.85$) and that estimate. The asymmetry between the two directions was not investigated. The curves were still falling at step 700, and the zero-shot accuracy at the intermediate evaluations was still rising (below), so this is an under-trained model.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+zero-shot, held-out ensemble & step 175 & 350 & 525 & 700\\\midrule
+base & 0.425 & 0.525 & 0.541 & 0.555\\
+fixed $\tau$ & 0.417 & 0.512 & 0.539 & 0.557\\
+one template & 0.464 & 0.536 & 0.559 & 0.571\\\bottomrule
+\end{tabular}
+\caption{\label{tab:mids}Zero-shot accuracy during training. The first three columns use the first 2\,000 test images (standard error about $0.011$); the last column uses all 10\,000. Source: the \texttt{mids} field of the run files.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/kaggle_curves.png}
+\caption{Training curves, 15-step moving average. \texttt{figures\_kaggle/kaggle\_curves.png}.}
+\end{figure}
+
+\subsection{Ablations}
+\textbf{Learned against fixed temperature.} The learned temperature started at $0.0700$ and ended at $0.0713$ (base) and $0.0714$ (one template); over the whole run its range is $0.0700$ to $0.0716$ (base) and $0.0700$ to $0.0718$ (one template). So the ``learned'' run used a temperature within 2.6\,\% of the ``fixed'' one throughout, and the experiment compares two almost identical runs. Their final metrics differ by at most $0.004$ in seven readouts (mean absolute difference $0.0017$: $-0.0013$, $-0.0021$, $-0.0041$, $-0.0014$, $+0.0004$, $+0.0020$, $+0.0008$, base minus fixed). Since they share initial weights and batch order, this difference is a lower bound on training variability; seed-to-seed variability was not measured and is probably larger. No effect of learning the temperature is shown, and none can be, because the parameter barely moved. Why it stayed near $0.07$ with Adam at learning rate $10^{-3}$ on the log-scale (which could move it by up to roughly a factor of two in 700 steps) was not investigated.
+
+\textbf{One caption template.} The \texttt{one\_template} model scores higher on six of seven readouts, by $+0.016$ (held-out ensemble), $+0.016$ (single held-out), $+0.012$ (plain), $+0.015$ (train ensemble), $+0.009$ (top-3) and $+0.018$ (probe), and lower on the held-out-times-synonyms protocol, by $-0.013$. It also leads at every intermediate evaluation (Table~\ref{tab:mids}) and has a lower loss at the end ($3.795$ against $3.843$). Against the test-set sampling error of about $0.005$ per accuracy (difference noise $\approx0.007$) the largest gaps are about two to three standard errors, but the three runs are single seeds, the intermediate points are not independent of the final one, and the training-variability floor is unmeasured. I treat this as a hint only: a simpler caption distribution plausibly gives an easier contrastive task early in training (untested). The synonym result has a plausible mechanism, since that model never saw the synonym words in training so their embedding rows are untrained and the ensemble over names is diluted, but I did not test it (for example by evaluating with the class name only for both models, which is the \texttt{held\_ens} column and is where one template wins).
+
+\textbf{Prompt ensembling.} The journal ties the paper's claim that prompt ensembling helps to the \texttt{one\_template} ablation. That ablation changes the \emph{training captions}, whereas the paper's claim concerns \emph{inference-time prompts}. The inference-time comparison is within a model: for base, the held-out ensemble scores $0.5554$, the mean of single held-out templates $0.5540$ and the plain prompt $0.5484$, gains of $+0.0014$ and $+0.0070$, both within test-set noise. Ensembles of the held-out templates and of the training templates give the same accuracy ($0.5554$ against $0.5550$). So at this scale prompt ensembling shows no measurable benefit. A likely reason is that the templates carry no information about the class and the text tower has probably learned to ignore them; I did not test that. By the same token this setting probably cannot show the gain the paper reports for real class names (untested).
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/kaggle_confusion_progress.png}
+\caption{Base: zero-shot confusion matrix (left), cosine similarity of matching and non-matching pairs in the last training batch (middle), zero-shot accuracy against step for the three configurations (right). \texttt{figures\_kaggle/kaggle\_confusion\_progress.png}.}
+\end{figure}
+
+\subsection{Cost}
+About $0.87$ s per step at batch 128 (148 to 151 image--caption pairs per second), with a gradient norm averaged over the base run of $1.53$ for the image tower and $0.93$ for the text tower, and resident memory of $1.3$ to $1.4$\,GB. Each evaluation (five zero-shot protocols, probe training and 10\,000 image embeddings) took 136 to 139 seconds, as long as 160 training steps.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item \textbf{One seed per configuration.} No difference between configurations is established. Training variability across seeds was not measured, and the only informal estimate (base against fixed temperature) shares initial weights and batch order.
+\item Generated captions only. The text carries the class and nothing else, so the zero-shot score measures label-to-image alignment only and says nothing about language understanding, compositionality or robustness to natural phrasing. Results cannot be compared with the paper's numbers.
+\item 1.8 epochs. The loss and accuracy were still improving, so the numbers describe a model early in training, and relative standings between configurations at 700 steps may change.
+\item Small towers and batch 128 with 10 classes. Roughly $12.7$ in-batch false negatives per sample change the objective from the paper's, and the paper's scaling laws, ImageNet-scale zero-shot and its robustness analysis are untested here.
+\item The temperature ablation is vacuous because the learned temperature barely moved (Section~5.3).
+\item The linear probe is a fixed 300-step recipe; its optimisation was not tuned or checked for convergence, and the training accuracy of $0.60$ suggests that the features are weakly linearly separable at this stage or that the probe is underfit; the two were not separated.
+\item The held-out template protocols are weak tests of generalisation to new phrasing because the held-out templates differ from training templates only by a few unseen words that map to \texttt{<unk>}.
+\item The paper's decoupled weight decay was not used; the weight decay here is $10^{-6}$ coupled into the gradient, and its effect was not tested.
+\item The gradient check uses a tiny model and sampled entries; it covers the structure of every backward function but not every entry of the full-size model.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass of the full CLIP model (convolutional image tower, causal text transformer, symmetric loss and learned temperature) is correct. Maximum relative error $6.3\times10^{-8}$ (local) and $9.5\times10^{-8}$ (Kaggle) over 213 entries, and five injected bugs are caught with floors between $0.09$ and $1.0$ (Tables~\ref{tab:gc} and 3).
+\item Contrastive training on 1.8 epochs of CIFAR-10 with generated captions gives zero-shot accuracy $0.555$ against $0.096$ for a random model, and a linear probe of $0.576$ against $0.381$ (Table~\ref{tab:main}). This shows that image--text alignment is learned and that the image tower acquires class-separating features. It shows nothing about natural language.
+\item Learned against fixed temperature is not resolved because the learned temperature moved by 2\,\% (from $0.0700$ to $0.0713$); the two runs agree to within $0.004$ on every readout.
+\item Training with a single caption template scored 1.6 points higher in zero-shot and 1.8 points higher on the probe, and 1.3 points lower with synonyms. With one seed this is a hint about simpler captions and remains unestablished.
+\item Inference-time prompt ensembling gave no measurable gain here ($+0.001$ over single held-out templates, $+0.007$ over the plain prompt), and the journal's link between that claim and the one-template ablation is not valid.
+\item The journal's batch size of 64 for the Kaggle run is wrong (128); its other Kaggle statements (700 steps, about 50 minutes, no deadline cut) match the log.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.54\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, maxima, eps sweeps, negative-control floors & \texttt{45\_clip/logs/gradcheck.log}, \texttt{logs/gradcheck.json}, \texttt{logs\_kaggle/gradcheck.log}, \texttt{logs\_kaggle/gradcheck.json}\\
+zero-shot, top-3, probe, per-class accuracy, confusion matrix & \texttt{45\_clip/logs\_kaggle/kaggle\_<config>\_s0.json} (field \texttt{final}), \texttt{kaggle\_summary.md}, \texttt{kaggle\_results.json}\\
+loss, in-batch accuracy, cosines, temperature, timing, memory & \texttt{history} field (700 entries) of the same files\\
+intermediate zero-shot evaluations & \texttt{mids} field of the same files\\
+command line, elapsed time, absence of deadline lines, wandb sync failure & \texttt{45\_clip/logs\_kaggle/notebook.log}\\
+batch size 128, 700 steps & \texttt{batch}, \texttt{steps\_done}, \texttt{steps\_planned} fields of the run files\\
+ceiling $0.078$ and $\ln 12.8$ & back-of-envelope arithmetic, not measured\\
+figures & \texttt{45\_clip/figures/}, \texttt{45\_clip/figures\_kaggle/}\\
+code & \texttt{clip.py}, \texttt{run\_experiments.py}, \texttt{test\_gradcheck.py}, \texttt{simclr.py}, \texttt{layers.py}, \texttt{transformer18.py}\\
+journal & \texttt{45\_clip/JOURNAL.md} (Entry 3 is a superseded placeholder)\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

@@ -1,0 +1,185 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\sloppy\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Double DQN in NumPy with a hand-written backward pass\\[2pt]
+\large van Hasselt, Guez and Silver, AAAI 2016, arXiv:1509.06461 (here on CartPole and Acrobot, not Atari)}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented DQN and Double DQN in NumPy with a hand-derived backward pass and compared them on CartPole-v1 and
+Acrobot-v1 (100\,000 environment steps, a $64\times64$ MLP). Instead of Atari, overestimation is measured directly: on states visited by the greedy
+policy, the network's $\max_a Q$ is compared with the discounted return that the same greedy policy actually obtains from that state (simulator restored).
+Central differences agree with the hand-written gradient to a median relative error of $10^{-10}$ to $2\times10^{-9}$ for both target types. In a first 3-seed run the arms were
+indistinguishable and I recorded a null result. An 8-seed run on Kaggle then showed, on CartPole, a lower mean bias for Double DQN in the second half of training
+($-1.63\pm1.84$ against $+3.57\pm5.87$, difference $5.2$, bootstrap 95\,\% interval $[1.2,9.3]$, Welch $p=0.043$), and no difference on Acrobot ($+5.89$ against $+7.07$, interval $[-3.6,+6.1]$).
+Final returns do not separate the algorithms (CartPole $492.5$ against $467.6$; Acrobot $-98.3$ against $-89.7$, with one Double DQN seed at $-166$). None of the 20 comparisons I ran survives
+a correction for multiple testing, so the CartPole bias gap is suggestive and not established. The paper's Atari scores and its synthetic function-fit experiment were not attempted.
+\end{abstract}
+
+\section{The paper and its claims}
+Q-learning bootstraps from $Y^{Q}=R+\gamma\max_a Q(S',a;\theta)$, so the same values select and evaluate the action. If the
+estimates carry noise, $\mathbb E[\max_a Q]\ge\max_a\mathbb E[Q]$ and the target is biased upward. DQN adds a target network $\theta^-$:
+\begin{equation}
+Y^{\mathrm{DQN}}=R+\gamma\max_a Q(S',a;\theta^-).
+\end{equation}
+Double DQN (the paper's Eq.~5) lets the online network choose the action and the target network evaluate it:
+\begin{equation}
+Y^{\mathrm{Double}}=R+\gamma\,Q\big(S',\arg\max_a Q(S',a;\theta);\theta^-\big).
+\end{equation}
+This changes one line and adds no parameters. The paper (as quoted in \texttt{JOURNAL.md}; the paper PDF is not in the repository and was not re-read) proves a lower bound on the
+upward bias of Q-learning of $\sqrt{C/(m-1)}$ for $m$ actions when all true values are equal, shows DQN estimates far above the true discounted return on several Atari games with
+Double DQN near it (its Fig.~3), and reports a median normalised score gain from 241\,\% to 330\,\%. Two identities hold for any batch:
+$Y^{\mathrm{Double}}\le Y^{\mathrm{DQN}}$ elementwise (the target value at an arbitrary action cannot exceed the maximum), with equality when $\theta=\theta^-$, and $Y=R$ on terminal transitions.
+
+I test whether the bias gap appears in two small control tasks, and whether it changes the final return.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{No Atari.} CartPole-v1 (4 inputs, 2 actions) and Acrobot-v1 (6 inputs, 3 actions), network $n_{\mathrm{in}}\!-\!64\!-\!64\!-\!n_{\mathrm{actions}}$ with ReLU. The paper's 49-game scores are not reproduced and no claim about them is made.
+\item \emph{Synthetic demonstration skipped.} The paper's Fig.~1 and Fig.~2 (function fit with 10 actions) were not reproduced. Only the spirit of its Fig.~3 is: value estimate against true return, on real environments.
+\item \emph{Hyperparameters.} Target sync every 500 steps (paper: 10\,000 frames), replay 50\,000, $\epsilon$ from 1 to 0.05 over 20\,000 steps, 1\,000 warm-up steps, batch 32, $\gamma=0.99$, RMSProp (learning rate $10^{-3}$, decay 0.95, $\epsilon=0.01$), 1 update per environment step. DQN and Double DQN share every hyperparameter and every seed; only the target differs.
+\item \emph{Ground truth from restored simulator states.} At each 4\,000-step epoch, 24 states are spread over greedy episodes of the current policy; for each, the simulator is restored and the greedy policy is rolled for 500 steps, summing $\gamma^t r$. The environments are deterministic after reset, so one rollout is exact. The horizon cap leaves a residual of $\gamma^{500}=0.0066$ of the value (about 0.7 for CartPole at $Q\approx100$). Time-limit truncation is ignored in the rollout and bootstrapped through in training, so both sides estimate the same infinite-horizon value. The paper instead uses returns from the end of episodes of the best learned policy.
+\item \emph{Bias definition.} bias $=\overline{\max_a Q(s,a)}-\overline{G(s)}$ over the 24 probe states, where $G$ is the measured discounted return of the \emph{current greedy} policy from $s$. A positive value means overestimation of the policy's own value.
+\end{itemize}
+
+\subsection{Backward pass}
+The loss is $L=\tfrac12\,\mathrm{mean}_i\,(y_i-Q(s_i,a_i;\theta))^2$ with $y$ held constant. Only the taken action receives gradient,
+$\partial L/\partial Q_{i,a}=(Q_{i,a_i}-y_i)/n$ for $a=a_i$ and 0 otherwise. This is backpropagated by hand through Dense layers
+($\partial L/\partial W=x^\top d$, $\partial L/\partial b=\sum d$, $d_{\mathrm{in}}=dW^\top$) and ReLU (mask $x>0$). Modules: \texttt{nn.py} (MLP, RMSProp), \texttt{dqn.py}
+(targets, replay, environment wrapper keeping the raw state, probe), \texttt{train.py}; Gymnasium only simulates. Every batch computes both targets, so the mean gap $\overline{Y^{\mathrm{DQN}}-Y^{\mathrm{Double}}}$ ($\ge0$) is logged for either algorithm.
+
+\section{Verification}
+\texttt{test\_gradcheck.py}, float64, central differences with $\varepsilon=10^{-6}$, relative error $|g_a-g_n|/\max(|g_a|,|g_n|,10^{-8})$, $20$ random entries per tensor, a $6{-}16{-}16{-}3$ network. The pass rule is a median error below $10^{-6}$ per tensor.
+The numerical loss recomputes the \emph{whole target at each perturbed $\theta$}, including the argmax selection. Because $y$ is piecewise constant in $\theta$ (the argmax is discrete and $\theta^-$ is frozen), the full derivative equals the semi-gradient that the code computes, so this tests that treating $y$ as constant is exact. The test batch has $\theta^-\ne\theta$, and the targets differ under the two rules (at least one row differs, asserted; the journal reports 6 of 16 rows). Identity tests (Double $\le$ DQN, equal at $\theta=\theta^-$, $y=r$ on terminals) are asserted.
+
+Results on the DQN and Double paths over all 12 tensors (3 weights, 3 biases, per path): medians between $1.1\times10^{-10}$ and $1.4\times10^{-9}$ (Kaggle file) or $8.7\times10^{-11}$ and $1.7\times10^{-9}$ (local file); the worst single entry is $1.6\times10^{-5}$ at $W^{(2)}$ of the Double path, a near-tie in the argmax (the cause is the journal's explanation, not tested separately). The step-size sweep (30 entries per tensor, Double path) is in Table~\ref{tab:gc}.
+
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccccc}\toprule
+$\varepsilon$ & $10^{-2}$ & $10^{-3}$ & $10^{-4}$ & $10^{-5}$ & $10^{-6}$ & $10^{-7}$ & $10^{-8}$ & $10^{-9}$\\\midrule
+median & $1.4\!\times\!10^{-13}$ & $7.0\!\times\!10^{-13}$ & $8.0\!\times\!10^{-12}$ & $6.3\!\times\!10^{-11}$ & $6.3\!\times\!10^{-10}$ & $6.2\!\times\!10^{-9}$ & $6.4\!\times\!10^{-8}$ & $9.0\!\times\!10^{-7}$\\
+max & 0.93 & 0.15 & $6.7\!\times\!10^{-9}$ & $1.3\!\times\!10^{-7}$ & $4.1\!\times\!10^{-7}$ & $3.1\!\times\!10^{-6}$ & $9.6\!\times\!10^{-6}$ & $1.8\!\times\!10^{-4}$\\\bottomrule
+\end{tabular}}
+\caption{Relative error versus step size, Double path. Source: \texttt{logs\_kaggle/gradcheck.json} (key \texttt{eps\_sweep}); the local file \texttt{logs/gradcheck.json} differs in the 2nd digit.}
+\label{tab:gc}\end{table}
+
+The median is small for every step and rises at small $\varepsilon$ from round-off. The maximum is large at $\varepsilon\ge10^{-3}$: a large step flips an argmax in some row, $y$ jumps, and the finite difference sees the discontinuity (the explanation is consistent with the sweep and with the check being clean at $10^{-4}$, but I did not instrument the flips). \textbf{This gradcheck has no injected-bug control.} Unlike the checks in other folders, no deliberately wrong backward was run, so the test shows agreement but I have not shown that it would fail on a wrong gradient; the sensitivity of the argmax-recomputation design is an argument, not a measurement.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures_kaggle/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures\_kaggle/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Local run} (\texttt{logs/}, \texttt{run\_all.sh}): 3 seeds (0--2) $\times$ 2 environments $\times$ 2 algorithms, 100\,000 steps, about 1.5 to 1.8 minutes per run on the Mac.
+\textbf{Kaggle run} (\texttt{logs\_kaggle/}, \texttt{run\_kaggle.py}): CPU kernel \texttt{pfs38-ddqn-cpu}, 8 seeds (0--7) $\times$ 2 $\times$ 2 $=32$ runs, 4 single-thread jobs in parallel, 9-minute per-job deadline. All 32 jobs returned code 0 in 2.0 to 3.6 minutes (\texttt{logs\_kaggle/driver\_summary.json}), and every run completed all 100\,000 steps (25 epochs), so no deadline was hit. wandb ran offline, so the per-run JSON files are the record. The extra \texttt{*-smoke.json} files are code-path checks and are not used.
+
+\textbf{Same seeds, different results.} Seeds 0 to 2 are common to the two runs and the code is the same, yet the results differ: CartPole DQN final returns are $500,500,500$ locally and $407.7,498.7,500.0$ on Kaggle. Training is not bit-reproducible across platforms (library versions and floating-point behaviour; the cause is not investigated). Seeds therefore define a distribution, not a trajectory, and the two runs are treated as separate samples. The Kaggle run is the primary one; the local 3-seed run is reported for disclosure.
+
+\textbf{Statistics.} Final return is the mean of 100 evaluation episodes at $\epsilon=0.05$, per seed. Second-half bias is the mean of the per-epoch probe bias over the 13 epochs after step 50\,000 (steps 52\,000 to 100\,000). Means and standard deviations are over seeds with the sample standard deviation ($n-1$). Differences are given with a Welch $p$ and a 10\,000-resample bootstrap interval of the difference of means; these were chosen after seeing the data and are exploratory.
+
+\section{Results}
+\subsection{Kaggle run, 8 seeds}
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{llcccc}\toprule
+environment & algorithm & final return & mean bias, 2nd half & final-epoch bias & frac.\ of states overestimated\\\midrule
+CartPole & DQN & $467.6\pm44.5$ & $+3.57\pm5.87$ & $+5.53\pm11.0$ & $0.58\pm0.25$\\
+CartPole & Double DQN & $492.5\pm19.5$ & $-1.63\pm1.84$ & $-5.42\pm3.23$ & $0.39\pm0.08$\\\midrule
+Acrobot & DQN & $-89.7\pm5.5$ & $+7.07\pm4.70$ & $+9.00\pm29.6$ & $0.49\pm0.15$\\
+Acrobot & Double DQN & $-98.3\pm27.9$ & $+5.89\pm5.99$ & $+6.19\pm18.5$ & $0.51\pm0.17$\\\bottomrule
+\end{tabular}}
+\caption{Mean $\pm$ sample std over 8 seeds. Recomputed from the 32 files \texttt{logs\_kaggle/<env>-<algo>-s<seed>.json}; the means agree with \texttt{results\_table.md} and the journal.}
+\label{tab:main}\end{table}
+
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{llcccc}\toprule
+environment & quantity (DQN $-$ Double) & difference & Welch $p$ & bootstrap 95\,\% CI & note\\\midrule
+CartPole & mean bias, 2nd half & $+5.20$ & 0.043 & $[+1.2,+9.3]$ & \\
+CartPole & final-epoch bias & $+10.9$ & 0.026 & -- & single epoch\\
+CartPole & mean $\max_a Q$, 2nd half & $+9.36$ & 0.006 & -- & $83.0$ against $73.7$\\
+CartPole & true return of the policy, 2nd half & $+4.16$ & 0.15 & -- & $79.5$ against $75.3$\\
+CartPole & final return & $-24.9$ & 0.18 & $[-55.6,+6.5]$ & \\
+Acrobot & mean bias, 2nd half & $+1.17$ & 0.67 & $[-3.6,+6.1]$ & \\
+Acrobot & final-epoch bias & $+2.8$ & 0.82 & -- & sd 19 to 30\\
+Acrobot & final return & $+8.6$ & 0.42 & $[-5.0,+29.5]$ & seed 7 Double: $-166$\\\bottomrule
+\end{tabular}}
+\caption{Pairwise comparisons, 8 seeds per arm. Computed from the same files for this report. 20 comparisons were run in total. The other 12 are, for each environment, fraction overestimated, mean target gap, probe-bias spread, training return and in-training evaluation return, plus mean $\max_a Q$ and true return on Acrobot; all have $p>0.05$ except the Acrobot target gap ($p=0.047$).}
+\label{tab:tests}\end{table}
+
+\textbf{What the numbers say.}
+(i) \emph{CartPole.} Double DQN's second-half bias is lower by about 5 units on values near 80 (6\,\%), and its mean $\max_a Q$ is lower by 9.4. Part of that is a real drop in the estimate, but the true return of the policy is also lower (75.3 against 79.5), so the bias gap is smaller than the estimate gap. The bias of DQN is not itself distinguishable from zero ($+3.57$, one-sample $p=0.13$); Double DQN's is slightly negative ($-1.63$, $p=0.041$). With 20 tests, a Bonferroni threshold is $0.05/20=0.0025$ and none of the $p$ values reaches it (the smallest is 0.006), so the CartPole result is below the usual standard of evidence.
+(ii) \emph{Acrobot.} Both arms overestimate by a similar amount ($+7.07$, one-sample $p=0.004$; $+5.89$, $p=0.027$) with no difference between them (interval $[-3.6,+6.1]$). The early overestimate is much larger and the same in both arms ($+88$ and $+86$ in the first epoch: estimates near $-4$ against true returns near $-90$; see Fig.~\ref{fig:bias}), so in this task overestimation comes from bootstrapping from untrained values, not from the max operator alone.
+(iii) \emph{Returns.} Neither environment shows a resolved difference. With $n=8$ and per-seed standard deviations of 20 to 45 (CartPole) the intervals above are wide; a difference of 30 to 55 points on CartPole or 30 on Acrobot is within them. The mean Acrobot figure for Double DQN is driven by one seed ($-166.2$); the other seven average $-88.6$ against $-89.7$ for DQN's eight.
+(iv) \emph{Mechanism.} The mean per-batch gap $\overline{Y^{\mathrm{DQN}}-Y^{\mathrm{Double}}}$ is positive in every epoch (about 0.043 to 0.045 on CartPole and 0.029 to 0.033 on Acrobot, second half), as the identity requires. It is small against reward 1 per step and value scale 80, which is consistent with a small net bias. The only difference between the arms in this quantity is Acrobot's (0.029 against 0.033, $p=0.047$), at the edge of significance among 20 tests and not a robust finding.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\textwidth]{figures_kaggle/bias.png}
+\caption{Bias ($\max_a Q-$ true return) against steps, mean over 8 seeds with a shaded band (\texttt{figures\_kaggle/bias.png}). Early CartPole underestimates (about $-50$ near 8\,000 steps) because values have not propagated yet; Acrobot overestimates by about $+85$.}
+\label{fig:bias}\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/estimate_vs_truth.png}
+\caption{Mean estimated value and true discounted return of the greedy policy (\texttt{figures\_kaggle/estimate\_vs\_truth.png}).}
+\end{figure}
+
+\subsection{Local run, 3 seeds}
+\begin{table}[H]\centering\small
+\begin{tabular}{llcccc}\toprule
+environment & algorithm & final return & mean bias, 2nd half & final-epoch bias & frac.\ over\\\midrule
+CartPole & DQN & $500.0\pm0.0$ & $-0.06\pm5.85$ & $-0.49\pm2.26$ & 0.46\\
+CartPole & Double DQN & $447.3\pm90.6$ & $-1.67\pm4.37$ & $-2.87\pm4.79$ & 0.37\\
+Acrobot & DQN & $-89.7\pm3.8$ & $+2.63\pm2.55$ & $+5.54\pm9.21$ & 0.45\\
+Acrobot & Double DQN & $-88.8\pm4.5$ & $+3.91\pm8.61$ & $+2.82\pm3.69$ & 0.43\\\bottomrule
+\end{tabular}
+\caption{Local run. Source: \texttt{logs/<env>-<algo>-s{0,1,2}.json}, recomputed. No Welch $p$ value is below 0.05 (smallest: Acrobot mean $\max_a Q$, $p=0.054$). One Double DQN CartPole seed ended at 342.7.}
+\end{table}
+In this run the bias differences are all inside noise. On CartPole the sign matches the Kaggle run but the gap is smaller ($-0.06$ against $-1.67$, difference 1.6, Welch $p=0.72$). The journal's first reading was that the paper's effect is \emph{not} reproduced; the 3-seed data cannot distinguish a null from a difference of the Kaggle size. The journal's later statement that the Kaggle run supersedes the 3-seed read ``for the bias direction only'' overstates it for Acrobot: there the Kaggle difference ($+1.17$, interval spanning zero) is no larger than the local one ($-1.28$) and of unstable sign.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item The effect of the paper's Atari setting (large action spaces, noisy values, millions of frames) is not tested; only two small control tasks with 2 and 3 actions, where the bound $\sqrt{C/(m-1)}$ is weak.
+\item Bias is measured on 24 states per epoch from one to three greedy episodes, so the states are strongly correlated. The per-epoch bias spread across probe states is 3 to 4 units (CartPole: 4.1 and 4.4; Acrobot: 3.2 and 3.5), as large as the effect measured. Final-epoch bias (one epoch, sd 19 to 30 on Acrobot) is too noisy to use.
+\item $n=8$ seeds. The smallest bias difference this design resolves on CartPole is about 6 units (2.8 standard errors of the difference), on Acrobot about 6.
+\item No test was planned before the data; 20 comparisons were run, and none passes a multiple-comparison correction.
+\item The bias definition compares the network's estimate with the value of the \emph{current greedy} policy, ignoring the $\epsilon=0.05$ exploration used in the final evaluation, and the horizon cap and truncation conventions listed above.
+\item The gradcheck has no injected-bug control.
+\item Training is not reproducible across platforms for identical seeds (Section~4); I do not know why.
+\item The paper's own numbers were not re-read; they are as quoted in the journal.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass matches finite differences to a median $10^{-10}$ to $2\times10^{-9}$ for both target types, including recomputation of the argmax selection; no wrong-gradient control was run.
+\item On CartPole, Double DQN's mean second-half bias is 5.2 lower than DQN's (95\,\% bootstrap interval $[1.2,9.3]$, Welch $p=0.043$) and its estimate of $\max_a Q$ is lower by 9.4. This agrees in direction with the paper but does not survive correction for 20 comparisons; the 3-seed local run has the same sign with a smaller gap (1.6, Welch $p=0.72$).
+\item On Acrobot, both algorithms overestimate by 6 to 7 units and do not differ. Most early overestimation (about $+85$) is shared by both and comes from untrained bootstrapping.
+\item Double DQN did not improve final return in either task (CartPole $492.5$ against $467.6$, Acrobot $-98.3$ against $-89.7$, both inside the seed spread), in line with the paper's gains having been measured on Atari.
+\item The per-batch target gap is positive, as the identity requires, and small (0.03 to 0.05) next to the value scale; this is the mechanism-level observation that holds without statistics.
+\item To settle the CartPole effect, a pre-registered test with more seeds ($\ge 20$) and a larger probe set from independent episodes is the obvious next step; I did not do it.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.34\textwidth}p{0.6\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, sweep, worst entry & \texttt{38\_double\_dqn/logs/gradcheck.json}, \texttt{logs\_kaggle/gradcheck.json}\\
+Kaggle return and bias tables, tests & 32 files \texttt{38\_double\_dqn/logs\_kaggle/<env>-<algo>-s<seed>.json}, recomputed for this report\\
+Kaggle table cross-check & \texttt{logs\_kaggle/results\_table.md}\\
+job times, return codes & \texttt{logs\_kaggle/driver\_summary.json}\\
+local run & 12 files \texttt{38\_double\_dqn/logs/<env>-<algo>-s<seed>.json}, \texttt{logs/results\_table.md}\\
+figures & \texttt{38\_double\_dqn/figures\_kaggle/}, \texttt{figures/}\\
+history and deviations & \texttt{38\_double\_dqn/JOURNAL.md}, Entries 1--4\\
+code & \texttt{dqn.py}, \texttt{nn.py}, \texttt{train.py}, \texttt{run\_kaggle.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

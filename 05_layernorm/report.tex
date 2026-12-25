@@ -1,0 +1,183 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Layer Normalization in NumPy with a hand-written backward pass\\[2pt]
+\large Ba, Kiros and Hinton, 2016, arXiv:1607.06450}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented layer normalization (LN) and, for comparison, batch normalization (BN) in NumPy with hand-derived backward
+passes, and reproduced only the paper's feed-forward experiment (Section 6.6, permutation-invariant MNIST). The paper's headline
+results are on recurrent networks and are \emph{not} reproduced. The LN backward pass matches central finite differences with a
+worst relative error of $4.9\times10^{-9}$ over 56 entries, and a full three-layer network check gives $1.7$ to $4.1\times10^{-9}$ for
+all three normalisation modes. Three checks of the paper's invariance table pass. In the training comparison (784-1000-1000-10 ReLU network, a
+5\,000-example subset, 10 epochs, \textbf{one seed per cell}) BN reaches the lowest error at batch size 128 ($4.83$\,\% test error, LN $6.66$\,\%,
+no normalisation $9.52$\,\%). At batch size 4, BN is the worst of the three ($6.34$\,\%) and LN is better ($5.18$\,\%), but unnormalised training is best of all
+($4.62$\,\%). The qualitative claim that LN is less sensitive to batch size than BN is therefore seen in one run; the
+claim that LN converges faster than BN holds only at batch size 4. Because each cell is a single run, no difference here has a measured
+uncertainty, and a confound in my training code (a summed rather than averaged loss gradient) makes the two batch sizes differ in effective
+step size by a factor of 32.
+\end{abstract}
+
+\section{Scope and what the paper claims}
+For a layer with summed inputs $a^l\in\mathbb R^H$, layer normalization computes statistics over the $H$ hidden units of \emph{one} training case:
+\begin{equation}
+\mu^l=\frac1H\sum_{i=1}^H a_i^l,\qquad \sigma^l=\sqrt{\frac1H\sum_{i=1}^H (a_i^l-\mu^l)^2},\qquad
+h_i=f\!\Big(\frac{g_i}{\sigma^l}\,(a_i^l-\mu^l)+b_i\Big),
+\end{equation}
+whereas batch normalization fixes a unit and averages over the examples of a mini-batch. The consequences the paper states are that LN
+does the same computation at training and test time (no running statistics), does not depend on batch size, and has the invariances in
+its Table 1: LN is invariant to rescaling and to re-centering of the whole weight matrix and to rescaling of a single training case, and is not invariant to
+rescaling of a single weight vector (BN and weight normalisation are the opposite on that last column).
+
+The paper evaluates LN on order embeddings, reading comprehension, skip-thoughts, DRAW, handwriting generation, permutation-invariant MNIST and a preliminary ConvNet.
+It reports its strongest gains on recurrent models. Here I reproduce Section 6.6 only. The claim tested is the paper's sentence that
+``layer normalization is robust to the batch-sizes and exhibits a faster training convergence comparing to batch normalization'' (as quoted in the journal;
+the paper PDF is not in the repository and was not re-read, and the paper's Fig.~6 values are not recorded anywhere in the folder, so there is no numeric
+comparison to the paper, only a qualitative one).
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated first)}
+\begin{itemize}\itemsep0pt
+\item \emph{Training subset.} 5\,000 randomly chosen MNIST training examples (subset seed 0) and 10 epochs, instead of the full training set and the paper's longer schedule.
+\item \emph{Single seed.} One run per (method, batch size) cell, initialisation and shuffling seed 1. No repeats.
+\item \emph{Optimiser and loss scaling.} Plain SGD, learning rate $0.01$, on the loss \emph{summed} over the batch: the output gradient is $y-D$ with no division by the batch size
+ (\texttt{mlp\_norm.py}, \texttt{loss} and \texttt{backward}). At batch size 128 each step is thus 32 times larger than at batch size 4 for the same per-example gradient. The paper's optimiser
+ for this experiment is not stated in the journal. The effect of this choice on the comparison was not isolated (untested).
+\item \emph{Architecture details the paper omits.} ReLU activations, initial weights $\mathcal N(0,0.01^2)$, normalisation inserted before each hidden ReLU, none on the output layer,
+ bias subsumed by the norm layer's $\beta$ when normalised. These are my choices, not the paper's.
+\item BN uses an exponential moving average (momentum $0.9$) of batch statistics at test time. Per the journal, a plain arithmetic average was tried in the earlier BN folder and discarded. LN needs no such state.
+\item No RNN experiment, no ConvNet experiment, no weight normalisation.
+\end{itemize}
+
+\subsection{Code}
+\texttt{ln\_layer.py} holds \texttt{LayerNorm1d}: the forward pass uses the biased variance over axis 1, caches $(\hat x,\sigma^{-1},H)$, and has a single \texttt{forward} method.
+\texttt{bn\_layer.py} holds the batch-axis counterpart. \texttt{mlp\_norm.py} holds one network class with \texttt{norm\_mode} $\in\{$none, batchnorm, layernorm$\}$, so the three
+conditions differ only in that flag. \texttt{run\_experiment.py} trains the six cells. No autodiff library is used.
+
+\subsection{Backward pass}
+With $\hat x=(x-\mu)\sigma^{-1}$, $\sigma^{-1}=(\sigma^2+\epsilon)^{-1/2}$ ($\epsilon=10^{-5}$), $\hat y=g\hat x+b$ and upstream gradient $\delta=\partial L/\partial y$, $\hat\delta=\delta\odot g$:
+\begin{align}
+\partial L/\partial g&=\textstyle\sum_{\text{batch}}\delta\odot\hat x,\qquad \partial L/\partial b=\sum_{\text{batch}}\delta,\\
+\partial L/\partial\sigma^2&=\textstyle\sum_{i}\hat\delta_i\,(x_i-\mu)\,(-\tfrac12)(\sigma^2+\epsilon)^{-3/2},\\
+\partial L/\partial\mu&=\textstyle-\sigma^{-1}\sum_i\hat\delta_i+\partial L/\partial\sigma^2\cdot\frac{-2}{H}\sum_i(x_i-\mu),\\
+\partial L/\partial x_i&=\hat\delta_i\,\sigma^{-1}+\partial L/\partial\sigma^2\cdot\tfrac{2}{H}(x_i-\mu)+\tfrac1H\,\partial L/\partial\mu .
+\end{align}
+The sums over $i$ run over the feature axis (BN sums over the batch axis instead). The class does not cache $x$, so $(x_i-\mu)$ is recovered as $\hat x_i/\sigma^{-1}$ and
+$(x_i-\mu)(\sigma^2+\epsilon)^{-3/2}=\hat x_i\,\sigma^{-2}$ in code (\texttt{x\_hat * std\_inv ** 2}). The first version wrote the power as one instead of two; see Section 3.
+
+\section{Verification}
+\textbf{What exists.} Papers of this series 01 to 10 have no \texttt{gradcheck.log}, and this folder has none either; the only committed verification artefacts are the three test scripts
+and \texttt{figures/gradcheck\_summary.png}. For this report I re-ran the three scripts (deterministic seeds) and the output below is what they print; it matches the numbers in the journal.
+There is \textbf{no} $\varepsilon$ sweep and no systematic injected-bug study in this folder. The one real bug is the journal's.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{p{4.2cm}p{4.2cm}p{4.9cm}}\toprule
+check (script) & setting & result\\\midrule
+LN layer alone (\texttt{test\_gradcheck.py}) & batch 6, 7 features, $\varepsilon=10^{-5}$, rel.\ tol $10^{-4}$, abs.\ floor $10^{-6}$; all $42$ $dx$, $7$ $d\gamma$, $7$ $d\beta$ entries & 56 entries pass, worst relative error $4.91\times10^{-9}$ ($dx$ $\approx5\times10^{-9}$, $d\gamma$ $\approx4\times10^{-9}$, $d\beta$ $\approx4\times10^{-10}$ from the figure)\\
+Full network, mode none (\texttt{test\_mlp\_gradcheck.py}) & sizes 6-5-4-3, batch 12, $\varepsilon=10^{-5}$, kink margin $10^{-3}$ & 10 $W$ entries, 20 skipped as kink-adjacent, worst $1.74\times10^{-9}$\\
+Full network, mode batchnorm & same & 10 entries, 20 skipped, worst $4.07\times10^{-9}$\\
+Full network, mode layernorm & same & 15 entries, 0 skipped, worst $3.33\times10^{-9}$\\
+Table 1 invariances (invariance-properties script) & 6 inputs, 5 units, 4 cases & see text\\\bottomrule
+\end{tabular}
+\caption{Gradient and invariance checks. Source: output of the three committed test scripts, re-run for this report. The full-network check samples $W$ entries only; the norm-layer parameters are covered by the layer test.}
+\end{table}
+
+\textbf{A real bug, caught.} The first version of \texttt{ln\_layer.py} failed the layer check immediately with relative error $2.20\times10^{-2}$ on \texttt{dx[0,0]}
+(journal Entry 4; the failure text is quoted there, no log file was kept). Cause: the factor $\hat x\,\sigma^{-1}$ should have been $\hat x\,\sigma^{-2}$. After the fix the worst error was $4.9\times10^{-9}$, seven orders of magnitude lower.
+That is one bug in one position; this does not amount to a systematic sensitivity study, and the $\varepsilon$ at which noise and bug cross over was not mapped.
+
+\textbf{Invariance checks.} The three outputs are: weight matrix $W'=3.7\,W+\mathbf 1\gamma^\top$ changes the output by at most $5.33\times10^{-6}$ (invariant, as the paper says);
+rescaling the case $x$ changes it by $2.71\times10^{-6}$ with the other cases exactly unchanged ($0.00$); rescaling one weight vector changes the output by up to $2.80$ (not invariant, as the paper says).
+The invariance assertions were first written with tolerance $10^{-8}$, failed at $5.3\times10^{-6}$, and were loosened to $10^{-5}$ after checking the activation scale (entries of $W'$ up to about 20).
+That is a post-hoc tolerance. The contrast of six orders of magnitude between the invariant and non-invariant results is what makes the check informative, not the tolerance itself.
+
+\textbf{ReLU-mask bookkeeping.} The network backward applies the ReLU mask in two places that overlap for the layer next to the output layer. The journal's hand argument that $m\cdot m=m$ for a 0/1 mask is
+confirmed only by the full-network test above, which passes for all three modes.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\textwidth]{figures/gradcheck_summary.png}
+\caption{Worst relative error per group for the layer-level check (\texttt{figures/gradcheck\_summary.png}); the dashed line is the pass tolerance $10^{-4}$.}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Data.} MNIST, 60\,000 training and 10\,000 test images downloaded at run time (pixels scaled to $[0,1]$, flattened to 784). A fixed random subset of 5\,000 training examples (seed 0) is used. Test error is on the full 10\,000-image test set, so one test example is $0.01$ points.
+
+\textbf{Configuration.} 784-1000-1000-10 ReLU network, softmax output with summed cross-entropy, SGD at $0.01$, 10 epochs, batch sizes 128 (40 steps per epoch) and 4 (1\,250 steps per epoch; 31 times more steps, not 14 times as the journal says).
+Three conditions (none, BN, LN) $\times$ two batch sizes = 6 runs, one seed each (1). CPU only, NumPy; no timing was logged for this folder. Wandb was not used.
+\textbf{Reported quantities.} ``Train NLL'' in the logs is the mean over the epoch of the per-example loss on the training batches as they were seen, not an evaluation of the end-of-epoch model. ``Test error'' is evaluated after each epoch with the eval-mode forward pass.
+No run failed or was dropped; all six logs have 10 epochs.
+
+\section{Results}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{llcccc}\toprule
+bz & method & train NLL & test err.\ (\%) & last-3 mean (\%) & best epoch (\%)\\\midrule
+128 & none & 0.1647 & 9.52 & 9.09 & 7.81 (ep 7)\\
+128 & BatchNorm & 0.0129 & 4.83 & 4.77 & 4.47 (ep 8)\\
+128 & LayerNorm & 0.1704 & 6.66 & 7.45 & 6.66 (ep 9)\\\midrule
+4 & none & 0.0047 & 4.62 & 4.78 & 4.62 (ep 9)\\
+4 & BatchNorm & 0.3726 & 6.34 & 6.64 & 6.34 (ep 9)\\
+4 & LayerNorm & 0.0252 & 5.18 & 5.49 & 5.18 (ep 9)\\\bottomrule
+\end{tabular}
+\caption{One run per row ($n=1$, so no standard deviation exists). Source: \texttt{logs/run\_<mode>\_bz<size>.log}, recomputed for this report. The last-three-epoch means are shown because the single final value fluctuates (for example LayerNorm at batch size 128 reads $18.3$\,\% at epoch 6 and $8.4$\,\% at epoch 7). The ``best epoch'' column selects on the test set and is shown only to show spread, not as a result.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures/fig6_batchsize_robustness.png}
+\caption{Training NLL (log scale, top) and test error (bottom) per epoch at batch size 128 (left) and 4 (right). Single seed (\texttt{figures/fig6\_batchsize\_robustness.png}).}
+\end{figure}
+
+\subsection{Reading against the paper's claims}
+\textbf{LN is less batch-size sensitive than BN.} Going from batch size 128 to 4, BN's final test error moves from $4.83$ to $6.34$\,\% (worse) and LN's from $6.66$ to $5.18$\,\% (better). At batch size 4 LN beats BN on both
+metrics (test error $5.18$ vs $6.34$\,\%, train NLL $0.0252$ vs $0.3726$). The binomial standard error of one test error near 5\,\% on 10\,000 images is about $0.22$ points, which is the sampling noise of the test set alone; the
+variability from initialisation and data order is unmeasured, and the last-epoch swings in the table are of the order of a point at batch size 128. The batch-size-4 gap of 1.2 points (1.15 on the three-epoch means) is therefore suggestive and in the direction the paper claims, not established. The journal's description of BN at batch size 4 as ``flattening around epoch 3'' is contradicted by the log: BN's train NLL falls monotonically from $1.59$ to $0.37$ over the ten epochs (it is slower, not stalled). The journal's ``two orders of magnitude worse'' is also an overstatement: $0.3726$ against $0.0129$ is a factor of 29.
+
+\textbf{LN converges faster than BN.} At batch size 128 the opposite holds: BN has the lower train NLL at every epoch and the lower test error at every epoch (train NLL $0.0129$ vs $0.1704$ at the end, test error $4.83$ vs $6.66$\,\%). LN is ahead only at batch size 4. The paper's sentence is, as the journal argues, probably scoped to the small-batch setting; I cannot confirm that reading without the paper.
+
+\textbf{Unnormalised baseline.} At batch size 4 the network without normalisation reaches the lowest test error and the lowest train NLL of the three ($4.62$\,\%, $0.0047$), ahead of LN ($5.18$\,\%) by $0.56$ points. This is a single run with no measured uncertainty;
+I report it and do not claim LN hurts. At batch size 128 it is the worst ($9.52$\,\%), with test error above 40\,\% for the first three epochs. The journal's guess that small-batch normalisation adds noise that a short run does not repay is untested. A competing and equally untested explanation is the initial weight scale: weights with standard deviation $0.01$ in layers of width 1000 shrink the signal through the unnormalised network, which BN and LN undo by construction, and the summed gradient makes the batch-128 steps large.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item \textbf{One seed, 5\,000 examples, 10 epochs.} No run-to-run variance exists. Test error differences below roughly 1 to 2 points are not resolved at batch size 128, where epoch-to-epoch swings reach 10 points early and about 1 point late.
+\item \textbf{Summed-gradient confound.} With loss summed over the batch, the step on the mean gradient is $0.01\times B$, i.e.\ $1.28$ at batch size 128 and $0.04$ at batch size 4. Batch size and effective learning rate are varied together. Whether BN's batch-4 weakness or LN's batch-128 weakness would persist at matched effective step size was not tested.
+\item BN at batch size 4 is evaluated with a moving-average of statistics from 4-example batches; I did not separate the cost of noisy training statistics from noisy inference statistics.
+\item The paper's recurrent results, which are its main claim, were not attempted (they need GRU/LSTM models of folders 14 and 15 and large corpora). The ConvNet experiment was not attempted.
+\item No numeric comparison to the paper's Fig.~6 is possible from the repository; the judgement above is qualitative.
+\item The gradient check covers one small batch, one $\varepsilon$, a sample of $W$ entries in the full network, and no $\varepsilon$ sweep or systematic bug injection.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written LN backward pass is correct to about $5\times10^{-9}$ relative error on 56 entries, and the full MLP backward is correct in all three modes ($\le4.1\times10^{-9}$ on sampled $W$ entries). A real algebra error was caught by the first run of the check.
+\item The three invariance claims of Table 1 that apply to a feed-forward layer hold numerically (matrix rescale and re-centre $5.3\times10^{-6}$, case rescale $2.7\times10^{-6}$, versus $2.80$ for the single-vector rescale the paper says is not invariant).
+\item In one run per cell, LN is better than BN at batch size 4 ($5.18$ vs $6.34$\,\% test error) and BN degrades relative to its own batch-128 result, which is the direction of the paper's batch-size claim; the size of the effect is not statistically established.
+\item The paper's faster-convergence claim does not hold at batch size 128 in this setup (BN $4.83$\,\%, LN $6.66$\,\%); the journal's scoping to small batches is plausible and unverified here.
+\item Whether normalisation helps at batch size 4 at all is not shown: the unnormalised network was best in this run ($4.62$\,\%). Repeats over seeds and an averaged (not summed) loss are the minimum next steps.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+LN layer gradcheck, 56 entries, $4.91\times10^{-9}$ & \texttt{05\_layernorm/test\_gradcheck.py} (re-run), \texttt{figures/gradcheck\_summary.png}\\
+full-MLP gradcheck, three modes & \texttt{05\_layernorm/test\_mlp\_gradcheck.py} (re-run); journal Entry 6\\
+invariance checks & \texttt{05\_layernorm/test\_invariance\_properties.py} (re-run); journal Entry 5\\
+bug $2.20\times10^{-2}$ before fix & journal Entry 4 only (no log file; unverified beyond the journal)\\
+final and last-3 means, best epochs, per-epoch curves & \texttt{05\_layernorm/logs/run\_*\_bz*.log} (6 files), recomputed\\
+architecture, SGD, summed loss, seeds, subset & \texttt{mlp\_norm.py}, \texttt{run\_experiment.py}\\
+figure & \texttt{05\_layernorm/figures/fig6\_batchsize\_robustness.png}\\\bottomrule
+\end{tabular}
+\end{table}
+Journal numbers for the training table agree with the logs. The journal statements corrected here are the 14-fold step ratio (31 in the code), ``flattening around epoch 3'' for BN at batch size 4, ``two orders of magnitude'', and ``close to its own bz=128 result order of magnitude'' for LN (it is lower by a factor of 6.8). Paper quotations are as recorded in the journal.
+
+\end{document}

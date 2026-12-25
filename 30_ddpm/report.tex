@@ -1,0 +1,168 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Denoising Diffusion Probabilistic Models in NumPy with a hand-written backward pass\\[2pt]
+\large Ho, Jain and Abbeel, NeurIPS 2020, arXiv:2006.11239}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the DDPM training objective $L_{\mathrm{simple}}$ and the ancestral sampler in NumPy, together with a small
+time-conditioned U-Net (residual blocks, GroupNorm, SiLU, sinusoidal time embedding, skip connections) whose backward pass is derived
+and coded by hand, and trained it on real MNIST. The backward pass agrees with central finite differences on all 53 parameter tensors
+of a reduced network (median relative error $2\times10^{-11}$ to $4\times10^{-8}$, worst single entry $4.0\times10^{-6}$); the check has
+no injected-bug controls and no step-size sweep, so it is weaker than for my other reports. Training ran on one Kaggle CPU for about
+$9.6$ hours and logged at least $7\,550$ steps (batch 64, about $0.47\,\%$ of the images the paper's CIFAR-10 run sees); the training loss fell from $0.360$ (steps 1--50)
+to $0.0195$ (steps 7\,501--7\,550) and was still decreasing slowly. Sixteen samples from the EMA weights show clean black backgrounds and stroke-like
+digit fragments, a few of which I read as digits by eye; most are not clean digits. I computed no FID, no likelihood and no classifier score, so the sample quality is not
+measured, and nothing here reproduces the paper's CIFAR-10 FID of $3.17$. What the evidence supports is a correct backward pass and a training run that is learning, not a reproduction.
+\end{abstract}
+
+\section{The paper and its claims}
+DDPM defines a fixed forward process that adds Gaussian noise over $T$ steps with variances $\beta_1<\dots<\beta_T$,
+$q(x_t\mid x_{t-1})=\mathcal N(\sqrt{1-\beta_t}\,x_{t-1},\beta_t I)$. With $\alpha_t=1-\beta_t$ and $\bar\alpha_t=\prod_{s\le t}\alpha_s$,
+\begin{equation}
+x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\epsilon,\qquad\epsilon\sim\mathcal N(0,I).
+\end{equation}
+A network $\epsilon_\theta(x_t,t)$ is trained to predict the noise with the simplified objective (the paper's eq.~14, Algorithm~1)
+\begin{equation}
+L_{\mathrm{simple}}(\theta)=\mathbb E_{t,x_0,\epsilon}\big\|\epsilon-\epsilon_\theta(\sqrt{\bar\alpha_t}x_0+\sqrt{1-\bar\alpha_t}\epsilon,\;t)\big\|^2,\qquad t\sim\mathrm{U}\{1,\dots,T\},
+\end{equation}
+and samples are drawn by ancestral sampling (Algorithm~2), starting from $x_T\sim\mathcal N(0,I)$:
+\begin{equation}
+x_{t-1}=\frac{1}{\sqrt{\alpha_t}}\Big(x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\,\epsilon_\theta(x_t,t)\Big)+\sigma_t z,\qquad z\sim\mathcal N(0,I)\ (z=0\text{ at the last step}),\quad \sigma_t^2=\beta_t.
+\end{equation}
+The paper uses $T=1000$ with $\beta$ linear from $10^{-4}$ to $0.02$, Adam with learning rate $2\times10^{-4}$, a U-Net with self-attention at $16\times16$,
+dropout $0.1$ on CIFAR-10 and 35.7 million parameters, trained for 800\,000 steps at batch size 128 (about 10.6 hours on a TPU v3-8). It reports FID $3.17$ and Inception score $9.46$
+on unconditional CIFAR-10 (all numbers read from the paper PDF for this report; the repository journal does not quote them).
+
+This report tests whether a from-scratch NumPy implementation of the objective and network trains correctly, and what a small CPU budget buys. It does not and cannot test the paper's sample-quality claim.
+
+\section{Implementation}
+\subsection{Deviations from the paper (before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Data and size.} MNIST (60\,000 training digits, $28\times28$) padded with the background value to $32\times32$ and scaled to $[-1,1]$, instead of CIFAR-10. One channel.
+\item \emph{Network.} A reduced U-Net with base width 32 and 414\,016 parameters (53 tensors), about $86$ times fewer than the paper's 35.7M: levels at $32^2$, $16^2$, $8^2$ (two stride-2 convolutions), one residual block at each resolution on the way down and on the way up plus one at the bottleneck (paper: two per level), \emph{no self-attention and no dropout}. Convolutions have no bias because GroupNorm follows; the time embedding adds a per-channel bias. GroupNorm uses 8 groups and $\epsilon=10^{-5}$. Upsampling is nearest-neighbour. Skip connections are taken after the residual block at $32^2$ and after the residual block at $16^2$; there is no skip at $8^2$.
+\item \emph{Time conditioning.} Sinusoidal embedding of dimension 64 (index $t\in\{0,\dots,999\}$ used directly), an MLP $64\to128\to128$ with SiLU, and in each residual block a SiLU and a linear layer that adds a per-channel bias after the first convolution.
+\item \emph{Training.} Batch 64 (paper 128), Adam $\beta=(0.9,0.999)$, constant learning rate $2\times10^{-4}$, no warm-up, no gradient clipping, no random horizontal flips; EMA of the weights with decay $0.999$, without bias correction (a negligible issue at 7\,550 steps: the initial weights keep a weight of $0.999^{7550}\approx5\times10^{-4}$). The EMA decay is my choice; I did not check the paper's value.
+\item \emph{Sampler.} Full 1000-step ancestral sampling with $\sigma_t^2=\beta_t$. No DDIM-style subsampling (that is paper 31 in this series).
+\item \emph{Schedule.} Exactly the paper's: $T=1000$, linear $\beta\in[10^{-4},0.02]$. $\bar\alpha_T=4.0\times10^{-5}$, so the final signal coefficient is $\sqrt{\bar\alpha_T}=0.0064$.
+\item \emph{Budget.} At least $7\,550$ steps on CPU against 800\,000 at twice the batch size.
+\end{itemize}
+
+\subsection{Backward pass, derived by hand}
+\textbf{Loss.} With $d=\epsilon_\theta-\epsilon$ and $N$ the number of elements, $L=\frac1N\sum d^2$ and $\partial L/\partial\epsilon_\theta=2d/N$ (\texttt{loss\_and\_grads}). The input noise level enters only through $x_t$, so no gradient is taken with respect to $t$.
+
+\textbf{GroupNorm.} With $\hat x=(x-\mu)/\sigma$ over each group of $m=(C/G)HW$ elements and $d\hat x=g\odot\gamma$,
+\begin{equation}
+\frac{\partial L}{\partial x}=\frac{1}{\sigma m}\Big(m\,d\hat x-\sum d\hat x-\hat x\sum d\hat x\odot\hat x\Big),\qquad
+\frac{\partial L}{\partial\gamma_c}=\sum g\odot\hat x,\quad\frac{\partial L}{\partial\beta_c}=\sum g,
+\end{equation}
+where the sums run over the group for the first two terms and over batch and positions for the per-channel terms.
+\textbf{SiLU.} $\mathrm{SiLU}(x)=x\,s(x)$ with $s$ the logistic function, so the derivative is $s+x\,s(1-s)$.
+\textbf{Residual block.} The block returns $c_2(\mathrm{SiLU}(\mathrm{GN}(h)))+\mathrm{skip}(x)$ with $h=c_1(\cdot)+\text{timebias}$; the gradient with respect to the time embedding is the spatial sum of $\partial L/\partial h$ passed back through the linear layer and SiLU,
+and \emph{the embedding gradients of all five residual blocks are summed} before the embedding MLP is back-propagated. \textbf{Concatenation} splits the gradient by channel, one part to the decoder path and one to the stored skip tensor, which is added to the gradient arriving through the encoder.
+\textbf{Upsampling} (nearest, factor 2) back-propagates by summing each $2\times2$ block.
+
+\section{Verification of the backward pass}
+\textbf{Protocol} (\texttt{test\_gradcheck.py}, \texttt{logs/gradcheck.log}). The full network is differentiated through $L_{\mathrm{simple}}$ in float64 at reduced size (base width 16, time-embedding dimension 16, 95\,328 parameters),
+with all parameters perturbed by $\mathcal N(0,0.1^2)$ so that no path is dead, a batch of 4 inputs $\tanh(\mathcal N(0,1))$ at timesteps $\{3,200,600,999\}$, and fixed noise. For each of the 53 tensors (22 GroupNorm scales and shifts, 17 convolutions, 14 linear layers), 20 random entries are compared against central differences with $\epsilon=10^{-5}$ using
+$|a-n|/\max(|a|,|n|,10^{-6})$. The script asserts median $<10^{-6}$ and maximum $<10^{-4}$ for each tensor.
+
+\textbf{Result.} All 53 tensors pass. Per-tensor medians range from $2.1\times10^{-11}$ to $4.4\times10^{-8}$ (median over tensors $6.9\times10^{-10}$); the largest single entry is $4.0\times10^{-6}$ (\texttt{6.Conv.W}), and four tensors have a maximum above $10^{-6}$ (all below $4\times10^{-6}$).
+
+\textbf{What this does not show.} Unlike in other reports of this series, there is no step-size sweep and no injected-bug control for this paper: nothing demonstrates that the check would have failed on a wrong GroupNorm or time-embedding gradient. The evidence is that medians of $10^{-9}$ to $10^{-11}$ are far below what a typical gradient error would produce, which is an argument, not a measured detection rate. The check also covers a narrower network than the one trained (width 16 against 32), and the same code paths at width 32 are untested directly. Because the pass criterion is an assertion that stops at the first failing tensor, the log can only show a complete pass.
+
+\section{Experimental setup}
+\textbf{Run.} Per the journal, a Kaggle CPU kernel named \texttt{pfs30-ddpm-mnist-cpu}; one run, seed 0 (the script's default), no repeats. The committed files do not contain the kernel log, the command line, or the stop condition. The training log \texttt{logs/train\_kaggle.json} has 151 rows, one per 50 steps, from step 50 to step 7\,550; each row holds the mean training loss over the preceding 50 steps, the gradient norm of the last step, and the wall-clock time and throughput of those steps.
+The sum of the logged wall-clock times is $34\,595$ s ($9.61$ h) at a mean of $0.218$ steps/s (range $0.181$ to $0.222$). The journal states a 10-hour deadline; this is consistent with the logged time, but no committed file records that the deadline ended the run, so that is unverified. The final step count is known only as at least 7\,550, because the log is written at multiples of 50.
+
+\textbf{Discrepancy with the journal's wording.} The journal says training ``reached 7,550 steps'' and that this is ``1\,\% of a small model's budget''. The 7\,550 is the last logged row, so it is a lower bound; the percentage is the ratio of steps (0.94\,\%). In images seen it is $7\,550\times64=0.48$M against $800\,000\times128=102.4$M, or $0.47\,\%$.
+The journal also states that wandb sync failed with return code 1 on Kaggle. No committed file contains that line, so I cannot confirm it; the committed JSON log is the record, and there is no online experiment record.
+
+\textbf{Smoke run.} \texttt{logs/train\_smoke.json}: one log row at step 20 (the script's smoke mode uses 512 images), loss $0.621$, grad norm $1.57$, $0.214$ steps/s; the platform is not recorded in the file.
+
+\section{Results}
+\subsection{Training loss}
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}\toprule
+steps (log rows) & mean loss & std of the 50-step means & rows\\\midrule
+1--50 & 0.3605 & -- & 1\\
+51--500 & 0.0533 & 0.0228 & 9\\
+501--1000 & 0.0320 & 0.0018 & 10\\
+1001--2000 & 0.0276 & 0.0013 & 20\\
+2001--4000 & 0.0238 & 0.0012 & 40\\
+4001--6000 & 0.0216 & 0.0007 & 40\\
+6001--7550 & 0.0206 & 0.0006 & 31\\\bottomrule
+\end{tabular}
+\caption{$L_{\mathrm{simple}}$ over training. Each row of the log is already a mean over 50 steps; the table gives the mean and sample standard deviation ($n-1$) of those rows within each window. The last 10 rows average $0.02044\pm0.00060$. The minimum row is the last one ($0.01951$ at step 7\,550). Source: \texttt{logs/train\_kaggle.json}, recomputed for this report.}
+\end{table}
+A network that always predicts zero has $L_{\mathrm{simple}}=\mathbb E\|\epsilon\|^2/N=1$, so the first logged value $0.36$ already reflects 50 steps of learning and the final $0.0195$ is about $2\,\%$ of that baseline. The loss is a per-pixel average over uniformly drawn $t$ on MNIST with a mostly constant background, so its absolute value has no comparison in the paper, which trains on CIFAR-10; I draw no conclusion from the number itself except that the loss decreases.
+Most of the drop is in the first 1000 steps. After that the decrease is slow and noisy (the loss rose from one log row to the next in 61 of 131 rows after step 1000), but each window mean is lower than the previous one, and the last 1550 steps are about $4.3\,\%$ below the preceding 2000. The curve has not plateaued, so the model is undertrained and no statement about a final loss is possible. The gradient norm of the last step is noisy (maximum $1.19$ at step 450, last five rows between $0.08$ and $0.40$) and was never clipped.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.7\textwidth]{figures/training_loss_kaggle.png}
+\caption{Training loss, 50-step means, log scale (\texttt{figures/training\_loss\_kaggle.png}).}
+\end{figure}
+
+\subsection{Forward process and samples}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/forward_process_kaggle.png}
+\caption{One training digit noised with the same $\epsilon$ at $t=0,50,150,300,600,999$ (\texttt{figures/forward\_process\_kaggle.png}). At $t=999$ the digit is not visible, consistent with $\bar\alpha_T=4\times10^{-5}$.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.42\textwidth]{figures/samples_ema_kaggle.png}
+\caption{Sixteen samples from the EMA weights, full 1000-step ancestral sampling, one fixed sampling seed, $32\times32$ pixels each, enlarged without smoothing (\texttt{figures/samples\_ema\_kaggle.png}).}
+\label{fig:samples}\end{figure}
+The samples have a clean, nearly black background (about $87\,\%$ of image pixels are below $0.1$ in the saved PNG and $7\,\%$ above $0.9$), so the model has learned the data's dominant structure, and the stroke widths are plausible for MNIST. By my own reading, four or five of the sixteen resemble digits (shapes read as a 1, a 4, a 9, a 2 and a 6), several are fragmentary strokes, and one is a solid blob. This is a judgement on 16 images from one seed, without a classifier or any score, so I attach no number to sample quality and do not call it a comparison with the paper.
+
+\section{Analysis}
+The run shows the expected qualitative behaviour of a DDPM that is learning: a fast fall of the noise-prediction error as the network first learns the coarse structure (the data mean and background), then slow improvement. The sampler then turns the learned noise predictor into images with the right global statistics (background, stroke width) but unreliable digit structure. With a 0.47\,\% image budget, no attention and a model 86 times smaller than the paper's, partial digit quality is not evidence for or against the method.
+What can be separated from the budget is correctness of the code: the backward pass checks out numerically (Section~3), the loss decreases from the first window, and the sampler produces images with a clean background rather than diverging (I did not inspect the values before clipping to $[-1,1]$), which would otherwise be the typical symptom of a wrong sign or schedule error in $\beta_t/\sqrt{1-\bar\alpha_t}$. That last statement is circumstantial; there is no test that compares my sampler against an independent implementation.
+
+No ablation was run (for example attention or dropout on and off, learning-rate or EMA decay), and no per-timestep loss is committed (the training script computes bucketed losses only for an optional wandb upload, which was not synced).
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item No FID, Inception score, likelihood bound, or classifier-based measure was computed. Sample quality is judged by eye on 16 images from one seed.
+\item The paper's CIFAR-10 results (FID $3.17$, IS $9.46$) are not reproduced or approached; the dataset, model size, attention, dropout, batch size and training length all differ.
+\item One seed, one run. Run-to-run variation is unmeasured, so no difference between configurations is resolvable (there are no configurations to compare).
+\item The gradcheck has no injected-bug controls, no step-size sweep, a reduced width, and samples 20 entries per tensor.
+\item The stop condition and final step count of the Kaggle run are not in the committed files; the journal's ``10 h deadline'' and ``wandb failed'' statements are unverified there.
+\item The loss is still decreasing at the last logged step, so the model is undertrained; longer training would be needed before any claim about the final quality of this architecture.
+\item The sampler was run with the full 1000 steps once; its agreement with the paper's Algorithm~2 rests on reading the code and on the image statistics, not on a numerical cross-check.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass of the full time-conditioned U-Net matches finite differences on all 53 tensors of a width-16 copy (medians $2\times10^{-11}$ to $4\times10^{-8}$, largest entry $4.0\times10^{-6}$), with the stated weaknesses (no negative controls, no sweep).
+\item Trained on MNIST with $L_{\mathrm{simple}}$ for at least 7\,550 steps at batch 64 on CPU, the loss fell from $0.360$ to $0.0195$ and was still falling slowly; the run is far from converged.
+\item EMA samples have the right background and stroke statistics and a few digit-like shapes, but most are not clean digits; no quantitative sample metric exists, so quality is unmeasured.
+\item This is not a reproduction of the paper's CIFAR-10 results, and nothing in the evidence tests the paper's quality claims. It is a verified implementation with a short, partial training run.
+\item The natural next step is a longer run with a periodic classifier-based or FD metric on MNIST samples, and a comparison of EMA decay and attention, none of which was done.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, maxima, tensor counts & \texttt{30\_ddpm/logs/gradcheck.log}, \texttt{test\_gradcheck.py}\\
+loss windows, throughput, wall-clock total, gradient norms & \texttt{30\_ddpm/logs/train\_kaggle.json} (151 rows)\\
+smoke run & \texttt{30\_ddpm/logs/train\_smoke.json}\\
+parameter counts (414\,016 and 95\,328), $\bar\alpha_T$, pixel fractions in the sample PNG & computed from \texttt{unet.py}, \texttt{ddpm.py} and the committed PNG for this report\\
+architecture, optimiser, EMA, sampler & \texttt{unet.py}, \texttt{ddpm.py}, \texttt{train.py}\\
+figures & \texttt{30\_ddpm/figures/}\\
+run history, deadline and wandb statements (unverified) & \texttt{30\_ddpm/JOURNAL.md}, Entry 1\\\bottomrule
+\end{tabular}
+\end{table}
+Paper numbers (T, $\beta$ range, learning rate, dropout, 35.7M parameters, 800k steps, batch 128, FID 3.17, IS 9.46) were read from the paper PDF for this report.
+
+\end{document}

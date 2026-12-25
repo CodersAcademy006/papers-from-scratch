@@ -1,0 +1,209 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\sloppy\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing AlphaZero self-play in NumPy with a hand-written backward pass\\[2pt]
+\large Silver et al., 2017, arXiv:1712.01815 (here on Connect-4, a toy scale)}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the AlphaZero loop (policy-value network, PUCT Monte Carlo tree search, self-play, replay training) in NumPy,
+with the network backward pass derived by hand, and ran it on Connect-4 on a $6\times7$ board instead of chess or shogi. The
+backward pass agrees with central finite differences to a maximum relative error of $8.2\times10^{-8}$ over 16 parameter tensors,
+and two deliberately broken backward passes are caught (error stays at the saturation value 1.0 for every step size). The game rules were checked against an
+independent naive implementation (perft, 3000 random playouts, small-board solver). The training budget is a toy: 20 iterations of
+20 self-play games (400 games) per run, 2 seeds per configuration, 8 runs in total. At that budget the agent beats a random player ($0.97$ to $1.00$ score) and a 100-rollout UCT
+player ($0.81$ to $0.94$ with search of 25 to 100 simulations), but it does not beat a depth-4 alpha-beta player
+(best mean score $0.23$). More simulations per move gave higher scores against the rollout player, in the direction the paper predicts,
+but the seed-to-seed spread is as large as the differences between the 25- and 50-simulation settings. Removing Dirichlet root
+noise lowered the score against the rollout player from $0.83$ to $0.53$ in the 2-seed run, while a separate single-seed 10-iteration run showed no such effect, so I
+treat the noise effect as suggestive and not established. The value-head loss did not fall during training. Nothing here supports a claim
+about strong play, about the paper's chess or shogi results, or about the 800-simulation, million-game regime.
+\end{abstract}
+
+\section{The paper and its claims}
+AlphaZero trains one network $(\mathbf p,v)=f_\theta(s)$ from self-play alone. A tree search guided by the network produces a
+visit-count policy $\boldsymbol\pi$ at the root; the game outcome $z\in\{-1,0,+1\}$ (from the point of view of the player to move)
+is the value target. The paper's loss (its Eq.~1) is
+\begin{equation}
+l=(z-v)^2-\boldsymbol\pi^{\top}\log\mathbf p+c\,\lVert\theta\rVert^2 .
+\end{equation}
+Inside a search, each simulation descends from the root and at every node picks the edge maximising the PUCT score
+\begin{equation}
+a^\ast=\arg\max_a\Big[Q(s,a)+c_{\mathrm{puct}}\,P(s,a)\frac{\sqrt{\sum_b N(s,b)}}{1+N(s,a)}\Big],
+\end{equation}
+expands the leaf with the network, and backs the value up the path with a sign flip per ply. Training moves are sampled
+proportionally to root visit counts $N^{1/\tau}$, with Dirichlet noise added to the root priors,
+$P=(1-\epsilon)\,p+\epsilon\,\eta$, $\eta\sim\mathrm{Dir}(\alpha)$, with $\alpha$ scaled inversely with the number of legal moves (0.3 for chess, 0.15 for shogi, as quoted in
+the journal). The paper uses 800 simulations per move, SGD with a stepped learning rate, and tens of millions of games, and reports Elo
+against Stockfish, Elmo and AlphaGo Zero. Those numbers are not comparable with anything below. The paper PDF is local only and was not re-read for
+this report; paper details here are as quoted in \texttt{JOURNAL.md}.
+
+This report asks what a small, fully verified reimplementation can show: whether the loop learns at all, whether more search helps,
+and whether root exploration noise helps.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Game.} Connect-4 ($6\times7$, bitboard rules) instead of chess, shogi or Go. The board symmetry used for augmentation is the left--right mirror (2-fold) instead of the 8-fold symmetry of Go.
+\item \emph{Scale.} 20 iterations $\times$ 20 games (Kaggle) or 10 $\times$ 16 (local) per run, $\le 100$ simulations per move, against 800 simulations and millions of games in the paper.
+\item \emph{Optimiser.} Adam, learning rate $10^{-3}$, batch 128, 100 or 120 steps per iteration, instead of SGD with momentum and a stepped rate. L2 coefficient $10^{-4}$ on weight matrices only.
+\item \emph{Noise.} Dirichlet $\alpha=1.0$, $\epsilon=0.25$. The paper's rule ($\alpha\propto 10/\text{legal moves}$) gives about 1.4 for 7 legal moves; I rounded down to 1.0.
+\item \emph{Moves.} $\tau=1$ for the first 10 plies, greedy afterwards; the policy target is always the $\tau=1$ visit distribution. Evaluation uses greedy play without noise. $c_{\mathrm{puct}}=1.5$.
+\item \emph{Search details.} $\sqrt{\max(\sum N,1)}$ in the PUCT term so the first simulation at a node follows the prior; $Q$ of an unvisited edge is 0; no symmetry averaging of the network during search; no tree reuse.
+\item \emph{Gating.} No best-player gating (as in AlphaZero): self-play always uses the latest network. Replay buffer of at most 30\,000 positions.
+\item \emph{Illegal moves} are masked in the search prior and renormalised, while the training loss uses the full 7-way softmax.
+\end{itemize}
+None of these were tuned against evaluation results.
+
+\subsection{Network and backward pass}
+The input is 84 numbers (two $6\times7$ planes: stones of the player to move and of the opponent). The trunk is a dense layer
+$h_0=\mathrm{relu}(xW_0+b_0)$ of width 128 followed by two residual blocks
+$h\leftarrow\mathrm{relu}\big(h+\mathrm{relu}(hA+a)B+c\big)$. The policy head is linear to 7 logits. The value head is a 32-unit relu layer
+followed by a $\tanh$ output. With softmax output $\mathbf s$ and mean over a batch of size $B$, the gradients written by hand are
+\begin{align}
+\frac{\partial l}{\partial\text{logits}}&=\frac{\mathbf s-\boldsymbol\pi}{B},&
+\frac{\partial l}{\partial u}&=\frac{2(v-z)}{B}\,(1-v^2)\ \ (u=\text{pre-tanh value}),
+\end{align}
+and for a residual block the incoming gradient $g$ at the block output passes through the relu mask $m=[z_s>0]$, then splits into the skip
+path ($g\odot m$ goes straight to the block input) and the branch path ($(g\odot m)B^\top$, relu mask, then $A^\top$). Dropping the skip term or the
+tanh factor are the two bugs injected in Section~3. The L2 gradient is $2c\,W$ for every weight matrix (upper-case name) and zero for biases.
+
+Other modules are \texttt{connect4.py} (rules, perft, exact solver), \texttt{mcts.py} (PUCT, Dirichlet noise, self-play with mirror augmentation),
+\texttt{players.py} (random, UCT with 100 random rollouts, depth-4 negamax alpha-beta with a centre-weighted heuristic, match play, Bradley--Terry Elo fit)
+and \texttt{run\_experiments.py}.
+
+\section{Verification}
+\textbf{Rules} (\texttt{logs/tests.log}, \texttt{logs/rules\_check.json}). Perft on $6\times7$ gives $1,7,49,343,2401,16807,117649$ for depths 0 to 6
+($=7^d$, no win is possible before ply 7) and $823\,536=7^7-7$ at depth 7 (the 7 missing sequences overflow one column). An independent naive implementation that scans every cell and direction agrees on
+perft for $4{\times}4$ depth 8 (57\,756), $4{\times}5$ depth 7 (76\,300) and $5{\times}4$ depth 7 (16\,296), on 3000 random $6\times7$ playouts (63\,667 plies,
+identical terminal value and legal moves at every ply), and on the exact solver for $4{\times}4$, $3{\times}5$ and $5{\times}3$ (all draws). I did not compare against a published $6\times7$ solver value.
+
+\textbf{Search} (\texttt{test\_mcts.py}, all PASS in \texttt{logs/tests.log}). Backup signs are tested on a hand-built chain, a forced win (three in a column, uniform priors,
+zero-value evaluator, 200 simulations must choose the win with root $Q>0.95$), a forced block, and noise properties (priors sum to 1, illegal moves keep prior 0 and 0 visits).
+
+\textbf{Gradients} (\texttt{logs/gradcheck.json}, \texttt{test\_gradcheck.py}). Float64, central differences, loss $=$ value MSE $+$ policy cross-entropy $+$ L2 with $c=10^{-3}$ (large enough that a wrong L2 term would show), batch 16, 16 parameter
+tensors, 4 random entries per tensor, best of $\varepsilon\in\{10^{-4},10^{-5},10^{-6}\}$ per tensor because relu kinks make a single step fragile. Relative error is
+$|g_a-g_n|/\max(|g_a|+|g_n|,10^{-8})$. The pass bound is $10^{-5}$.
+All tensors pass; the worst are $W_0$ at $8.2\times10^{-8}$, $B_1$ at $3.9\times10^{-8}$ and $W_{v2}$ at $4.3\times10^{-8}$, all others below $10^{-8}$,
+and policy-head-only and value-head-only checks give $1.5\times10^{-9}$ and $4.3\times10^{-8}$. Only 64 entries are checked in total, so this is a sample, not every parameter.
+
+\textbf{Noise versus bug.} Table~\ref{tab:gc} sweeps $\varepsilon$ from $10^{-1}$ to $10^{-10}$ and records the maximum relative error over tensors. The correct
+backward traces a U shape (truncation error at large $\varepsilon$, round-off at small), with its floor $1.5\times10^{-7}$ at $\varepsilon=10^{-4}$. Both injected bugs sit at 1.0 for every
+$\varepsilon$. Note that 1.0 is the saturation value of this error metric (reached when one gradient is zero or the signs differ), so it says the error is large, not how large; the
+diagnostic is that it never improves as $\varepsilon$ shrinks, whereas the correct version improves by seven orders of magnitude. The test asserts error $>10^{-3}$ for both controls, so it cannot pass on a wrong backward. Only these two bugs were injected; an omitted L2 term, for example, was not tested as a control.
+
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccccccc}\toprule
+$\varepsilon$ & $10^{-1}$ & $10^{-2}$ & $10^{-3}$ & $10^{-4}$ & $10^{-5}$ & $10^{-6}$ & $10^{-7}$ & $10^{-8}$ & $10^{-9}$ & $10^{-10}$\\\midrule
+correct & 1.0 & 0.79 & 0.011 & $1.5\!\times\!10^{-7}$ & $4.8\!\times\!10^{-6}$ & $4.8\!\times\!10^{-6}$ & $1.0\!\times\!10^{-4}$ & $4.2\!\times\!10^{-4}$ & 0.018 & 0.32\\
+no skip grad & \multicolumn{10}{c}{1.0 at every $\varepsilon$}\\
+no tanh grad & \multicolumn{10}{c}{1.0 at every $\varepsilon$}\\\bottomrule
+\end{tabular}}
+\caption{Maximum relative error over tensors versus step size. Source: \texttt{logs/gradcheck.json} (key \texttt{sweep}).}
+\label{tab:gc}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Runs.} Two experiments use the same code.
+(a) \emph{Local:} 1 seed (0), 10 iterations of 16 self-play games (160 games), 100 steps per iteration, 8 evaluation games per opponent per iteration, 20 anchor games; run on a Mac, 4 processes in parallel; wandb offline.
+(b) \emph{Kaggle:} CPU kernel \texttt{pfs37-alphazero-cpu}, seeds 100 and 101, 20 iterations of 20 games (400 games), 120 steps, batch 128, 16 evaluation games per opponent every second iteration (10 evaluations), 30 anchor games, 45-minute cap per job. The kernel log reports \texttt{done in 11.6 min}; all 8 jobs completed all 20 iterations and 10 evaluations (per-job time 2.1 to 8.0 min, from \texttt{elapsed\_min} in the per-run files), so no deadline or cap was hit. There was no wandb API key on the kernel: wandb ran offline and there is no online record; the per-run JSON files are the record.
+
+\textbf{Configurations} (four, each run with every seed): 25, 50 and 100 simulations per move with Dirichlet noise, and 50 simulations without noise. Seeds change the network initialisation and all sampling.
+
+\textbf{Opponents and statistic.} \texttt{random}; \texttt{rollout} (UCT with 100 random rollouts); \texttt{minimax4} (depth-4 alpha-beta). In the anchor matches (\texttt{logs\_kaggle/kaggle\_anchors.json}) rollout beats random $27$--$0$--$3$ (W--D--L) and minimax4 beats random and rollout $30$--$0$--$0$ each, so the ladder is random $<$ rollout $<$ minimax4. A game result counts $1$, $\tfrac12$, $0$ for win, draw, loss; the first mover alternates. All numbers below are the mean over each run's last three evaluations (iterations 16, 18, 20), i.e.\ 48 games per opponent per run, then the mean and \emph{sample} standard deviation ($n-1$) over the 2 seeds. Elo is a Bradley--Terry fit (random $=0$, one pseudo-game per pair so a 100\,\% record stays finite) over the matches of that run plus the anchors; it is relative within a run, not a calibrated rating.
+
+\section{Results}
+\subsection{Strength against fixed opponents}
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lccccc}\toprule
+configuration & vs random & vs rollout & vs minimax4 & Elo & last-iteration Elo (s100 / s101)\\\midrule
+25 sims & $0.97\pm0.01$ & $0.81\pm0.05$ & $0.12\pm0.08$ & $585\pm69$ & 720 / 637\\
+50 sims & $1.00\pm0.00$ & $0.83\pm0.12$ & $0.19\pm0.24$ & $648\pm6$ & 603 / 745\\
+100 sims & $0.99\pm0.02$ & $0.94\pm0.07$ & $0.23\pm0.14$ & $736\pm112$ & 799 / 435\\
+50 sims, no noise & $0.99\pm0.02$ & $0.53\pm0.25$ & $0.18\pm0.17$ & $493\pm163$ & 611 / 500\\\bottomrule
+\end{tabular}}
+\caption{Kaggle run, mean $\pm$ sample std over 2 seeds of the last-three-evaluation mean. Recomputed from \texttt{logs\_kaggle/kaggle\_<cfg>\_s<seed>.json}; the means agree with \texttt{kaggle\_summary.md} and with the journal.}
+\label{tab:main}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/kaggle_winrate_elo.png}
+\caption{Evaluation score versus iteration (mean over 2 seeds, shaded band is the seed range; \texttt{figures\_kaggle/kaggle\_winrate\_elo.png}). The curves cross repeatedly.}
+\end{figure}
+
+\textbf{Reading the table.} With 2 seeds the standard deviations are barely estimates; I give them to show size, not for inference. What can be said:
+(i) every configuration beats random, and the raw network without search also beats random (last-three mean of \texttt{winrate\_rawnet\_random} between 0.84 and 0.95 across the four Kaggle configurations), so the network has learned something;
+(ii) every configuration is clearly beaten by the depth-4 alpha-beta player, so ``self-play learns Connect-4'' holds only against weak opponents;
+(iii) the ordering 25 $<$ 50 $<$ 100 simulations against the rollout player (0.81, 0.83, 0.94) matches the direction the paper argues for, but the 25--50 gap (0.02) is far inside the per-seed spread (0.05 to 0.12), and the 50--100 gap (0.11) is comparable to it;
+(iv) the final-iteration Elo of the same run can differ from its last-three average by several hundred points (100 simulations, seed 101: 435 at iteration 20 against 657 averaged), so single-iteration numbers should not be compared. The 8-game and 16-game evaluation points move in steps of 0.03 to 0.06.
+
+\textbf{Local run.} The 10-iteration single-seed run (\texttt{logs/local\_summary.md}) gave vs rollout $0.62, 0.96, 0.88$ for 25, 50, 100 simulations and Elo $409, 585, 598$, with minimax4 scores $0.12, 0.12, 0.35$. The ordering is the same for Elo, but the vs-rollout score of 50 simulations exceeds that of 100 here, and each point rests on 24 games. I regard the two runs as consistent with ``25 simulations is weaker'' and silent on 50 versus 100.
+
+\subsection{Dirichlet root noise}
+Against the rollout player, 50 simulations without noise scored $0.53$ against $0.83$ with noise (Elo 493 against 648). Per seed the no-noise scores were $0.71$ and $0.35$ against $0.92$ and $0.75$ with noise, so the direction holds in both seeds, but the gap between arms (0.30) is about the size of the within-arm seed difference (0.17 and 0.35), and $n=2$ allows no test. The local run contradicts it: there the no-noise arm scored $0.92$ against $0.96$ with noise and, against minimax4, $0.00$ against $0.12$ (one seed, 24 games per point). Self-play statistics differ more clearly: the first player won a mean fraction $0.81$ of self-play games over the last five local iterations without noise against $0.50$ with noise, and $0.75$ against $0.59$ in the Kaggle runs. My guess, untested, is that without noise the self-play opening is less varied. The claim I can support is that the Kaggle data lean towards noise helping and that the evidence is too thin to call it an effect.
+
+\subsection{Training losses}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/kaggle_losses.png}
+\caption{Training diagnostics per iteration, mean over 2 seeds (\texttt{figures\_kaggle/kaggle\_losses.png}).}
+\end{figure}
+Policy cross-entropy falls in every configuration, from 1.90--1.93 (uniform over 7 moves is $\ln7=1.946$) to 1.41--1.54 averaged over the last three iterations, and the entropy of the network's policy falls with it. The value loss does not fall: the Kaggle means go from $0.29$--$0.40$ in iteration 1 to $0.37, 0.38, 0.43, 0.34$ (25, 50, 100 simulations, no noise) in the last three iterations, i.e.\ higher for three of four configurations. For reference a constant prediction of 0 would give a value MSE near 1 on decisive games, so the head is learning something, but it is not improving over training. Plausible reasons, none tested: the targets get harder as play improves and games become decisive later, the buffer mixes outcomes of older, weaker play, or the 120 steps per iteration are too few. I did not run a control that separates these. This weak value signal is a candidate reason why the agent stays below the alpha-beta baseline, also untested.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/local_ablations.png}
+\caption{Local single-seed ablations (\texttt{figures/local\_ablations.png}); included for completeness, 8 evaluation games per point.}
+\end{figure}
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item The budget is 400 self-play games per run and 100 simulations per move at most, against the paper's millions of games and 800 simulations. No result extrapolates to that regime.
+\item $n=2$ seeds per configuration and 48 evaluation games per opponent per run. No significance test was run; differences below roughly 0.1 in score are unresolved.
+\item No configuration beat depth-4 alpha-beta; strength is established only against random and 100-rollout UCT.
+\item The Dirichlet-noise effect appears in the Kaggle run and not in the local run; it is not established.
+\item The value head did not improve with training; its cause is untested.
+\item The Elo values are internal to a run and depend on a small number of anchor games.
+\item Chess, shogi, Go, the 800-simulation setting, the SGD schedule and symmetry averaging in search were not reproduced. The paper's own numbers are not re-read.
+\item The Kaggle kernel had no online wandb record; the earlier smoke run in \texttt{logs/smoke\_run.log} is a code-path check, not a result.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass is correct on the sampled entries: maximum relative error $8.2\times10^{-8}$ across 16 tensors, with both injected bugs staying at error 1.0 for every step size (Table~\ref{tab:gc}).
+\item The Connect-4 rules and the search backup signs are verified against independent references and hand-built positions.
+\item At a toy budget the loop learns to beat random play and a 100-rollout UCT player, with a policy loss that falls from the uniform value 1.946 to about 1.4 to 1.5.
+\item It does not reach depth-4 alpha-beta (best mean score 0.23), so this is a partial reproduction of the learning loop, not of strong play.
+\item More simulations per move lead to higher score against the rollout player (0.81, 0.83, 0.94) and higher Elo in the same direction as the paper, but at $n=2$ only the 25-simulation weakness is plausibly resolved.
+\item Removing root noise lowered the score against the rollout player in the Kaggle run (0.83 to 0.53) and not in the local run; the effect is unconfirmed.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+perft, playout and solver checks & \texttt{37\_alphazero/logs/tests.log}, \texttt{rules\_check.json}\\
+gradcheck errors, eps sweep, controls & \texttt{37\_alphazero/logs/gradcheck.json}, \texttt{tests.log}\\
+Kaggle scores, Elo, per-seed values, losses & 8 files \texttt{37\_alphazero/logs\_kaggle/ kaggle\_<cfg>\_s<seed>.json}, recomputed for this report\\
+Kaggle summary table, run time & \texttt{logs\_kaggle/kaggle\_summary.md}, \texttt{logs\_kaggle/ kaggle\_notebook\_run.log}\\
+anchor matches & \texttt{logs\_kaggle/kaggle\_anchors.json}, \texttt{logs/local\_anchors.json}\\
+local run & \texttt{logs/local\_*.json}, \texttt{local\_summary.md}, \texttt{local\_run.log}\\
+figures & \texttt{37\_alphazero/figures/}, \texttt{figures\_kaggle/}\\
+history and choices & \texttt{37\_alphazero/JOURNAL.md}, Entries 1--6\\
+code & \texttt{connect4.py}, \texttt{nn.py}, \texttt{mcts.py}, \texttt{players.py}, \texttt{run\_experiments.py}\\\bottomrule
+\end{tabular}
+\end{table}
+The journal's numbers for both runs were recomputed from the raw files and agree. Its text mentions a 110-minute kernel deadline that is not in the
+committed logs; the logs show only the 45-minute per-job cap in the run arguments and that no job was cut short.
+
+\end{document}

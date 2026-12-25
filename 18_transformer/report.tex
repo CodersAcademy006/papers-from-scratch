@@ -1,0 +1,187 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing the Transformer in NumPy with a hand-written backward pass\\[2pt]
+\large Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser and Polosukhin, NIPS 2017, arXiv:1706.03762}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented the encoder-decoder Transformer in NumPy with every backward pass written by hand (multi-head scaled dot-product attention,
+post-LayerNorm residual blocks, feed-forward layers, tied embeddings and a label-smoothed loss). A float64 finite-difference check over all
+62 parameter tensors gives a worst per-tensor median relative error of $7.0\times10^{-8}$, the error follows the expected
+truncation-versus-round-off bowl when $\varepsilon$ is varied, and a deliberately broken attention backward is caught (median error $0.61$). A small model
+(1\,946\,624 parameters, $d_{\mathrm{model}}=128$, 2+2 layers, 4 heads) trained for about 22 minutes on 24\,994 German-English
+sentence pairs of 3 to 10 words reaches greedy test BLEU $13.74$ on 2\,000 held-out pairs, against $10.35$ for the gated recurrent baseline of paper 15
+trained for 25 epochs. All three runs were stopped by a wall-clock deadline after 909 to 923 updates and were still improving, and each has one seed.
+Removing positional encodings costs $1.08$ test BLEU and $0.081$ validation NLL, a consistent direction in both metrics. One head instead of four
+is $0.35$ BLEU \emph{better} on test and slightly worse on validation NLL at every epoch; at this scale and n of one the head ablation does not resolve a difference,
+and the paper's finding that one head is worse is neither reproduced nor contradicted. This is a mechanism-level reproduction on a toy task, not a reproduction of the paper's WMT results.
+\end{abstract}
+
+\section{The paper and its claims}
+The Transformer replaces recurrence with attention. With queries $Q$, keys $K$ and values $V$,
+\begin{align}
+\mathrm{Attention}(Q,K,V)&=\mathrm{softmax}\!\Big(\frac{QK^{\top}}{\sqrt{d_k}}\Big)V,\\
+\mathrm{MultiHead}(Q,K,V)&=\mathrm{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)W^O,\\ \mathrm{head}_i&=\mathrm{Attention}(QW_i^Q,KW_i^K,VW_i^V),\\
+\mathrm{FFN}(x)&=\max(0,xW_1+b_1)W_2+b_2,\qquad y=\mathrm{LayerNorm}\big(x+\mathrm{Sublayer}(x)\big),
+\end{align}
+with sinusoidal positional encodings $PE_{(pos,2i)}=\sin(pos/10000^{2i/d})$, $PE_{(pos,2i+1)}=\cos(pos/10000^{2i/d})$, a causal mask in decoder self-attention, embeddings
+multiplied by $\sqrt{d_{\mathrm{model}}}$, dropout on every sublayer output, label smoothing $\epsilon_{ls}=0.1$, and Adam ($\beta_1=0.9$, $\beta_2=0.98$, $\epsilon=10^{-9}$) with
+$\mathrm{lrate}=d_{\mathrm{model}}^{-0.5}\min(\mathrm{step}^{-0.5},\mathrm{step}\cdot\mathrm{warmup}^{-1.5})$ and 4000 warmup steps. The base model has $N=6$ layers, $d_{\mathrm{model}}=512$, $d_{ff}=2048$, $h=8$,
+$d_k=d_v=64$. Its reported results (read from \texttt{paper.pdf}) are 27.3 BLEU on WMT'14 English-German (base) and 28.4 (big). In Table 3 of the paper (newstest2013 development set, no checkpoint averaging) the base model scores 25.8
+BLEU and a single head ($d_k=512$) scores 24.9, ``0.9 BLEU worse than the best setting'', while learned positional embeddings give 25.7. The paper has no row that removes positional information altogether.
+This report asks whether the hand-derived backward pass is correct, whether the architecture learns the toy translation task faster than the recurrent baseline of this series, and whether two simple
+ablations (no positional encoding, one head) behave as the paper suggests.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Size.} $d_{\mathrm{model}}=128$, $d_{ff}=512$, $h=4$ ($d_k=32$), 2 encoder and 2 decoder layers (paper 512, 2048, 8, 6+6). 1\,946\,624 parameters, which I confirmed by calling \texttt{init} with 4\,000-word vocabularies.
+\item \emph{Schedule.} Warmup 400 steps instead of 4000 and a learning-rate factor of 0.5, so the peak is $0.5\cdot128^{-1/2}\cdot400^{-1/2}\approx2.2\times10^{-3}$, because only about 900 updates fit in the budget. The \texttt{args} recorded in the result files confirm warmup 400 and factor 0.5 (the script default is 800).
+\item \emph{Vocabularies.} Separate 4\,000-word source and target vocabularies from the shared corpus, so the paper's three-way weight tying is impossible; only the decoder embedding and the output projection are tied.
+\item \emph{Decoding.} Greedy, maximum 13 steps, no beam search, no length penalty, no checkpoint averaging. The decoder starts from a begin token (id 1).
+\item \emph{Details.} Attention projections have no bias (as printed in the paper), the feed-forward layers do; LayerNorm $\epsilon=10^{-6}$; Xavier-normal initialisation; batch 128; float32 for training.
+\item \emph{Task and budget.} German-to-English Europarl pairs of 3 to 10 words, 22 minute wall-clock deadline per run, one seed (0), three runs executed concurrently on a shared laptop CPU.
+\end{itemize}
+
+\subsection{Code}
+\texttt{transformer.py} contains the model and its backward pass in NumPy; \texttt{train.py} the optimiser, schedule, label-smoothed loss, greedy decoding, corpus BLEU (the same function as paper 15) and logging; \texttt{plot.py} the figures.
+Hand-derived pieces: the attention backward uses $dA=dC\,V^{\top}$, $dV=A^{\top}dC$ and $dS=A\odot\big(dA-\textstyle\sum_j A_{\cdot j}\,dA_{\cdot j}\big)/\sqrt{d_k}$, where masked entries have $A=0$ and so receive no gradient; the post-LN backward uses
+$dx=\tfrac{1}{\sigma}\big(d\hat x-\overline{d\hat x}-\hat x\,\overline{d\hat x\odot\hat x}\big)$ with $d\hat x=dy\odot\gamma$ and adds the residual path; the label-smoothed loss
+$\ell=-(1-\epsilon)\log p_y-\epsilon\cdot\tfrac1V\sum_v\log p_v$ has the logit gradient $p-q$ with $q=\epsilon/V+(1-\epsilon)\,\mathbb 1_y$, scaled by $1/n_{\text{tokens}}$. The tied matrix receives gradient both as output projection and as input embedding.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} runs in float64 on a tiny model ($d=8$, 2 heads, feed-forward 16, 2+2 layers, source vocabulary 11, target vocabulary 13, batch 4, padded source lengths 5,3,4,2 and target lengths 6,4,5,3) with dropout off and all parameters shifted by
+$\mathcal N(0,0.3^2)$ to keep LayerNorm and attention away from degenerate points. Thirty random entries per tensor are compared with central differences; relative error is $|g-n|/\max(10^{-8},|g|+|n|)$ and a tensor passes if its median is below $10^{-5}$.
+The loss that is differentiated is the label-smoothed loss used in training. Results from \texttt{logs/gradcheck.log}:
+\begin{itemize}\itemsep0pt
+\item at $\varepsilon=10^{-6}$ all 62 tensors pass; per-tensor medians range from $1.7\times10^{-10}$ to $7.0\times10^{-8}$ (median of the 62 medians $1.2\times10^{-9}$) and the worst single entry is $9.6\times10^{-6}$ (in \texttt{emb\_t});
+\item the same check with positional encodings off and one head passes (worst median $5.8\times10^{-8}$);
+\item the $\varepsilon$ sweep gives a worst median of $1.5\times10^{-6}$ at $10^{-3}$, $7.1\times10^{-9}$ at $10^{-5}$ and $4.8\times10^{-7}$ at $10^{-7}$ (Table~\ref{tab:gc}).
+\end{itemize}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+$\varepsilon$ & worst median over tensors & median of the medians\\\midrule
+$10^{-3}$ & $1.5\times10^{-6}$ & $4.6\times10^{-8}$\\
+$10^{-5}$ & $7.1\times10^{-9}$ & $1.3\times10^{-10}$\\
+$10^{-7}$ & $4.8\times10^{-7}$ & $1.2\times10^{-8}$\\\bottomrule
+\end{tabular}
+\caption{Noise versus bug sweep, \texttt{18\_transformer/logs/gradcheck.log}.}
+\label{tab:gc}\end{table}
+\textbf{Noise versus bug.} The error falls and then rises again as $\varepsilon$ shrinks: truncation error ($\propto\varepsilon^2$) dominates at $10^{-3}$ and round-off ($\propto1/\varepsilon$) at $10^{-7}$, with a minimum of
+$10^{-9}$ to $10^{-8}$ in between. A wrong gradient would leave a floor that $\varepsilon$ does not move. The negative control sets \texttt{BUG=True}, which drops the $1/\sqrt{d_k}$ factor from the attention backward only; the check then fails with a worst median of $0.61$ and the log reports \texttt{caught}.
+Only this single injected bug was tried, so the demonstrated detection power is for an error of that size in the attention path.
+
+\textbf{What the check does not cover.} Dropout is off, so the dropout masks in the backward are not compared with finite differences; the check covers $d=8$ and 30 entries per tensor, not the training-size model; training uses float32. The log also contains about 15 \texttt{RuntimeWarning} lines
+(divide by zero, overflow, invalid value in \texttt{matmul}) from backward matmuls. \texttt{train.py} filters the same warnings with the comment that they are spurious flags raised by the macOS Accelerate BLAS in float32 and checks finiteness per step; the float64 check results are finite and pass. I did not investigate the warnings further.
+
+\section{Experimental setup}
+\textbf{Data.} The Europarl German-English pairs of paper 15: 24\,994 training pairs, with 500 validation pairs for monitoring and 2\,000 test pairs, 3 to 10 words per side, 4\,000-word vocabularies on each side. These sizes are quoted from the report and journal of paper 15, because the data folder is not committed.
+
+\textbf{Runs.} Three runs started together (wandb offline timestamps \texttt{20261224\_004207}): \texttt{base} (4 heads, positional encoding), \texttt{heads1} (1 head) and \texttt{nope} (4 heads, no positional encoding). Common settings from the recorded \texttt{args}: batch 128 (195 updates per epoch), dropout 0.1, label smoothing 0.1,
+seed 0, evaluation each epoch on 500 validation pairs, a 22-minute deadline, then greedy decoding of the 2\,000 test pairs with the final model. All three logs contain the line \texttt{deadline/timeout hit, stopping}. The deadline fell inside epoch 5 in every run, so epoch 5 is partial: the runs did 911, 923 and 909 updates
+(131, 143 and 129 of the 195 updates of epoch 5). The 1-head run therefore received 12 more updates than the base run and the no-positional run 2 fewer. Epoch wall time fell from about 350--410 s to 86--102 s as other jobs finished, so wall-clock progress was dominated by machine load (\texttt{secs} fields in the result files).
+The final model was also the best-validation model in every run (\texttt{test\_bleu\_final} equals \texttt{test\_bleu\_bestval}). wandb ran offline; its run directories are not in the folder, so the journal's 24 logged keys are confirmed only from the logging code (16 per-step and 8 per-epoch keys).
+
+\section{Results}
+\subsection{Translation quality}
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{4pt}\begin{tabular}{lcccccc}\toprule
+run & updates & val BLEU & val NLL & val ppl & train NLL & \textbf{test BLEU}\\\midrule
+4 heads + PE (base) & 911 & 14.79 & 2.584 & 13.24 & 2.515 & \textbf{13.74}\\
+1 head + PE & 923 & 15.36 & 2.592 & 13.36 & 2.549 & \textbf{14.09}\\
+4 heads, no PE & 909 & 13.72 & 2.665 & 14.37 & 2.554 & \textbf{12.66}\\
+paper 15 GRU, 25 epochs & -- & 11.08 (epoch 25) & -- & -- & 1.858 & \textbf{10.35}\\\bottomrule
+\end{tabular}
+\caption{Final-epoch values (val BLEU on 500 pairs, test BLEU on 2\,000); the final model is the reported model. Sources: \texttt{18\_transformer/logs/base.json}, \texttt{heads1.json}, \texttt{nope.json}; baseline from \texttt{15\_gru/logs/train.json} and \texttt{test\_bleu.json}. Train NLL is the epoch mean (not smoothed) and includes dropout. One seed per row.}
+\end{table}
+
+Per-epoch validation numbers (BLEU on 500 pairs, NLL per token), from the same files:
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccccccc}\toprule
+ & \multicolumn{5}{c}{validation BLEU} & \multicolumn{5}{c}{validation NLL}\\\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+epoch & 1 & 2 & 3 & 4 & 5 & 1 & 2 & 3 & 4 & 5\\\midrule
+4 heads + PE & 3.15 & 7.06 & 10.97 & 12.91 & 14.79 & 4.088 & 3.274 & 2.883 & 2.662 & 2.584\\
+1 head + PE & 2.30 & 6.54 & 11.23 & 13.33 & 15.36 & 4.194 & 3.321 & 2.901 & 2.682 & 2.592\\
+4 heads, no PE & 3.56 & 6.56 & 9.86 & 13.22 & 13.72 & 4.075 & 3.296 & 2.954 & 2.738 & 2.665\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/training_curves.png}
+\caption{Training NLL, validation NLL and validation BLEU per epoch for the three runs (\texttt{figures/training\_curves.png}). All curves are still falling or rising at the last point.}
+\end{figure}
+
+\textbf{Against the recurrent baseline.} The base Transformer reaches $13.74$ test BLEU after 5 partial epochs against $10.35$ for paper 15's GRU after 25 epochs, a difference of $3.39$ on the same 2\,000 pairs and the same BLEU code. The size of the gap is far beyond the epoch-to-epoch validation spread of the recurrent models (sample sd 0.4 to 0.5 over their last five epochs), but I have no seeds and no test confidence interval, so I do not quote a significance level. The comparison is not budget-matched in any controlled sense: wall time, parameters (1.95M against 2.37M) and updates (911 against about 9\,750 for 25 epochs of batch 64) all differ, and the Transformer's warmup was shortened to fit the budget. The result is consistent with the paper's claim of faster training for attention models, but one comparison on a toy task is thin evidence for it.
+
+\textbf{Against the paper.} The paper's numbers (27.3 test, 25.8 development BLEU on WMT with 6+6 layers, beam search, 100\,000 steps) are on another task, language pair and scale, so no quantity here is comparable to them.
+
+\subsection{Ablations}
+\begin{figure}[H]\centering
+\includegraphics[width=0.55\textwidth]{figures/ablation_bleu.png}
+\caption{Test BLEU of the three runs and the paper 15 baseline (\texttt{figures/ablation\_bleu.png}).}
+\end{figure}
+\textbf{No positional encoding} (4 heads, otherwise identical). Test BLEU $-1.08$, best-validation BLEU $-1.07$, validation NLL $+0.081$ and training NLL $+0.039$ at the end. The validation NLL of the no-PE run is higher than the base run from epoch 2 onward ($+0.022$, $+0.071$, $+0.076$, $+0.081$ at epochs 2 to 5; the journal says ``from epoch 3'', the logs show the sign already at epoch 2, but epoch 1 has the opposite sign, $-0.013$).
+Three independent measures (test BLEU, validation BLEU, validation NLL) point the same way, which is more convincing than any one of them, but it is still one seed with 909 against 911 updates. The paper does not run this ablation (its row (E) swaps sinusoids for learned embeddings and changes BLEU by $-0.1$), so there is nothing to compare with. A caveat the journal also raises: the causal mask in the decoder
+gives each position some information about order, whereas encoder self-attention has only a padding mask and sees no order information at all when PE is removed.
+
+\textbf{One head versus four} (same $d_{\mathrm{model}}$, so $d_k=128$ against 32, following the paper's constant-computation rule). Test BLEU is $+0.35$ for one head, best-validation BLEU $+0.57$, validation NLL $+0.008$ (worse) and training NLL $+0.034$ (worse), and the NLL gap against the 4-head model narrows from $+0.106$ at epoch 1 to $+0.008$ at epoch 5.
+The two metrics disagree in sign and both differences are small. The 1-head run also did 12 more updates. My own spread indicator is not a noise estimate for this setting: the recurrent models of papers 15 and 17 show an epoch-to-epoch validation-BLEU sd of 0.4 to 0.8 on 500 pairs. On that scale a difference of 0.35 test BLEU is unresolved. I therefore do not claim that one head is better, and the paper's drop of 0.9 BLEU for one head at full size is not reproduced
+at this scale, within a design that could not have resolved it without repeats.
+
+\subsection{Attention patterns}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/heatmap_cross_0.png}\\[4pt]
+\includegraphics[width=\textwidth]{figures/heatmap_dec_self_0.png}
+\caption{Last-layer cross-attention and decoder self-attention of the base model for test pair 0, teacher forced on the reference translation (\texttt{figures/heatmap\_cross\_0.png}, \texttt{heatmap\_dec\_self\_0.png}; further maps for pair 3 and for encoder self-attention are in the same folder).}
+\end{figure}
+In the cross-attention of pair 0, the first target words (``things'', ``could'', ``then'') put their mass on the first source word in heads 1, 2 and 4, ``unsettled'' attends to ``unruhen'' (head 1 strongly, head 3 partly), and the final period and \texttt{</s>} attend to the source period in heads 3 and 4 (head 1 sends \texttt{</s>} to the first source word).
+Different heads give different patterns for the same target word, and the maps are visibly not a clean diagonal. Decoder self-attention is lower triangular by construction and attends mostly to the current or the previous token, which is a common pattern; I did not quantify any of this beyond the maps (no alignment error, no head-importance test), and these are two sentences at one layer.
+
+\textbf{Outputs.} From \texttt{logs/base.json}, the base model translates ``dann kann es dort zu unruhen kommen .'' as ``then there can be <unk> .'' (reference ``things could then become unsettled in china .''), and the journal quotes ``it is only <unk> \% of <unk> \% .'' for a sentence whose reference is ``it is only 1 \% of the total .''. Numbers and rare words become \texttt{<unk>}, as in paper 15, a vocabulary limit and not a model limit.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item Every number is a single seed. The head ablation (0.35 BLEU) is within what I would expect from seed noise, and no repeats were run. Only differences of the size of the baseline comparison (3.4 BLEU) and, with weaker support, the PE ablation ($1.1$ BLEU and $0.08$ NLL in the same direction) are candidates for real effects.
+\item The runs were stopped by a deadline inside epoch 5 with validation BLEU still rising (+1.9 in the final, partial epoch of the base run); the training was far from converged, so rankings may change with longer training. The base-versus-baseline comparison is across different training lengths and optimisers.
+\item The test BLEU has no confidence interval: only 20 hypotheses per run are stored, not the 2\,000.
+\item Greedy decoding, small model, toy data of short sentences and 4\,000-word vocabularies; nothing here bears on the paper's WMT, big-model, beam-search or constituency-parsing results.
+\item Gradient check: dropout backward, float32 training behaviour and large dimensions are not covered, and one injected bug was tried. The matmul \texttt{RuntimeWarning} lines in the log were not investigated.
+\item The journal's wandb key count (24) is matched by the code (16 plus 8 keys) but the online record is not available in the repository.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass of a full encoder-decoder Transformer (62 tensors, including tied embeddings, post-LN residual blocks, masked multi-head attention and a label-smoothed loss) matches finite differences, worst median error $7.0\times10^{-8}$, with the expected $\varepsilon$ bowl, and the check fails when the attention scaling is removed from the backward.
+\item A $1.95$M-parameter model reaches $13.74$ test BLEU in 911 updates (22 minutes, shared CPU) against $10.35$ for the recurrent baseline of this series after 25 epochs; the gap of $3.4$ BLEU is large relative to the spread seen in validation but is a single-seed comparison under different training budgets.
+\item Removing positional encodings degrades the model on three measures (test BLEU $-1.08$, validation BLEU $-1.07$, validation NLL $+0.081$), still at one seed.
+\item The one-head versus four-head comparison is unresolved ($+0.35$ test BLEU for one head, $+0.008$ validation NLL against it); the paper's claim that fewer heads hurt is not tested at a resolution that could confirm or reject it.
+\item The natural next steps are three seeds per configuration, saved hypotheses for bootstrap intervals, training to the end of the warmup-then-decay schedule, and a longer-sentence corpus.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.42\textwidth}p{0.5\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, $\varepsilon$ sweep, negative control & \texttt{18\_transformer/logs/gradcheck.log}\\
+test BLEU, validation BLEU and NLL, updates, parameters, \texttt{args} & \texttt{logs/base.json}, \texttt{heads1.json}, \texttt{nope.json}; \texttt{TEST} lines in \texttt{logs/train\_*.log}\\
+deadline stop in epoch 5 & line \texttt{deadline/timeout hit} in each \texttt{logs/train\_*.log}\\
+baseline 10.35, 11.08, 1.858 & \texttt{15\_gru/logs/test\_bleu.json}, \texttt{15\_gru/logs/train.json}\\
+parameter count 1\,946\,624 & \texttt{init} in \texttt{transformer.py} with 4\,000-word vocabularies, and \texttt{params} in the result files\\
+paper numbers (27.3, 25.8, 24.9, 25.7, 0.9) & \texttt{paper.pdf} in the paper folder (Table 2, Table 3 and Section 6.2)\\
+figures & \texttt{18\_transformer/figures/}\\
+corpus sizes & report and journal of \texttt{15\_gru}; data not committed\\
+code & \texttt{transformer.py}, \texttt{train.py}, \texttt{test\_gradcheck.py}, \texttt{plot.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

@@ -1,0 +1,185 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Faster R-CNN in NumPy with a hand-written backward pass\\[2pt]
+\large Ren, He, Girshick and Sun, NIPS 2015, arXiv:1506.01497}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented Faster R-CNN (region proposal network, RoI pooling, Fast R-CNN head, both the 4-step alternating and the
+approximate joint training scheme) in NumPy with every backward pass written by hand, and trained a heavily scaled-down version on Pascal VOC 2007.
+The backward pass agrees with central finite differences (median relative error at most $2.5\times10^{-8}$ per tensor over all 20 parameter tensors) and three injected bugs
+are caught by more than five orders of magnitude. The detector itself \textbf{barely detects}: mAP at IoU 0.5 on 500 validation images is
+$0.55\,\%$ after alternating training and $2.92\,\%$ after joint training, against the paper's 59.9 (ZF) and 69.9 (VGG-16) quoted in the journal. This is a failed reproduction of detection quality, and the setup
+(112-pixel images, a 4-layer trunk trained from scratch, 1\,200 optimiser steps, one seed) cannot test the paper's claims about accuracy. What the run does show is that the region proposal network learns: its top-5 proposals contain
+17.5\,\% of ground-truth objects at IoU 0.5 against 3.5\,\% for random anchors, though at 64 proposals the gap closes to 33.0 against 27.3\,\%. The alternating-versus-joint gap is not a fair comparison and cannot be interpreted.
+\end{abstract}
+
+\section{Paper and its claims}
+Faster R-CNN shares convolutional features between a region proposal network (RPN) and a Fast R-CNN detector. The RPN slides a $3\times3$ convolution over the shared feature map and
+predicts, for $k=9$ anchors per location (3 scales, 3 aspect ratios), an objectness score and a box regression. Anchors are positive when they have the highest IoU with a ground-truth box or IoU above 0.7 with any,
+negative below 0.3, and ignored otherwise. The multi-task loss (Eq.~1) is
+\begin{equation}
+L(\{p_i\},\{t_i\})=\frac1{N_{cls}}\sum_i L_{cls}(p_i,p_i^*)+\lambda\,\frac1{N_{reg}}\sum_i p_i^*\,L_{reg}(t_i,t_i^*),
+\end{equation}
+with $L_{reg}$ the smooth L1 loss and, for box $(x,y,w,h)$ against anchor $(x_a,y_a,w_a,h_a)$ (Eq.~2),
+\begin{equation}
+t_x=\tfrac{x-x_a}{w_a},\quad t_y=\tfrac{y-y_a}{h_a},\quad t_w=\log\tfrac{w}{w_a},\quad t_h=\log\tfrac{h}{h_a}.
+\end{equation}
+The paper uses $N_{cls}=256$, $N_{reg}\approx2400$, $\lambda=10$, and trains by four alternating steps (RPN, Fast R-CNN on those proposals, RPN with shared layers frozen,
+Fast R-CNN head with shared layers frozen); it also describes approximate joint training that ignores the gradient through proposal coordinates. The journal quotes the paper's results as 59.9 and 69.9 mAP on VOC 2007 (ZF and VGG-16 trunks) and 198 ms per image of which proposals cost about 10 ms.
+The paper PDF is a gitignored local file and was not re-read for this report, so those numbers are as quoted in the journal. The paper defers RoI pooling and the detection head to Fast R-CNN (arXiv:1504.08083), which the journal says was
+reproduced from memory and not re-read.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Scale.} $112\times112$ squash-resized images (paper: 600-pixel shorter side), a 4-convolution trunk of 16, 32, 64, 64 channels with 3 max-pools (stride 8, a $14\times14$ feature map) trained from scratch.
+ The paper uses ImageNet-pretrained ZF or VGG-16 trunks. Absolute accuracy is not comparable with the paper's.
+\item \emph{Anchors.} $k=9$ with scales 24, 48, 96 pixels and height/width ratios 0.5, 1, 2: 1\,764 anchors per image, 572 fully inside the image.
+\item \emph{Eq.~1 constants.} $N_{cls}=128$ sampled anchors per image (at most 64 positive), $N_{reg}=196$, $\lambda=1.5$ (paper: 256, about 2400, 10). The journal chose $\lambda$ by the paper's balancing argument; no sweep was run.
+\item \emph{Proposals.} NMS 0.7 as in the paper, 300 before and 64 after NMS (paper: 6000 and 300), minimum side 4 pixels.
+\item \emph{Detector half.} Fast R-CNN, from memory: RoI max-pool $4\times4$, one FC layer of 256, 21-way softmax with 84 class-specific box offsets, smooth L1, targets scaled by $(0.1,0.1,0.2,0.2)$,
+ 32 RoIs per image with at most 8 foreground, ground truth appended to the proposals, per-class NMS 0.3 and score threshold 0.05 at test time. A mismatch with Fast R-CNN would not be caught by the gradcheck, which checks the code against its own loss.
+\item \emph{Initialisation and optimiser.} He initialisation for the RPN $3\times3$ convolution (paper: $N(0,0.01)$); SGD with momentum 0.9 and weight decay $5\times10^{-4}$ as in the paper, but learning rate 0.01 dropped tenfold for the last quarter of training, batch 8 images, a global gradient-norm clip at 10 (not in the paper) and horizontal flips.
+\item \emph{Both training schemes are implemented.} In step 3 of the alternating scheme the RPN-only layers are re-initialised on the stage-2 trunk. Gradients never flow through proposal coordinates in either scheme.
+\item \emph{One seed, one budget.} 300 iterations per stage; joint training runs $4\times300=1\,200$ steps. No error bars.
+\end{itemize}
+\subsection{What was built}
+All in NumPy. \texttt{conv2d.py}, \texttt{maxpool.py}, \texttt{dense.py}, \texttt{optimizer.py} are copies of the paper-12 files (convolution as matrix multiplications). New files: \texttt{boxes.py} (anchors, Eq.~2 encode and decode, IoU, NMS, VOC07 11-point AP),
+\texttt{roi\_pool.py} (forward with argmax bookkeeping, backward by scatter-add so overlapping RoIs sum), \texttt{frcnn.py} (trunk, RPN head with the paper's $2k$-score softmax form, anchor labelling, Eq.~1, proposal generation, head sampling and loss, detection decode),
+\texttt{train.py}, \texttt{figures.py}, \texttt{run\_kaggle.py}. SciPy and autodiff libraries are not used. The 4-step scheme trains stage 1 (trunk and RPN), stage 2 (a freshly initialised network, trunk and head, on stage-1 proposals),
+stage 3 (RPN layers only on the stage-2 trunk) and stage 4 (head only); the stage-1 trunk is discarded after it has produced proposals.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} checks the whole network in float64 through both losses at once (RPN Eq.~1 plus the head loss, trunk gradients summed, as in joint training) on two real VOC images, with anchor labels, proposals and RoIs frozen
+because they are non-differentiable choices. It uses central differences at $\varepsilon=10^{-6}$, relative error with an absolute floor of $10^{-8}$, and passes a tensor if its \emph{median} is below $10^{-6}$ (a worst-entry criterion false-alarms on ReLU and max-pool kinks).
+All 20 parameter tensors pass: the largest median is $2.5\times10^{-8}$ (\texttt{r.rreg.b}), the worst single entry is $3.2\times10^{-3}$ on \texttt{t.c0.b}, a kink. The RoI-pool backward has median error 0 (maximum $5.5\times10^{-11}$) and the Eq.~2 encode and decode round trip has maximum error $2.8\times10^{-14}$.
+
+Early entries were drawn uniformly, which was uninformative: most entries of \texttt{r.rreg.W} and \texttt{h.fcr.W} have exactly zero gradient, so the median error read 0. The journal records that half of the entries are now drawn from the 30 largest-gradient positions of each tensor.
+
+\textbf{Noise versus bug.} The sweep over $\varepsilon$ (Table~\ref{tab:gc}) separates the two: the correct gradient traces a V, three injected bugs sit on floors that do not move.
+\begin{table}[H]\centering\small
+\begin{tabular}{lccccc}\toprule
+variant & $\varepsilon=10^{-1}$ & $10^{-4}$ & $10^{-6}$ & $10^{-9}$ & $10^{-11}$\\\midrule
+correct & 4.2e-2 & 8.6e-4 & 1.9e-6 & 4.0e-4 & 8.7e-2\\
+smooth-L1 gradient always linear & 4.2e-1 & 4.2e-1 & 4.2e-1 & 4.2e-1 & 4.2e-1\\
+RPN regression not divided by $N_{reg}$ & 7.1e-1 & 7.0e-1 & 7.0e-1 & 7.0e-1 & 7.0e-1\\
+RoI-pool gradient assigned, not summed & 7.8e-1 & 7.8e-1 & 7.8e-1 & 7.8e-1 & 7.8e-1\\\bottomrule
+\end{tabular}
+\caption{Worst-tensor relative error against $\varepsilon$ (2 entries from each of 8 tensors; selected columns of the 9-point sweep). Source: \texttt{logs/gradcheck.json} and \texttt{logs/gradcheck.log} (the full 3-bug run, made on the Mac).}
+\label{tab:gc}\end{table}
+The correct curve bottoms out at $1.9\times10^{-6}$, shallower than the per-tensor medians because the sweep takes the worst of 16 entries and a kink-adjacent entry sets the floor; the pass threshold for the sweep is $10^{-5}$. The bugs lie at $0.42$ to $0.78$, more than five orders above the correct minimum.
+The notebook on Kaggle ran a reduced check (\texttt{--fast}: all 20 tensors, sweep with only the RoI-pool bug) that also passes: largest median $3.8\times10^{-8}$, correct minimum $1.0\times10^{-8}$ at $\varepsilon=10^{-5}$ against a bug floor of $1.05$ (\texttt{logs\_kaggle/gradcheck.json}).
+Not covered: gradients through proposal coordinates (absent by design) and the sampling procedures, which were checked only by invariants (no sampled anchor crosses the boundary; sampled negatives have IoU below 0.3; the minimum IoU of a positive was 0.70 and 0.62 on the two images, the latter being a best-for-ground-truth anchor).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures_kaggle/gradcheck_summary.png}
+\caption{Gradcheck summary from the Kaggle notebook (\texttt{figures\_kaggle/gradcheck\_summary.png}); the Mac version is in \texttt{figures/gradcheck\_summary.png}.}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Data.} Pascal VOC 2007, training on the \texttt{train} split (2\,501 images, as quoted in the journal) and evaluating on the first 500 images of the \texttt{val} split (2\,510 images; \emph{not} the VOC07 test set).
+Those 500 images contain 1\,269 non-difficult ground-truth boxes (\texttt{ngt} in the logs). Metric: VOC07 11-point AP at IoU 0.5, difficult objects ignored, mean over the 20 classes.
+
+\textbf{Runs.} One Kaggle CPU kernel, one seed (0), both schemes in parallel with one BLAS thread each. Batch 8, so 1\,200 steps is about $1\,200\times8/2\,501=3.8$ epochs for both schemes.
+The alternating run took 482 s of training and evaluation (8.0 min as logged) and the joint run 626 s (10.4 min); neither hit its deadline, and all driver exit codes are 0 (\texttt{logs\_kaggle/driver\_summary.json}). The local Mac runs were killed before finishing and produced no numbers (journal Entry 3); every number below is from Kaggle.
+wandb ran offline, so the raw JSON files are the record. Model checkpoints (24 MB) were not committed.
+
+\textbf{Compute is not matched.} The journal says joint training had ``4x the iterations'' of alternating. By the logs both schemes made exactly 1\,200 optimiser steps (alternating: 300 each in stages \texttt{s1\_rpn}, \texttt{s2\_det}, \texttt{s3\_rpn}, \texttt{s4\_head}).
+The difference is what each step updates. In the alternating scheme the trunk of the final network is trained only in stage 2 (300 steps) and its head in stages 2 and 4 (600 steps); in the joint scheme every step updates trunk, RPN and head
+(1\,200 steps each). The joint model therefore had four times the trunk updates and twice the head updates of the alternating model.
+
+\section{Results}
+\begin{table}[H]\centering\small
+\begin{tabular}{p{0.34\textwidth}cccc}\toprule
+model & mAP@0.5 (\%) & best IoU & rec.@5 (\%) & rec.@64 (\%)\\\midrule
+alternating, stage 1 (RPN proposals, untrained head) & 0.16 & 0.455 & 17.5 & 32.9\\
+alternating, stage 2 detector on stage-1 proposals & 0.29 & 0.455 & 17.5 & 32.9\\
+alternating, final network & 0.55 & 0.457 & 12.1 & 33.0\\
+joint, final network & 2.92 & 0.463 & 16.5 & 33.7\\
+random anchors (baseline) & -- & -- & 3.5 & 27.3\\
+paper, VOC07, ZF / VGG-16 trunk (quoted in the journal) & 59.9 / 69.9 & -- & -- & --\\\bottomrule
+\end{tabular}
+\caption{Detection and proposal quality on 500 validation images, one seed. Recall is the fraction of ground-truth boxes with some proposal of IoU at least 0.5 among the top $N$; the random baseline draws 64 random anchors. Source: \texttt{logs\_kaggle/alt\_s0.json}, \texttt{joint\_s0.json} (field \texttt{evals}), \texttt{*.log}.
+The stage-1 mAP is evaluated with a head that was never trained in that stage, so it is not a measure of training progress.}
+\label{tab:main}\end{table}
+
+\textbf{Detection fails.} The best model reaches 2.9\,\% mAP, about 1/20 of the paper's lowest quoted number. For the alternating model only 2 of 20 classes have nonzero AP (car 8.6, person 2.4); for the joint model 9 of 20 do
+(aeroplane 1.5, boat 1.5, bus 4.5, car 14.0, cat 4.3, dog 9.2, motorbike 5.3, person 5.2, train 12.7). With a single seed and APs computed from a handful of objects per class, these per-class values are noisy, and I make no claim about which classes are easier.
+
+\textbf{The RPN learns something.} RPN classification accuracy on its training batches rises from 0.93 to 0.95 (alternating stage 1) and from 0.93 to 0.96 (joint), mean of the first 20 versus the last 20 steps, while the RPN classification loss falls from about 0.42 to 0.19 (stage 1) and 0.16 (joint).
+Top-5 recall of 17.5\,\% (alternating stage 1) and 16.5\,\% (joint) is about five times the 3.5\,\% of random anchors. At 64 proposals the margin is small, 33.0 to 33.7\,\% against 27.3\,\%, and recall at 64 proposals equals recall at 40, so proposals beyond 40 add nothing (the likely reason is that NMS leaves fewer than 40 boxes per image; not checked).
+Mean best IoU of proposals is 0.455 to 0.463 for all models, so the proposal boxes themselves are poorly localised; the RPN box regression loss barely moves (0.014 at the start and end of stage 1).
+
+\textbf{Head.} Foreground versus background classification accuracy of the head on its training batches is 0.82 (alternating stage 4, last 20 steps) and 0.84 (joint), and its classification loss ends at 0.85 and 0.71. I did not log foreground-only class accuracy, so how often the head picks the right class on true objects is unmeasured.
+The very low mAP together with recall of 33\,\% suggests the class decisions are a main limit, but this is an inference, not a measurement.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/main_curves.png}
+\caption{Training curves for both schemes (\texttt{figures\_kaggle/main\_curves.png}).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{figures_kaggle/main_recall.png}
+\caption{RPN recall against number of proposals, with the random-anchor baseline (\texttt{figures\_kaggle/main\_recall.png}).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{figures_kaggle/main_map_timing.png}
+\caption{mAP and per-image timing (\texttt{figures\_kaggle/main\_map\_timing.png}).}
+\end{figure}
+
+\subsection{Timing}
+The RPN costs 19.6 to 19.9 ms per image and the head 18.1 to 18.7 ms (Kaggle CPU, NumPy, 112 pixel images, 64 proposals). The paper reports about 10 ms for proposals within 198 ms. At this scale the RPN is about half of the compute
+and the comparison is not meaningful, since the trunk is tiny and the implementation is not optimised.
+
+\section{Analysis}
+\textbf{Alternating versus joint.} Joint training scores 5.3 times the mAP of alternating (2.92 against 0.55). The journal reads this as mostly an iteration effect. The logs show equal step counts, so the better explanation is the unequal share of trunk and head updates
+described in Section~4. That is a hypothesis too: I ran no equal-update control, and with one seed the two numbers could be seed noise of the same size. The result says nothing for or against the paper's statement that the two schemes give similar accuracy.
+The journal's reading that alternating mAP improves at each step (0.16, 0.29, 0.55\,\%) is weak: the stage-1 value uses an untrained head, and all three numbers are below 1\,\% on 500 images.
+
+\textbf{What a stronger run would need.} A pretrained trunk (not available at this scale from scratch), larger images, more steps, a $\lambda$ sweep, the anchor-scale ablation of the paper's Table 1, and several seeds. None of this was run.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item The paper's accuracy is \emph{not} reproduced and the setup cannot test it: tiny images, from-scratch trunk, 1\,200 steps, one seed, validation images in place of the test set.
+\item Alternating versus joint: unequal updates, one seed, no variance estimate. No conclusion.
+\item The Fast R-CNN details come from the journal author's memory of a paper not re-read; a deviation there would not show in the gradcheck.
+\item Paper numbers (59.9, 69.9, 198 ms, 10 ms) are quoted from the journal, not re-read.
+\item The Selective Search comparison, the anchor ablation and the proposal-count study of the paper were not attempted.
+\item Per-class APs are based on a few objects per class on 500 images and should not be compared.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass through trunk, RPN, RoI pooling and head is correct: all 20 tensors have median relative error at most $2.5\times10^{-8}$ and three injected bugs are caught by more than five orders of magnitude (\texttt{logs/gradcheck.log}).
+\item The scaled-down detector fails: 0.55\,\% mAP (alternating) and 2.92\,\% (joint) at IoU 0.5 on 500 validation images, against 59.9 and 69.9 in the paper (\texttt{logs\_kaggle/*.json}). This is not a reproduction.
+\item The RPN learns above chance at small proposal counts (top-5 recall 16.5 to 17.5\,\% against 3.5\,\% for random anchors) but localises poorly (mean best IoU about 0.46) and recall at 64 proposals is only 6 points above random.
+\item The alternating versus joint gap is confounded by a fourfold difference in trunk updates and cannot be attributed to the training scheme.
+\item A real test needs a pretrained trunk, a longer schedule and several seeds.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+per-tensor gradcheck medians, 3-bug sweep, RoI-pool and Eq.~2 checks & \texttt{13\_faster\_rcnn/logs/gradcheck.log}, \texttt{gradcheck.json}\\
+Kaggle gradcheck (reduced) & \texttt{13\_faster\_rcnn/logs\_kaggle/gradcheck.json}\\
+mAP, recall, random baseline, best IoU, timings, per-class AP & \texttt{13\_faster\_rcnn/logs\_kaggle/alt\_s0.json}, \texttt{joint\_s0.json}, \texttt{alt\_s0.log}, \texttt{joint\_s0.log}\\
+loss and accuracy curves, step counts per stage & the \texttt{rows} field of the same two JSON files\\
+exit codes & \texttt{logs\_kaggle/driver\_summary.json}\\
+figures & \texttt{13\_faster\_rcnn/figures/}, \texttt{figures\_kaggle/}\\
+paper numbers, data split sizes, deviations & \texttt{13\_faster\_rcnn/JOURNAL.md} Entries 1, 2, 6 (not re-read from the paper)\\
+code & \texttt{frcnn.py}, \texttt{roi\_pool.py}, \texttt{boxes.py}, \texttt{train.py}, \texttt{test\_gradcheck.py}, \texttt{run\_kaggle.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

@@ -1,0 +1,193 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing SimCLR in NumPy with a hand-written backward pass\\[2pt]
+\large Chen, Kornblith, Norouzi and Hinton, ICML 2020, arXiv:2002.05709}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented SimCLR (contrastive pretraining with the NT-Xent loss, a projection head and a linear probe) in NumPy, with the
+backward pass of the loss, the convolutions and batch normalisation derived and coded by hand, and ran it on CIFAR-10 with a small
+plain convolutional encoder for 1\,200 steps (3.1 epochs) at batch 128. The paper's regime (ResNet-50, 100 to 1000 epochs, batch up to
+8\,192, 94\,\% linear accuracy) was not approached; the experiment is a short-budget ablation. The gradients agree with central finite
+differences to a maximum relative error of $4\times10^{-8}$ and three injected bugs are caught. With two pretraining seeds per
+configuration, the linear probe on the encoder output $h$ reaches $0.4998\pm0.0076$ (base: MLP head, $\tau=0.5$, crop and colour)
+against $0.3650\pm0.0105$ for a random-init encoder (mean $\pm$ sample std, $n=2$, 10\,000 test images). Directions agree with the paper:
+crop plus colour beats crop only ($0.4206$) and colour only ($0.3630$, indistinguishable from random), probing $h$ beats probing $z$ for every
+head configuration, and a projection head improves $h$ ($0.4998$ versus $0.4596$ without). Temperature $0.1$ scored highest ($0.5262$), but $n=2$
+and a Welch $p=0.12$ against $\tau=0.5$ mean this is not established. Absolute accuracies are about 44 points below the paper's, and nothing at the paper's scale was run.
+\end{abstract}
+
+\section{The paper and its claims}
+For a minibatch of $N$ images, two random augmentations of each image give $2N$ views. An encoder $f$ produces $h_i=f(\tilde x_i)$ and a
+projection head $g$ produces $z_i=g(h_i)$. For a positive pair $(i,j)$ the NT-Xent loss is
+\begin{equation}
+\ell(i,j)=-\log\frac{\exp(\mathrm{sim}(z_i,z_j)/\tau)}{\sum_{k\neq i}\exp(\mathrm{sim}(z_i,z_k)/\tau)},\qquad \mathrm{sim}(u,v)=\frac{u^\top v}{\|u\|\|v\|},
+\end{equation}
+averaged over all $2N$ anchors; the other $2N-2$ views are negatives. After training $g$ is discarded and $h$ is evaluated with a
+linear classifier on frozen features. The paper's findings that this report can test in direction are: (i) the composition of crop and
+colour augmentation is critical, and either alone gives much worse representations (Fig.~5); (ii) a nonlinear projection head helps, and
+the layer before the head is a better representation than the layer after it (Sec.~4.2); (iii) a temperature around $0.1$ to $0.5$ works and
+the optimum depends on setup (Appendix B.9). The paper reaches about 94\,\% CIFAR-10 linear accuracy with a ResNet-50 trained for hundreds of epochs; this number
+is as quoted in the journal and not re-read, since the paper PDF is not in the repository.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Encoder.} A plain convolutional network, not ResNet-50: conv$3{\times}3$ (stride 1)-BN-ReLU followed by three conv$3{\times}3$ (stride 2)-BN-ReLU blocks of widths 32/64/128/128, global average pool, so $h\in\mathbb R^{128}$ (\texttt{--widths} default in \texttt{run\_experiments.py}). No residual connections.
+\item \emph{Head.} Linear(128,128)-ReLU-Linear(128,64) as in the paper's two-layer MLP, or none (the loss is applied on $h$ directly; configuration \texttt{nohead}).
+\item \emph{Schedule and optimiser.} 1\,200 steps at batch 128 (about 3.1 epochs of 50\,000 images), Adam with learning rate $10^{-3}$, 20 warm-up steps, cosine decay to 1\% of peak, weight decay $10^{-6}$. The paper uses LARS at batch sizes of 256 to 8\,192 for 100 to 1\,000 epochs.
+\item \emph{Augmentations} (NumPy, batched): random resized crop with area in $[0.2,1]$ (paper: $0.08$ to $1$, judged too aggressive at 32 px) resized back to $32{\times}32$ with a flip of probability 0.5; colour jitter (brightness, contrast, saturation $0.8s$, hue $0.2s$, $s=0.5$) with probability 0.8 and grayscale with probability 0.2, applied in a fixed order (the paper randomises the order). No Gaussian blur, as in the paper for CIFAR.
+\item \emph{Linear probe.} The encoder is frozen and its BN running statistics are re-estimated on 8 clean batches (those learned on augmented views are wrong for clean test images). Features are standardised and a multinomial logistic regression is trained by full-batch Adam for 300 steps (L2 $10^{-4}$). In the Kaggle runs the probe is trained on the first 10\,000 training images and tested on the full 10\,000 test images (\texttt{n\_train}, \texttt{n\_test} in the per-run files); the mid-training probes use 2\,000 and 2\,000.
+\item \emph{Data.} CIFAR-10 from the official tarball: 50\,000 training images, used without labels for pretraining, 10\,000 test.
+\end{itemize}
+
+\subsection{Backward derivations}
+\textbf{NT-Xent.} Let $\hat z_i=z_i/\|z_i\|$, $S=\hat Z\hat Z^\top/\tau$ with the diagonal masked, $P$ the row-wise softmax of $S$ and $y_i$ the positive of row $i$. Then
+\begin{equation}
+\frac{\partial L}{\partial S}=\frac{P-\mathrm{onehot}(y)}{2N},\qquad
+\frac{\partial L}{\partial\hat Z}=\frac{1}{\tau}\Big(\frac{\partial L}{\partial S}+\frac{\partial L}{\partial S}^{\!\top}\Big)\hat Z,\qquad
+\frac{\partial L}{\partial z_i}=\frac{1}{\|z_i\|}\Big(g_i-\hat z_i\,(\hat z_i^\top g_i)\Big),
+\end{equation}
+with $g_i$ the $i$-th row of $\partial L/\partial\hat Z$. The transposed term is easy to forget: $z_i$ is the anchor of row $i$ and also a candidate in every other row's softmax (column $i$). Convolution and batch-norm layers come from \texttt{layers.py} (copied from an earlier folder of this repository); their backward passes are re-checked below.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} compares the analytic gradient with central differences in float64 on real CIFAR-10 images (two augmented views, cropped to 16$\times$16, a tiny encoder with widths 4/6/6) so that the checks are cheap. For each entry the best relative error over $\varepsilon\in\{10^{-4},10^{-5},10^{-6}\}$ is taken (a ReLU kink can straddle one $\varepsilon$; a real bug is wrong at all three).
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}\toprule
+check & entries & median rel.\ err. & max rel.\ err.\\\midrule
+NT-Xent alone, $\tau=0.5$ & 70 & $1.2\times10^{-10}$ & $3.7\times10^{-9}$\\
+NT-Xent alone, $\tau=0.1$ & 70 & $5.0\times10^{-11}$ & $3.3\times10^{-8}$\\
+encoder + MLP head, $\tau=0.5$ (13 tensors) & 73 & $4.1\times10^{-11}$ & $1.1\times10^{-9}$\\
+encoder + MLP head, $\tau=0.1$ & 73 & $8.1\times10^{-11}$ & $5.0\times10^{-9}$\\
+encoder, no head, $\tau=0.5$ (9 tensors) & 50 & $7.2\times10^{-11}$ & $4.1\times10^{-8}$\\\bottomrule
+\end{tabular}
+\caption{Gradcheck on the Kaggle machine (\texttt{logs\_kaggle\_long/gradcheck.log}, \texttt{gradcheck.json}), all pass. The local Mac run (\texttt{logs/gradcheck.log}) gives the same result to within a small factor (for example max $1.4\times10^{-9}$ for the MLP head at $\tau=0.5$).}
+\end{table}
+\textbf{Noise versus bug.} The median relative error on 12 entries of the first conv weight falls with $\varepsilon$ from $1.3\times10^{-1}$ ($10^{-1}$) to a minimum of $1.8\times10^{-10}$ at $10^{-6}$ and rises again to $1.7\times10^{-6}$ at $10^{-10}$: truncation error on one side, float64 rounding on the other. Three bugs injected into the backward are detected, each flat in $\varepsilon$ at a large value: the NT-Xent backward without the transposed term (best median error $0.14$, flat at $0.26$), the $\ell_2$-normalisation Jacobian without the $1/\|z\|$ factor ($0.73$, flat at $0.77$) and the BN backward without its mean terms ($0.43$, flat at $0.43$). The script exits with status 1 if a control is not detected. Along the way two issues were found and fixed: with all biases zero and gamma one, a head row can be dead after the ReLU so that $\|z\|=0$ and the normalisation produces NaN (fixed by small random offsets in every 1-D parameter), and macOS Accelerate raises spurious matmul RuntimeWarnings on finite data (filtered; the training loop asserts the loss is finite instead).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures/gradcheck_summary.png}
+\caption{Gradcheck summary from the local run (\texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Configurations.} Seven: \texttt{random} (random-init encoder, 0 steps), \texttt{base} (MLP head, $\tau=0.5$, crop+colour), \texttt{tau0.1}, \texttt{tau1.0}, \texttt{nohead}, \texttt{aug\_crop} (crop and flip only), \texttt{aug\_color} (colour only). Pretraining seeds 100 and 101, so 14 runs, of which 12 are trained. Each configuration changes one thing relative to \texttt{base}.
+
+\textbf{Runs, in the order they happened (all files are committed).}
+(a) A local Mac pilot, 150 steps, one seed, probe on 5\,000/5\,000 images (\texttt{logs/}, \texttt{figures/}). Two of its runs were killed or capped by a time limit and re-run; the final files are the full 150-step runs. It is a pilot only and not used for any claim below.
+(b) A Kaggle CPU run of 1\,200 planned steps with a 166 minute deadline (\texttt{logs\_kaggle/}). The notebook log contains 24 \texttt{time cap hit at step N} lines (12 runs, each line printed twice), so every trained run was stopped early, at 370 to 511 steps, and its \texttt{steps\_done} is 370 to 511 of \texttt{steps\_planned} 1\,200. Because the cosine schedule was planned for 1\,200 steps, the learning rate at the cut was still $7.9\times10^{-4}$ for the base run (\texttt{logs\_kaggle/kaggle\_base\_s100.json}). Total wall time was 165.6 min. This run is a short, unannealed comparison, and it is used here only as a contrast.
+(c) The Kaggle CPU rerun with the same code, arguments and seeds and a larger deadline (\texttt{logs\_kaggle\_long/}). The journal states a deadline of 600 minutes; there is no notebook log for this run in the repository, so that figure is unverified. What the files do show is that all 12 trained runs have \texttt{steps\_done} $=$ \texttt{steps\_planned} $=1200$, so none was cut. Per-run time was 35.9 to 39.0 min, 455.8 min summed over the 14 runs (the wall time and whether runs overlapped are unknown). All results below are from (c).
+
+\textbf{Platform and reporting.} wandb ran offline (no key), so the record is the per-run JSON files, which hold the full per-step history (1\,200 rows with 20 fields each). Numbers are mean $\pm$ \emph{sample} standard deviation ($n-1$) over the 2 seeds; the journal and the generated \texttt{kaggle\_summary.md} quote the population standard deviation, which at $n=2$ is $1/\sqrt2=0.71$ of the sample one (for example $0.0053$ versus $0.0076$ for \texttt{base}). A single accuracy on 10\,000 test images has a binomial standard error of about $0.005$ near 0.5. The journal has no Entry 4 (numbering goes from 3 to 5); nothing is missing from the logs because of it.
+
+\section{Results}
+\subsection{Linear probe accuracy}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{@{}lcccccc@{}}\toprule
+configuration & steps & seed 100 & seed 101 & mean $\pm$ std, $h$ & mean, $z$ & short run, $h$\\\midrule
+random-init encoder & 0 & 0.3725 & 0.3576 & $0.3650\pm0.0105$ & -- & 0.3650\\
+base (MLP, $\tau=0.5$) & 1200 & 0.4944 & 0.5051 & $0.4998\pm0.0076$ & 0.4682 & 0.4772\\
+$\tau=0.1$ & 1200 & 0.5272 & 0.5251 & $0.5262\pm0.0015$ & 0.5074 & 0.4961\\
+$\tau=1.0$ & 1200 & 0.4927 & 0.4988 & $0.4958\pm0.0043$ & 0.4535 & 0.4728\\
+no head (loss on $h$) & 1200 & 0.4651 & 0.4541 & $0.4596\pm0.0078$ & -- & 0.4517\\
+crop only & 1200 & 0.4198 & 0.4213 & $0.4206\pm0.0011$ & 0.3590 & 0.4194\\
+colour only & 1200 & 0.3637 & 0.3622 & $0.3630\pm0.0011$ & 0.3015 & 0.3663\\\bottomrule
+\end{tabular}
+\caption{Test accuracy of the linear probe on frozen features, 10 classes (chance 0.10), 10\,000 test images. Source: \texttt{logs\_kaggle\_long/kaggle\_<cfg>\_s<seed>.json} (field \texttt{probes}, last entry), recomputed here. The last column is the earlier run that was cut at 370--511 steps (\texttt{logs\_kaggle/}), shown only for contrast.}
+\label{tab:main}\end{table}
+Contrasts (Welch's $t$-test on the two seeds per arm, which at $n=2$ has almost no power and is shown only to indicate how far apart the groups are):
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+comparison (on $h$) & difference (pts) & Welch $p$\\\midrule
+base $-$ random & $+13.5$ & 0.007\\
+base $-$ crop only & $+7.9$ & 0.039\\
+crop only $-$ colour only & $+5.8$ & 0.0003\\
+colour only $-$ random & $-0.2$ & 0.83\\
+base $-$ no head & $+4.0$ & 0.035\\
+$\tau=0.1$ $-$ base & $+2.6$ & 0.12\\
+base $-$ $\tau=1.0$ & $+0.4$ & 0.60\\\bottomrule
+\end{tabular}
+\caption{Pairwise differences from Table~\ref{tab:main}, uncorrected for 7 comparisons. With 2 seeds per arm, only differences of several points are resolvable.}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle_long/kaggle_ablations.png}
+\caption{Probe accuracy for the three ablation families; error bars are population std over 2 seeds as drawn by \texttt{run\_experiments.py}, and the y-axes start at 0.20 (\texttt{figures\_kaggle\_long/kaggle\_ablations.png}).}
+\end{figure}
+
+\subsection{What the ablations say}
+\textbf{Pretraining and augmentation.} Pretraining raises the probe from 0.365 to 0.500, and the effect is far larger than the seed spread. Augmentation composition is the strongest factor: crop+colour 0.4998, crop only 0.4206, colour only 0.3630. Colour only is exactly at the random-init level (difference $-0.2$ points against seed-to-seed spread of about 1 point for random), i.e.\ it learned nothing the probe can use. The training diagnostics explain why (Table~\ref{tab:diag}): with colour only, the model identifies the positive among 255 candidates with top-1 accuracy 1.00 and a positive cosine of 0.99 consistent with a colour-histogram shortcut that carries little object information (the shortcut itself was not isolated in an experiment). This is the paper's argument for composing augmentations, observed here at tiny scale.
+
+\textbf{Projection head.} Probing $h$ beats probing $z$ for all five head configurations, in both seeds (differences 1.3 to 6.3 points, \texttt{base} $+2.9$ and $+3.4$). The head helps the representation itself: $0.4998$ with it against $0.4596$ without, with the two seeds separated ($0.4944/0.5051$ versus $0.4651/0.4541$). Without a head the loss acts directly on $h$, which is a post-ReLU average and so non-negative; this is visible in the mean negative-pair cosine, 0.255 against $-0.005$ with a head (Table~\ref{tab:diag}). That the loss cannot push negative pairs apart past orthogonality in that space is a plausible reason for the weaker $h$, but it is a guess and I did not test it.
+
+\textbf{Temperature.} $\tau=0.1$ scored highest on $h$ ($0.5262$ against $0.4998$ for $\tau=0.5$, $+2.6$ points). The two seeds of each arm do not overlap, but Welch's test at $n=2$ gives $p=0.12$ and I do not treat the ordering as established. The difference between $\tau=0.5$ and $\tau=1.0$ is $0.4$ points and the seed ranges overlap, so it is not resolved. Lower temperature gave a harder contrastive task (top-1 0.63 at $\tau=0.1$ against 0.45 at $\tau=0.5$ and 0.36 at $\tau=1.0$), but the loss values at different $\tau$ are not comparable.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+configuration & loss (last 50) & contrastive top-1 & mean cos.\ positives & mean cos.\ negatives\\\midrule
+base & 4.28 & 0.45 & 0.753 & $-0.005$\\
+$\tau=0.1$ & 1.85 & 0.63 & 0.664 & $-0.003$\\
+$\tau=1.0$ & 4.84 & 0.36 & 0.779 & $-0.005$\\
+no head & 4.69 & 0.27 & 0.736 & 0.255\\
+crop only & 3.83 & 0.90 & 0.912 & $-0.005$\\
+colour only & 3.63 & 1.00 & 0.990 & $-0.004$\\\bottomrule
+\end{tabular}
+\caption{Training diagnostics, mean over the last 50 steps and over the 2 seeds, on training views (\texttt{history} in the per-run files). The initial loss is $\approx5.4$ to $5.5$ against $\ln255=5.54$ at chance. Cosines are of $z$ (of $h$ for no head).}
+\label{tab:diag}\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle_long/kaggle_curves.png}
+\caption{Training curves, \texttt{figures\_kaggle\_long/kaggle\_curves.png}.}
+\end{figure}
+
+\subsection{Effect of the extra steps, and a caution on the learning curve}
+Training for the full 1\,200 steps instead of 370 to 511 raised the probe on $h$ by $+2.3$ (base), $+3.0$ ($\tau=0.1$) and $+2.3$ ($\tau=1.0$) points, $+0.8$ for no head and about 0 for the two single-augmentation configurations (last column of Table~\ref{tab:main}). The earlier run is thus consistent with the same ordering but at lower accuracy, and part of the difference may come from the learning rate not having decayed in the cut run (untested: I did not run a 400-step schedule that anneals).
+The probe-progress figure shows the probe at steps 300, 600, 900 and 1\,200. It must not be read as a smooth learning curve: the first three points use a probe trained and tested on 2\,000 images each, the last one 10\,000 and 10\,000 (verified in the \texttt{probes} field), so the jump from step 900 to 1\,200 (for base $0.4415$ to $0.4944$) mixes training progress, learning-rate annealing and a change of probe protocol.
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle_long/kaggle_probe_progress.png}
+\caption{Probe accuracy during training (2\,000/2\,000 images for steps 300 to 900, 10\,000/10\,000 at 1\,200) and similarity histograms of the last batch (\texttt{figures\_kaggle\_long/kaggle\_probe\_progress.png}).}
+\end{figure}
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item Two pretraining seeds per configuration. No confidence intervals can be trusted; differences below about 4 points are not resolved. The temperature ordering and the $\tau=0.5$ versus $1.0$ ordering are not established.
+\item 1\,200 steps (3.1 epochs) on a small plain CNN. Absolute accuracy of 0.50 is far below the paper's 94\,\% (as quoted in the journal, not re-read); whether the ablation ordering survives longer training or a ResNet is untested. The $\tau=0.1$ advantage in particular may change with the schedule.
+\item The probe is trained on 10\,000 of the 50\,000 training images, not all of them, and was not tuned.
+\item The earlier cut run (b) shows that the same code at 370 to 511 steps gives lower accuracy. The deadline in run (c) is quoted from the journal only; its non-hit is shown by the step counts, not by a log line.
+\item Crop scale lower bound 0.2 instead of 0.08, fixed jitter order, Adam instead of LARS, one batch size: each was chosen once and not ablated.
+\item The explanation for why no head hurts $h$ (non-negative post-ReLU features) is a hypothesis.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass of NT-Xent, convolution, batch norm and the linear layers matches finite differences (max relative error $\le4.1\times10^{-8}$), and three injected bugs are caught with floors of 0.26 to 0.77.
+\item Contrastive pretraining on CIFAR-10 improves linear separability over a random encoder: $0.4998\pm0.0076$ against $0.3650\pm0.0105$ ($n=2$ seeds), a difference of 13.5 points.
+\item Augmentation composition matters, as in the paper: crop+colour $0.4998$, crop only $0.4206$, colour only $0.3630$, the last equal to random init within noise, while its contrastive task is solved perfectly.
+\item Probing $h$ beats probing $z$ in every head configuration, and the MLP head improves $h$ by 4.0 points (seeds separated). These match the paper's directions.
+\item Temperature $0.1$ scored highest ($0.5262$) but $n=2$ does not establish it. The paper's scale and accuracy were not reproduced.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck, eps sweep, negative controls & \texttt{49\_simclr/logs\_kaggle\_long/gradcheck.log}, \texttt{gradcheck.json}; local copy in \texttt{logs/}\\
+probe accuracies, steps, run times, probe sizes & \texttt{logs\_kaggle\_long/kaggle\_<cfg>\_s100,101.json}; aggregate \texttt{kaggle\_results.json}, \texttt{kaggle\_summary.md}\\
+training diagnostics (loss, top-1, cosines) & \texttt{history} field of the same files\\
+cut run, time-cap lines, 165.6 min, 166 min deadline & \texttt{logs\_kaggle/kaggle\_run.log}, \texttt{kaggle\_*.json}\\
+local pilot & \texttt{logs/local\_summary.md}, \texttt{local\_run*.log}\\
+Welch tests, sample stds & recomputed from the per-run files for this report\\
+figures & \texttt{49\_simclr/figures/}, \texttt{figures\_kaggle\_long/}\\
+history and deviations & \texttt{49\_simclr/JOURNAL.md}, Entries 1--3, 5, 6\\
+code & \texttt{simclr.py}, \texttt{layers.py}, \texttt{run\_experiments.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+\end{document}

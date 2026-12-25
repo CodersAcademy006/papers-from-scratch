@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Pointer Networks in NumPy with a hand-written backward pass\\[2pt]
+\large Vinyals, Fortunato and Jaitly, NIPS 2015, arXiv:1506.03134}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the Pointer Network (Ptr-Net) in NumPy, with the backward pass of the LSTM encoder, LSTM decoder and
+pointer head derived and coded by hand, and compared it with two fixed-vocabulary baselines (LSTM with attention, and plain LSTM
+sequence-to-sequence) that share the same encoder and decoder. Three synthetic tasks from the paper's specification were used:
+convex hull, sorting (not in the paper) and exact travelling salesman. The backward pass matches central finite differences in
+float64 for all 7 task and head combinations tested (median relative error $4\times10^{-10}$ to $2\times10^{-9}$, worst entry
+$1.1\times10^{-6}$), and three injected bugs are separated from noise by 7 to 9 orders of magnitude in an $\varepsilon$ sweep.
+The main result is the length-generalisation pattern the paper argues for. On hull, trained on 5 to 15 points, the Ptr-Net keeps
+$65.8$\,\% exact match at 20 points and $26.2$\,\% at 50, while the attention baseline with a fixed 16-symbol output vocabulary
+falls to $2.2$\,\% at 20 and $0.0$\,\% at 30 and beyond (mean of 2 seeds, 200 test instances per length). On TSP the Ptr-Net also wins inside the training range
+(48.0\,\% against 6.8\,\% exact match at 8 cities), and the tours it returns that are valid have length 1.016 times optimal at
+8 cities. Scale, optimiser and decoding differ from the paper (256--512 units, SGD, beam search), so absolute accuracies are
+\emph{not} comparable with the paper's tables; the paper's numbers were not re-read. There are only 2 seeds per cell, so only large gaps are
+resolved. Delaunay triangulation, $n=500$ hull and beam search were not attempted.
+\end{abstract}
+
+\section{The paper and its claims}
+A pointer network maps an input sequence $P=(p_1,\dots,p_n)$ to an output sequence of indices $C=(c_1,\dots,c_m)$ with
+$c_i\in\{1,\dots,n\}$, where the output vocabulary is the set of input positions and therefore changes with $n$. An encoder RNN
+produces states $e_1,\dots,e_n$ and a decoder RNN produces states $d_1,\dots,d_m$. The paper replaces the usual attention
+context by a distribution over the input positions that is used directly as the output distribution:
+\begin{align}
+u^i_j &= v^{\top}\tanh\!\big(W_1 e_j + W_2 d_i\big),\qquad j=1,\dots,n,\\
+p(C_i\mid C_1,\dots,C_{i-1},P) &= \mathrm{softmax}(u^i).
+\end{align}
+The paper's claims that this report tests are: (i) a model with this output layer solves problems whose output is a permutation
+or subset of the input (convex hull, Delaunay triangulation, planar TSP); (ii) because the output vocabulary is the input, one
+trained model works on input lengths not seen in training, which fixed-vocabulary sequence-to-sequence models and attention
+models cannot do. I did not re-read the paper's result tables; the paper PDF is not in the repository and I quote no paper accuracy.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{enumerate}\itemsep0pt
+\item \emph{Scale.} 128 hidden units, 64-d point embedding, 64-d attention, one LSTM layer (paper: 256 to 512 units). Training
+ is 8000 Adam steps of 64 sequences on the Kaggle runs (6000 on the two local runs); the paper trains much longer on up to a million generated examples. Absolute accuracies are lower than the paper's and must not be compared with it.
+\item \emph{Optimiser.} Adam, learning rate $2\times10^{-3}$ with cosine decay to 10\,\%, global gradient-norm clip 2. The paper uses SGD with learning rate 1.0, clip 2 and uniform $[-0.08,0.08]$ initialisation. Neither was tuned here.
+\item \emph{Decoding} is greedy argmax; the paper uses beam search and, for hull and TSP, discards infeasible beams. Here an infeasible answer counts as a miss.
+\item \emph{Tasks.} Hull is trained on $n\in[5,15]$ and tested up to 50 (paper: $n\in[5,50]$ mixed, and separate models). Sorting
+ (trained on 5 to 12, tested to 32) is not a task in this paper; I added it because it has an exact label. TSP is trained on 5 to 8 cities and tested to 10; labels are exact by brute force over all $(n-1)!/2$ tours, which caps $n$ at 10 (paper: $n$ up to 20 with approximate solver labels). The Delaunay task was not built.
+\item \emph{Conventions.} Hull is counter-clockwise from the leftmost point. TSP tours start at city 1 and the direction is fixed by requiring the first neighbour to have the smaller index. Sorting is ascending. Every target ends with an END symbol, position 0 of the input (an extra row $[0,0,1]$), so output length is never given to the model.
+\item \emph{Decoder input.} At step $t$ the decoder receives the embedded input row selected at step $t-1$, for all three heads, including the baselines. The paper's plain-LSTM baseline feeds the previous output symbol, so my baselines are given a trick the paper's are not and are stronger in-distribution than the paper's.
+\item \emph{Baselines} have $V=n_{\max}^{\mathrm{train}}+1$ output ids (16 for hull, 13 for sort, 9 for TSP) and are not masked to valid positions. This is the limitation the paper is about, and it is built in on purpose.
+\item \emph{Seeds.} 2 per cell (0 and 1). All test instances are fixed (generator seed 10\,000), identical for every head and seed.
+\end{enumerate}
+
+\subsection{Model and backward pass}
+\textbf{Code.} \texttt{ptrnet.py} holds the models, \texttt{tasks.py} the exact label generators and scorers, \texttt{train.py} one run,
+\texttt{run\_grid.py} the scheduler, \texttt{test\_gradcheck.py} the verification. No autodiff library is used.
+
+\textbf{Trunk.} An LSTM encoder runs over the END row followed by the $n$ embedded input rows; the decoder LSTM starts from the encoder's final $(h,c)$ and has forget-gate bias 1. The three heads differ only in the output layer:
+\texttt{ptr} is Eq.~(1)--(2); \texttt{att} computes additive attention $c=\sum_j\alpha_j e_j$ and logits $[d;c]W_o+b_o$ over the fixed vocabulary; \texttt{plain} uses $dW_o+b_o$ with no attention. The additive-attention code is copied from paper 17 of this series.
+Parameter counts are 214\,336 (\texttt{ptr}), 216\,649 to 218\,448 (\texttt{att}, depends on $V$) and 199\,049 to 199\,952 (\texttt{plain}).
+
+\textbf{Backward.} For the pointer head the loss gradient with respect to the logits is $\partial L/\partial u^i=p^i-\mathrm{onehot}(c_i)$, scaled by the mask over target positions and divided by the number of valid target tokens. With $\theta_j=\tanh(W_1e_j+W_2d_i)$ the head gradients are
+\begin{align}
+\partial L/\partial v&=\sum_j g_j\theta_j,\quad
+\partial L/\partial z_j=g_j\,v\odot(1-\theta_j^{2}),\quad
+\partial L/\partial W_2=d_i^{\top}\textstyle\sum_j\partial L/\partial z_j,\\
+\partial L/\partial W_1&=\textstyle\sum_j e_j^{\top}\partial L/\partial z_j,\qquad
+\partial L/\partial d_i=\textstyle\sum_j\partial L/\partial z_j\,W_2^{\top},\quad
+\partial L/\partial e_j=\partial L/\partial z_j\,W_1^{\top},
+\end{align}
+with $g=\partial L/\partial u^i$. For the \texttt{att} head the gradient reaching $\alpha$ is $\langle\partial L/\partial c,e_j\rangle$ and passes through the softmax Jacobian $\alpha_j(\delta_j-\sum_k\alpha_k\delta_k)$ before the same chain. The LSTM backward is standard BPTT through the decoder; the decoder's carried $(\partial h,\partial c)$ at step 0 flows into the encoder's last step, and the gradient on the decoder's input embedding is scatter-added into the embedding of the selected row.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} runs in float64 on small instances (hull, sort and TSP at $n=6$, batch 3, hidden 10, biases randomised so that every gate path has a non-trivial gradient). Each of 12 randomly chosen entries of every parameter tensor is compared with a central difference at $\varepsilon\in\{10^{-4},10^{-5},10^{-6}\}$ (best of the three), with relative error $|a-n|/\max(|a|+|n|,10^{-6})$. A configuration passes if the worst entry is below $10^{-5}$.
+Seven configurations were checked: pointer head on hull, sort, TSP; attention head on hull and TSP; plain head on hull and sort. All pass, with a median over tensors of $3.6\times10^{-10}$ to $1.7\times10^{-9}$ and a worst entry of $1.1\times10^{-6}$ (TSP, attention head; Table~\ref{tab:gc1}).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{llcccc}\toprule
+task & head & tensors & median rel.\ error & max rel.\ error & worst tensor\\\midrule
+hull & ptr & 11 & $1.7\times10^{-9}$ & $1.5\times10^{-7}$ & $W_h^{d}$\\
+sort & ptr & 11 & $1.5\times10^{-9}$ & $8.6\times10^{-7}$ & $W_x^{d}$\\
+tsp & ptr & 11 & $1.2\times10^{-9}$ & $7.6\times10^{-7}$ & $b^{e}$\\
+hull & att & 13 & $5.0\times10^{-10}$ & $2.5\times10^{-7}$ & $W_a$\\
+tsp & att & 13 & $3.7\times10^{-10}$ & $1.1\times10^{-6}$ & $W_a$\\
+hull & plain & 10 & $4.0\times10^{-10}$ & $1.4\times10^{-7}$ & $W_x^{e}$\\
+sort & plain & 10 & $5.1\times10^{-10}$ & $6.4\times10^{-8}$ & $W_h^{e}$\\\bottomrule
+\end{tabular}
+\caption{Gradient check, run on the Kaggle kernel (\texttt{logs\_kaggle/gradcheck.log}). The local run (\texttt{logs/gradcheck.log}) gives the same pass with slightly different worst tensors, all max errors below $1.1\times10^{-6}$.}
+\label{tab:gc1}\end{table}
+
+\textbf{Noise versus bug.} On hull with the attention head, the median relative error over all tensors is computed at $\varepsilon=10^{-1}$ down to $10^{-10}$ for the correct backward and for three injected bugs: the softmax Jacobian dropped, the forget-gate gradient zeroed, and the decoder-to-encoder state carry cut. The correct code traces a V (truncation error on the left, round-off on the right) with its minimum at $6.4\times10^{-10}$; every bug is a flat floor that $\varepsilon$ does not move (Table~\ref{tab:gc2}). A fourth control, the forget-gate bug on the pointer head for TSP, gives maximum error $1.0$. The pass rule was that the correct minimum is below $10^{-7}$ and every bug stays above $10^{-4}$ at every $\varepsilon$; all controls were caught. The journal records that the only adjustment needed in the check was randomising the biases, because constant forget and output biases leave several paths with tiny gradients.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lccl}\toprule
+variant & min over $\varepsilon$ & range over $\varepsilon=10^{-1}\ldots10^{-10}$ & behaviour\\\midrule
+correct & $6.4\times10^{-10}$ & $6.4\times10^{-10}$ to $3\times10^{-4}$ & V shape\\
+softmax Jacobian dropped & $4.1\times10^{-1}$ & $4\times10^{-1}$ at every $\varepsilon$ & flat floor\\
+forget-gate gradient zeroed & $1.5\times10^{-2}$ & $1\times10^{-2}$ at every $\varepsilon$ & flat floor\\
+state carry cut & $1.0\times10^{-1}$ & $1\times10^{-1}$ at every $\varepsilon$ & flat floor\\\bottomrule
+\end{tabular}
+\caption{Eps sweep, hull, attention head, median over all tensors (\texttt{logs\_kaggle/gradcheck.log}).}
+\label{tab:gc2}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{figures_kaggle/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures\_kaggle/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Data.} All tasks are synthetic by the paper's own definition: points uniform in the unit square, labels computed exactly. Hull uses Andrew's monotone chain, checked by the journal against SciPy's ConvexHull on 200 random sets (same vertex set); I did not re-run this check. TSP uses brute force over all tours starting at city 0 with first neighbour smaller than last, checked by the journal against the minimum over all $(n-1)!$ permutations at $n=7$ (also not re-run). Sorting is \texttt{argsort} of the $x$-coordinate. Each training batch has 64 sequences of one length drawn uniformly from the training range. Evaluation uses 200 fixed instances per length. At 200 instances the binomial standard error of an exact-match rate is 2.8 points near 80\,\% and 3.5 points near 50\,\%, so single-cell differences below about 6 to 7 points are unresolved. Because every head and seed sees the same test instances, differences between heads are paired on instances, but seed-to-seed spread excludes test-set sampling noise.
+
+\textbf{Configurations.} $3$ tasks $\times$ $3$ heads $\times$ 2 seeds $=18$ runs, 8000 steps, batch 64, Adam learning rate $2\times10^{-3}$, evaluated every 1000 steps; the table reports the final evaluation. Training curves log 32 to 33 distinct wandb keys per run.
+
+\textbf{Platform and disclosure.} Kaggle kernel, \texttt{run\_grid.py --tag kaggle --steps 8000 --seeds 2 --parallel 4 --deadline 128 --job\_min 60}; the grid finished all 18 jobs, none failed or skipped, in 42.5 minutes (\texttt{logs\_kaggle/kaggle\_grid\_summary.json}). Per-run wall time was 4.7 to 12.2 minutes. The 18 per-run files record \texttt{hit\_deadline = false} and 321 logged points ending at step 8000, so none was cut. The wandb sync at the end of the notebook failed with ``No API key configured'' (\texttt{notebook.log}), so these runs have no online wandb record; the per-run JSON files are the record. A local run on a laptop CPU of only hull with the pointer and attention heads (6000 steps, seed 0) exists in \texttt{logs/}; the rest of that local grid was stopped (journal Entry 3), and I use it only as a consistency check.
+
+\textbf{Statistic.} Exact match is the fraction of 200 instances whose full greedy output equals the label; token accuracy is the fraction of target positions correct (positions after a premature END count as wrong); validity is the fraction of outputs that are a legal answer (distinct ids in $1..n$ for hull, a permutation for sort and TSP). Means below are over 2 seeds, and std is the sample standard deviation ($n-1$) of those 2 values, which is a very poor estimate; I print both seed values where it matters.
+
+\section{Results}
+\subsection{Length generalisation}
+\begin{table}[H]\centering\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{llccccccc}\toprule
+head & & $n{=}5$ & $10$ & $15$ & $20^{*}$ & $30^{*}$ & $40^{*}$ & $50^{*}$\\\midrule
+Ptr-Net & exact & 89.0 & 82.5 & 77.2 & 65.8 & 47.2 & 36.0 & 26.2\\
+ & std & 0.0 & 1.4 & 1.8 & 2.5 & 0.4 & 5.7 & 0.4\\
+ & tok / valid & 95.2 / 99.0 & 91.8 / 99.2 & 88.8 / 99.0 & 84.9 / 97.5 & 73.6 / 95.5 & 68.3 / 92.5 & 61.9 / 91.8\\
+LSTM+att & exact & 90.0 & 79.8 & 76.0 & 2.2 & 0.0 & 0.0 & 0.0\\
+ & std & 0.7 & 0.4 & 1.4 & 1.1 & 0.0 & 0.0 & 0.0\\
+ & tok / valid & 95.8 / 99.0 & 90.1 / 98.5 & 88.6 / 97.5 & 29.6 / 8.2 & 10.6 / 0.0 & 7.0 / 0.0 & 3.6 / 0.0\\
+seq2seq & exact & 65.2 & 29.5 & 5.5 & 0.0 & 0.0 & 0.0 & 0.0\\
+ & std & 2.5 & 0.0 & 2.8 & 0.0 & 0.0 & 0.0 & 0.0\\
+ & tok / valid & 83.5 / 95.2 & 67.5 / 81.0 & 42.2 / 36.5 & 20.7 / 9.5 & 8.1 / 0.8 & 4.5 / 0.8 & 2.7 / 0.0\\\bottomrule
+\end{tabular}}
+\caption{Convex hull, trained on $n\in[5,15]$ (fixed-vocabulary heads have $V=16$). Exact match (\%), std over 2 seeds, token accuracy / validity (\%). $^{*}$ longer than any training instance. Source: \texttt{logs\_kaggle/kaggle\_hull\_*\_s\{0,1\}.json}, recomputed.}
+\label{tab:hull}\end{table}
+
+\begin{table}[H]\centering\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{llcccccc}\toprule
+head & & $n{=}5$ & $8$ & $12$ & $16^{*}$ & $24^{*}$ & $32^{*}$\\\midrule
+Ptr-Net & exact (std) & 96.5 (2.8) & 93.2 (0.4) & 79.8 (1.1) & 48.2 (2.5) & 0.8 (1.1) & 0.0 (0.0)\\
+ & tok / valid & 99.2 / 98.0 & 99.0 / 94.8 & 97.8 / 82.2 & 94.9 / 50.8 & 82.0 / 1.0 & 57.8 / 0.0\\
+LSTM+att & exact (std) & 93.8 (1.1) & 84.2 (0.4) & 57.5 (0.7) & 0.0 (0.0) & 0.0 (0.0) & 0.0 (0.0)\\
+ & tok / valid & 98.7 / 95.2 & 97.7 / 86.8 & 94.9 / 61.8 & 33.1 / 0.0 & 10.0 / 0.0 & 5.2 / 0.0\\
+seq2seq & exact (std) & 88.0 (0.0) & 65.0 (0.0) & 0.2 (0.4) & 0.0 (0.0) & 0.0 (0.0) & 0.0 (0.0)\\
+ & tok / valid & 97.1 / 92.8 & 93.1 / 77.5 & 62.7 / 1.0 & 23.7 / 0.0 & 8.7 / 0.0 & 5.5 / 0.0\\\bottomrule
+\end{tabular}}
+\caption{Sorting, trained on $n\in[5,12]$ ($V=13$). Same format as Table~\ref{tab:hull}. Source: \texttt{logs\_kaggle/kaggle\_sort\_*\_s\{0,1\}.json}.}
+\end{table}
+
+\begin{table}[H]\centering\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{llcccccc}\toprule
+head & & $n{=}5$ & $6$ & $7$ & $8$ & $9^{*}$ & $10^{*}$\\\midrule
+Ptr-Net & exact (std) & 85.8 (2.5) & 71.0 (1.4) & 60.5 (3.5) & 48.0 (1.4) & 30.5 (1.4) & 17.2 (3.2)\\
+ & tok / valid & 92.4 / 98.0 & 86.1 / 95.0 & 81.2 / 90.5 & 74.2 / 78.2 & 65.7 / 63.2 & 58.8 / 47.5\\
+ & length ratio (seed 0, 1) & 1.001, 1.002 & 1.007, 1.007 & 1.009, 1.010 & 1.016, 1.015 & 1.020, 1.020 & 1.033, 1.036\\
+LSTM+att & exact (std) & 62.2 (2.5) & 40.2 (3.2) & 22.8 (7.4) & 6.8 (8.1) & 0.0 (0.0) & 0.0 (0.0)\\
+ & tok / valid & 84.3 / 83.8 & 75.8 / 62.5 & 65.6 / 47.0 & 57.0 / 17.0 & 41.9 / 0.0 & 33.1 / 0.0\\
+seq2seq & exact (std) & 60.5 (4.2) & 36.2 (0.4) & 14.2 (3.2) & 4.2 (2.5) & 0.0 (0.0) & 0.0 (0.0)\\
+ & tok / valid & 83.5 / 81.8 & 75.2 / 60.2 & 63.7 / 32.2 & 54.5 / 11.8 & 41.9 / 0.0 & 33.2 / 0.0\\\bottomrule
+\end{tabular}}
+\caption{TSP, trained on $n\in[5,8]$ ($V=9$). The tour-length ratio is mean length over optimal length for valid tours only, so it is selected on validity. The baselines' ratios are 1.006 to 1.077 inside the training range (per-seed values in the run files), and undefined at 9 and 10 because no valid tour is produced. Source: \texttt{logs\_kaggle/kaggle\_tsp\_*\_s\{0,1\}.json}.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/kaggle_length_generalisation_exact.png}
+\caption{Exact match against input length for the three tasks (\texttt{figures\_kaggle/kaggle\_length\_generalisation\_exact.png}).}
+\end{figure}
+
+\textbf{Comparison with the paper.} I quote no paper accuracy and do not compare absolute numbers, because the model is about a quarter to a half the paper's width, trained with a different optimiser for a small fraction of the data, and decoded greedily (Section 2.1). The qualitative claim (ii) is what is tested here.
+
+\textbf{Within the training range.} On hull, Ptr-Net and the attention baseline are indistinguishable at the 2-seed, 200-instance resolution (89.0 against 90.0, 82.5 against 79.8, 77.2 against 76.0 exact match at 5, 10, 15 points). On sorting and TSP the pointer head is clearly ahead inside the training range, by 21.7 points at $n=12$ for sorting (79.8 against 57.5), and by 41.2 points at 8 cities for TSP (48.0 against 6.8). The seed spread on TSP attention is large (1.0 and 12.5 at 8 cities), but even the better seed is far below the lowest Ptr-Net seed (47.0). The plain seq2seq baseline is much weaker than attention on hull (5.5 against 76.0 at $n=15$) and sorting (0.2 against 57.5 at $n=12$) and is close to the attention baseline on TSP (4.2 against 6.8 at 8 cities, within noise).
+
+\textbf{Beyond the training range.} The fixed-vocabulary heads cannot emit ids above $V-1$, and they collapse as soon as the input exceeds the training maximum: hull 2.2\,\% at 20 and 0.0\,\% from 30 on; sorting and TSP 0.0\,\% at the first unseen length. The pointer head degrades gradually: hull 65.8, 47.2, 36.0, 26.2\,\% at 20, 30, 40, 50 points; sorting 48.2\,\% at 16 and 0.8\,\% at 24; TSP 30.5\,\% at 9 and 17.2\,\% at 10 cities. Its token accuracy decays more slowly than exact match (hull 61.9\,\% at 50 points, sorting 57.8\,\% at 32), as expected for a metric that scores every position.
+
+\subsection{Quality of the TSP tours}
+Among valid tours, the Ptr-Net returns tours 1.001 to 1.036 times the optimal length (both seeds, 5 to 10 cities); the valid fraction falls from 98.0\,\% at 5 cities to 47.5\,\% at 10. The ratios of the baselines inside the range (up to 1.077) are conditioned on validity as well, so they should not be read as the quality of the baselines' policy. At 10 cities about half of the pointer head's tours and all of the baselines' tours are invalid; exact match already counts those as errors.
+
+\subsection{Training behaviour and a local consistency check}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/kaggle_training_curves.png}
+\caption{Training curves of the 18 runs (\texttt{figures\_kaggle/kaggle\_training\_curves.png}).}
+\end{figure}
+At the final logged step, the decoder attention entropy is 0.155 nats for the pointer head on hull (seed 0) against 0.91 for the attention-baseline head, and 0.085 against 0.507 on sorting; these are single-batch values from \texttt{curve[-1]} of the seed-0 files, so they are indicative only. The two local runs (hull, 6000 steps, seed 0) give 82.5 and 79.0 exact match at $n=10$, 15 for the Ptr-Net and 79.5 and 75.0 for the attention head, and 64.5 and 28.0 against 2.0 and 0.0 at 20 and 50 points, in line with the Kaggle seeds (Tables~\ref{tab:hull}); so the pattern replicates on a second platform and a different step count, but the local runs have one seed and were not run with the rest of the grid.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures_kaggle/kaggle_qualitative_hull.png}
+\caption{Hull examples and pointer distributions per output step (\texttt{figures\_kaggle/kaggle\_qualitative\_hull.png}).}
+\end{figure}
+
+\section{Analysis}
+The collapse of the fixed-vocabulary heads is partly a trivial consequence of their design: with $V=16$ the model has no output symbol for point 17, so exact match at 20 points is bounded by what it can express. What the experiment adds is that the same trunk with a pointer output layer degrades gradually (hull 65.8\,\% at 20 points, a length that is 33\,\% above the training maximum) rather than being capped at chance. Whether that gradual decay reflects algorithmic generalisation or simply input positions being encoded in a way that extrapolates a little was not tested; a pointer head at $n=50$ is wrong 74\,\% of the time on exact match even though 91.8\,\% of its outputs are legal hulls (Table~\ref{tab:hull}). That suggests most errors are in which vertices are chosen rather than in the output format, but I did not examine the errors by type.
+
+The in-range advantage on sorting and TSP, absent on hull, matters for interpreting the paper's claim. The attention baseline already has access to the encoder states through its context vector, so a hull gap would have to come from the output layer, and none appears at $n\le15$. On sorting and TSP the gap is large. I did not test why. A plausible candidate is that the fixed-vocabulary head must learn a mapping from a context vector to an output id, which is harder when ids correspond to arbitrary input rows, but the hull result argues against this being general, and I did not ablate it. The journal's statement that the attention baseline is the fair comparison for the pointing claim holds, and the data say the pointing benefit inside the range is task-dependent.
+
+On sorting, exact match is zero at $n=24$ while token accuracy is 82.0\,\%. Errors at long length are therefore local (a few swapped positions) rather than a failed format; again the cause (capacity of a 128-unit LSTM, positional extrapolation, the number of training steps) was not tested.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item 2 seeds per cell. Seed std from 2 values is not a reliable estimate; the large gaps (fixed vocabulary against pointer beyond the training range, pointer against baselines on TSP) are well outside any plausible spread, while small differences (hull in range, Ptr-Net against attention) are not resolved.
+\item No comparison with the paper's accuracies. Model width, optimiser, data volume and decoding all differ, and the paper's tables were not re-read here. Nothing in this report says the paper's numbers are or are not reproduced.
+\item Greedy decoding without feasibility filtering, so validity (hull 91.8\,\% at 50 points, TSP 47.5\,\% at 10 cities) is not enforced and no beam search result exists.
+\item The Delaunay task, hull at $n=500$, the paper's approximate-label TSP at $n$ up to 20, and training on mixed lengths were not attempted. Exact TSP labels cap $n$ at 10.
+\item The fixed-vocabulary baselines receive the previous selected input row as decoder input, unlike the paper's baseline (deviation 6), and are not masked; the in-range comparison is therefore not the paper's comparison.
+\item The checks that hull labels equal SciPy's and TSP labels equal the permutation minimum are recorded in the journal; they were not re-run for this report and are not in a committed log.
+\item The Kaggle run has no online wandb record (sync failed, no API key). The 1-seed local runs are not part of the main table.
+\item Causes of the in-range TSP and sorting gap, and of the long-length failures, are untested.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass is correct for the pointer, attention and plain heads on all three tasks: median relative error $4\times10^{-10}$ to $2\times10^{-9}$, worst entry $1.1\times10^{-6}$, and three injected bugs sit on flat floors $10^{-2}$ to $4\times10^{-1}$ against a correct minimum of $6.4\times10^{-10}$ (\texttt{logs\_kaggle/gradcheck.log}).
+\item A pointer output layer is the only head that works past the training length. Hull: 65.8\,\% exact match at 20 points and 26.2\,\% at 50 against 2.2\,\% and 0.0\,\% for the attention baseline; sorting and TSP: 48.2\,\% at 16 elements and 30.5\,\% at 9 cities against 0.0\,\% (Tables 3 to 5).
+\item The pointer head is also better inside the training range on sorting and TSP (79.8 against 57.5 at $n=12$; 48.0 against 6.8 at 8 cities) but not on hull (77.2 against 76.0, unresolved at this $n$).
+\item Valid TSP tours from the Ptr-Net are within 3.6\,\% of optimal at 10 cities, but only about half of the tours are valid at that length.
+\item Absolute accuracy at the paper's scale, beam-search behaviour, Delaunay and large-$n$ hull remain open.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck table and eps sweep & \texttt{41\_pointer\_networks/logs\_kaggle/gradcheck.log}, \texttt{gradcheck.json}; local \texttt{logs/gradcheck.log}\\
+accuracies, validity, tour ratios (Tables 3 to 5) & 18 files \texttt{logs\_kaggle/kaggle\_<task>\_<head>\_s<seed>.json}, recomputed\\
+run times, steps, deadline flag, parameter counts & the same 18 files (\texttt{minutes}, \texttt{hit\_deadline}, \texttt{params}); \texttt{logs\_kaggle/kaggle\_grid\_summary.json}\\
+grid command, wandb sync failure & \texttt{logs\_kaggle/notebook.log}\\
+summary table (journal) & \texttt{logs\_kaggle/kaggle\_summary.md}\\
+local hull consistency check & \texttt{logs/local\_hull\_ptr\_s0.json}, \texttt{local\_hull\_att\_s0.json}, \texttt{local\_summary.md}\\
+figures & \texttt{figures\_kaggle/}, \texttt{figures/}\\
+code & \texttt{ptrnet.py}, \texttt{tasks.py}, \texttt{train.py}, \texttt{run\_grid.py}, \texttt{test\_gradcheck.py}\\
+history, label-check claims & \texttt{JOURNAL.md}, Entries 1 to 4\\\bottomrule
+\end{tabular}
+\end{table}
+\textbf{Journal statements that the raw files do not support.} Entry 4 says ``all 24 runs'' finished; the grid is 18 runs (3 tasks, 3 heads, 2 seeds) and the log reports 18 done. It says runs took ``4 to 11 minutes''; the files give 4.7 to 12.2. It gives the TSP length ratio range as 1.002 to 1.035; the per-seed values range from 1.001 to 1.036. I used the raw files in each case.
+
+\end{document}
