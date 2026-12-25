@@ -139,3 +139,20 @@ Result (`logs_kaggle/kaggle_eval.json`, one forward pass over all 2510 val image
 - The 8.2 h CPU training run gives roughly 1% mAP (0.0098 default, 0.0150 best variant). The earlier in-training evals (0.002 to 0.0165) are in the same range.
 
 Not established: that the architecture or loss is wrong (gradcheck passes, the loss falls from 7.95 to 5.27, but 33 epochs at 112px on CPU is far from the paper's schedule and pretraining), that more epochs would fix it, anything about test-split mAP, or any statistic over seeds (one run). The 0.0150 figure at thr 0.001 uses 354 boxes per image and is a scoring convention, not a usable detector.
+
+## Entry 6 - Long Kaggle training run (2026-12-25)
+
+Kaggle CPU `pfs12-yolo-long-cpu`, status COMPLETE. Raw json in `logs_kaggle_long/`, figures in `figures_kaggle_long/`. The 18 MB checkpoint is not committed.
+
+Deviations first: this run resumes the earlier checkpoint (it is a continuation, not a from-scratch run), sets dropout keep to 1.0 (the first run underfit), holds lr at 1e-3 for the first half of the budget and cosine-anneals to 1e-5 at the deadline, and uses 4 BLAS threads. Training ran 1,212 steps, 7 epochs, 19,392 images, 6,777 s. One seed, no repeat. The paper's 135-epoch ImageNet-pretrained setup is far out of reach on a Kaggle CPU.
+
+Results, VOC07 val (2,510 images, 7,818 ground-truth boxes), mAP@0.5:
+- default decode (NMS 0.5, threshold 0.01, 11-point): **0.0212** (was 0.0098 before this run)
+- area AP: 0.0137
+- best variant (threshold 0.001, 367 boxes per image): 0.0261
+- training subset (500 images): 0.0366
+- in-training val[:300] mAP: 0.0135 at the start, 0.0415 at the end
+
+Several classes still score 0 AP (for example classes 4, 9, 15, 16, 19 in the per-class list in `long_eval.json`).
+
+What this shows: the earlier underfit was at least partly an optimisation problem, since mAP roughly doubled with more training, dropout off and an annealed lr. What it does not show: a working detector. Two percent mAP@0.5 is far below the paper's 63.4, so 12 stays unticked as "ran, detects poorly, not a reproduction". Train-subset mAP (0.037) is also low, so the model is still underfit and more training time would likely keep helping; I did not test that.
