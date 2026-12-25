@@ -1,0 +1,183 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Adam in NumPy with a hand-written backward pass\\[2pt]
+\large Kingma and Ba, ICLR 2015, arXiv:1412.6980}
+\author{}
+\date{25 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented Adam, classical momentum SGD and AdaGrad in NumPy and ran the paper's Section 6.2 setting in reduced form: a
+784-1000-1000-10 ReLU network on MNIST with a hand-written backward pass, 8 epochs instead of 200, one seed. Three algebraic properties of
+the update rule were confirmed exactly (convergence on a quadratic to $2.8\times10^{-17}$; invariance of the update to a 100-fold gradient rescaling
+to $3\times10^{-10}$; agreement with AdaGrad in the limit the paper describes, to $2\times10^{-8}$ relative). The network's gradients were checked
+against finite differences with worst relative error $2.0\times10^{-6}$, but only four of the six parameter tensors could be sampled, and the whole second hidden layer was excluded by the
+ReLU-kink filter. The training-loss comparison does \emph{not} reproduce the paper's ordering: after 8 epochs Adam ($\alpha=0.001$, loss $0.0220$) is behind
+AdaGrad ($\alpha=0.01$, $0.0128$), and the momentum baseline never trained (loss $2.55$, worse than the $2.30$ of a uniform guess); a likely
+contributor, summed rather than averaged batch gradients, was found by reading the code and is untested. The paper's Section 6.4 claim that removing
+bias correction destabilises training was not reproduced on this network: without correction the loss was lower at every one of 8 epochs ($0.0114$ against $0.0211$ at epoch 7), and a 5-epoch run at $\beta_2=0.9999$
+mentioned in the journal has no committed log. All training numbers are training loss from a single seed, never test accuracy; the paper's CNN, logistic-regression, VAE and
+dropout experiments were not run.
+\end{abstract}
+
+\section{The paper and its claims}
+Adam keeps exponential moving averages of the gradient and of its square, corrects their zero-initialisation bias and steps by their ratio (Algorithm~1):
+\begin{align}
+m_t&=\beta_1 m_{t-1}+(1-\beta_1)g_t,\qquad v_t=\beta_2 v_{t-1}+(1-\beta_2)g_t^2,\\
+\hat m_t&=\frac{m_t}{1-\beta_1^t},\qquad \hat v_t=\frac{v_t}{1-\beta_2^t},\qquad
+\theta_t=\theta_{t-1}-\alpha\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}.
+\end{align}
+The recommended defaults are $\alpha=0.001$, $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$. The paper makes the following claims, as quoted in the journal:
+(i) the step is approximately bounded by $\alpha$ and invariant to rescaling the gradient by a constant $c$ (both $\hat m_t$ and $\sqrt{\hat v_t}$ scale by $c$);
+(ii) AdaGrad is Adam with $\beta_1=0$, $(1-\beta_2)\to0$ and $\alpha_t=\alpha t^{-1/2}$;
+(iii) on a two-hidden-layer ReLU network on MNIST (Section 6.2) Adam converges as fast as or faster than the alternatives it is compared with
+(Nesterov-momentum SGD, AdaGrad, and a quasi-Newton method);
+(iv) removing the bias correction gives RMSProp with momentum, which with $\beta_2$ near 1 gives very large steps and often divergence (Section 6.4, shown on a VAE).
+I did not re-read the paper PDF for this report; the journal quotes no numerical results from the paper's figures, so there is no numeric comparison.
+
+\section{Implementation}
+\subsection{Deviations (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Epochs.} 8 instead of the paper's 200, because the journal measured about 36 s per epoch for one run in pure NumPy (this timing is from the journal; no timing log is committed).
+\item \emph{Baseline.} Plain (classical) momentum instead of the paper's Nesterov momentum. No dropout variant and no SFO quasi-Newton baseline. Sections 6.1 (logistic regression), 6.3 (CNN) and the regret analysis were not attempted.
+\item \emph{Gradients are sums over the mini-batch of 128, not means.} The output gradient is $y-D$ with no division by the batch size, and the L2 term is added to that sum as $\lambda W$ with $\lambda=10^{-4}$.
+ Adam is nearly unaffected by this (item (i)), but momentum SGD and AdaGrad see gradients 128 times larger than the usual mean-loss convention, and the L2 penalty is effectively $128$ times weaker relative to the data term
+ ($\lambda_{\mathrm{eff}}=10^{-4}/128\approx7.8\times10^{-7}$ per example). The journal does not mention this. The logged ``training cost'' divides the summed loss, including the L2 term, by the batch size.
+\item \emph{Initialisation} is $\mathcal N(0,0.01^2)$ for weights, zero biases, for all optimizers, which the journal says is for consistency with other papers in the repository. It is a very small scale for a 1000-unit ReLU layer.
+\item \emph{Hyperparameters.} Adam uses the defaults above unchanged. MomentumSGD uses $\eta=0.01$, momentum $0.9$ (the least bad of 8 values in a sweep recorded only in the journal). AdaGrad uses $\alpha=0.01$, no tuning. The comparison is therefore tuned unequally.
+\item \emph{Metric.} Epoch-averaged training loss (cross-entropy plus L2, per example) only. No test accuracy was computed.
+\item \emph{Seeds.} One seed (1) for the optimizer comparison, one (2) for the bias-correction pair.
+\end{itemize}
+
+\subsection{Code}
+\texttt{optimizer.py} implements the three optimizers over a flat list of parameter arrays, mutating them in place. Adam has a \texttt{bias\_correction} switch; with it off the code path is exactly
+$m_t/(\sqrt{v_t}+\epsilon)$. \texttt{mlp\_relu.py} is the network; the backward pass is the standard one: with $\delta_L=y-D$ (softmax with cross-entropy), $\partial W_l=\delta_l^{\top}a_{l-1}+\lambda W_l$,
+$\partial b_l=\sum\delta_l$, $\delta_{l-1}=(\delta_l W_l)\odot\mathbf 1[z_{l-1}>0]$. Biases are not decayed. No autodiff library is used.
+
+\section{Verification}
+\textbf{What exists.} There is no \texttt{gradcheck.log} in this folder; the evidence is the journal's pasted output and \texttt{figures/gradcheck\_summary.png}. I re-ran both test scripts in a scratch copy for this report and reproduced the printed
+numbers (not committed as logs).
+
+\textbf{Network gradient check} (\texttt{test\_gradcheck.py}): a $8$-$6$-$5$-$4$ network, 10 random examples, $\lambda=0.01$, central differences with $\varepsilon=10^{-5}$, pass rule $|a-n|\le10^{-6}+10^{-4}|n|$.
+Result: worst relative error $1.96\times10^{-6}$ over 18 sampled entries. The journal (Entry 6) records that the first run \emph{failed} at a bias entry whose pre-activation was exactly $0$,
+where the finite-difference quotient straddles the ReLU kink. Instead of loosening the tolerance, the test was changed to sample only units whose pre-activation magnitude exceeds $10^{-3}$ for every example in the batch.
+The consequence, which the journal does not state: the filtered check samples only \texttt{W0}, \texttt{b0}, \texttt{W2}, \texttt{b2} (worst errors $2.0\times10^{-6}$, $1.7\times10^{-6}$, $2.1\times10^{-7}$, $2.8\times10^{-10}$);
+\texttt{W1} and \texttt{b1}, the parameters of the second hidden layer, are never checked (and the failing entry that motivated the filter is the one excluded). The code of the backward loop is the same for every layer, and \texttt{W0} is checked through the second layer's ReLU mask and $W_1^{\top}$, so an error in the layer-1 delta would show up there, but the direct gradient of \texttt{W1} and \texttt{b1} was not verified numerically.
+There is no $\varepsilon$ sweep and no injected-bug control, so noise cannot be separated from a small bug by the V-shape test.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.65\textwidth]{figures/gradcheck_summary.png}
+\caption{Worst relative error per sampled parameter tensor (\texttt{figures/gradcheck\_summary.png}); only four bars exist because of the kink filter.}
+\end{figure}
+
+\textbf{Optimizer property checks} (\texttt{test\_optimizer\_properties.py}). Printed values are those of the journal and of my re-run.
+\begin{itemize}\itemsep0pt
+\item \emph{Quadratic.} Adam ($\alpha=0.05$, 2000 steps) minimises $\tfrac12\|\theta-t\|^2$ in 10 dimensions to a maximum error of $2.78\times10^{-17}$ (bound $10^{-3}$).
+\item \emph{Rescaling invariance.} Updates over 50 gradients with scale $c=1$ and $c=100$ differ by at most $3.0\times10^{-10}$ (the script prints $0.0000$; the digits are from a re-run for this report), against a typical update of $0.0025$.
+ The assertion bound is loose (about $1.3\times10^{-3}$), so the test would pass for errors millions of times larger; the exact agreement comes from $\epsilon=10^{-8}$ being negligible, as the journal explains.
+\item \emph{AdaGrad limit.} Adam with $\beta_1=0$, $\beta_2=1-10^{-8}$, $\epsilon=0$, $\alpha_t=0.1/\sqrt t$ against AdaGrad ($\epsilon=0$), 200 steps of 8-dimensional Gaussian gradients: worst relative trajectory difference
+ $2.2\times10^{-8}$ (script prints $0.0000$). The tolerance is $0.05$. For discrimination: in my re-run, $\beta_2=0.999$ gives $0.002$ (so the test would not catch a wrong $\beta_2$) while $\beta_1=0.9$ gives $0.76$ (it does catch a wrong $\beta_1$).
+\end{itemize}
+Within what these tests can say, the update rule matches Algorithm~1 and claims (i) and (ii) hold algebraically.
+
+\section{Experimental setup}
+\textbf{Data.} MNIST, 60\,000 training images scaled to $[0,1]$, 784 inputs, no binarisation; mini-batch 128, a fresh permutation each epoch (469 steps per epoch, the last batch has 96 examples).
+\textbf{Network.} 784-1000-1000-10, ReLU, softmax output, $\lambda=10^{-4}$.
+\textbf{Runs} (logs in \texttt{logs/}): \texttt{run\_adam.log}, \texttt{run\_momentum.log}, \texttt{run\_adagrad.log} (seed 1, 8 epochs); \texttt{run\_bias\_correction\_on.log} and \texttt{run\_bias\_correction\_off.log} (seed 2, 8 epochs, $\beta_2=0.999$; both share initialisation and batch order).
+\textbf{Platform.} CPU, NumPy 2.1.0, a MacBook Air (Apple M5), per the repository README.
+\textbf{Partial or unlogged runs.} The journal mentions a 3-epoch ablation, a 5-epoch ablation at $\beta_2=0.9999$ and an 8-value momentum learning-rate sweep. None has a committed log. Their numbers are quoted below only as journal statements.
+\textbf{Log provenance.} The two bias-correction logs hold four decimals (\texttt{0.2637}); \texttt{run\_experiment.py} writes six (\texttt{.6f}), as the other three logs show. The two files therefore were not written by the committed script version as it stands; their values do match the journal's table.
+I treat them as the best available record and flag the discrepancy rather than resolve it.
+\textbf{Statistic.} Single runs, so no standard deviations. The only information on seed sensitivity is the pair below: the Adam optimizer-comparison run (seed 1) and the ``with correction'' run (seed 2) use the same configuration.
+
+\section{Results}
+\subsection{Optimizer comparison}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccccc}\toprule
+epoch & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\\midrule
+Adam, $\alpha=0.001$ & 0.2590 & 0.0878 & 0.0600 & 0.0415 & 0.0333 & 0.0252 & 0.0202 & 0.0220\\
+AdaGrad, $\alpha=0.01$ & 0.2502 & 0.0841 & 0.0558 & 0.0394 & 0.0297 & 0.0220 & 0.0164 & 0.0128\\
+Momentum SGD, $\eta=0.01$ & 2.6847 & 2.5658 & 2.5628 & 2.5624 & 2.5573 & 2.5566 & 2.5556 & 2.5538\\\bottomrule
+\end{tabular}
+\caption{Epoch-averaged training loss per example (cross-entropy plus L2), seed 1. Source: \texttt{logs/run\_adam.log}, \texttt{run\_adagrad.log}, \texttt{run\_momentum.log}.}
+\end{table}
+Two observations from the logs. (a) AdaGrad has the lower loss at every epoch: by $3$ to $11\,\%$ at epochs 0 to 4, $19\,\%$ at epoch 6 and $42\,\%$ at epoch 7; Adam's loss \emph{rises} from $0.0202$ to $0.0220$ at the last epoch.
+This is the opposite of the ordering the paper's Fig.~2 is described as showing. The causes are untested: the AdaGrad rate was ten times Adam's and neither was tuned, the loss here is training loss and the paper's figure may plot a different quantity (not checked), and Adam's last-epoch rise is a single noisy
+point of a single seed.
+(b) Momentum SGD did not train. A loss of $2.55$ exceeds $\ln10=2.303$, the loss of a uniform guess. The journal verified that the optimizer converges exactly on a quadratic, and that none of 8 learning rates
+from $0.01$ to $0.3$ trained (the seven others gave losses from $8$ to $10^{61}$; no log is committed for this sweep). The journal calls this fragility intrinsic to momentum SGD at this scale.
+I cannot support that reading. Because the gradients are summed over 128 examples, $\eta=0.01$ corresponds to a mean-loss rate of $1.28$ which is large for a mean-loss rate (the reason it fails is untested). That the network
+instead stalls above chance rather than exploding at $\eta=0.01$ is not explained either. I did not test a smaller rate or a mean gradient, so the comparison against the paper's baseline is not valid in this repository and says nothing about momentum SGD in general.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.7\textwidth]{figures/fig2b_optimizer_comparison.png}
+\caption{Training cost against epoch, log scale (\texttt{figures/fig2b\_optimizer\_comparison.png}).}
+\end{figure}
+
+\subsection{Bias correction (Section 6.4 claim)}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccccc}\toprule
+epoch & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\\midrule
+with correction & 0.2637 & 0.0907 & 0.0598 & 0.0437 & 0.0347 & 0.0259 & 0.0247 & 0.0211\\
+without correction & 0.1937 & 0.0658 & 0.0389 & 0.0279 & 0.0210 & 0.0161 & 0.0162 & 0.0114\\
+ratio without/with & 0.73 & 0.73 & 0.65 & 0.64 & 0.61 & 0.62 & 0.66 & 0.54\\\bottomrule
+\end{tabular}
+\caption{Training loss, $\beta_2=0.999$, seed 2. Source: \texttt{logs/run\_bias\_correction\_on.log}, \texttt{run\_bias\_correction\_off.log} (four-decimal files, see Section~4).}
+\end{table}
+The uncorrected run is lower at every epoch and neither run diverges. For scale, the same configuration with correction under seed 1 (the Adam row of Table~1) differs from the seed 2 run by at most $5\,\%$ at epochs 0 to 5, by $18\,\%$ at epoch 6 ($0.0202$ against $0.0247$) and by $4\,\%$ at epoch 7.
+The without/with ratios (0.54 to 0.73) are larger than that, so the difference is probably real for this pair of runs, but one pair of seeds is not a test and I make no significance claim.
+The journal also reports a run at $\beta_2=0.9999$ over 5 epochs (with $0.2639,\,0.0909,\,0.0608,\,0.0433,\,0.0327$; without $0.2402,\,0.0909,\,0.0585,\,0.0421,\,0.0307$) and again no instability; there is no log for it and I treat these numbers as unverified.
+\begin{figure}[H]\centering
+\includegraphics[width=0.65\textwidth]{figures/fig4_bias_correction_ablation.png}
+\caption{Bias-correction ablation (\texttt{figures/fig4\_bias\_correction\_ablation.png}).}
+\end{figure}
+
+\subsection{Why the uncorrected optimizer is faster here}
+Without correction the step is $m_t/\sqrt{v_t}$ instead of $\hat m_t/\sqrt{\hat v_t}$, so it is larger by the factor
+$(1-\beta_1^t)/\sqrt{1-\beta_2^t}$ at $\beta_1=0.9$, $\beta_2=0.999$. I computed it: $3.16$ at $t=1$ (the journal's figure), a maximum of $6.6$ near $t=12$, $3.2$ at $t=100$,
+$1.63$ at $t=469$ (end of epoch 1), $1.26$ at $t=1000$ and $1.01$ at $t=3752$ (epoch 8). So the uncorrected optimizer takes steps that are 3 to 6 times larger during the first hundred steps and 1.3 to 1.6 times larger through the first two epochs.
+That fits the observation that its lead is widest early (ratio $0.73$) but it does not explain why the ratio keeps falling to $0.54$ by epoch 7, when the step factor is almost 1; the larger early steps may have put it on a better path, or the effect may be seed-specific.
+That is an untested hypothesis. The relevant point for the paper's claim is that the uncorrected variant is simply a larger-step optimizer in the early epochs, which here was an advantage and in the paper's VAE setting is reported as a source of instability.
+Consistent with the paper's own caveat that the effect shows when $\beta_2$ is near 1 on sparse gradients, this network (dense gradients, small initial scale, 8 epochs, classification loss) may not be where the instability appears. I did not test that.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item Single seed per configuration and training loss only. No test accuracy, no variance, no significance. Differences between Adam and AdaGrad are not resolved beyond the journal-quoted single run.
+\item 8 of 200 epochs. Claim (iii) of the paper concerns the full run; the reduced run does not reproduce the Adam-first ordering and does not show Adam failing either.
+\item Unequal and minimal tuning, a non-Nesterov momentum baseline and summed-gradient scaling make the optimizer comparison invalid as a test of the paper, especially for momentum SGD.
+\item The second hidden layer's own gradients (\texttt{W1}, \texttt{b1}) were never finite-difference checked.
+\item The bias-correction logs have a format that the committed script does not produce; the sweep, 3-epoch and $\beta_2=0.9999$ runs have no logs.
+\item The paper's other experiments (logistic regression, CNN, VAE bias-correction figure, dropout variant) and AdaMax and temporal averaging were not run.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The Adam implementation matches Algorithm 1 and the two algebraic claims: update invariance to a 100-fold gradient scale to $3\times10^{-10}$ and the AdaGrad limit to $2\times10^{-8}$ (re-run of \texttt{test\_optimizer\_properties.py}; the script itself prints $0.0000$).
+\item The network's backward pass is verified to $2.0\times10^{-6}$ for \texttt{W0}, \texttt{b0}, \texttt{W2}, \texttt{b2}; layer-1 parameters were excluded by the ReLU-kink filter and are unverified directly.
+\item In the reduced Section 6.2 run, Adam did not beat AdaGrad (loss $0.0220$ against $0.0128$ at epoch 7, one seed), and the momentum baseline failed to train, probably in part for reasons of gradient scaling that I did not test. The paper's comparison is not reproduced.
+\item The Section 6.4 instability from missing bias correction did not appear: the uncorrected run was lower by a factor of $0.54$--$0.73$ over 8 epochs ($\beta_2=0.999$, one pair of runs), and the sizes of the early steps are consistent with that (Section 5.3).
+\end{enumerate}
+
+\section*{Provenance}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.4\textwidth}p{0.52\textwidth}}\toprule
+claim & source in repository\\\midrule
+optimizer comparison table & \texttt{04\_adam/logs/run\_adam.log}, \texttt{run\_adagrad.log}, \texttt{run\_momentum.log}\\
+bias-correction table & \texttt{04\_adam/logs/run\_bias\_correction\_on.log}, \texttt{run\_bias\_correction\_off.log}\\
+network gradcheck (18 entries, 41 skipped) & journal Entry 6; \texttt{figures/gradcheck\_summary.png}; re-run of \texttt{test\_gradcheck.py}\\
+quadratic, rescaling and AdaGrad checks & journal Entry 4; re-run of \texttt{test\_optimizer\_properties.py} with extra digits\\
+step-size factor $(1-\beta_1^t)/\sqrt{1-\beta_2^t}$ & computed for this report from the formula\\
+momentum learning-rate sweep, $\beta_2=0.9999$ run & journal Entry 7 only (no log)\\
+summed-gradient scaling & \texttt{04\_adam/mlp\_relu.py} (\texttt{backward}, \texttt{loss})\\
+figures & \texttt{04\_adam/figures/}\\\bottomrule
+\end{tabular}
+\end{table}
+\end{document}
