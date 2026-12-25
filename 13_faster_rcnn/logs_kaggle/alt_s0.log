@@ -1,0 +1,163 @@
+wandb: Tracking run with wandb version 0.28.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261224_120615-opmlzw9x
+wandb: View this run in the terminal with `wandb leet`
+tag alt_s0 mode alt iters 300 batch 8 lr 0.01 train budget 117.3 min
+[s1_rpn] it 0/300 loss 0.695 rpn_cls 0.686 rpn_reg 0.009 gn 0.99 0.44s
+[s1_rpn] it 10/300 loss 0.312 rpn_cls 0.306 rpn_reg 0.005 gn 1.08 0.31s
+[s1_rpn] it 20/300 loss 0.328 rpn_cls 0.316 rpn_reg 0.012 gn 1.19 0.33s
+[s1_rpn] it 30/300 loss 0.250 rpn_cls 0.239 rpn_reg 0.011 gn 0.42 0.32s
+[s1_rpn] it 40/300 loss 0.211 rpn_cls 0.202 rpn_reg 0.009 gn 0.25 0.31s
+[s1_rpn] it 50/300 loss 0.283 rpn_cls 0.250 rpn_reg 0.034 gn 0.58 0.31s
+[s1_rpn] it 60/300 loss 0.418 rpn_cls 0.369 rpn_reg 0.050 gn 0.60 0.31s
+[s1_rpn] it 70/300 loss 0.264 rpn_cls 0.238 rpn_reg 0.026 gn 0.27 0.31s
+[s1_rpn] it 80/300 loss 0.266 rpn_cls 0.244 rpn_reg 0.022 gn 0.23 0.31s
+[s1_rpn] it 90/300 loss 0.161 rpn_cls 0.155 rpn_reg 0.006 gn 0.16 0.30s
+[s1_rpn] it 100/300 loss 0.147 rpn_cls 0.142 rpn_reg 0.005 gn 0.22 0.33s
+[s1_rpn] it 110/300 loss 0.223 rpn_cls 0.190 rpn_reg 0.033 gn 0.21 0.30s
+[s1_rpn] it 120/300 loss 0.213 rpn_cls 0.204 rpn_reg 0.010 gn 0.34 0.31s
+[s1_rpn] it 130/300 loss 0.282 rpn_cls 0.266 rpn_reg 0.016 gn 0.28 0.31s
+[s1_rpn] it 140/300 loss 0.225 rpn_cls 0.215 rpn_reg 0.009 gn 0.22 0.31s
+[s1_rpn] it 150/300 loss 0.262 rpn_cls 0.237 rpn_reg 0.025 gn 0.24 0.32s
+[s1_rpn] it 160/300 loss 0.215 rpn_cls 0.206 rpn_reg 0.010 gn 0.63 0.31s
+[s1_rpn] it 170/300 loss 0.240 rpn_cls 0.227 rpn_reg 0.013 gn 0.24 0.32s
+[s1_rpn] it 180/300 loss 0.165 rpn_cls 0.160 rpn_reg 0.005 gn 0.21 0.36s
+[s1_rpn] it 190/300 loss 0.219 rpn_cls 0.211 rpn_reg 0.008 gn 0.44 0.31s
+[s1_rpn] it 200/300 loss 0.158 rpn_cls 0.152 rpn_reg 0.006 gn 0.21 0.30s
+[s1_rpn] it 210/300 loss 0.134 rpn_cls 0.132 rpn_reg 0.002 gn 0.13 0.35s
+[s1_rpn] it 220/300 loss 0.198 rpn_cls 0.191 rpn_reg 0.007 gn 0.31 0.32s
+[s1_rpn] it 230/300 loss 0.133 rpn_cls 0.131 rpn_reg 0.002 gn 0.40 0.31s
+[s1_rpn] it 240/300 loss 0.225 rpn_cls 0.206 rpn_reg 0.019 gn 0.23 0.33s
+[s1_rpn] it 250/300 loss 0.174 rpn_cls 0.162 rpn_reg 0.012 gn 0.32 0.31s
+[s1_rpn] it 260/300 loss 0.195 rpn_cls 0.182 rpn_reg 0.013 gn 0.17 0.31s
+[s1_rpn] it 270/300 loss 0.159 rpn_cls 0.149 rpn_reg 0.010 gn 0.15 0.30s
+[s1_rpn] it 280/300 loss 0.203 rpn_cls 0.193 rpn_reg 0.010 gn 0.21 0.30s
+[s1_rpn] it 290/300 loss 0.398 rpn_cls 0.352 rpn_reg 0.046 gn 0.82 0.31s
+[s1_rpn] it 299/300 loss 0.180 rpn_cls 0.166 rpn_reg 0.014 gn 0.14 0.31s
+EVAL stage1_rpn_proposals: mAP 0.0016 recall@64 0.329 (random anchors 0.273) rpn 19.8 ms/img head 18.7 ms/img
+[s2_det] it 0/300 loss 3.377 head_cls 3.102 head_reg 0.275 head_acc 0.016 gn 5.59 0.59s
+[s2_det] it 10/300 loss 1.428 head_cls 1.266 head_reg 0.162 head_acc 0.851 gn 5.22 0.57s
+[s2_det] it 20/300 loss 1.716 head_cls 1.289 head_reg 0.427 head_acc 0.787 gn 2.86 0.60s
+[s2_det] it 30/300 loss 1.239 head_cls 1.009 head_reg 0.230 head_acc 0.811 gn 0.78 0.56s
+[s2_det] it 40/300 loss 0.938 head_cls 0.821 head_reg 0.116 head_acc 0.844 gn 0.92 0.60s
+[s2_det] it 50/300 loss 1.140 head_cls 0.935 head_reg 0.205 head_acc 0.815 gn 0.45 0.57s
+[s2_det] it 60/300 loss 1.070 head_cls 0.856 head_reg 0.214 head_acc 0.847 gn 0.52 0.58s
+[s2_det] it 70/300 loss 1.727 head_cls 1.236 head_reg 0.491 head_acc 0.773 gn 0.65 0.57s
+[s2_det] it 80/300 loss 0.803 head_cls 0.705 head_reg 0.098 head_acc 0.861 gn 1.38 0.59s
+[s2_det] it 90/300 loss 0.960 head_cls 0.790 head_reg 0.170 head_acc 0.840 gn 1.83 0.56s
+[s2_det] it 100/300 loss 0.835 head_cls 0.639 head_reg 0.196 head_acc 0.861 gn 1.55 0.56s
+[s2_det] it 110/300 loss 1.378 head_cls 1.023 head_reg 0.354 head_acc 0.782 gn 1.79 0.56s
+[s2_det] it 120/300 loss 1.247 head_cls 0.908 head_reg 0.339 head_acc 0.805 gn 0.82 0.57s
+[s2_det] it 130/300 loss 1.093 head_cls 0.803 head_reg 0.290 head_acc 0.820 gn 0.57 0.57s
+[s2_det] it 140/300 loss 1.208 head_cls 0.971 head_reg 0.237 head_acc 0.785 gn 0.51 0.58s
+[s2_det] it 150/300 loss 1.319 head_cls 0.980 head_reg 0.339 head_acc 0.783 gn 0.56 0.57s
+[s2_det] it 160/300 loss 1.127 head_cls 0.820 head_reg 0.308 head_acc 0.818 gn 0.63 0.58s
+[s2_det] it 170/300 loss 1.709 head_cls 1.187 head_reg 0.522 head_acc 0.766 gn 1.75 0.55s
+[s2_det] it 180/300 loss 0.947 head_cls 0.706 head_reg 0.241 head_acc 0.875 gn 0.65 0.62s
+[s2_det] it 190/300 loss 1.293 head_cls 0.966 head_reg 0.327 head_acc 0.810 gn 1.60 0.59s
+[s2_det] it 200/300 loss 1.230 head_cls 0.927 head_reg 0.302 head_acc 0.789 gn 1.81 0.58s
+[s2_det] it 210/300 loss 1.099 head_cls 0.779 head_reg 0.320 head_acc 0.813 gn 0.61 0.63s
+[s2_det] it 220/300 loss 1.069 head_cls 0.830 head_reg 0.239 head_acc 0.836 gn 0.60 0.57s
+[s2_det] it 230/300 loss 1.101 head_cls 0.836 head_reg 0.264 head_acc 0.846 gn 0.97 0.59s
+[s2_det] it 240/300 loss 1.461 head_cls 1.043 head_reg 0.418 head_acc 0.776 gn 0.61 0.58s
+[s2_det] it 250/300 loss 1.261 head_cls 0.861 head_reg 0.401 head_acc 0.795 gn 0.62 0.60s
+[s2_det] it 260/300 loss 0.676 head_cls 0.580 head_reg 0.096 head_acc 0.894 gn 1.57 0.59s
+[s2_det] it 270/300 loss 1.389 head_cls 1.069 head_reg 0.320 head_acc 0.782 gn 1.27 0.58s
+[s2_det] it 280/300 loss 1.081 head_cls 0.820 head_reg 0.260 head_acc 0.832 gn 0.68 0.58s
+[s2_det] it 290/300 loss 1.193 head_cls 0.849 head_reg 0.344 head_acc 0.776 gn 0.68 0.60s
+[s2_det] it 299/300 loss 1.332 head_cls 0.942 head_reg 0.390 head_acc 0.780 gn 1.22 0.58s
+[s3_rpn] it 0/300 loss 0.712 rpn_cls 0.691 rpn_reg 0.021 gn 0.42 0.18s
+[s3_rpn] it 10/300 loss 0.672 rpn_cls 0.626 rpn_reg 0.046 gn 0.38 0.16s
+[s3_rpn] it 20/300 loss 0.523 rpn_cls 0.497 rpn_reg 0.027 gn 0.40 0.16s
+[s3_rpn] it 30/300 loss 0.381 rpn_cls 0.369 rpn_reg 0.013 gn 0.35 0.16s
+[s3_rpn] it 40/300 loss 0.221 rpn_cls 0.217 rpn_reg 0.004 gn 0.29 0.15s
+[s3_rpn] it 50/300 loss 0.243 rpn_cls 0.229 rpn_reg 0.014 gn 0.13 0.15s
+[s3_rpn] it 60/300 loss 0.124 rpn_cls 0.120 rpn_reg 0.003 gn 0.12 0.15s
+[s3_rpn] it 70/300 loss 0.167 rpn_cls 0.162 rpn_reg 0.005 gn 0.08 0.16s
+[s3_rpn] it 80/300 loss 0.447 rpn_cls 0.396 rpn_reg 0.051 gn 0.25 0.17s
+[s3_rpn] it 90/300 loss 0.113 rpn_cls 0.100 rpn_reg 0.013 gn 0.08 0.15s
+[s3_rpn] it 100/300 loss 0.128 rpn_cls 0.124 rpn_reg 0.004 gn 0.09 0.15s
+[s3_rpn] it 110/300 loss 0.339 rpn_cls 0.303 rpn_reg 0.036 gn 0.21 0.16s
+[s3_rpn] it 120/300 loss 0.338 rpn_cls 0.287 rpn_reg 0.051 gn 0.17 0.16s
+[s3_rpn] it 130/300 loss 0.137 rpn_cls 0.129 rpn_reg 0.008 gn 0.06 0.16s
+[s3_rpn] it 140/300 loss 0.092 rpn_cls 0.090 rpn_reg 0.002 gn 0.10 0.17s
+[s3_rpn] it 150/300 loss 0.221 rpn_cls 0.201 rpn_reg 0.020 gn 0.12 0.16s
+[s3_rpn] it 160/300 loss 0.246 rpn_cls 0.224 rpn_reg 0.022 gn 0.09 0.16s
+[s3_rpn] it 170/300 loss 0.099 rpn_cls 0.096 rpn_reg 0.003 gn 0.10 0.16s
+[s3_rpn] it 180/300 loss 0.198 rpn_cls 0.165 rpn_reg 0.033 gn 0.09 0.15s
+[s3_rpn] it 190/300 loss 0.215 rpn_cls 0.197 rpn_reg 0.018 gn 0.12 0.16s
+[s3_rpn] it 200/300 loss 0.217 rpn_cls 0.207 rpn_reg 0.010 gn 0.08 0.16s
+[s3_rpn] it 210/300 loss 0.116 rpn_cls 0.110 rpn_reg 0.006 gn 0.08 0.16s
+[s3_rpn] it 220/300 loss 0.275 rpn_cls 0.252 rpn_reg 0.023 gn 0.12 0.16s
+[s3_rpn] it 230/300 loss 0.298 rpn_cls 0.274 rpn_reg 0.024 gn 0.15 0.20s
+[s3_rpn] it 240/300 loss 0.166 rpn_cls 0.159 rpn_reg 0.007 gn 0.07 0.15s
+[s3_rpn] it 250/300 loss 0.381 rpn_cls 0.346 rpn_reg 0.034 gn 0.25 0.16s
+[s3_rpn] it 260/300 loss 0.141 rpn_cls 0.134 rpn_reg 0.007 gn 0.06 0.16s
+[s3_rpn] it 270/300 loss 0.229 rpn_cls 0.195 rpn_reg 0.034 gn 0.09 0.16s
+[s3_rpn] it 280/300 loss 0.174 rpn_cls 0.163 rpn_reg 0.011 gn 0.06 0.16s
+[s3_rpn] it 290/300 loss 0.113 rpn_cls 0.109 rpn_reg 0.004 gn 0.05 0.16s
+[s3_rpn] it 299/300 loss 0.152 rpn_cls 0.148 rpn_reg 0.004 gn 0.10 0.16s
+[s4_head] it 0/300 loss 1.153 head_cls 0.882 head_reg 0.271 head_acc 0.811 gn 0.56 0.31s
+[s4_head] it 10/300 loss 1.288 head_cls 0.999 head_reg 0.289 head_acc 0.796 gn 0.37 0.30s
+[s4_head] it 20/300 loss 1.362 head_cls 1.071 head_reg 0.290 head_acc 0.763 gn 0.50 0.31s
+[s4_head] it 30/300 loss 1.227 head_cls 0.882 head_reg 0.345 head_acc 0.797 gn 0.43 0.31s
+[s4_head] it 40/300 loss 1.038 head_cls 0.776 head_reg 0.263 head_acc 0.831 gn 0.36 0.30s
+[s4_head] it 50/300 loss 1.007 head_cls 0.719 head_reg 0.288 head_acc 0.837 gn 0.54 0.33s
+[s4_head] it 60/300 loss 1.161 head_cls 0.881 head_reg 0.280 head_acc 0.812 gn 0.46 0.36s
+[s4_head] it 70/300 loss 1.142 head_cls 0.800 head_reg 0.342 head_acc 0.813 gn 0.83 0.30s
+[s4_head] it 80/300 loss 1.081 head_cls 0.797 head_reg 0.284 head_acc 0.798 gn 0.64 0.29s
+[s4_head] it 90/300 loss 1.001 head_cls 0.750 head_reg 0.251 head_acc 0.859 gn 0.44 0.32s
+[s4_head] it 100/300 loss 1.117 head_cls 0.818 head_reg 0.298 head_acc 0.835 gn 0.45 0.31s
+[s4_head] it 110/300 loss 1.113 head_cls 0.886 head_reg 0.227 head_acc 0.798 gn 0.29 0.30s
+[s4_head] it 120/300 loss 0.912 head_cls 0.718 head_reg 0.193 head_acc 0.844 gn 0.61 0.31s
+[s4_head] it 130/300 loss 1.193 head_cls 0.861 head_reg 0.333 head_acc 0.819 gn 0.71 0.30s
+[s4_head] it 140/300 loss 1.023 head_cls 0.776 head_reg 0.246 head_acc 0.827 gn 0.47 0.31s
+[s4_head] it 150/300 loss 1.364 head_cls 1.029 head_reg 0.336 head_acc 0.798 gn 0.62 0.32s
+[s4_head] it 160/300 loss 1.337 head_cls 0.987 head_reg 0.350 head_acc 0.788 gn 0.50 0.31s
+[s4_head] it 170/300 loss 1.368 head_cls 1.075 head_reg 0.293 head_acc 0.760 gn 0.50 0.32s
+[s4_head] it 180/300 loss 1.323 head_cls 0.973 head_reg 0.350 head_acc 0.809 gn 0.66 0.32s
+[s4_head] it 190/300 loss 1.081 head_cls 0.813 head_reg 0.269 head_acc 0.819 gn 0.54 0.31s
+[s4_head] it 200/300 loss 1.118 head_cls 0.867 head_reg 0.251 head_acc 0.793 gn 0.66 0.31s
+[s4_head] it 210/300 loss 1.528 head_cls 1.077 head_reg 0.452 head_acc 0.759 gn 0.54 0.32s
+[s4_head] it 220/300 loss 0.886 head_cls 0.694 head_reg 0.192 head_acc 0.846 gn 0.39 0.36s
+[s4_head] it 230/300 loss 0.989 head_cls 0.816 head_reg 0.173 head_acc 0.831 gn 0.53 0.31s
+[s4_head] it 240/300 loss 1.465 head_cls 1.105 head_reg 0.360 head_acc 0.790 gn 0.61 0.31s
+[s4_head] it 250/300 loss 1.134 head_cls 0.810 head_reg 0.324 head_acc 0.817 gn 0.62 0.31s
+[s4_head] it 260/300 loss 0.985 head_cls 0.759 head_reg 0.226 head_acc 0.845 gn 0.58 0.31s
+[s4_head] it 270/300 loss 0.843 head_cls 0.670 head_reg 0.173 head_acc 0.855 gn 0.34 0.31s
+[s4_head] it 280/300 loss 1.131 head_cls 0.842 head_reg 0.290 head_acc 0.827 gn 0.51 0.31s
+[s4_head] it 290/300 loss 1.130 head_cls 0.868 head_reg 0.262 head_acc 0.840 gn 0.44 0.30s
+[s4_head] it 299/300 loss 1.362 head_cls 0.952 head_reg 0.411 head_acc 0.771 gn 0.49 0.31s
+EVAL stage2_detector_on_stage1_proposals: mAP 0.0029 recall@64 0.329 (random anchors 0.273) rpn 19.7 ms/img head 18.1 ms/img
+EVAL final_unified: mAP 0.0055 recall@64 0.330 (random anchors 0.273) rpn 19.9 ms/img head 18.6 ms/img
+wandb: 
+wandb: Run history:
+wandb:                                                elapsed ▁▁▁▁▂▂▂▂▂▂▃▃▄▄▄▄▅▆▆▆▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇█████
+wandb:                                 eval/final_unified/mAP ▁
+wandb:                       eval/final_unified/mean_best_iou ▁
+wandb:                            eval/final_unified/recall64 ▁
+wandb:                          eval/stage1_rpn_proposals/mAP ▁
+wandb:                eval/stage1_rpn_proposals/mean_best_iou ▁
+wandb:                     eval/stage1_rpn_proposals/recall64 ▁
+wandb:           eval/stage2_detector_on_stage1_proposals/mAP ▁
+wandb: eval/stage2_detector_on_stage1_proposals/mean_best_iou ▁
+wandb:      eval/stage2_detector_on_stage1_proposals/recall64 ▁
+wandb:                                                    +20 ...
+wandb: 
+wandb: Run summary:
+wandb:                                                elapsed 434.86589
+wandb:                                 eval/final_unified/mAP 0.00553
+wandb:                       eval/final_unified/mean_best_iou 0.45677
+wandb:                            eval/final_unified/recall64 0.33018
+wandb:                          eval/stage1_rpn_proposals/mAP 0.0016
+wandb:                eval/stage1_rpn_proposals/mean_best_iou 0.45465
+wandb:                     eval/stage1_rpn_proposals/recall64 0.32939
+wandb:           eval/stage2_detector_on_stage1_proposals/mAP 0.00287
+wandb: eval/stage2_detector_on_stage1_proposals/mean_best_iou 0.45465
+wandb:      eval/stage2_detector_on_stage1_proposals/recall64 0.32939
+wandb:                                                    +21 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261224_120615-opmlzw9x
+wandb: Find logs at: ./wandb/offline-run-20261224_120615-opmlzw9x/logs
+DONE alt_s0 8.0 min

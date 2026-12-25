@@ -15,7 +15,7 @@ cells = [
  code(f"assert run(sys.executable + ' {gc}', 1500) == 0, 'gradcheck failed'"),
  code(f"assert run(sys.executable + ' {smoke}', 900) == 0, 'smoke failed'"),
  code(f"left = max(10, DEADLINE_MIN - (time.time() - T0) / 60)\nrun(sys.executable + ' {full}'.replace('DEADLINE', str(int(left))), int(left * 60 + 600))"),
- code("if os.environ.get('WANDB_MODE') == 'offline': run('wandb sync --sync-all || wandb sync --yes', 600)\nshutil.make_archive('/kaggle/working/out', 'zip', '/kaggle/working/src', 'logs'); shutil.make_archive('/kaggle/working/figs', 'zip', '/kaggle/working/src', 'figures')\nshutil.make_archive('/kaggle/working/wandb_offline', 'zip', '/kaggle/working/src', 'wandb') if os.path.isdir('/kaggle/working/src/wandb') else None\nprint('done in %.1f min' % ((time.time() - T0) / 60))"),
+ code("if os.environ.get('WANDB_MODE') == 'offline': run('wandb sync --sync-all', 600)\nshutil.make_archive('/kaggle/working/out', 'zip', '/kaggle/working/src', 'logs'); shutil.make_archive('/kaggle/working/figs', 'zip', '/kaggle/working/src', 'figures')\nprint('done in %.1f min' % ((time.time() - T0) / 60))"),
 ]
 json.dump({"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}, "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}, open(out, "w"))
 print("wrote", out, Path(out).stat().st_size // 1024, "KB")

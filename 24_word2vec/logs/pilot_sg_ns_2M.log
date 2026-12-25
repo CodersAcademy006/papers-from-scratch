@@ -1,0 +1,21 @@
+args {'name': 'pilot_sg_ns_2M', 'model': 'sg', 'loss': 'ns', 'dim': 100, 'window': 5, 'neg': 5, 'epochs': 1, 'lr': 0.025, 'subsample': 0.0001, 'min_count': 5, 'batch': 2048, 'chunk': 400000, 'max_tokens': 2000000, 'deadline': 270.0, 'log_every': 200, 'restrict': 30000, 'seed': 0, 'wandb_project': 'papers-from-scratch', 'wandb_entity': 'srjnupadhyay-pune-university', 'wandb_group': '24_word2vec', 'no_wandb': True, 'smoke': False}
+[stage] load corpus 0.2s
+tokens 2000000  vocab 71290  analogy questions in vocab 17827/19544  expected kept after subsampling 0.499
+training
+step 200 prog 0.070 lr 0.02324 loss/unit 0.6740 p+ 0.487 p- 0.481 ex/s 54020 eta 100s
+step 400 prog 0.141 lr 0.02148 loss/unit 0.5859 p+ 0.404 p- 0.382 ex/s 65455 eta 85s
+[eval] prog 0.17 sem 0.000 syn 0.000 all 0.000 wordsim -0.028 (0.8s)
+step 600 prog 0.211 lr 0.01974 loss/unit 0.5375 p+ 0.347 p- 0.320 ex/s 58632 eta 78s
+step 800 prog 0.279 lr 0.01803 loss/unit 0.5240 p+ 0.311 p- 0.296 ex/s 65544 eta 70s
+[eval] prog 0.33 sem 0.001 syn 0.000 all 0.001 wordsim 0.046 (0.9s)
+step 1000 prog 0.347 lr 0.01632 loss/unit 0.4957 p+ 0.302 p- 0.267 ex/s 53485 eta 65s
+step 1200 prog 0.415 lr 0.01461 loss/unit 0.4876 p+ 0.290 p- 0.254 ex/s 65815 eta 58s
+step 1400 prog 0.484 lr 0.01290 loss/unit 0.4911 p+ 0.278 p- 0.254 ex/s 65012 eta 50s
+[eval] prog 0.50 sem 0.000 syn 0.000 all 0.000 wordsim 0.081 (0.8s)
+step 1600 prog 0.552 lr 0.01119 loss/unit 0.4731 p+ 0.281 p- 0.238 ex/s 58208 eta 44s
+step 1800 prog 0.620 lr 0.00949 loss/unit 0.4740 p+ 0.273 p- 0.234 ex/s 61459 eta 37s
+[eval] prog 0.67 sem 0.000 syn 0.000 all 0.000 wordsim 0.129 (0.8s)
+step 2000 prog 0.688 lr 0.00780 loss/unit 0.4802 p+ 0.262 p- 0.237 ex/s 54825 eta 31s
+step 2200 prog 0.756 lr 0.00611 loss/unit 0.4675 p+ 0.267 p- 0.228 ex/s 46200 eta 25s
+step 2400 prog 0.823 lr 0.00442 loss/unit 0.4715 p+ 0.259 p- 0.226 ex/s 61144 eta 18s
+[eval] prog 0.83 sem 0.000 syn 0.001 all 0.001 wordsim 0.173 (0.8s)

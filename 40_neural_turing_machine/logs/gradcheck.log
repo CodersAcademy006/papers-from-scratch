@@ -1,0 +1,26 @@
+== ntm_lstm: params 680, loss 11.38196, tensors ['Wc', 'bc', 'Wp', 'bp', 'Wo', 'bo']
+  eps 1e-02: worst tensor median rel err 1.95e-05  (Wc 1.1e-06, bc 1.2e-05, Wp 9.0e-07, bp 2.0e-05, Wo 8.1e-08, bo 4.7e-06)
+  eps 1e-03: worst tensor median rel err 1.95e-07  (Wc 1.1e-08, bc 1.2e-07, Wp 8.5e-09, bp 2.0e-07, Wo 8.1e-10, bo 4.7e-08)
+  eps 1e-04: worst tensor median rel err 3.46e-09  (Wc 9.7e-10, bc 1.3e-09, Wp 3.5e-09, bp 2.6e-09, Wo 5.2e-11, bo 6.9e-10)
+  eps 1e-05: worst tensor median rel err 2.95e-08  (Wc 3.8e-09, bc 7.7e-10, Wp 3.0e-08, bp 6.0e-09, Wo 5.0e-10, bo 9.4e-11)
+  eps 1e-06: worst tensor median rel err 4.24e-07  (Wc 5.6e-08, bc 1.1e-08, Wp 4.2e-07, bp 8.8e-08, Wo 5.4e-09, bo 5.4e-10)
+  eps 1e-07: worst tensor median rel err 6.73e-06  (Wc 4.4e-07, bc 8.0e-08, Wp 6.7e-06, bp 6.2e-07, Wo 4.8e-08, bo 4.2e-08)
+== ntm_ff: params 338, loss 11.79698, tensors ['Wc', 'bc', 'Wp', 'bp', 'Wo', 'bo']
+  eps 1e-02: worst tensor median rel err 2.37e-05  (Wc 6.4e-06, bc 2.4e-05, Wp 2.2e-06, bp 1.5e-05, Wo 3.9e-07, bo 4.2e-06)
+  eps 1e-03: worst tensor median rel err 2.37e-07  (Wc 6.4e-08, bc 2.4e-07, Wp 2.2e-08, bp 1.5e-07, Wo 3.9e-09, bo 4.2e-08)
+  eps 1e-04: worst tensor median rel err 2.41e-09  (Wc 6.8e-10, bc 2.4e-09, Wp 2.1e-09, bp 1.8e-09, Wo 9.6e-11, bo 4.1e-10)
+  eps 1e-05: worst tensor median rel err 1.90e-08  (Wc 1.1e-09, bc 2.7e-10, Wp 1.9e-08, bp 6.2e-09, Wo 7.2e-10, bo 3.8e-10)
+  eps 1e-06: worst tensor median rel err 1.52e-07  (Wc 1.2e-08, bc 4.8e-09, Wp 1.5e-07, bp 3.4e-08, Wo 5.8e-09, bo 1.4e-09)
+  eps 1e-07: worst tensor median rel err 1.19e-06  (Wc 6.6e-08, bc 3.3e-08, Wp 1.2e-06, bp 6.4e-07, Wo 7.0e-08, bo 8.5e-09)
+== lstm: params 316, loss 12.50362, tensors ['Wc', 'bc', 'Wo', 'bo']
+  eps 1e-02: worst tensor median rel err 8.65e-06  (Wc 3.8e-06, bc 8.7e-06, Wo 2.5e-07, bo 4.8e-06)
+  eps 1e-03: worst tensor median rel err 8.65e-08  (Wc 3.8e-08, bc 8.7e-08, Wo 2.5e-09, bo 4.8e-08)
+  eps 1e-04: worst tensor median rel err 1.21e-09  (Wc 1.2e-09, bc 8.6e-10, Wo 7.3e-11, bo 4.7e-10)
+  eps 1e-05: worst tensor median rel err 4.00e-09  (Wc 4.0e-09, bc 1.6e-09, Wo 8.3e-10, bo 5.7e-11)
+  eps 1e-06: worst tensor median rel err 5.32e-08  (Wc 5.3e-08, bc 1.3e-08, Wo 3.5e-09, bo 2.0e-09)
+  eps 1e-07: worst tensor median rel err 9.35e-07  (Wc 9.4e-07, bc 1.9e-07, Wo 7.3e-08, bo 7.7e-09)
+positive checks PASS (median rel err < 1e-6 at eps 1e-4, 1e-5, 1e-6 for every tensor, U shaped eps sweep)
+negative control no_dgam on ntm_lstm: worst median rel err 5.78e-03 -> CAUGHT
+negative control no_shift on ntm_ff: worst median rel err 1.34e-01 -> CAUGHT
+negative control no_memcarry on ntm_lstm: worst median rel err 5.95e-01 -> CAUGHT
+PASS
