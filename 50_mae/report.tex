@@ -1,0 +1,167 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Masked Autoencoders in NumPy with a hand-written backward pass\\[2pt]
+\large He, Chen, Xie, Li, Doll\'ar and Girshick, CVPR 2022, arXiv:2111.06377}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the masked autoencoder (MAE) in NumPy with a hand-written backward pass: a small ViT encoder that sees only the visible patches, a
+shallow decoder with a shared mask token, and a mean-squared-error loss on the masked patches. Training used CIFAR-10 for 6 epochs (2\,340 steps)
+with a 214\,224-parameter model, far from the paper's ViT-L on ImageNet. The backward pass matches central finite differences (worst relative error
+$5.6\times10^{-7}$ with normalised targets, $2.9\times10^{-6}$ with raw targets at $\varepsilon=10^{-5}$), the encoder output is bit-identical when hidden
+pixels change, and a control that uses the loss over all patches is rejected (relative error 1.0 in 41 of 41 tensors).
+The linear-probe accuracy on frozen features rises with the mask ratio: $0.4558$ at 25\,\%, $0.4600$ at 50\,\%, $0.4767$ at 75\,\% and $0.4863$ at 90\,\%,
+against $0.3814$ for a random-init encoder (single seed, 10\,000 test images). A normalised pixel target at 75\,\% scored 1.9 points above a raw target
+($0.4767$ versus $0.4573$). With one seed, I cannot say whether the 1 to 3 point differences between configurations are real; only the gap to random init (7 to 10 points) is clearly beyond what test-set sampling noise (about 0.5 to 0.7 points) explains.
+The data do not show a peak at 75\,\%, and nothing at ImageNet scale or with fine-tuning was attempted.
+\end{abstract}
+
+\section{The paper and its claims}
+An image is split into $P$ non-overlapping patches and a random subset of fraction $r$ is hidden. The encoder $E$, a ViT, processes only the visible patches
+(with positional embeddings added). A light decoder $D$ receives the encoded tokens placed back in their original slots plus a shared learned mask token in each hidden slot, with decoder positional embeddings, and predicts pixel values for every patch. The loss is computed on the hidden patches only:
+\begin{equation}
+\mathcal L=\frac{1}{|\mathcal M|}\sum_{p\in\mathcal M}\frac1{d}\big\|\hat x_p-t_p\big\|^2,\qquad t_p=\frac{x_p-\mu_p}{\sqrt{\sigma_p^2+10^{-6}}}\ \ \text{(normalised target)},
+\end{equation}
+where $\mathcal M$ is the set of masked patches, $d$ the number of values per patch, and $\mu_p,\sigma_p^2$ the mean and variance of the pixels inside patch $p$. The paper's claims that this report can address in direction are: a very high mask ratio (75\,\%) works well,
+the encoder cost drops because it skips masked patches, the per-patch normalised target beats raw pixels (paper Table 1d, as quoted in the journal: 73.5 to 73.9 linear, 84.9 to 85.4 fine-tuned), and linear probing on frozen features is a representation metric.
+I tested mask ratios 25/50/75/90\,\% and normalised versus raw targets, evaluated with a linear probe against a random-init encoder.
+The paper's numbers are as quoted in the journal; the paper PDF is not in the repository and was not re-read here.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Scale.} Encoder: 3 pre-LN blocks, $D=64$, 4 heads, MLP width $4D$ (blocks copied from the earlier \texttt{11\_vit} folder). Decoder: 2 blocks, width 48, 4 heads. Paper: ViT-L/16 with 24 blocks of width 1024 and a decoder of 8 blocks of width 512. Total 214\,224 parameters.
+\item \emph{Patches.} $4\times4$ patches on $32\times32$ CIFAR-10 images give 64 patches (16 visible at 75\,\%). The paper uses $16\times16$ on $224\times224$.
+\item \emph{No class token.} The probe uses the mean of the final-LN encoder tokens of the \emph{unmasked} image.
+\item \emph{Optimiser.} AdamW $(0.9,0.95)$, weight decay on weight matrices only, cosine schedule, learning rate $10^{-3}$ and 1 epoch of warm-up (paper: base lr $1.5\times10^{-4}\times\text{bs}/256$, 40 warm-up epochs), batch 128. Positional embeddings are fixed 2-D sine-cosine, as in the paper.
+\item \emph{No augmentation} (the paper uses random resized crop, though its Table 1e shows MAE needs little).
+\item \emph{Probe.} Standardised features and a softmax regression trained by full-batch Adam for 300 steps on 20\,000 training images, tested on the 10\,000 test images; the paper uses BatchNorm plus a linear layer for 90 epochs.
+\item \emph{Data.} CIFAR-10, channel-normalised, 50\,000 train and 10\,000 test; the same fixed subsets for every configuration.
+\item \emph{Budget.} 6 epochs, one seed (0) per configuration.
+\end{itemize}
+
+\subsection{What was built}
+Masking follows the paper's shuffle trick: per image, \texttt{argsort(noise)} and keep the first $\mathrm{round}(P(1-r))$ patches. The encoder embeds only the visible patches (gathered before the patch projection), so hidden pixels cannot reach it. The decoder maps encoder tokens to its width with a linear layer, scatters them into their slots, fills every other slot with the shared mask token, adds the decoder positional embedding, applies the blocks and a LayerNorm and a linear layer to $d=48$ pixel values. The backward pass is hand-written for all layers. The gradient of the mask token is the sum of the gradient over hidden slots only; the gradient of the scatter is a gather; the loss gradient is $\tfrac{2}{d|\mathcal M|}(\hat x_p-t_p)$ on masked patches and zero elsewhere. LayerNorm, attention and MLP primitives are verbatim copies from the earlier folder.
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} runs float64 central differences on a tiny model (16$\times$16 image, 16 patches, 4 visible, encoder $D=8\times2$, decoder $D=8\times1$, batch 3) with 5 randomly chosen entries from each of the 41 parameter tensors, for both targets. Five entries per tensor is a small sample.
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+$\varepsilon$ & worst rel.\ err.\ (normalised) & worst rel.\ err.\ (raw)\\\midrule
+$10^{-2}$ & $9.0\times10^{-3}$ & $2.0\times10^{-2}$\\
+$10^{-3}$ & $8.9\times10^{-5}$ & $2.0\times10^{-4}$\\
+$10^{-4}$ & $9.0\times10^{-7}$ & $2.0\times10^{-6}$\\
+$10^{-5}$ & $5.6\times10^{-7}$ & $2.9\times10^{-6}$\\
+$10^{-6}$ & $1.7\times10^{-5}$ & $3.6\times10^{-5}$\\
+$10^{-7}$ & $1.6\times10^{-4}$ & $9.6\times10^{-5}$\\\bottomrule
+\end{tabular}
+\caption{Worst relative error over all tensors at each $\varepsilon$ (\texttt{logs\_kaggle\_long/gradcheck.log}; the local run in \texttt{logs/gradcheck.log} differs in the third digit, for example $8.8\times10^{-7}$ against $9.0\times10^{-7}$ at $\varepsilon=10^{-4}$).}
+\end{table}
+The error falls as $\varepsilon^2$ to $10^{-4}$ and then rises as round-off takes over, the V shape of a correct gradient. The pass tolerance is $10^{-5}$ at $\varepsilon=10^{-5}$. The first run used $10^{-6}$, and the raw-target arm sat at $2.9\times10^{-6}$ on the first-layer QKV matrix; I loosened the tolerance to $10^{-5}$ after the sweep showed round-off on a larger loss, and the journal records the change. Two controls: (i) feeding the analytic gradient of a loss over \emph{all} patches against the numeric gradient of the true masked loss gives relative error 1.0 and 41 of 41 tensors over tolerance, so the check can fail; (ii) the encoder output is bit-identical (maximum absolute difference $0$) when the hidden pixels are changed, so there is no leakage. Only this one bug was injected; other bug classes (a wrong softmax or LayerNorm term) were not injected in this folder, although those primitives were verified in the folders they came from.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Runs.} (a) A local Mac pilot, 80 optimiser steps per configuration, on 2\,560 training and 3\,000 test images (\texttt{logs/}). (b) A first Kaggle CPU run with a 144 minute deadline (\texttt{logs\_kaggle/}). (c) A Kaggle CPU rerun with the same code, arguments and seed and a 594 minute deadline (\texttt{logs\_kaggle\_long/}). All reported results are from (c) unless stated; (a) and (b) are described under Limitations.
+
+\textbf{Run (c).} Five configurations, 6 epochs of 390 steps (2\,340 steps), batch 128, one seed: \texttt{mr25\_norm}, \texttt{mr50\_norm}, \texttt{mr75\_norm}, \texttt{mr90\_norm} (normalised target) and \texttt{mr75\_raw}. A random-init encoder is probed first. wandb ran offline (no key), so the record is \texttt{kaggle\_run.log} and the per-config \texttt{kaggle\_hist\_*.json} files. The log ends at 28\,445 s (474 min), inside the 594 min deadline; every config has \texttt{epochs\_done} $=6$ and \texttt{truncated} $=$ false in \texttt{kaggle\_results.json}, and the log contains no ``deadline'' line other than the argument echo, so nothing was cut. The journal gives the deadline as 594 minutes; the argument echo in the log agrees. Per-config time is 130 min at 25\,\% masking (encoder sees 48 patches) falling to 69 min at 90\,\% (6 patches), which is the encoder-cost saving the paper describes, measured here directly.
+
+\textbf{Metric.} Linear-probe test accuracy on the 10\,000 CIFAR-10 test images, probe trained on 20\,000 training images, at the end of training. A single accuracy near 0.47 on 10\,000 images has a binomial standard error of about 0.005, so the difference of two accuracies has about 0.007; this counts only test-set sampling and not seed variance, which was not measured.
+
+\section{Results}
+\subsection{Main table}
+\begin{table}[H]\centering\small
+\begin{tabular}{lccccc}\toprule
+configuration & val loss & probe test acc & probe train acc & gain vs.\ random & effective rank\\\midrule
+random-init encoder & -- & 0.3814 & 0.3895 & 0 & 5.7\\
+25\,\% mask, normalised & 0.3791 & 0.4558 & 0.4672 & $+0.0744$ & 8.7\\
+50\,\% mask, normalised & 0.4749 & 0.4600 & 0.4710 & $+0.0786$ & 9.7\\
+75\,\% mask, normalised & 0.6069 & 0.4767 & 0.4922 & $+0.0953$ & 9.7\\
+90\,\% mask, normalised & 0.7246 & 0.4863 & 0.4861 & $+0.1049$ & 9.8\\
+75\,\% mask, raw pixels & 0.3514 & 0.4573 & 0.4701 & $+0.0759$ & 8.2\\\bottomrule
+\end{tabular}
+\caption{Run (c), single seed (0), 6 epochs. Source: \texttt{logs\_kaggle\_long/kaggle\_results.json}, per-config \texttt{kaggle\_hist\_*.json}. Validation loss is not comparable across rows: the masked pixels and target scales differ. Effective rank is of the mean-pooled feature matrix.}
+\label{tab:main}\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle_long/kaggle_ablation.png}
+\caption{Probe accuracy against mask ratio (normalised target) and normalised versus raw target at 75\,\% (\texttt{figures\_kaggle\_long/kaggle\_ablation.png}). The left y-axis is truncated.}
+\end{figure}
+
+\textbf{Mask ratio.} Accuracy increases monotonically with the mask ratio, $0.4558$, $0.4600$, $0.4767$, $0.4863$. The 75\,\% result is 2.1 points above 25\,\%, consistent with the paper's claim that a high ratio works, and the 90\,\% result is 3.1 points above 25\,\% (about 4 standard errors of test-set sampling, one seed). The curve gives no sign of a peak at 75\,\%; the paper's default is 75\,\%, and whether this model would turn over at higher ratios or with longer training is untested. The 25\,\% versus 50\,\% gap of 0.4 points is far inside what a single seed can move.
+
+\textbf{Target.} At 75\,\% masking, the normalised target gives $0.4767$ and raw pixels $0.4573$ (1.9 points), the direction the paper reports (+0.4 to +0.5 point on ImageNet in the quoted numbers). Here the gap is about 2.7 test-sampling standard errors and one seed, so I regard it as suggestive. Raw targets also give a markedly lower effective rank (8.2 against 9.7).
+
+\subsection{Training curves}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccc}\toprule
+configuration & ep.\ 1 & ep.\ 2 & ep.\ 3 & ep.\ 4 & ep.\ 5 & ep.\ 6\\\midrule
+25\,\% val loss & 0.694 & 0.489 & 0.413 & 0.392 & 0.382 & 0.379\\
+90\,\% val loss & 0.790 & 0.758 & 0.744 & 0.733 & 0.726 & 0.725\\
+25\,\% quick probe & 0.405 & 0.410 & 0.410 & 0.426 & 0.419 & 0.427\\
+75\,\% quick probe & 0.421 & 0.413 & 0.439 & 0.446 & 0.458 & 0.461\\
+90\,\% quick probe & 0.406 & 0.420 & 0.446 & 0.451 & 0.455 & 0.453\\\bottomrule
+\end{tabular}
+\caption{Per-epoch validation loss and ``quick probe'' accuracy (a probe on 2\,000 test images, so standard error $\approx0.011$), from \texttt{kaggle\_hist\_*.json}. The quick probe is a cheaper protocol than the final probe, and its values are not comparable to Table~\ref{tab:main}.}
+\end{table}
+The validation loss is still decreasing slowly at epoch 6 for every configuration, so none is converged. The quick probe is noisy (it fluctuates by up to 0.01 between epochs) and rises slowly; at 25\,\% it hardly moves over the last four epochs while the 75\,\% and 90\,\% runs keep improving. This is one more sign that the ranking of ratios could depend on the training length.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle_long/kaggle_curve_mr75_norm.png}
+\caption{Training curve for the 75\,\% normalised run; other ratios have analogous files. Source: \texttt{figures\_kaggle\_long/}\\\texttt{kaggle\_curve\_mr75\_norm.png}.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle_long/kaggle_recon_mr75_norm.png}
+\caption{Reconstructions at 75\,\% masking (\texttt{figures\_kaggle\_long/kaggle\_recon\_mr75\_norm.png}). Reconstruction quality was judged by eye only and is not quantified beyond the validation loss.}
+\end{figure}
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item \textbf{One seed per configuration.} Seed-to-seed variance is unknown, so none of the 0.4 to 3 point differences between configurations can be called significant. The gap between every pretrained encoder and the random-init encoder (7.4 to 10.5 points) is much larger than test-sampling noise (about 0.7 points), but is also from one seed.
+\item The paper's finding that 75\,\% is a good operating point is only partly supported (75\,\% beats 25\,\% by 2.1 points). That 75\,\% is optimal is not supported: 90\,\% scored higher and higher ratios were not run.
+\item 6 epochs on a model with 214\,224 parameters on 32 px images with 4 px patches. Absolute accuracy (0.46 to 0.49 on a 10-class task) is far below the paper's ImageNet results, and no fine-tuning evaluation was done.
+\item Normalised versus raw is a single comparison at one mask ratio.
+\item \textbf{Earlier runs.} The local 80-step pilot gave probe accuracies of 0.343 to 0.355, all below the random-init probe of 0.3593 on that 3\,000-image test set (\texttt{logs/local\_summary.md}); it supports no conclusion about mask ratio or target. The first Kaggle run (\texttt{logs\_kaggle/}, 144 minute deadline) finished only \texttt{mr25\_norm}; its log shows \texttt{deadline hit, stopping this config} for \texttt{mr50\_norm}, after 1 full epoch plus a partial second one (the second epoch ran 110 s against 933 s for the first), and \texttt{deadline: skipping} for the remaining three. The journal calls this cut run ``2 epochs'' (probe 0.4408); the second was partial, and I do not use that value.
+\item \texttt{mr25\_norm} reproduces between runs (b) and (c) to four decimals (val loss 0.3791, probe 0.4558, random init 0.3814), which suggests the code is deterministic at a fixed seed, not that seed variance is small.
+\item Only one bug class was injected in the gradcheck and 5 entries per tensor were sampled.
+\item The journal numbers two sections ``Entry 5'' (wandb keys and the first Kaggle run); the content is distinct and is described by the files cited here.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass, including the mask-token scatter and the masked-only loss, matches finite differences (worst relative error $5.6\times10^{-7}$ and $2.9\times10^{-6}$ at $\varepsilon=10^{-5}$), the all-patch control is rejected, and hidden pixels do not influence the encoder (difference exactly 0).
+\item MAE pretraining by reconstruction gives features a linear classifier can use better than a random encoder: $0.4558$ to $0.4863$ against $0.3814$ across the four mask ratios, single seed.
+\item Probe accuracy rose with mask ratio from 25\,\% to 90\,\% ($0.4558\to0.4863$), consistent with the paper's preference for high masking but showing no optimum at 75\,\% in this setup, and only resolved at the scale of 2 to 3 points between the ends.
+\item The normalised target beat raw pixels at 75\,\% by 1.9 points, in the paper's direction, from one seed.
+\item Higher mask ratios made the encoder faster as described in the paper (130 min at 25\,\% to 69 min at 90\,\% per configuration on Kaggle CPU).
+\item Seed variance, a peak location, fine-tuning and any ImageNet-scale claim are not addressed.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck sweep, negative control, invariance & \texttt{50\_mae/logs\_kaggle\_long/gradcheck.log}; local copy \texttt{logs/gradcheck.log}\\
+final probe, val loss, rank, epochs done, truncated flag & \texttt{logs\_kaggle\_long/kaggle\_results.json}, \texttt{kaggle\_summary.md}\\
+per-epoch val loss and quick probe & \texttt{logs\_kaggle\_long/kaggle\_hist\_*.json}, \texttt{kaggle\_run.log}\\
+per-config time, log end at 28\,445 s, deadline argument 594 & \texttt{logs\_kaggle\_long/kaggle\_run.log}\\
+cut run and deadline lines & \texttt{logs\_kaggle/kaggle\_run.log} (lines 13--19), \texttt{kaggle\_results.json}\\
+local pilot & \texttt{logs/local\_summary.md}, \texttt{local\_run.log}\\
+figures & \texttt{50\_mae/figures/}, \texttt{figures\_kaggle\_long/}\\
+history, deviations & \texttt{50\_mae/JOURNAL.md}, Entries 1--7\\
+code & \texttt{mae.py}, \texttt{attention.py}, \texttt{layernorm.py}, \texttt{mlp.py}, \texttt{cifar\_data.py}, \texttt{run\_experiments.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+\end{document}
