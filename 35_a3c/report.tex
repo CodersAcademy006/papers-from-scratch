@@ -1,0 +1,240 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Asynchronous Advantage Actor-Critic (A3C) in NumPy with a hand-written backward pass\\[2pt]
+\large Mnih et al., ICML 2016, arXiv:1602.01783}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented A3C with a NumPy actor-critic whose gradient is derived and coded by hand, and with real worker
+processes that update shared parameters and shared RMSProp statistics without a lock. The paper's Atari, TORCS, MuJoCo and Labyrinth
+experiments were not attempted; everything here uses CartPole-v1 and Acrobot-v1 with a 64-64 tanh MLP, so this is a test of the algorithm
+and of three of its claims at small scale, not a reproduction of the paper's results. The gradient matches a fourth-order central
+difference to a worst per-tensor median relative error of $1.3\times10^{-11}$ (24 tensor-by-$\beta$ cases), and an eps sweep
+separates the correct gradient (floor $4.7\times10^{-10}$) from three injected bugs (floors $9.5\times10^{-2}$ to $1.1$).
+On CartPole (5 seeds) every arm reaches the 195 threshold on the 50-episode training mean. Wall-clock time to threshold falls 2.29-fold
+for A3C from 1 to 4 workers ($10.5\pm2.1$\,s to $4.6\pm1.0$\,s), but synchronous batched A2C does the same (2.17-fold) and the two
+are not distinguishable (Welch $p\ge0.54$ at every width). Environment steps to threshold do not depend on the worker count. A 1-step return beats 5- and 20-step returns
+(24\,k, 53\,k, 105\,k steps), the reverse of the paper's default. Entropy regularisation shows no resolvable effect. On Acrobot,
+0 of 12 speedup runs and 1 of 10 ablation runs reached $-100$, so no Acrobot conclusion is drawn.
+\end{abstract}
+
+\section{The paper and the claims tested}
+A3C runs several actor-learners in parallel, each with its own environment copy. Each worker copies the shared parameters $\theta$ to
+a local $\theta'$, rolls out up to $t_{\max}$ steps, forms the $n$-step return with a bootstrap from the value head, and accumulates
+\begin{align}
+R_t &= r_t+\gamma R_{t+1},\qquad R_{T}=V(s_T;\theta'_v)\ \text{(or }0\text{ at a terminal)},\\
+d\theta' &\mathrel{+}= \nabla_{\theta'}\log\pi(a_t|s_t;\theta')\,\big(R_t-V(s_t;\theta'_v)\big)+\beta\,\nabla_{\theta'}H(\pi(\cdot|s_t;\theta')),\\
+d\theta'_v &\mathrel{+}= \partial\big(R_t-V(s_t;\theta'_v)\big)^2/\partial\theta'_v .
+\end{align}
+The accumulated gradient is applied to the shared $\theta$ without synchronisation, using non-centred RMSProp with statistics $g$ that are
+also shared (the paper's most robust variant):
+\begin{equation}
+g\leftarrow\alpha g+(1-\alpha)\,\Delta\theta^{2},\qquad \theta\leftarrow\theta-\eta\,\frac{\Delta\theta}{\sqrt{g+\epsilon}} .
+\end{equation}
+Gradients are therefore computed at a stale $\theta'$ and applied to a newer $\theta$. The paper's claims that I can test at this scale (as
+recorded in the journal, Entry 1) are: (a) more parallel actors give near-linear wall-clock speedup; (b) they cost little data efficiency;
+(c) $n$-step returns beat 1-step; (d) the entropy bonus helps exploration. The paper's own numbers are not quoted in the repository and its PDF is not
+committed, so I make no numeric comparison to the paper.
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Environments.} CartPole-v1 and Acrobot-v1 (discrete actions, CPU budget), not Atari, TORCS, MuJoCo or Labyrinth.
+\item \emph{Network.} A tanh MLP with two 64-unit layers shared by a softmax policy head and a linear value head. All parameters live in one flat float64 vector, so the shared copy is a single shared-memory array.
+\item \emph{Fixed-length segments} of $n$ steps that cross episode ends with done masks, instead of ``until terminal or $t_{\max}$''.
+\item \emph{Loss is a batch mean} over the segment (the paper sums), value weight $0.5$, RMSProp $\alpha=0.99$, $\epsilon=10^{-5}$, $\gamma=0.99$, $\beta=0.01$, learning rate $10^{-3}$ annealed linearly to 0 over the step budget (the paper samples the learning rate), no gradient clipping.
+\item \emph{Time-limit truncation} at 500 steps is not treated as a terminal: the return bootstraps with $V$ of the true last observation.
+\item \emph{Observation scaling.} Each dimension is divided by its standard deviation under a uniform-random policy (3000 steps, fixed seed, identical in every process), replacing running normalisation that would need shared statistics.
+\item \emph{Acrobot only:} policy-head initial gain 1.0 instead of 0.01. Everything else is identical across environments.
+\item \emph{A2C comparison.} The synchronous baseline runs in one process: $n$ environments in lockstep and one batched update with the same RMSProp. ``Workers'' means processes for A3C and environments for A2C, so the A2C curve is a one-core method.
+\item \emph{Speed threshold.} Time to threshold is the first training episode at which the mean of the last 50 training returns reaches 195 (CartPole) or $-100$ (Acrobot). This is a property of the exploratory training policy; the greedy policy at the stopping time is reported separately.
+\end{itemize}
+
+\subsection{Code and backward pass}
+\texttt{a3c.py} holds the network (\texttt{Net}), loss and gradient (\texttt{a3c\_loss}), $n$-step returns, environment stepping and the shared-memory RMSProp
+update; \texttt{train.py} runs A3C as spawned processes writing lock-free into shared \texttt{RawArray}s and runs A2C; \texttt{run\_kaggle.py} defines the job grid.
+Only NumPy is used for the learner; gymnasium is the simulator. With logits $z$, $p=\mathrm{softmax}(z)$, entropy $H$, a constant advantage $A=R-V$ and $N$ samples, the hand-derived gradients are
+\begin{align}
+\frac{\partial L}{\partial z}&=-\frac{A}{N}\,(\mathbf e_a-p)+\frac{\beta}{N}\,p\odot(\log p+H),&
+\frac{\partial L}{\partial V}&=\frac{2c_v}{N}(V-R),
+\end{align}
+where the first term of $\partial L/\partial z$ is the policy gradient, with the $-p$ term coming from $\partial\log p_a/\partial z$, and the second is $-\beta\,\partial H/\partial z$.
+These are back-propagated through the two tanh layers, the value head sending its gradient into the shared trunk as well. The advantage is a stop-gradient constant.
+
+\section{Verification of the backward pass}
+\textbf{Per-tensor check.} In float64 on a small random network (5 inputs, 12 hidden units, 3 actions, 24 samples) I compare the analytic gradient to a 4th-order
+five-point central difference at $\epsilon=10^{-3}$, relative error $|a-n|/\max(|a|,|n|,10^{-8})$, for $\beta\in\{0,0.01,0.5\}$, all 8 tensors (both trunk layers and both heads), 12 random entries per tensor.
+Pass rule: median per tensor $<10^{-6}$. All 24 cases pass; the largest per-tensor median is $1.3\times10^{-11}$ and the largest single entry $2.9\times10^{-10}$ (\texttt{logs/gradcheck.log}).
+Two further checks pass exactly: the gradient with the advantage computed inside (\texttt{adv=None}) equals the gradient with the advantage frozen, maximum difference $0$ (the stop-gradient semantics),
+and the $n$-step return with terminals and time-limit truncations equals a brute-force double loop to $6.7\times10^{-16}$.
+The same script was run again on Kaggle with the same pass result (largest median $1.7\times10^{-11}$, \texttt{logs\_kaggle/gradcheck.json}).
+
+\textbf{Noise versus bug.} A small error can be finite-difference noise or a wrong gradient. I sweep the two-point step $\epsilon$ from $10^{-1}$ to $10^{-12}$ and take the worst per-tensor median
+(two random entries per tensor, so this is a coarse statistic). A correct gradient traces a V shape; a bug leaves a floor that $\epsilon$ does not move.
+\begin{table}[H]\centering\small
+\begin{tabular}{p{4.2cm}p{4cm}p{5.8cm}}\toprule
+variant & min over $\epsilon$ & behaviour\\\midrule
+correct & $4.7\times10^{-10}$ (at $\epsilon=10^{-5}$) & V shape, $1.1\times10^{-2}$ at $10^{-1}$, $1.8\times10^{-2}$ at $10^{-12}$\\
+entropy gradient dropped & $9.5\times10^{-2}$ & flat from $\epsilon=10^{-1}$ to $10^{-10}$\\
+value gradient not sent into trunk & $1.10$ & flat across the sweep\\
+softmax $-p$ term forgotten & $0.56$ & flat across the sweep\\\bottomrule
+\end{tabular}
+\caption{Eps sweep with an injected-bug control. Source: \texttt{logs/gradcheck.log} and \texttt{logs/gradcheck.json}. The test asserts that every bug floor exceeds both $10^{-4}$ and 100 times the correct minimum.}
+\end{table}
+I also hit a bug in my own harness first: \texttt{check()} copied the analytic gradients after earlier tensors had run finite-difference evaluations, each of which overwrites the gradient buffers, so the
+analytic side was stale and the error scaled with $\epsilon$. The fix snapshots all gradients before any perturbation. This is recorded in the journal; the error scaling with $\epsilon$ is what identified it as a harness fault.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures_kaggle/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures\_kaggle/gradcheck\_summary.png}; the local version is \texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Runs.} The grid is defined in \texttt{run\_kaggle.py}. \emph{Speedup:} A3C and A2C at 1, 2, 4 workers, $n=5$, $\beta=0.01$, stopped at the threshold, run one at a time so that neighbours do not distort wall-clock.
+\emph{Ablation:} A3C with 2 workers for a fixed budget (150\,k steps on CartPole, 1\,M on Acrobot), $n\in\{1,5,20\}$ and $\beta\in\{0,0.01,0.05\}$, two jobs at a time.
+Seeds: 5 per CartPole arm and 2 per Acrobot arm on Kaggle (77 jobs, all exit code 0, \texttt{logs\_kaggle/driver\_summary.json}); 3 per CartPole arm plus 1 seed per Acrobot speedup arm in an earlier local run on the Mac. Every run ends with a 20-episode greedy evaluation.
+
+\textbf{Platform.} The primary results are from the Kaggle CPU notebook (core count not recorded in the logs, shared machine); the local run was a MacBook Air that was loaded by other jobs.
+Absolute throughputs differ by a factor of about 3 between the two machines. wandb ran offline (26 metric keys per row, kept in each run's \texttt{hist} field), so the per-run JSON files are the record.
+The Kaggle notebook's console log is not in the repository, so I cannot check for timeouts or messages beyond the per-run logs and the driver summary.
+
+\textbf{Per-job caps.} CartPole speedup jobs had a 1.5 minute cap, and every one ended on its threshold. Every Acrobot job ended on its 3 minute cap (stop reason ``deadline'' in all 22 files);
+for Acrobot that cap is a design parameter of the grid, so the runs covered $2.9\times10^5$ to $1.3\times10^6$ steps rather than the nominal 1.0--1.5\,M.
+
+\textbf{Statistic.} Means with the sample standard deviation ($n-1$). The journal reports the population standard deviation, which is smaller by $\sqrt{(n-1)/n}$ (for example $10.5\pm1.8$ versus my $10.5\pm2.05$ for A3C, 1 worker, $n=5$). Tests are Welch's $t$-test on per-seed values. With $n=5$ and
+the seed spreads observed (about 15 to 20\,\% of the mean for time and steps to threshold), only differences of roughly 30\,\% of the mean are resolvable.
+
+\section{Results}
+\subsection{Speedup and data efficiency on CartPole (claims a and b)}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+arm & runs at 195 & wall to 195 (s) & env steps to 195 & throughput (steps/s)\\\midrule
+A2C, 1 env & 5/5 & $10.56\pm2.08$ & $51{,}128\pm10{,}007$ & $4{,}845\pm87$\\
+A2C, 2 envs & 5/5 & $6.48\pm0.97$ & $50{,}658\pm7{,}471$ & $7{,}820\pm45$\\
+A2C, 4 envs & 5/5 & $4.86\pm0.50$ & $57{,}020\pm6{,}046$ & $11{,}725\pm214$\\
+A3C, 1 worker & 5/5 & $10.47\pm2.05$ & $51{,}128\pm10{,}007$ & $4{,}860\pm14$\\
+A3C, 2 workers & 5/5 & $6.84\pm0.83$ & $60{,}933\pm8{,}008$ & $8{,}837\pm114$\\
+A3C, 4 workers & 5/5 & $4.57\pm1.04$ & $47{,}372\pm11{,}608$ & $10{,}158\pm377$\\\bottomrule
+\end{tabular}
+\caption{CartPole speedup grid on Kaggle, mean $\pm$ sample std over seeds 0--4, recomputed from the 30 per-run files \texttt{logs\_kaggle/cartpole-a\{2,3\}c-w*-n5-b0.01-s*.json}.}
+\label{tab:speed}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/cartpole_speedup.png}
+\caption{Wall-clock, steps and throughput versus workers (\texttt{figures\_kaggle/cartpole\_speedup.png}). Error bars in this figure use the population standard deviation.}
+\end{figure}
+
+\textbf{Sanity check.} A3C with one worker and A2C with one environment are the same algorithm and reach the threshold at the identical step in every seed (mean $51{,}128$ in both rows), which is a check that the two code paths agree.
+
+\textbf{Speedup.} From 1 to 4 workers A3C's wall-clock falls 2.29-fold (Welch $p=0.001$; per-seed ratios 2.21, 3.16, 2.07, 3.61, 1.23) and throughput rises 2.09-fold; A2C falls 2.17-fold ($p=0.003$) with throughput up 2.42-fold. The paper's
+claim is near-linear scaling; here neither method is linear, and 4 workers give about half of the ideal 4-fold.
+\textbf{A3C versus A2C.} Wall-clock differences are $-0.09$, $+0.36$ and $-0.29$\,s at 1, 2 and 4 workers (A3C minus A2C), with $p=0.95$, $0.54$, $0.59$. A2C throughput is higher at 2 and 4 workers. I found no wall-clock advantage for asynchronous over synchronous updates in this setting. The likely reason, which I did not test, is that for a 64-unit
+MLP and a pure-Python environment the cost is dominated by NumPy call overhead, which a single batched forward over several environments amortises, while A3C processes also pay for a whole-vector lock-free write of $\theta$ per segment. The paper's claim concerns Atari networks, which this does not address.
+\textbf{Data efficiency.} Steps to threshold show no trend with worker count for either method (A3C 1 versus 4 workers $p=0.60$; A2C $p=0.30$); the only difference near the usual threshold is A3C minus A2C at 2 workers, $+10{,}275$ steps ($p=0.069$), and at 4 workers the sign reverses ($-9{,}648$, $p=0.15$). At $n=5$ this is noise-sized.
+The same pattern holds in the local run (3 seeds; A3C wall $3.73\pm0.64$, $2.16\pm0.20$, $1.62\pm0.09$\,s for 1, 2, 4 workers; A2C $3.28\pm0.48$, $1.83\pm0.41$, $1.18\pm0.13$\,s; \texttt{logs/local-*.json}).
+
+\textbf{Staleness.} The gradient staleness $\lVert\theta_{\text{now}}-\theta'\rVert/\lVert\theta'\rVert$ at apply time, averaged over logged rows, is $0$ for one worker, $0.0009$ (2 workers) and $0.0020$ (4 workers) in the Kaggle speedup runs; the largest single logged value in any CartPole run is $0.019$ (local: $0.015$). Updates are very small at this scale, which is consistent with the Hogwild assumption being harmless here, but I did not test a regime where staleness is large.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\textwidth]{figures_kaggle/cartpole_hogwild.png}
+\caption{Gradient staleness and worker step imbalance (\texttt{figures\_kaggle/cartpole\_hogwild.png}).}
+\end{figure}
+
+\textbf{The threshold is a training statistic.} At the stopping step the greedy policy often scores below 195: mean 20-episode greedy evaluation is $225\pm154$ (A3C 1 worker), $143\pm20$ (2 workers) and $334\pm159$ (4 workers) across the 5 seeds (A2C: $298\pm186$, $208\pm165$, $206\pm166$). The 50-episode training mean crossing 195 does not mean a stable solved policy, and the speedup figures should be read as time to this training-curve criterion.
+
+\subsection{$n$-step ablation (claim c)}
+\begin{table}[H]\centering\small
+\begin{tabular}{cccc}\toprule
+$n$ & steps to 195 & final-50 return & seeds at 195\\\midrule
+1 & $24{,}497\pm5{,}734$ & $450.2\pm83.0$ & 5/5\\
+5 & $52{,}507\pm10{,}972$ & $260.7\pm26.8$ & 5/5\\
+20 & $104{,}904\pm18{,}937$ & $220.9\pm26.6$ & 5/5\\\bottomrule
+\end{tabular}
+\caption{CartPole $n$-step ablation (A3C, 2 workers, $\beta=0.01$; final-50 return measured at 150\,k steps), 5 seeds, from \texttt{logs\_kaggle/cartpole-abl-a3c-w2-n*-b0.01-s*.json}. Welch $p$ for steps to 195: $n=1$ versus 5, $0.002$; 5 versus 20, $0.001$; 1 versus 20, $<0.001$. Final-50 return: $0.005$, $0.046$, $0.002$.}
+\end{table}
+At a fixed sample budget on CartPole, shorter returns are better: $n=1$ reaches 195 in less than half the steps of $n=5$ and a quarter of those of $n=20$, with no seed overlap between $n=1$ and $n=5$ in steps to threshold (maximum $31{,}401$ against minimum $39{,}855$). This is the opposite of the paper's finding that its $n$-step variants improve on one-step methods,
+though the paper compares on Atari with different losses and optimisation. My reading, untested, is that the loss is a batch mean and RMSProp normalises the step size, so the number of updates (5 times more at $n=1$) dominates, while CartPole's dense reward and short horizon make the bias of a 1-step bootstrap cheap and the variance of a 20-step return expensive.
+One environment, one hyperparameter setting and no learning-rate re-tuning per $n$: this should not be generalised.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{figures_kaggle/cartpole_ablation_nstep.png}
+\caption{$n$-step ablation curves (\texttt{figures\_kaggle/cartpole\_ablation\_nstep.png}).}
+\end{figure}
+
+\subsection{Entropy bonus ablation (claim d)}
+\begin{table}[H]\centering\small
+\begin{tabular}{cccc}\toprule
+$\beta$ & steps to 195 & final-50 return & final entropy (nats)\\\midrule
+0 & $50{,}049\pm12{,}990$ & $310.7\pm106.3$ & 0.550\\
+0.01 & $52{,}507\pm10{,}972$ & $260.7\pm26.8$ & 0.574\\
+0.05 & $60{,}142\pm8{,}369$ & $271.9\pm17.0$ & 0.572\\\bottomrule
+\end{tabular}
+\caption{CartPole entropy ablation (A3C, 2 workers, $n=5$), 5 seeds, same source pattern as above. Entropy is the mean of the last 3 logged rows. All arms reach 195 in 5/5 seeds. Welch $p$ against $\beta=0.01$: steps, $0.76$ ($\beta=0$) and $0.25$ ($\beta=0.05$); final-50 return, $0.36$ and $0.46$.}
+\end{table}
+No effect of the entropy bonus can be claimed. The paper's justification (avoiding premature convergence on hard-exploration tasks) does not apply to CartPole, which is easy; with 5 seeds I can only rule out differences of the order of 30\,\% in steps to threshold. The final entropy differs by at most 0.024 nats across arms, so at these coefficients the bonus does little to the policy's final stochasticity.
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{figures_kaggle/cartpole_ablation_entropy.png}
+\caption{Entropy ablation curves (\texttt{figures\_kaggle/cartpole\_ablation\_entropy.png}).}
+\end{figure}
+
+\subsection{Acrobot: not solved}
+Acrobot gives $-1$ per step and a uniform-random policy rarely finishes an episode (the journal records 1 success in 100 random episodes with mean return $-499.96$; I did not re-measure this).
+Once $V\approx-1/(1-\gamma)=-100$ everywhere the advantage is zero and learning stalls, so success depends on a lucky early finish. Extensive tuning attempts (different $\epsilon$, learning rates, $\beta$, $\gamma$, $n$, advantage normalisation) never left $-500$ until two changes were made: observation scaling by random-policy standard deviation and policy-head gain 1.0. Those tuning runs were scratch and are not committed, so they cannot be audited.
+In the committed grid, 0 of 12 speedup runs (A3C and A2C at 3 widths, 2 seeds each) reached $-100$; all final greedy evaluations are $-500$. Among the ablation arms ($n=1,5,20$, $\beta=0,0.01,0.05$, 2 seeds each) only $n=20$ seed 0 reached the threshold, at 382{,}440 steps ($-294.7$ final-50 mean over both seeds is the average of $-89$ and $-500$, not a typical run).
+A2C with 4 envs seed 1 had a final-50 training mean of $-149$ without crossing $-100$. The local single-seed Acrobot throughput run (45 s cap) also reached 0 of 6. The Acrobot throughput numbers (Kaggle A3C 3.3\,k, 6.1\,k, 6.9\,k steps/s for 1, 2, 4 workers, 2 seeds) are the only part I can report; they give no information on learning. No claim about A3C on Acrobot can be made from these runs, and the paper's speedup and ablation conclusions cannot be tested there without further tuning.
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\textwidth]{figures_kaggle/acrobot_speedup.png}
+\caption{Acrobot speedup grid (\texttt{figures\_kaggle/acrobot\_speedup.png}); no arm reached the threshold, so only throughput is informative.}
+\end{figure}
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item This is not a reproduction of any number in the paper. No Atari, TORCS, MuJoCo or Labyrinth results exist here, and the paper's PDF is not committed, so I compare only qualitatively to the claims as the journal records them.
+\item Wall-clock speedups are from a shared Kaggle CPU with unknown core count and a loaded Mac; they are indicative only. The ablation runs ran two jobs at a time, so their wall-clock values are not clean (only steps and returns are used from them).
+\item $n=5$ seeds on CartPole, 2 on Acrobot, one environment per claim. Differences below roughly 30\,\% of the mean are not resolved. No multiple-comparison correction was applied to the Welch $p$-values quoted.
+\item The A3C-versus-A2C conclusion is limited to a 64-unit MLP and a Python environment; whether A3C wins with a convolutional network or an expensive simulator was not tested.
+\item The threshold is crossed on a training moving average; greedy policies at that point are not reliably above 195 (Section 5.1).
+\item The explanation for why $n=1$ wins and why batching beats extra processes is a hypothesis; neither was isolated by experiment.
+\item Hogwild runs are not bit-reproducible by design (only the 1-worker case is). The journal's Acrobot tuning history is not backed by committed logs.
+\item The journal's area-under-curve column was not recomputed; I report steps to threshold and final-50 return instead.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written actor-critic gradient is correct: worst per-tensor median relative error $1.3\times10^{-11}$ over 24 cases, and three injected bugs sit 8 to 9 orders of magnitude above the correct floor in the sweep (\texttt{logs/gradcheck.log}).
+\item A3C with lock-free shared parameters trains CartPole to the 195 training criterion in 5 of 5 seeds at every width, with mean gradient staleness of at most $0.002$.
+\item Parallelism cuts wall-clock to threshold 2.29-fold at 4 workers without a detectable cost in steps, but a batched synchronous A2C does equally well on one core; asynchrony brought no measurable advantage here.
+\item 1-step returns reached the threshold in half the steps of 5-step returns on CartPole, contrary to the paper's default; this is specific to this loss scaling, environment and tuning.
+\item The entropy bonus has no resolvable effect on CartPole at $n=5$.
+\item Acrobot was not solved in the committed grid and supports no conclusion.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, eps sweep, stop-gradient and return checks & \texttt{35\_a3c/logs/gradcheck.log}, \texttt{gradcheck.json}; Kaggle repeat \texttt{logs\_kaggle/gradcheck.json}\\
+CartPole speedup table, staleness, greedy evaluation & 30 files \texttt{35\_a3c/logs\_kaggle/}\allowbreak\texttt{cartpole-a\{2,3\}c-}\allowbreak\texttt{w*-n5-b0.01-s*.json}\\
+$n$-step and entropy ablations, final entropy & 25 files \texttt{35\_a3c/logs\_kaggle/cartpole-abl-*.json}\\
+Acrobot results and stop reasons & 22 files \texttt{35\_a3c/logs\_kaggle/acrobot-*.json}\\
+job status (77 jobs, exit code 0) & \texttt{35\_a3c/logs\_kaggle/driver\_summary.json}\\
+local 3-seed CartPole run, 1-seed Acrobot throughput & \texttt{35\_a3c/logs/local-*.json}, \texttt{localac-*.json}\\
+Welch tests, ratios, sample standard deviations & recomputed from those files for this report\\
+figures & \texttt{35\_a3c/figures\_kaggle/}, \texttt{35\_a3c/figures/}\\
+Acrobot random-policy success rate, tuning history, paper claims & \texttt{35\_a3c/JOURNAL.md}, Entries 1, 4 (not independently verified)\\
+code & \texttt{35\_a3c/a3c.py}, \texttt{train.py}, \texttt{run\_kaggle.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+The journal has two sections both headed ``Entry 5'' (wandb and the Kaggle run); the Kaggle numbers in it were rechecked here and agree with the raw logs apart from the population-versus-sample standard deviation.
+
+\end{document}
