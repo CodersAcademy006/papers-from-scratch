@@ -1,0 +1,182 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing BERT in NumPy with a hand-written backward pass\\[2pt]
+\large Devlin, Chang, Lee and Toutanova, NAACL 2019, arXiv:1810.04805}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented BERT's pre-training in NumPy: a bidirectional post-LN Transformer encoder with learned token, segment and
+position embeddings, a masked-language-model (MLM) head whose decoder is tied to the token embeddings, and a next-sentence-prediction
+(NSP) head, all with a hand-derived backward pass. The backward pass matches central finite differences on all 46 parameter tensors
+(worst per-tensor median relative error $1.5\times10^{-8}$) and three injected bugs are caught (errors $0.36$ to $1.0$). The model is tiny
+(1.87M parameters, 8\,000-word vocabulary, WikiText-2, 3\,000 steps of batch 64, one seed), so nothing here is comparable to the paper's
+numbers; the paper's model has about 60 times more parameters and was trained for over 300 times more steps. At this scale the MLM+NSP model reaches
+validation MLM perplexity $178.0$ (accuracy $25.0$\,\%) against a unigram baseline of $629.4$ ($7.6$\,\%), and an NSP accuracy of $64.0$\,\%
+on 1\,000 pairs (a model whose NSP head is never trained sits at $47.1$\,\%). The ablation without the NSP loss reaches perplexity $166.6$
+(accuracy $26.1$\,\%), 1.1 accuracy points better. With one seed I cannot say whether that gap is the effect of NSP or training noise.
+Fine-tuning on GLUE or SQuAD, the paper's actual evidence, was not attempted.
+\end{abstract}
+
+\section{The paper and what it claims}
+BERT pre-trains a deep bidirectional Transformer encoder on two self-supervised objectives and transfers it to downstream tasks by fine-tuning.
+The input is \texttt{[CLS]} $A$ \texttt{[SEP]} $B$ \texttt{[SEP]}, and each position receives the sum of a token, a segment and a position embedding,
+$e_t=E_{\mathrm{tok}}[x_t]+E_{\mathrm{seg}}[s_t]+E_{\mathrm{pos}}[t]$.
+
+\textbf{MLM.} A random 15\,\% of positions are selected; of those, 80\,\% are replaced by \texttt{[MASK]}, 10\,\% by a random token and 10\,\% are kept. With $\mathcal M$ the selected set and $h_i$ the final hidden state,
+\begin{equation}
+z_i=\mathrm{LN}\big(\mathrm{GELU}(W_m h_i+b_m)\big),\qquad
+\ell_i = z_i E_{\mathrm{tok}}^{\top}+b_{\mathrm{out}},\qquad
+\mathcal L_{\mathrm{MLM}}=-\tfrac1{|\mathcal M|}\sum_{i\in\mathcal M}\log\mathrm{softmax}(\ell_i)_{x_i}.
+\end{equation}
+\textbf{NSP.} With probability $1/2$ the segment $B$ is the true next sentence (IsNext), otherwise a random sentence (NotNext). The released code classifies the final \texttt{[CLS]} vector through a tanh pooler:
+$p=\tanh(W_p h_{\mathrm{CLS}}+b_p)$, $\mathcal L_{\mathrm{NSP}}=-\log\mathrm{softmax}(W_n p+b_n)_y$, and the total loss is $\mathcal L_{\mathrm{MLM}}+\mathcal L_{\mathrm{NSP}}$.
+
+\textbf{Encoder block} (post-LN, as in the original Transformer, with GELU in the feed-forward network):
+\begin{equation}
+y=\mathrm{LN}\big(h+\mathrm{Drop}(\mathrm{MHA}(h))\big),\qquad h'=\mathrm{LN}\big(y+\mathrm{Drop}(W_2\,\mathrm{GELU}(W_1y+b_1)+b_2)\big).
+\end{equation}
+The recipe quoted in the journal for the paper is Adam with learning rate $10^{-4}$, $\beta=(0.9,0.999)$, weight decay 0.01, 10\,k warmup steps then linear decay,
+dropout 0.1, batch $256\times512$ tokens for 1M steps on BooksCorpus and Wikipedia. The paper's evidence is downstream accuracy after fine-tuning,
+which is outside this report. This report asks two narrower questions: is an independent NumPy backward pass for the full pre-training graph correct, and
+does the pre-training pipeline learn both objectives at small scale, with and without the NSP loss?
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Scale.} 4 layers, hidden size 128, 4 heads ($d_k=32$), feed-forward width 512, maximum length 64: 1\,867\,330 parameters (logged), versus 110M for BERT-base. About 1.02M of the parameters are the tied embedding matrix. Training is 3\,000 steps of batch 64, that is 192\,000 sentence pairs, versus 1M steps of batch 256.
+\item \emph{Vocabulary.} A word-level, lower-cased vocabulary of 8\,000 entries (5 special tokens plus the 7\,995 most frequent training words) instead of 30k WordPiece. 9.55\,\% of training tokens map to \texttt{[UNK]}; \texttt{[UNK]} and special tokens are never selected for masking.
+\item \emph{Sentence pairs.} Sentences are split at \texttt{.}, \texttt{!}, \texttt{?} inside each WikiText paragraph; $A$ is a sentence, $B$ is the next sentence of the same paragraph or a random sentence from the whole training set. The pair is truncated to 64 tokens in total (about 50 on average per the journal; I did not recompute this). The paper packs several sentences up to 512 tokens.
+\item \emph{Optimiser.} AdamW with learning rate $7\times10^{-4}$ (untuned), 250 warmup steps, linear decay, gradient-norm clip 1.0, decoupled weight decay 0.01 on matrices only. The decay is tied to the wall-clock budget as well as to the step count (progress $=\max(\text{step}/\text{steps},\text{elapsed}/\text{budget})$); the budget was not reached in either run, so the schedule followed the step count.
+\item \emph{Dropout} (0.1) is applied after the embedding LayerNorm, to each sub-layer output and to the feed-forward output. There is no dropout on the attention probabilities.
+\item \emph{Random-token replacement} draws uniformly from the non-special vocabulary. LayerNorm uses $\epsilon=10^{-12}$ and initialisation is $\mathcal N(0,0.02^2)$.
+\item \emph{The ``no NSP'' ablation} removes the NSP loss only. The input pipeline is unchanged: half of the $B$ segments are still random sentences and the segment embeddings are still used. It is therefore not the paper's no-NSP setting (contiguous text from one document) and differs from it in the input distribution.
+\item \emph{Fine-tuning} on GLUE and SQuAD is not implemented.
+\end{itemize}
+
+\subsection{Code and the hand-written backward pass}
+\texttt{bert.py} contains the model, \texttt{data.py} the WikiText-2 reader, vocabulary, NSP pairs and masking, \texttt{train.py} the optimiser and logging. No autodiff or attention library is used. Per the journal, the attention and LayerNorm backward were adapted from the repository's Transformer implementation (paper 18); the biases on all attention projections, GELU, the learned position and segment embeddings, the embedding LayerNorm, the MLM gather and tied decoder and the pooler/NSP head are new. Padding is handled by masking padded keys in the softmax. The MLM logits are computed only at the selected positions (about 6.4 per sequence in the logged batches), which keeps the $|{\mathcal V}|$-way softmax cheap.
+
+The backward formulas coded by hand are the following.
+\begin{itemize}\itemsep0pt
+\item Softmax cross-entropy over the selected positions: $\partial\mathcal L/\partial\ell_i=(\mathrm{softmax}(\ell_i)-e_{x_i})/|\mathcal M|$. The tied embedding receives two gradient terms: the decoder side $(\partial\mathcal L/\partial\ell)^{\top}z$ and the input side, a scatter-add (\texttt{np.add.at}) of the embedding-level gradient into the rows of the tokens that occurred. Omitting the first term is the injected bug \texttt{tie}.
+\item LayerNorm with $\hat x=(x-\mu)/\sigma$ and $\partial\mathcal L/\partial\hat x=g\odot\partial\mathcal L/\partial y$: $\ \partial\mathcal L/\partial x=\sigma^{-1}\big(\partial\hat x-\overline{\partial\hat x}-\hat x\,\overline{\partial\hat x\odot\hat x}\big)$, with bars denoting the mean over the feature axis.
+\item Attention: with $a=\mathrm{softmax}(QK^\top/\sqrt{d_k})$ and $\partial a=\partial c\,V^\top$, the score gradient is $a\odot(\partial a-\sum_j a_{\cdot j}\partial a_{\cdot j})/\sqrt{d_k}$, then $\partial Q=\partial s\,K$ and $\partial K=\partial s^{\top}Q$. Dropping the $1/\sqrt{d_k}$ is the injected bug \texttt{scale}.
+\item GELU in its tanh form $x\Phi_{\tanh}(x)=\tfrac12x(1+t)$, $t=\tanh(c(x+0.044715x^3))$, $c=\sqrt{2/\pi}$: derivative $\tfrac12(1+t)+\tfrac12x(1-t^2)c(1+3\cdot0.044715x^2)$. Dropping the cubic term is the injected bug \texttt{gelu}.
+\item The key bias $b_k$ has an exactly zero gradient, since adding a per-query constant to all scores leaves the softmax unchanged.
+\end{itemize}
+
+\section{Verification of the backward pass}
+\texttt{test\_gradcheck.py} runs in float64 on a small configuration (vocabulary 17, $d=8$, 2 layers, 2 heads, a padded batch of 4 sequences of lengths 7, 5, 6, 4 with two segments, 7 masked positions, MLM plus NSP loss, dropout off). All parameters are shifted by $\mathcal N(0,0.3^2)$ noise so that LayerNorm and attention are not at a degenerate initialisation. For each of the 46 tensors it perturbs up to 30 randomly chosen entries by $\pm\varepsilon$ (central differences, $\varepsilon=10^{-6}$) and records the relative error $|g-n|/\max(10^{-8},|g|+|n|)$. The per-tensor pass rule is a median below $10^{-5}$.
+
+\begin{itemize}\itemsep0pt
+\item \textbf{Result.} All 46 tensors pass; the worst per-tensor median is $1.45\times10^{-8}$ and the largest single-entry error is $3.0\times10^{-6}$ (\texttt{pool.W}). A second configuration (1 head, MLM loss only) gives a worst median of $8.0\times10^{-9}$.
+\item \textbf{Zero-gradient tensors.} For $b_k$ the analytic gradient and finite difference are both zero; the test checks this in absolute terms (analytic $<10^{-12}$, finite difference $<10^{-8}$) and the printed median of 0 reflects that special rule, not a relative-error measurement. The same holds for the NSP tensors in the MLM-only configuration.
+\item \textbf{Noise versus bug.} Repeating at $\varepsilon=10^{-3},10^{-5},10^{-7}$ gives worst medians $8.9\times10^{-7}$, $1.1\times10^{-9}$, $1.3\times10^{-7}$: error falls and then rises again, the signature of truncation and round-off, not a floor that $\varepsilon$ cannot move.
+\item \textbf{Injected bugs.} \texttt{scale} gives worst median $0.36$, \texttt{gelu} $0.59$ and \texttt{tie} $1.00$; all three exceed the $10^{-3}$ detection threshold by more than two orders of magnitude.
+\item \textbf{Not covered.} Dropout is off in the gradcheck, so the dropout mask multiplications in the backward pass are verified by construction only. The 30-entry sampling means untested entries exist in every large tensor.
+\item \textbf{Re-run.} \texttt{logs/gradcheck\_rerun\_1224.log} (a clean checkout after merging) is byte-identical to \texttt{logs/gradcheck.log}.
+\end{itemize}
+
+\section{Experimental setup}
+\textbf{Data.} WikiText-2 raw, downloaded from the public Hugging Face parquet files at run time. After lower-casing, dropping headings and keeping paragraphs with at least two sentences of at least four tokens: 14\,563 training paragraphs (79\,878 sentences, 1\,975\,395 tokens) and 1\,563 validation paragraphs. The validation set is 1\,000 fixed sentence pairs (seed 123) with fixed masking, containing 6\,167 masked positions (5\,003 \texttt{[MASK]}, 592 random, 572 kept). The positions are not logged directly; I recovered the counts as the only integer solution I found within a plausible search range that is consistent with the four logged accuracies, so treat them as inferred. Training pairs and masks are freshly sampled every step, so there is no epoch structure.
+
+\textbf{Runs.} Two runs, \texttt{main} (MLM+NSP) and \texttt{noNSP}, were executed in parallel on a Kaggle CPU kernel (\texttt{pfs19-bert-cpu}) with 2 BLAS threads each, 3\,000 steps of batch 64, seed 0, evaluation every 250 steps. Both runs use the same seed, hence identical initial weights and identical training batches; the only difference is whether the NSP loss enters the gradient. Both completed all 3\,000 steps (\texttt{stopped\_early} false; 154.4 and 152.9 minutes; cumulative average of about 1\,040 and 1\,050 real tokens per second at the end; the 207-minute deadline was not reached). The full-run console logs and wandb data were not committed; the record is the two JSON files. The journal says the wandb sync failed on the kernel, which I cannot confirm from a committed file. An earlier local smoke run (40 steps, real data) is in \texttt{logs/smoke/}.
+
+\textbf{Baselines.} The unigram baseline predicts from training word frequencies at the validation masked positions: perplexity $629.4$, and an accuracy of $7.59$\,\% for always predicting the most frequent word.
+
+\textbf{Statistics.} A single seed per configuration, so there is no standard deviation over runs. Binomial standard errors on the 6\,167 masked positions are about $0.55$ points for an accuracy near $25$\,\%, and $1.5$ points for the NSP accuracy on 1\,000 pairs. These describe the finite validation set, not the variation between training runs.
+
+\section{Results}
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}\toprule
+run & val MLM ppl & MLM acc (\%) & acc \texttt{[MASK]} (\%) & acc random (\%) & acc kept (\%) & val NSP acc (\%)\\\midrule
+unigram baseline & 629.4 & 7.59 & -- & -- & -- & --\\
+MLM + NSP & 178.0 & 25.04 & 20.63 & 15.88 & 73.08 & 64.0\\
+MLM only (no NSP loss) & 166.6 & 26.14 & 21.65 & 16.72 & 75.17 & 47.1 (head untrained)\\\bottomrule
+\end{tabular}}
+\caption{Final validation metrics at step 3\,000, one seed. Source: \texttt{logs/main.json}, \texttt{logs/noNSP.json} (fields \texttt{final\_*} and \texttt{unigram\_*}).}
+\label{tab:final}\end{table}
+
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{rcccccc}\toprule
+step & ppl (NSP) & ppl (no NSP) & acc (NSP) & acc (no NSP) & NSP acc (NSP) & NSP acc (no NSP head)\\\midrule
+250 & 641.4 & 641.3 & 8.9 & 8.8 & 49.6 & 50.4\\
+1\,000 & 377.3 & 372.8 & 16.0 & 16.0 & 50.3 & 49.4\\
+1\,750 & 266.3 & 271.3 & 20.6 & 20.5 & 50.5 & 48.1\\
+2\,000 & 230.6 & 236.3 & 22.1 & 22.6 & 60.5 & 47.8\\
+2\,500 & 191.6 & 183.7 & 24.4 & 25.2 & 64.5 & 48.2\\
+3\,000 & 178.0 & 166.6 & 25.0 & 26.1 & 64.0 & 47.1\\\bottomrule
+\end{tabular}}
+\caption{Validation trajectory (accuracies in \%). Source: the \texttt{hist} arrays in \texttt{logs/main.json} and \texttt{logs/noNSP.json}, 12 evaluations per run.}
+\label{tab:traj}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/training_curves.png}
+\caption{Training and validation curves for both runs (\texttt{figures/training\_curves.png}).}
+\end{figure}
+
+\subsection{What the numbers show}
+\textbf{Both objectives are learned.} MLM accuracy rises from the unigram level (7.6\,\%) to 25--26\,\%, and perplexity falls from 641 at step 250 to 178 and 167. The model has not converged: both validation curves are still falling at step 3\,000, with perplexity dropping by 14 to 17 over the final 500 steps while the learning rate decays to zero. Accuracy is highest on kept (unmasked) positions (73--75\,\%), which only requires copying the input through the network, and lowest on randomly replaced positions (16--17\,\%), where the input token is misleading.
+
+\textbf{NSP is learned late.} The NSP head stays at chance for the first 1\,750 steps (validation accuracy 49.6 to 51.5\,\%, training NSP loss within 0.002 of $\ln2=0.693$ up to step 1\,500), then validation accuracy jumps to 60.5\,\% at step 2\,000 and reaches 64.0\,\% at step 3\,000. A random negative drawn from anywhere in the corpus is a topic-level discrimination task, so $64$\,\% means the model is still far from solving even this easy version; the paper's own NSP accuracy is not quoted in the journal, so I make no comparison. The model without the NSP loss stays at 47 to 50\,\%, as expected for an untrained head; $47.1$\,\% is 1.8 binomial standard errors below $50$\,\% and is consistent with an uneven class balance in a sample of 1\,000 pairs. The jump between steps 1\,750 and 2\,000 is a single evaluation point of a single run, so its position is not resolved more precisely than that.
+
+\textbf{The no-NSP model is ahead on MLM at the end.} The gap is 11.4 perplexity points ($\ln(178.0/166.6)=0.066$ nats) and 1.10 accuracy points. The curves coincide within noise for the first 1\,750 steps and separate after step 2\,000, which is when NSP starts to be learned. The accuracy gap is $1.4$ unpaired binomial standard errors of the difference ($\sqrt2\times0.55=0.78$); a paired test on per-position predictions would be tighter, but those predictions were not saved. The variation between training seeds was not measured at all. Both runs share initialisation, data order and dropout draws, so the comparison isolates one change, but a different trajectory through a single run can still diverge for reasons unrelated to NSP. I therefore report the gap as observed in this pair of runs and draw no conclusion about whether NSP helps or hurts MLM. The journal links the gap to later literature finding that NSP adds little; that literature is not checked here.
+
+\textbf{Gradient clipping is almost always active.} The global gradient norm exceeded the clip threshold of 1.0 at 94\,\% of the logged steps (every 10th step) in both runs, and at essentially all steps after 500 (100\,\% for MLM+NSP, 99.6\,\% for no NSP). The late-training gradient norm is larger with NSP (median over the run 1.95 versus 1.87; $3.4$ versus $2.3$ at step 3\,000, with spikes to 7.2 versus a maximum of 2.8). Because the clip rescales every update to unit norm, one untested explanation of the MLM gap is that the NSP gradient takes a share of a fixed-size update. I did not test this, for instance by comparing runs at a lower learning rate or with a loss weight on NSP.
+
+\subsection{Attention}
+\begin{figure}[H]\centering
+\includegraphics[width=0.86\textwidth]{figures/attention_main.png}
+\caption{Attention maps of the MLM+NSP model for validation example 0, every head of all four layers (\texttt{figures/attention\_main.png}; the no-NSP counterpart is \texttt{figures/attention\_noNSP.png}).}
+\end{figure}
+Counting layers from 0 as in the figure, layer~1 heads show strong diagonal and near-diagonal structure (attention to neighbouring tokens), layer~0 has vertical stripes (attention to a few fixed tokens), and layer~3 concentrates on a few positions near the segment boundary and at the end of the sequence. This is a qualitative reading of one example; I did not quantify it, and the last-layer attention entropy logged during training falls from 3.82 nats at step 10 to 3.28 (with NSP) and 3.15 (without) at step 3\,000.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item No result in this report is comparable with a number in the paper. The paper's evidence is downstream fine-tuning accuracy, which was not run; the model is also under-trained (still improving at 3\,000 steps).
+\item One seed per configuration; the 1.1-point MLM gap between the two runs is not resolved against training noise, and no significance test is possible.
+\item The no-NSP ablation keeps random-sentence inputs and segment embeddings, so it is not the paper's ablation.
+\item The vocabulary is word-level with 9.55\,\% unknown tokens, which lowers the achievable accuracy and makes perplexity incomparable with WordPiece models.
+\item The learning rate $7\times10^{-4}$ was not tuned; the journal notes a planned fallback of $3\times10^{-4}$ that was not needed.
+\item The numerical check of the backward pass uses dropout 0 and a toy size; the training-size model (including dropout) was not finite-difference checked.
+\item The journal's note of a 60-step local run with perplexity 1\,549 has no committed log; the committed smoke log has 40 steps and perplexity 1\,722.8. The journal quotes the smoke unigram accuracy as 7.8\,\%; on the 1\,000-pair validation set of the full run it is 7.59\,\%.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward pass for the complete BERT pre-training graph is correct at toy size: worst per-tensor median error $1.5\times10^{-8}$ over 46 tensors, three injected bugs detected with errors of $0.36$ to $1.0$ (Section~3).
+\item The pipeline trains: both models improve MLM perplexity from 641 to 178 and 167 (unigram baseline 629) in 3\,000 steps, with accuracy $25.0$\,\% and $26.1$\,\% (Table~\ref{tab:final}).
+\item The NSP objective is learned by the model that has it ($64.0$\,\% against $47.1$\,\% for an untrained head, about nine standard errors above chance), but only after about 1\,750 steps (Table~\ref{tab:traj}).
+\item In this pair of runs the model without the NSP loss is $1.1$ accuracy points and 11 perplexity points better. This is a single-seed observation and does not establish an effect of NSP in either direction.
+\item Not shown: any downstream accuracy, scaling toward the paper's size, or seed variance. These are the natural next steps, with a second and third seed of both runs first.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck medians, eps sweep, injected bugs & \texttt{19\_bert/logs/gradcheck.log}, identical \texttt{gradcheck\_rerun\_1224.log}\\
+final metrics (Table~\ref{tab:final}), parameters, minutes, data statistics & \texttt{19\_bert/logs/main.json}, \texttt{noNSP.json} (\texttt{result})\\
+validation trajectory (Table~\ref{tab:traj}) & \texttt{hist} arrays of the same files\\
+gradient norms, clipping fractions, entropy, tokens per second, NSP loss & \texttt{train\_hist} arrays of the same files (every 10th step)\\
+masked-position count 6\,167 & inferred from the four logged accuracies in \texttt{main.json}\\
+smoke run (40 steps) & \texttt{19\_bert/logs/smoke/}\\
+figures & \texttt{19\_bert/figures/}\\
+history, deviations, plan & \texttt{19\_bert/JOURNAL.md}, Entries 1--4\\
+code & \texttt{19\_bert/bert.py}, \texttt{data.py}, \texttt{train.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+Paper details (learning rate, warmup, batch size, steps, NSP and MLM definitions) are taken from the journal's reading notes;
+the paper PDF is not in the repository and was not re-read for this report.
+
+\end{document}
