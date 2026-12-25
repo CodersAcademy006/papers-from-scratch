@@ -1,0 +1,196 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Long Short-Term Memory in NumPy with a hand-written backward pass\\[2pt]
+\large Hochreiter and Schmidhuber, Neural Computation 9(8), 1997 (no arXiv id)}
+\author{}
+\date{25 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the 1997 LSTM (memory cell blocks with input and output gates, no forget gate, constant error carousel,
+truncated online RTRL) in NumPy and ran the paper's first experiment, the embedded Reber grammar, on Kaggle CPU kernels.
+\textbf{This is a negative result, not a reproduction.} Across 24 distinct trials (two architectures, three learning rates, 3 to 5
+seeds, up to 150\,000 training sequences each), \textbf{1 trial solved the task} (4 blocks of size 1, learning rate 0.1, seed 3,
+solved at 33\,000 sequences). The paper reports success in 97 to 100\,\% of trials (as quoted in the journal, not re-read). The 95\,\% Wilson interval for my success rate is
+0.7\,\% to 20\,\%. The other 23 trials ended at 72 to 99.9\,\% test symbol accuracy; 9 of the 24 sit near 0.97. The backward pass is
+correct: it agrees with central finite differences (median relative error at most $5.6\times10^{-7}$ per tensor at $\varepsilon=10^{-6}$)
+and with truncated BPTT to $5.6\times10^{-17}$, and three injected bugs are caught. A second Kaggle run intended to add seeds was cut by a stage
+timeout after 16 of its 30 planned trials, and 10 of those 16 were bit-for-bit repeats of trials from the first run. The journal
+attributes the plateau to saturated logistic outputs, diagnosed on one local seed. The per-context accuracies logged on Kaggle point
+elsewhere for most trials, and I could not establish the cause.
+\end{abstract}
+
+\section{Paper and its claims}
+The paper's memory cell block has input gate $y^{in}$, output gate $y^{out}$, and an internal state with a fixed self-connection of weight 1
+(the constant error carousel). With logistic gates, $g(x)=4\sigma(x)-2$ and $h(x)=2\sigma(x)-1$:
+\begin{align}
+s_c(t) &= s_c(t-1) + y^{in}(t)\,g\big(\mathrm{net}_c(t)\big),\\
+y^{c}(t) &= y^{out}(t)\,h\big(s_c(t)\big),\qquad
+y^{k}(t) = \sigma\Big(\textstyle\sum_{c} w_{kc}\,y^{c}(t)\Big).
+\end{align}
+Gates and cell inputs read the previous outputs $y(t-1)$ of all non-gate units. Learning is a hybrid of truncated BPTT and RTRL:
+partial derivatives of $\mathrm{net}_c$, $\mathrm{net}_{in}$, $\mathrm{net}_{out}$ with respect to $y(t-1)$ are set to zero, so error flows
+back across time only through $s_c$, and weights are updated online, at every time step.
+Experiment 1 (Sec.~5.1) uses the embedded Reber grammar, where the symbol after the inner string must equal the second symbol of the
+string (T or P), a lag of about 9 to 10 steps for the memory. A trial counts as solved when, for every symbol of all training and all
+test strings, the output units for the legal successors are the most active ones (Sec.~5.1.3). The paper's Table 1, as quoted in the journal, reports 97 to 100\,\% success and 8\,440 to 39\,740 training sequences to
+solve. The paper PDF is a local, gitignored copy and was not re-read for this report.
+
+\section{Implementation}
+\subsection{Deviations and choices (stated first)}
+\begin{itemize}\itemsep0pt
+\item \emph{No forget gate}, as in the 1997 paper. Modern LSTMs differ.
+\item \emph{Cap.} Each trial stops at 150\,000 sequences if unsolved. The paper stops each trial at success, so a trial of mine that is
+ still improving at the cap is a failure by my rule only.
+\item \emph{Seeds.} The Kaggle runs use seeds 0 to 4 (4--1) and 0 to 2 (3--2). The seed fixes both the weight initialisation and the train/test
+ string sets (\texttt{set\_seed} equals \texttt{seed}), so a seed difference also changes the data. 256 training strings and 256 disjoint test strings per seed.
+\item \emph{Output gate bias of the fourth block} of the 4--1 network is $-4$; the paper's value is not given in the journal.
+\item \emph{Gradient.} The analytic gradient is the paper's truncated gradient, not the exact BPTT gradient.
+\end{itemize}
+\subsection{What was built}
+\texttt{lstm.py} (99 lines) holds the network: 7 inputs, 7 outputs, $B$ blocks of size $S$ ($B\times S=4\times1$ with 264 weights, or $3\times2$ with 276
+weights), output layer fed by the memory cells only with no output bias, weights uniform in $[-0.2,0.2]$, output-gate biases $-1,-2,-3(,-4)$.
+\texttt{reber.py} generates the grammar and the legal-successor sets. \texttt{run\_experiment.py} runs trials in a process pool. The online rule
+\texttt{lstm.rtrl} carries $\partial s/\partial w$ forward by the truncated RTRL recursion and updates weights at every time step with plain SGD.
+The first sweep (\texttt{logs/results\_batch\_update\_old.json}) summed the gradient over each sequence and updated once per sequence; the
+journal (Entry 2) identifies this as a departure from the paper's online learning and replaced it. That earlier sweep is not used for any claim here.
+
+\section{Verification}
+\texttt{test\_gradcheck.py} perturbs 25 random entries per tensor in float64 and reports the median relative error with an absolute floor of $10^{-8}$.
+The numeric reference holds $y(t-1)$ fixed, which is the paper's truncation, so it checks the truncated gradient, not the full BPTT gradient.
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccc}\toprule
+$\varepsilon$ & $W_c$ & $W_{in}$ & $b_{in}$ & $W_{out}$ & $b_{out}$ & $W_o$\\\midrule
+$10^{-1}$ & 4.9e-5 & 3.0e-5 & 2.2e-3 & 8.4e-6 & 9.9e-4 & 1.4e-6\\
+$10^{-3}$ & 1.3e-8 & 2.4e-8 & 9.6e-8 & 3.1e-9 & 9.9e-8 & 2.5e-10\\
+$10^{-4}$ & 1.4e-9 & 5.9e-9 & 5.8e-10 & 2.5e-9 & 6.4e-10 & 6.4e-11\\
+$10^{-6}$ & 9.9e-8 & 5.6e-7 & 1.2e-8 & 1.5e-7 & 3.1e-9 & 2.0e-8\\
+$10^{-8}$ & 9.5e-6 & 5.3e-5 & 9.1e-6 & 3.7e-5 & 6.0e-7 & 2.4e-6\\
+$10^{-10}$ & 1.2e-3 & 5.6e-3 & 1.1e-3 & 8.2e-4 & 1.7e-4 & 1.1e-4\\\bottomrule
+\end{tabular}
+\caption{Median relative error per tensor against $\varepsilon$ (selected rows of the 10-row sweep). Source: \texttt{logs/gradcheck.log}. The curve is V shaped: truncation error on the large-$\varepsilon$ side, round-off on the small side, minimum near $10^{-4}$.}
+\label{tab:gc}\end{table}
+At $\varepsilon=10^{-6}$ all medians are at most $5.6\times10^{-7}$. The online RTRL rule agrees with the old truncated BPTT gradient with frozen weights to a
+maximum absolute difference of $5.55\times10^{-17}$ (loss difference $1.8\times10^{-15}$). Three negative controls are caught: error not accumulated in the carousel
+(worst median error $0.85$), a wrong $g'$ factor ($0.50$), and an RTRL recursion without the carry term (RTRL-versus-BPTT difference $0.20$). The Kaggle copy of the
+check (\texttt{logs\_kaggle/gradcheck.log}, and the version in \texttt{logs\_kaggle\_v2}) also ends in PASS; its numbers differ from the Mac log in a few entries
+(for example $b_{out}$ at $\varepsilon=10^{-4}$, $1.1\times10^{-9}$ against $6.4\times10^{-10}$), as expected from different BLAS builds.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{figures/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\section{Experimental setup}
+\textbf{Data.} Embedded Reber strings generated on the fly; per seed, 256 training and 256 disjoint test strings. For seed 0 the test strings average 18.5 transitions, and 126 of the 256 begin with the P branch.
+
+\textbf{Configurations.} Architecture $\in\{4\times1,\,3\times2\}$, learning rate $\in\{0.1,0.2,0.5\}$ (the paper's three), cap 150\,000 sequences, evaluation every 1\,000 sequences on all 512 strings. 19 metric keys per row in run 1 and 23 in run 2 (logged to wandb offline; no API key on the kernel, so no online record, the raw JSON is the record).
+
+\textbf{Run 1} (\texttt{logs\_kaggle}): Kaggle CPU kernel \texttt{pfs14-lstm-reber-cpu}, 18 planned and 18 finished trials (3 seeds $\times$ 6 configurations), wall time about 80 minutes according to the log timestamps.
+
+\textbf{Run 2} (\texttt{logs\_kaggle\_v2}): kernel \texttt{pfs14-lstm-reber2-cpu}, 30 planned trials (5 seeds $\times$ 6 configurations), adding per-context accuracy logging. Its notebook ended in status ERROR:
+the driver was killed by a stage timeout (\texttt{TimeoutExpired ... timed out after 7763 seconds} in \texttt{kaggle\_run.log}), so \textbf{only 16 trials finished and 14 never ran}.
+Finished: 4--1 at all three learning rates with 5 seeds each (15 trials), plus one 3--2 trial at learning rate 0.1. No 3--2 trial at learning rate 0.2 or 0.5 ran. The journal's build estimate of about 70 minutes was too low.
+
+\textbf{Overlap between the runs.} Training is deterministic given the seed. All 10 trials of run 2 that share (architecture, learning rate, seed) with run 1 reproduce its
+final accuracy and its full learning curve exactly (checked by comparing the \texttt{curve} arrays). Run 2 therefore added only 6 new trials, the 4--1 seeds 3 and 4 at three learning rates. The number of
+\emph{distinct} trials is $18+6=24$, not $18+16=34$. I use the 24 below. Statistics are sample standard deviations ($n-1$).
+
+\section{Results}
+\begin{table}[H]\centering\small
+\begin{tabular}{llcccc}\toprule
+arch (weights) & lr & $n$ & solved & test sym.\ acc.\ mean $\pm$ std & min--max\\\midrule
+4--1 (264) & 0.1 & 5 & 1 & $0.956\pm0.054$ & 0.862--1.000\\
+4--1 (264) & 0.2 & 5 & 0 & $0.929\pm0.054$ & 0.840--0.967\\
+4--1 (264) & 0.5 & 5 & 0 & $0.904\pm0.105$ & 0.723--0.973\\
+3--2 (276) & 0.1 & 3 & 0 & $0.965\pm0.021$ & 0.942--0.981\\
+3--2 (276) & 0.2 & 3 & 0 & $0.969\pm0.027$ & 0.950--0.999\\
+3--2 (276) & 0.5 & 3 & 0 & $0.939\pm0.029$ & 0.912--0.969\\\midrule
+all & & 24 & 1 & median $0.961$ & 0.723--1.000\\\bottomrule
+\end{tabular}
+\caption{Final test symbol accuracy after 150\,000 sequences (33\,000 for the solved trial) over the 24 distinct trials. Source: \texttt{logs\_kaggle/results.json} and \texttt{logs\_kaggle\_v2/results.json}, recomputed here. Symbol accuracy is not the paper's success criterion; success needs every symbol of every string right.}
+\label{tab:res}\end{table}
+
+\textbf{Success rate.} 1 of 24 against the paper's 97 to 100\,\%. The binomial probability of at most 1 success in 24 trials is $2\times10^{-34}$ if the true rate were 0.97, so
+this implementation does not reproduce the paper's success rate under the stated rule and cap. The solved trial reached the criterion at 33\,000 sequences, inside the paper's
+range of 8\,440 to 39\,740, so the code can solve the task, but one trial says nothing about its typical speed. Two 3--2 trials came close: 0.9991 (lr 0.2, seed 1) and 0.981 (lr 0.1, seed 0). The 4--1 versus 3--2 and learning-rate differences in
+Table~\ref{tab:res} are within one standard deviation at $n=3$ to $5$ and I draw no conclusion from them. The only difference this data resolves is solved versus not.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle/learning_curves.png}
+\caption{Test symbol accuracy against sequences seen for the 18 trials of run 1 (\texttt{figures\_kaggle/learning\_curves.png}). Most curves flatten near 0.97 after a few tens of thousands of sequences.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle/sequences_to_solve.png}
+\caption{Sequences until success; every bar in run 1 is at the cap, red meaning never solved (\texttt{figures\_kaggle/sequences\_to\_solve.png}). The single solved trial belongs to run 2, whose figure folder (\texttt{figures\_kaggle\_v2}) contains only the gradcheck summary.}
+\end{figure}
+
+For the solved trial (4--1, lr 0.1, seed 3) the curve in \texttt{results.json} reads 0.58 at 5\,000 sequences, 0.86 at 10\,000, 0.91 at 20\,000, 0.964 at 25\,000, 0.972 at 32\,000 and
+1.000 at 33\,000. It crosses the 0.97 plateau only in the last few thousand sequences, so the solution appears abruptly.
+
+\section{Analysis: where the failed trials fail}
+The 0.97 plateau has a simple arithmetic reading. If a network always predicts T after the inner string, it is wrong exactly on the second-last symbol of every P-branch string.
+On the seed-0 test set that is 126 wrong symbols out of 4\,748 ($=1-0.9735$), and the seeds 0 to 4 give $0.9721$ to $0.9740$. The final accuracies of the plateaued trials (0.9728, 0.9738, 0.9659, 0.9673) sit at or just below this value.
+That reading predicts that the logged context \texttt{E>P} (current symbol E, legal successor P only) has accuracy near zero. It does: in run 2, of the 15 unsolved trials with per-context logging, \textbf{10 have accuracy below 0.1 on this context}
+(eight are exactly 0.0), and it is the lowest-accuracy context in 10 of the 15. The context after the first X inside the inner string (\texttt{X>SX}) is below 1.0 in 8 of the 15 trials, with accuracies from 0.34 to 0.84.
+
+This differs from the journal's account, which (Entries 4 and 5) says that the stuck context is the symbol after the first X (144 of 144 cases wrong) and that the T/P symbol was
+at 1.0. That statement comes from one local debug run (3--2, lr 0.5, seed 1), not from the Kaggle logs, where the long-lag T/P memory itself is the most frequent failure. The two
+may both occur; the Kaggle logs do not show which comes first.
+The journal's mechanism for the \texttt{X>SX} case is that output units for S and X have pre-activation of about $-13$ to $-14$ (logistic slope $5\times10^{-5}$ to $5\times10^{-4}$ against a maximum of 0.25) and output weights $W_o$ of about 20 at lr 0.5, so the
+error signal vanishes. This was measured on one seed, locally, and is not in any committed log. I treat it as an unverified hypothesis. Whether the same saturation explains the \texttt{E>P} failures is untested.
+
+Further journal statements checked against the logs:
+\begin{itemize}\itemsep0pt
+\item ``The criterion was not the blocker'' (Entry 4). Consistent: the implementation takes the $|{\rm valid}|$ most active outputs and compares them to the legal set, which is the paper's rule.
+ The 0.3 threshold mentioned there is not in the paper.
+\item ``Untruncated BPTT did not resolve the context'' (Entry 5, worst relative error $2\times10^{-3}$ against finite differences). No log for this is committed; unverified.
+\item Two variants (multi-hot targets, negative input-gate biases) did not help over 90\,000 sequences (Entry 4): single local runs, no committed log.
+\item ``The first solved trial on Kaggle'' is correct; one earlier local seed solved (file \texttt{diag\_online\_seeds.log} in \texttt{logs}, seed 3 at about 57\,000 sequences, but that file reports per-position accuracies at 5 checkpoints and no success flag).
+\end{itemize}
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item \textbf{Cause of failure.} Not established. Candidates, all untested: saturated outputs with growing $W_o$, a detail of the paper's initialisation or bias settings, differences in the string sets or stopping rule, or a missing input-gate bias scheme for state drift (Sec.~4.8).
+No ablation was run; none of the journal's local variants has a committed log.
+\item \textbf{Sample.} 24 distinct trials, 3 to 5 per configuration. Run 2's 14 missing trials include every 3--2 run at learning rates 0.2 and 0.5 beyond seeds 0 to 2.
+\item \textbf{Cap and rule.} 150\,000 sequences per trial and the strict all-symbols rule. The paper's stopping protocol and its number of trials are as quoted in the journal.
+\item \textbf{Not run:} the adding problem, temporal order, and the other experiments of Sec.~5.2 onward, and Appendix A.2.
+\item \textbf{Paper numbers} (97 to 100\,\%, 8\,440 to 39\,740 sequences) are quoted from the journal; I did not re-read the paper.
+\item \textbf{Artifacts.} wandb ran offline and was not synced; the earlier batch-update sweep is superseded and unused.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written truncated-RTRL gradient is correct: median relative error at most $5.6\times10^{-7}$ at $\varepsilon=10^{-6}$ with a V shaped $\varepsilon$ sweep, $5.6\times10^{-17}$ agreement with truncated BPTT, and three injected bugs caught (\texttt{logs/gradcheck.log}).
+\item The paper's headline result is \emph{not} reproduced: 1 of 24 distinct trials solved the embedded Reber grammar, against 97 to 100\,\% reported (\texttt{logs\_kaggle/results.json}, \texttt{logs\_kaggle\_v2/results.json}).
+\item The task is learnable by this code: one trial solved at 33\,000 sequences and one 3--2 trial reached 0.9991.
+\item Most failed trials end at about 0.97 symbol accuracy, which equals the accuracy of a network that never learns the T/P memory. The per-context logs support this for 10 of 15 unsolved trials; the journal's saturated-output diagnosis was made on one local seed and was not verified on Kaggle.
+\item Run 2 added only 6 new trials: 10 of its 16 finished trials repeat run 1 exactly, and 14 planned trials did not run because of a stage timeout. The next step is a diagnostic ablation (bounded $W_o$ initialisation, input-gate biases, per-position logging) before more seeds.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{0.38\textwidth}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck sweep, medians, controls, RTRL difference & \texttt{14\_lstm/logs/gradcheck.log}, \texttt{logs\_kaggle/gradcheck.log}\\
+18 trials of run 1, final accuracies, cap & \texttt{14\_lstm/logs\_kaggle/results.json}\\
+16 finished trials of run 2, per-context accuracies, solved trial & \texttt{14\_lstm/logs\_kaggle\_v2/results.json}\\
+stage timeout (7763 s), failed notebook, gradcheck PASS on Kaggle & \texttt{14\_lstm/logs\_kaggle\_v2/kaggle\_run.log}, \texttt{logs\_kaggle/kaggle\_run.log}\\
+Table~\ref{tab:res}, overlap between runs, Wilson interval, binomial probability, plateau arithmetic & recomputed from the two \texttt{results.json} files and \texttt{reber.py} for this report\\
+local diagnosis (saturated outputs, BPTT check, variants) & \texttt{14\_lstm/JOURNAL.md} Entries 4 and 5 only; no committed log\\
+figures & \texttt{14\_lstm/figures/}, \texttt{figures\_kaggle/}, \texttt{figures\_kaggle\_v2/}\\
+code & \texttt{14\_lstm/lstm.py}, \texttt{reber.py}, \texttt{run\_experiment.py}, \texttt{test\_gradcheck.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
