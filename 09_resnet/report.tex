@@ -1,0 +1,165 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype,array}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Deep Residual Networks in NumPy with a hand-written backward pass\\[2pt]
+\large He, Zhang, Ren and Sun, CVPR 2016, arXiv:1512.03385}
+\author{}
+\date{25 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I implemented the CIFAR-10 ResNet-20 of Section 4.2 of the paper in NumPy, including convolution, spatial batch
+normalisation, the option-A identity shortcut and the full backward pass, and trained it on CPU. The backward pass agrees with
+central finite differences: isolated layers and a stride-2 residual block reach a worst relative error of $3\times10^{-8}$, and a
+composed-network check passes at its stated tolerance, although that check is limited by floating-point round-off and cannot test
+the conv-bias gradients (Section~\ref{sec:ver}). Training is a heavily reduced run: one seed, 8 epochs, the first 5\,000 of the 50\,000
+training images, 320 SGD steps, 70.6 minutes of wall time. It reaches $56.13\%$ test error after the last epoch ($55.42\%$ at the best epoch,
+which is chosen on the test set and therefore optimistic), against the paper's $8.75\%$ for full training (as quoted in my notes; I did not re-read
+the paper). This is not a reproduction of the paper's accuracy. The learning-rate
+schedule never fired, and test error moved by up to 15 points between consecutive epochs. The run shows that the network trains
+(training loss falls from 2.34 to 1.46, test error from 74\% to 56\%), and it shows nothing about residual connections versus plain
+networks, since no plain baseline was run, and nothing about depth.
+\end{abstract}
+
+\section{The paper and the claims relevant here}
+A residual block asks a stack of layers to fit $F(x):=H(x)-x$ rather than $H(x)$, and outputs
+\begin{equation}
+y = \mathrm{ReLU}\big(F(x,\{W_i\}) + x\big),\qquad F = \mathrm{BN}\big(W_2\,\mathrm{ReLU}(\mathrm{BN}(W_1 x))\big).
+\end{equation}
+The paper's motivation is the degradation problem: deeper plain networks reach higher \emph{training} error than shallower ones. When the
+channel count changes, the shortcut either zero-pads the identity (option A, no parameters) or applies a $1\times1$ projection
+$W_s x$ (options B and C). The CIFAR-10 network of Section 4.2 is a $3\times3$ convolution with 16 filters, then $3$ stages of $n$
+blocks with $\{16,32,64\}$ filters on $\{32,16,8\}$ pixel maps (stride-2 first block of stages 2 and 3), global average pooling and a
+10-way linear layer: $6n+2$ weighted layers, and $n=3$ gives ResNet-20. The recipe is SGD with momentum $0.9$, weight decay $10^{-4}$,
+learning rate $0.1$ divided by 10 at 32k and 48k iterations and stopped at 64k, batch 128, He initialisation, batch normalisation after
+each convolution, pad-4 random crop plus horizontal flip, and single-view testing on a 45k/5k split. The paper's ResNet-20 test error
+is $8.75\%$; this number is taken from my project notes, which quote Table~6, and the paper PDF is not in the repository.
+
+What I test: that an independent NumPy implementation of the architecture has a correct gradient, and that it trains. What I cannot test
+with the compute used: the paper's accuracy, the degradation claim, or the effect of depth (only $n=3$ was built).
+
+\section{Implementation}
+\subsection{Deviations from the paper (stated before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Training budget.} 5\,000 training images (the first 5\,000 of the concatenated training batches; class balance of this subset was not
+ checked), 8 epochs of 40 batches (the last batch of each epoch has 8 images, $5000=39\cdot128+8$), so 320 updates, against the paper's 64\,000 on 45\,000 images. The learning rate was
+ held at $0.1$ for the whole run.
+\item \emph{Learning-rate schedule.} The paper's iteration-count schedule is replaced by a patience rule: divide by 10 after 3 consecutive epochs without a
+ new best test error. The rule never triggered (Section~\ref{sec:res}). Note that the plateau signal is the \emph{test} error; there is no validation split.
+\item \emph{Mean subtraction} uses the per-pixel mean of all 50\,000 training images, not of the 5\,000-image subset.
+\item \emph{Batch normalisation running statistics} use an exponential moving average with momentum $0.9$ (the paper does not fix this), which is
+ short relative to 320 steps.
+\item \emph{Zero padding} for the 4-pixel border of the augmentation (the paper does not state the mode).
+\item \emph{Conv biases.} Every convolution carries a bias, although each is followed by batch normalisation, which makes the bias redundant. The paper does not mention biases.
+\item \emph{Hardware and batch.} One CPU process, batch 128 on a single device, instead of two GPUs.
+\item \emph{Single seed.} Network seed 0, data-order and augmentation generator seed 0; one run, so no run-to-run variance is available.
+\end{itemize}
+Only $n=3$ was built. Options B/C, the 110-layer network and the 1202-layer exploration were not attempted.
+
+\subsection{What was built}
+\textbf{Convolution} (\texttt{conv2d.py}) uses im2col and an einsum; the backward is $\partial L/\partial W=\sum_n \partial L/\partial Y_n\,\mathrm{cols}_n^\top$, $\partial L/\partial b$ the sum over batch and positions, and $\partial L/\partial X$ by multiplying with $W^\top$ and scattering back with \texttt{col2im}. Stride 2 is supported.
+\textbf{Batch normalisation} (\texttt{bn\_layer.py}, \texttt{bn2d.py}) follows Ioffe and Szegedy's Algorithm 1; the spatial version reshapes $(N,C,H,W)$ to $(NHW,C)$ and reuses the 1-D code. The backward pass is the full chain through $\hat x$, $\sigma_B^2$ and $\mu_B$:
+\begin{align}
+\tfrac{\partial L}{\partial\sigma_B^2}&=\sum_i \tfrac{\partial L}{\partial\hat x_i}(x_i-\mu_B)\big(-\tfrac12\big)(\sigma_B^2+\epsilon)^{-3/2},\\
+\tfrac{\partial L}{\partial\mu_B}&=-\sum_i\tfrac{\partial L}{\partial\hat x_i}\tfrac{1}{\sqrt{\sigma_B^2+\epsilon}}+\tfrac{\partial L}{\partial\sigma_B^2}\tfrac{-2}{m}\sum_i(x_i-\mu_B),\\
+\tfrac{\partial L}{\partial x_i}&=\tfrac{\partial L}{\partial\hat x_i}\tfrac{1}{\sqrt{\sigma_B^2+\epsilon}}+\tfrac{\partial L}{\partial\sigma_B^2}\tfrac{2(x_i-\mu_B)}{m}+\tfrac{1}{m}\tfrac{\partial L}{\partial\mu_B}.
+\end{align}
+\textbf{Option-A shortcut} (\texttt{residual\_block.py}) subsamples every second pixel and appends zero channels; its backward drops the padded channels and scatters the rest into a zero array at the strided positions.
+\textbf{BasicBlock} computes $\mathrm{ReLU}(\mathrm{BN}_2(\mathrm{conv}_2(\mathrm{ReLU}(\mathrm{BN}_1(\mathrm{conv}_1 x))))+s(x))$, with the second ReLU after the addition as in the paper; its backward sends the same upstream gradient (after the ReLU mask) into the residual branch and the shortcut and adds their input gradients.
+\textbf{Network} (\texttt{resnet\_cifar.py}): 19 convolutions, one dense layer, 270\,410 parameters in total by my count (about 0.27M, which matches the 0.27M the paper lists for ResNet-20, a figure I recall rather than re-read). Optimiser (\texttt{optimizer.py}): momentum $v\leftarrow 0.9v-\lambda\eta w-\eta g$ with $\lambda=10^{-4}$, applied to every parameter including BN scale, shift and biases; the paper does not say whether decay covers them.
+
+\section{Verification of the backward pass}\label{sec:ver}
+\textbf{What exists.} There is no text log of the gradient checks in the folder, only the two scripts (\texttt{test\_gradcheck.py}, \texttt{test\_resnet\_gradcheck.py}), the summary image (\texttt{gradcheck\_summary.png} in \texttt{figures}), and the journal's prose. I re-ran both scripts from a scratch copy for this report (the deterministic seeds reproduce the figure's values exactly) and quote those outputs. I did not modify the committed files.
+
+\textbf{Isolated layers} (central differences, $\varepsilon=10^{-5}$, 8 random entries per tensor, pass if relative error $<10^{-3}$ or absolute difference $<10^{-4}$): worst relative errors are Conv2D (stride 2, padding 1) $\Delta x\ 4.0\times10^{-9}$, $\Delta W\ 2.0\times10^{-9}$, $\Delta b\ 3.1\times10^{-10}$; BatchNorm2d $3.0\times10^{-8}$, $7.0\times10^{-11}$, $4.3\times10^{-11}$ for $x$, $\gamma$, $\beta$; shortcut $7.9\times10^{-9}$; a stride-2, 8$\to$16-channel BasicBlock $3.0\times10^{-9}$ for $x$ and at most $7.5\times10^{-9}$ for the checked $W$ and $\gamma$ entries. The journal's "worst 3.0e-8" is correct.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\textwidth]{figures/gradcheck_summary.png}
+\caption{Worst relative error per isolated check (\texttt{figures/gradcheck\_summary.png}).}
+\end{figure}
+
+\textbf{Composed network} (\texttt{test\_resnet\_gradcheck.py}): batch of 2 random $32\times32$ inputs, $\varepsilon=10^{-8}$, 5 random entries per parameter tensor, 78 tensors, \texttt{train=True} (batch statistics are recomputed on each perturbed pass, so no randomness enters). All pass at the same tolerance. The journal says every weight, $\gamma$ and $\beta$ ``passed at $10^{-5}$ to $10^{-7}$''. The re-run disagrees in detail: over the 58 weight/$\gamma$/$\beta$ tensors the worst error is $1.7\times10^{-4}$ (\texttt{stage3.block1.conv2.W}); the median of the per-tensor worst error is $2.9\times10^{-6}$ for convolution weights, $5.4\times10^{-6}$ for $\gamma$ and $2.3\times10^{-6}$ for $\beta$. All remain below the $10^{-3}$ threshold.
+
+\textbf{Noise versus bug.} The $\varepsilon=10^{-8}$ choice sits on the round-off side of the usual V curve. I swept $\varepsilon$ for two weight tensors in a diagnostic run for this report (script not committed): the error is $\approx10^{-9}$ to $10^{-8}$ at $\varepsilon=10^{-5}$, rises to $\approx10^{-6}$ to $10^{-5}$ at $10^{-7}$ and $10^{-3}$ to $2\times10^{-3}$ at $10^{-10}$. So the committed network check passes, but with 3 to 4 orders of magnitude less margin than $\varepsilon=10^{-5}$ would give. I also saw the opposite problem at $\varepsilon=10^{-5}$: individual first-layer weights gave $\sim2\times10^{-3}$ error (probably a ReLU kink crossing, untested), so no single $\varepsilon$ is clean for every entry in a 20-layer ReLU network.
+
+\textbf{Conv biases are not checked.} In every case where a convolution feeds a BatchNorm, the exact gradient with respect to the bias is zero, because a uniform shift of a channel is removed by mean subtraction. The journal reports ``100\% relative error'' on these and explains it correctly. My re-run shows 18 of the 19 conv biases at relative error $\approx1.0$, (in my diagnostic run, which sampled different entries, analytic values were of order $10^{-16}$ and numeric values of order $4\times10^{-8}$, i.e.\ both are round-off). They pass only through the absolute tolerance $10^{-4}$. The 19th conv bias (\texttt{stage3.block2.conv2.b}) shows $2.5\times10^{-4}$; I did not inspect its magnitudes. These checks have no power to detect a wrong bias gradient. The $\Delta b$ of the final dense layer is checked properly ($2.5\times10^{-7}$). The conv-bias backward is separately covered by the isolated Conv2D check ($3.1\times10^{-10}$), which has no BatchNorm after it.
+
+\textbf{Injected bugs} (diagnostic run for this report, $\varepsilon=10^{-5}$, 5 entries per tensor, not committed): removing the identity-path gradient in non-strided blocks raises the relative error of \texttt{conv1.W}, \texttt{stage1.block0.conv1.W}, \texttt{stage2.block0.conv1.W} and a $\gamma$ to $1.0$, while unaffected tensors stay at $10^{-6}$ or below; scaling every BN $\gamma$ gradient by $1.01$ gives $5.0\times10^{-3}$ on the checked $\gamma$ (correct: $8.4\times10^{-10}$). The first bug fails the committed tolerance by a wide margin; the second would fail the committed $10^{-3}$ tolerance as well.
+
+\section{Experimental setup}
+\textbf{Data.} CIFAR-10: 50\,000 training and 10\,000 test images, $3\times32\times32$, downloaded from the Toronto mirror at run time (not committed). Training uses the first 5\,000 training images; evaluation uses all 10\,000 test images, once per epoch, single view.
+
+\textbf{Configuration.} ResNet-20, batch 128, 8 epochs, SGD momentum 0.9, weight decay $10^{-4}$, $\eta=0.1$, patience 3, decay factor 10, augmentation on training batches only. Platform: the author's Apple-silicon CPU, NumPy with the Accelerate BLAS, float64; epoch time 489 to 574\,s, 4\,236.5\,s in total. One run, seed 0. No other run (no plain-network baseline, no repeat, no learning-rate sweep) exists in the folder. The journal reports a benign BLAS floating-point warning on a transposed matmul under Accelerate; I did not investigate it.
+
+\section{Results}\label{sec:res}
+\begin{table}[H]\centering\small
+\begin{tabular}{ccccc}\toprule
+epoch (log index) & train NLL & test error (\%) & lr & time (s)\\\midrule
+0 & 2.3444 & 74.44 & 0.1 & 543.1\\
+1 & 1.8494 & 69.57 & 0.1 & 499.2\\
+2 & 1.7144 & 64.85 & 0.1 & 489.3\\
+3 & 1.6707 & 69.29 & 0.1 & 520.0\\
+4 & 1.5793 & 60.93 & 0.1 & 565.1\\
+5 & 1.5052 & \textbf{55.42} & 0.1 & 574.0\\
+6 & 1.4669 & 70.88 & 0.1 & 490.0\\
+7 & 1.4612 & 56.13 & 0.1 & 555.8\\\bottomrule
+\end{tabular}
+\caption{The full training log (\texttt{logs/run\_resnet.log}, epochs indexed from 0 as written by the script). Train NLL is the mean over the epoch's augmented
+mini-batches in training mode; test error is the 10\,000-image error in inference mode with running BN statistics. The bold row is the minimum, selected on the test set.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{figures/training_curve.png}
+\caption{Training NLL (log scale) and test error per epoch (\texttt{figures/training\_curve.png}, drawn from the same log).}
+\end{figure}
+
+\textbf{Headline.} Final test error $56.13\%$ (accuracy $43.9\%$, chance is $90\%$ error). The paper's $8.75\%$ is 47 points lower. The best epoch, $55.42\%$, is a minimum over 8 test evaluations and should not be quoted as a performance estimate; the final-epoch number is the honest one, and with one seed neither carries an error bar.
+
+\textbf{Learning rate.} It stayed at $0.1$ in all rows. The test-error counter reached 2 non-improving epochs at most (epochs 3 and then 6, 7), never the 3 needed, so the paper's learning-rate division, which is what produces the paper's final accuracy, is absent from this run.
+
+\textbf{Epoch-to-epoch noise.} Test error rose by $4.4$ points (epoch 3), and by $15.5$ points (epoch 6) before falling by $14.8$ points. The sampling standard error of one test error near 56\% on 10\,000 images is $0.5$ points, so these swings are changes of the \emph{model}, not test-set sampling noise. The journal names three causes: BatchNorm batch statistics from a 128-image batch, per-batch augmentation, and a constant high learning rate. None was isolated by an experiment. A fourth candidate that I would test first is the mismatch between training-mode and inference-mode statistics: the running averages (momentum $0.9$, about the last ten batches) lag a network that is changing quickly at $\eta=0.1$, and inference accuracy depends on them. This is a hypothesis; the evidence in the folder (train NLL falling smoothly while test error jumps) is consistent with it and equally consistent with the journal's explanations.
+
+\section{Analysis}
+The training loss falls monotonically (2.344, 1.849, 1.714, 1.671, 1.579, 1.505, 1.467, 1.461), and the last value is about 0.84 nats below $\ln10=2.303$, so the network has learned something, but it is far from fitted: at this loss the model is still in the early phase of training. Roughly 320 steps is 0.5\% of the paper's 64k iterations; the accuracy gap to the paper is expected from budget alone and cannot be assigned to implementation error or to correctness at all. What the run does support is narrow: a NumPy ResNet-20 with a hand-derived backward pass runs end to end, its loss decreases at the paper's learning rate of $0.1$ without divergence, and the train and inference modes both work (inference error is below chance). What it does not support is any statement about the residual formulation: there is no plain-20 control and no depth sweep, so degradation, the paper's central observation, is not examined here.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item The paper's accuracy is not reproduced. One seed, 320 steps, 10\% of the training data, no learning-rate decay.
+\item The paper's 8.75\% is quoted from my notes, not re-read. The paper's recipe uses a 45k/5k split; this run has no validation split, and schedule decisions use the test set.
+\item No comparison with a plain network, so nothing is shown about residual learning or degradation. Only depth 20 was built.
+\item Test-error differences between epochs of up to 15 points are unexplained; candidate causes are untested.
+\item The composed gradient check is round-off limited at $\varepsilon=10^{-8}$ and has no discrimination for conv-bias gradients; the isolated checks cover those.
+\item Gradient-check results and diagnostics have no committed text log; the figure, scripts and journal are the committed record. The diagnostics in Section~\ref{sec:ver} marked as such were run only for this report.
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written convolution, spatial BatchNorm, option-A shortcut and BasicBlock gradients match finite differences to $\le3\times10^{-8}$ on isolated layers (\texttt{test\_gradcheck.py}, \texttt{figures/gradcheck\_summary.png}).
+\item The composed ResNet-20 gradient passes its stated tolerance for all 58 weight, $\gamma$ and $\beta$ tensors (worst $1.7\times10^{-4}$), but its conv-bias entries are uninformative and its $\varepsilon$ is not at the optimum (\texttt{test\_resnet\_gradcheck.py}, re-run).
+\item At the paper's learning rate the network trains stably in float64 NumPy: training NLL $2.344\to1.461$ in 8 epochs (\texttt{logs/run\_resnet.log}).
+\item Final test error is $56.13\%$ after 320 steps on 5\,000 images; the paper's $8.75\%$ is not reproduced and this run cannot speak to it.
+\item The learning-rate schedule never fired and test error is unstable across epochs; the cause is untested.
+\end{enumerate}
+
+\section{Provenance}
+\begin{table}[H]\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{8cm}}\toprule
+claim & file\\\midrule
+per-epoch NLL, test error, lr, time; best 55.42, final 56.13; total 4\,236.5\,s & \texttt{logs/run\_resnet.log} (recomputed)\\
+training curve & \texttt{figures/training\_curve.png}\\
+isolated gradcheck worst errors & \texttt{test\_gradcheck.py} output (re-run), \texttt{figures/gradcheck\_summary.png}\\
+composed-network gradcheck per tensor & \texttt{test\_resnet\_gradcheck.py} output (re-run, no committed log)\\
+architecture, recipe, deviations & \texttt{resnet\_cifar.py}, \texttt{residual\_block.py}, \texttt{run\_experiment.py}, \texttt{optimizer.py}, \texttt{cifar\_data.py}\\
+paper's 8.75\% and training recipe & \texttt{JOURNAL.md} entries 2, 3, 5 (paper not re-read)\\
+$\varepsilon$ sweep and injected bugs & diagnostic run for this report, not committed\\
+journal claims contradicted or unverified & composed check ``$10^{-5}$ to $10^{-7}$'' is $\le1.7\times10^{-4}$; ``roughly 312 iterations'' is 320 (40 batches per epoch); 3 stochastic causes of noise untested\\\bottomrule
+\end{tabular}
+\end{table}
+\end{document}
