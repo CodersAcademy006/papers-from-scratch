@@ -97,3 +97,31 @@ What it says:
 - Absolute probe accuracy is low (0.46 vs 0.38 random) because the model is tiny and trained for a handful of epochs.
 - wandb sync failed on Kaggle (no key); the offline logs are not committed.
 - Follow-up if wanted: rerun `mr75_norm`, `mr90_norm`, `mr75_raw` (norm vs raw pixel target) locally or on Kaggle for the paper's central comparison.
+
+## Entry 7 - Kaggle long rerun (2026-12-25)
+
+Kaggle CPU `pfs50-mae-cpu-long`: same code and args as entry 5 (D 64, depth 3, 6 epochs, seed 0), deadline 594 min instead of 150. Files: `logs_kaggle_long/` (results json, summary, run log, gradcheck log), `figures_kaggle_long/` (curves, reconstructions, ablation).
+
+**Deviations first.**
+- No deadline cut: all 5 configs ran, epochs_done 6 and truncated false for every one. The run log ends at 28,445 s (474 min) of the 594 min allowed. The notebook's own wall time beyond that log is not in the pulled output.
+- The long per-config `kaggle_hist_*.json` files are in the same folder; wandb offline dirs and any large binary files were not committed.
+- One seed per config. Gradcheck not re-run; the log is the notebook's.
+
+| run | mask | target | epochs | val loss | probe test acc | gain vs random init | entry 5 |
+|---|---|---|---|---|---|---|---|
+| mr25_norm | 25% | normalised | 6 | 0.3791 | 0.4558 | +0.0744 | same, 0.4558 |
+| mr50_norm | 50% | normalised | 6 | 0.4749 | 0.4600 | +0.0786 | cut at 2 epochs: 0.4408 |
+| mr75_norm | 75% | normalised | 6 | 0.6069 | 0.4767 | +0.0953 | never ran |
+| mr90_norm | 90% | normalised | 6 | 0.7246 | 0.4863 | +0.1049 | never ran |
+| mr75_raw | 75% | raw | 6 | 0.3514 | 0.4573 | +0.0759 | never ran |
+| random-init encoder | - | - | 0 | - | 0.3814 | 0 | 0.3814 |
+
+**Was the earlier "cut by deadline" claim right?** Yes. Entry 5 said mr50_norm was cut after 2 epochs and the other three never started. In the long run mr25_norm reproduces entry 5 to four decimals (val loss 0.3791, probe 0.4558, random init 0.3814), so the code is deterministic at fixed seed and the earlier row was a real result. The 2-epoch mr50 row (0.4408) rose to 0.4600 with the full 6 epochs, the difference is the 4 missing epochs. The first-run stop was the budget, not a failure of the code.
+
+What the grid says:
+- Probe accuracy rises with mask ratio on the normalised target: 25% 0.4558, 50% 0.4600, 75% 0.4767, 90% 0.4863. The paper's claim that a high ratio (75%) works well is consistent with 75% beating 25% by 0.021. This model does not show a peak at 75%: 90% is higher still, and I did not run higher ratios or more seeds, so I cannot say where it turns over. The 25% vs 50% gap (0.004) is inside what one seed can move.
+- Normalised vs raw target at 75%: 0.4767 vs 0.4573 (+0.019 for normalised), the direction the paper reports. One seed.
+- Val loss is not comparable across mask ratios or across targets (different masked pixels and different target scales), so the table does not rank by it.
+- Every pretrained encoder beats the random-init encoder (0.3814) by 0.074 to 0.105.
+
+**Not established:** seed variance (single seed), anything about whether 75% is optimal, absolute quality (probe accuracy 0.46-0.49 is far below the paper's ImageNet numbers; tiny encoder, 6 epochs, CIFAR-10).

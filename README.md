@@ -36,7 +36,7 @@ Implemented so far: 11
 ## E. Transformer / LLM core
 - [x] 18 [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017) — `18_transformer/` ([journal](18_transformer/JOURNAL.md))
 - [x] 19 [BERT](https://arxiv.org/abs/1810.04805) (2018) — `19_bert/`
-- [x] 20 [Language Models are Unsupervised Multitask Learners](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (GPT-2, 2019) — `20_gpt2/` *(short budget: stopped at ~3.5k of 5k steps, see journal)*
+- [x] 20 [Language Models are Unsupervised Multitask Learners](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (GPT-2, 2019) — `20_gpt2/` ([journal](20_gpt2/JOURNAL.md)) *(long rerun 12-25: full 5000 steps; final context-sweep stage timed out, see journal)*
 - [x] 21 [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165) (GPT-3, 2020) — `21_gpt3/`
 - [x] 22 [LoRA](https://arxiv.org/abs/2106.09685) (2021) — `22_lora/`
 - [x] 23 [Outrageously Large Neural Networks (Sparsely-Gated MoE)](https://arxiv.org/abs/1701.06538) (2017) — `23_moe_sparse/` ([journal](23_moe_sparse/JOURNAL.md))
@@ -75,8 +75,8 @@ Implemented so far: 11
 - [x] 46 [WaveNet](https://arxiv.org/abs/1609.03499) (2016) — `46_wavenet/`
 - [x] 47 [Tacotron 2](https://arxiv.org/abs/1712.05884) (2017) — `47_tacotron2/` ([journal](47_tacotron2/JOURNAL.md)) *(attention alignment did NOT form: align_corr -0.13, val loss overfits; not a reproduction, see journal)*
 - [x] 48 [wav2vec 2.0](https://arxiv.org/abs/2006.11477) (2020) — `48_wav2vec2/`
-- [x] 49 [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — `49_simclr/` ([journal](49_simclr/JOURNAL.md)) *(short budget: ~400 of 1200 steps, see journal)*
-- [x] 50 [Masked Autoencoders (MAE)](https://arxiv.org/abs/2111.06377) (2021) — `50_mae/` *(only 2 of 4 mask ratios ran, 50% cut at 2 epochs, see journal)*
+- [x] 49 [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — `49_simclr/` ([journal](49_simclr/JOURNAL.md)) *(long rerun 12-25: full 1200 steps, 2 seeds, see journal)*
+- [x] 50 [Masked Autoencoders (MAE)](https://arxiv.org/abs/2111.06377) (2021) — `50_mae/` ([journal](50_mae/JOURNAL.md)) *(long rerun 12-25: all 5 configs, 6 epochs each, see journal)*
 
 ## Rules
 - Each folder holds one paper's from-scratch implementation + a short note on what broke/what the paper glossed over.

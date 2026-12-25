@@ -111,3 +111,36 @@ What holds up (differences much larger than the seed spread, same data, same sho
 What is weaker:
 - Temperature: tau 0.1 (0.496) > 0.5 (0.477) > 1.0 (0.473). The ordering matches the paper but the 0.5 vs 1.0 gap (0.004) is inside noise at 2 seeds, and steps differ by 3 between rows.
 - Only 2 seeds; no confidence intervals. wandb sync failed on Kaggle (no key).
+
+## Entry 6 - Kaggle long rerun (2026-12-25)
+
+Kaggle CPU `pfs49-simclr-cpu-long`: same code, args and seeds (100, 101) as entry 5, deadline 600 min. Files: `logs_kaggle_long/` (per-run json, `kaggle_results.json`, `kaggle_summary.md`, gradcheck log and json), `figures_kaggle_long/` (the notebook's kaggle_* figures).
+
+**Deviations first.**
+- No deadline cut: all 12 trained runs (6 configs x 2 seeds) have steps_done 1200 = steps_planned 1200; the two random-init rows have 0 steps by design. Per-run time 35.9 to 39.0 min, 455.8 min summed over the 14 runs. I do not have the notebook's total wall time or its run log (not in the pulled output), so I cannot say how many runs ran at once; the sum is just the per-run minutes added up.
+- wandb: no key, offline dirs not committed.
+- Gradcheck was not re-run; the log in `logs_kaggle_long/` is the one the notebook produced (ALL PASS, negative controls detected).
+
+Linear probe test accuracy on h (mean over 2 seeds; probe on z in brackets), against entry 5 (about 400-460 steps):
+
+| config | steps | long run | entry 5 |
+|---|---|---|---|
+| random-init encoder | 0 | 0.3650 | 0.3650 |
+| base (mlp head, tau 0.5, crop+color) | 1200 | 0.4998 [0.4682] | 0.4772 [0.4453] |
+| tau 0.1 | 1200 | 0.5262 [0.5074] | 0.4961 [0.4800] |
+| tau 1.0 | 1200 | 0.4958 [0.4535] | 0.4728 [0.4314] |
+| no head | 1200 | 0.4596 | 0.4517 |
+| crop only | 1200 | 0.4205 [0.3590] | 0.4194 [0.3530] |
+| color only | 1200 | 0.3629 [0.3015] | 0.3663 [0.3043] |
+
+Per-seed h accuracy, long run: base 0.4944 / 0.5051, tau 0.1 0.5272 / 0.5251, tau 1.0 0.4927 / 0.4988, no head 0.4651 / 0.4541, crop only 0.4198 / 0.4213, color only 0.3637 / 0.3622, random 0.3725 / 0.3576.
+
+**Was the earlier "cut by deadline" claim right?** Yes. Entry 5 said the deadline stopped runs at 406 to 457 steps (means of the two seeds; per-run 370 to 511). The per-step time matches: base seed 100 took 12.3 min for 370 steps then (about 2.0 s/step) and 39.0 min for 1200 steps now (about 1.95 s/step). The runs are the same speed, they just had budget to finish. The gain from the extra steps is +0.02 to +0.03 on h for the head configs (base +0.023, tau 0.1 +0.030, tau 1.0 +0.023), +0.008 for no head, about 0 for crop only and color only.
+
+What holds up with the full 1200 steps (differences larger than the seed spread):
+- Pretraining beats random init: 0.4998 vs 0.3650 on base.
+- Augmentation composition: crop+color 0.4998 > crop only 0.4205 > color only 0.3629. Color only is no better than the random encoder (0.3629 vs 0.3650, and the random seeds themselves span 0.3576 to 0.3725), same as entry 5.
+- Probing h beats probing z in every head config (base 0.4998 vs 0.4682, tau 0.1 0.5262 vs 0.5074, tau 1.0 0.4958 vs 0.4535). The head also helps h: 0.4998 with, 0.4596 without (+0.040, seeds do not overlap: 0.4944/0.5051 vs 0.4651/0.4541). Entry 5 had the same direction with a +0.025 gap.
+- Temperature: tau 0.1 (0.5262) is above 0.5 (0.4998) with non-overlapping seeds. The gap between tau 0.5 and tau 1.0 is 0.004 and the per-seed ranges overlap (0.4944-0.5051 vs 0.4927-0.4988), so that ordering is not established. Same as entry 5.
+
+**Not established:** only 2 seeds and no confidence intervals; 1200 steps at batch 128 is far below the paper's schedule (hundreds of epochs, batch up to 8192), so this is still a short-budget ablation and absolute accuracies (about 0.50) are far below any paper number; the tau 0.1 win may change with a longer schedule.

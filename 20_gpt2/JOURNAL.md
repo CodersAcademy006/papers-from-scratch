@@ -64,3 +64,30 @@ What it says:
 - **Hypothesis (2) was wrong.** I expected post-LN at lr 1e-3 to be worse or unstable. It was slightly BETTER (39.6 vs 41.4 ppl) and did not diverge. At this size (0.94M params, 4 layers) and 3.5k steps the pre-LN advantage the paper family relies on does not show. Single seed, one learning rate, so this is not evidence against pre-LN at scale.
 - **Scaled residual init made no measurable difference** (41.427 vs 41.426 at the last eval; the two logs differ early on, e.g. step 500 ppl 91.2 vs 92.8 and a different residual-norm trace, so the flag is active, they just converge). Also single seed.
 - Because the runs stopped before the schedule ended, the learning rate was still at 1e-4 and not annealed to its floor; the numbers would likely drop a little with the full 5000 steps.
+
+## Results - Kaggle long rerun (2026-12-25)
+
+Kaggle CPU `pfs20-gpt2-cpu-long`: same code and args as the first Kaggle run, deadline 360 min instead of 178 (pipeline `full 351 5000`). Files: `logs_kaggle_long/` (three train logs, gradcheck log, data stats), `figures_kaggle_long/kaggle_long_curves.png` (parsed from the EVAL lines of the train logs, plotted by me afterwards).
+
+**Deviations first.**
+- All three runs trained the full 5000 steps (last EVAL at step 5000, 261 min, no deadline hit: the 351 min deadline was not reached, the train step ended at 276.6 min, the notebook at 285.1 min). But all three exited rc 1: the `final` stage (900 s timeout) timed out, in the traceback inside the full-val pass `nll_windows(P, va, T)` (train.py line 83). That is the last line of the stage, so the context-length sweep before it finished, but nothing after the stage ran: no result json, no context-length curve, no samples, no params npz, no notebook figures. I did not check why the full-val pass is slow on Kaggle; the three runs share about 4 cores.
+- wandb: offline dirs exist but were not committed (binary files) and `wandb sync` failed again (rc 1, no key).
+- Val numbers below are the periodic EVAL numbers, which use 128 windows of 128 tokens (16,384 tokens) of the val split, same protocol as the first Kaggle run. They are not the full-val numbers (never produced).
+- Single seed per run.
+
+| run | step | val ppl | val bpb | first Kaggle run (about step 3490) |
+|---|---|---|---|---|
+| main (pre-LN, scaled init) | 5000 | 35.71 | 2.0021 | 41.43 / 2.085 |
+| post-LN | 5000 | 33.93 | 1.9733 | 39.58 / 2.060 |
+| no scaled init | 5000 | 35.05 | 1.9915 | 41.43 / 2.085 |
+
+Same runs at step 3500 (so the schedule difference is visible): main 38.89, post-LN 36.76, no scaled init 38.49 (long run) against 41.43, 39.58, 41.43 for the first run's last evals. Baselines unchanged (bigram 65.0, unigram 402.9). The final eval of each run is a 250-step eval in the log, 20 evals per run.
+
+**Was the earlier "cut by deadline" claim right?** Partly. Right: the first run did stop at about step 3500 of 5000 and the long run shows the 5000-step number is much lower (main 41.43 to 35.71, post-LN 39.58 to 33.93). The detail written in the first entry was wrong: "the learning rate was still at 1e-4 and not annealed to its floor". In `train.py` the LR progress is `max(step/steps, elapsed/budget)`, so the schedule is compressed to the time budget and the first run did anneal, its logged lr at step 3450 is exactly 1.00e-04 (the 10% floor). The runs were stopped by the budget with an annealed (shortened) schedule, they were not killed mid-schedule. In the long run lr at step 3500 is 2.85e-04 and ends at 1.00e-04 at step 5000. Also the first journal text said "rc -9": I only checked the first-run logs, not its notebook log, so I take that as written.
+
+**What the long run says about the three hypotheses.**
+- (1) Beats bigram: yes, all three at 34-36 ppl vs 65.0. Context-length curve still not measured (the final stage failed).
+- (2) Post-LN worse or unstable: wrong again. Post-LN stays ahead at every logged eval from step 1000 on (63.2 vs 69.3 at 1000, 45.1 vs 49.5 at 2000, 33.93 vs 35.71 at 5000), no divergence. Block-0 gradient and residual traces are in the logs, I did not analyse them. Single seed, one lr, a 0.94M-parameter model, so this says nothing about pre-LN at scale.
+- (3) Scaled init matters little: at 5000 steps the no-scaled-init run is slightly better than the scaled one (35.05 vs 35.71 ppl, 0.011 bpb). I read that as no benefit at this depth, not as evidence the scaling hurts, since a single seed can move that much. The first run's 41.427 vs 41.426 was a coincidence of two different eval steps (3486 vs 3492); the long run shows they are not identical.
+
+**Not established:** seed variance (none measured), full-val numbers, the context-length curve, samples, anything about 117M-scale behaviour.
