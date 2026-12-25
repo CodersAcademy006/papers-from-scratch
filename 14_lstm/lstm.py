@@ -63,3 +63,37 @@ class LSTM:
             G["Wc"] += np.outer(dnc, z); G["Win"] += np.outer(dni, z); G["Wout"] += np.outer(dno, z)
             G["bin"] += dni; G["bout"] += dno
         return L, G, Y
+
+
+def rtrl(net, X, T_, lr=None):
+    """The paper's actual learning rule (A.17-A.25): ONLINE, one weight update per time step, with ds/dw carried forward
+    by the recursions A.23/A.25 (truncated RTRL, O(W) per step). lr=None freezes the weights and returns the summed
+    per-step gradient, which must equal loss_grads' truncated-BPTT gradient (checked in test_gradcheck.py). Returns (loss, grads, sqrt of summed
+    squared per-step gradient norms)."""
+    p, nb, blk = net.p, net.nb, net.blk
+    h = np.zeros(net.H); s = np.zeros(net.C)
+    dSc = np.zeros((net.C, X.shape[1] + net.H)); dSi = np.zeros_like(dSc); dSb = np.zeros(net.C)
+    G = {k: np.zeros_like(v) for k, v in p.items()}; L = 0.0; gsq = 0.0
+    for t in range(len(X)):
+        z = np.concatenate([X[t], h])
+        yin = sig(p["Win"] @ z + p["bin"]); yout = sig(p["Wout"] @ z + p["bout"]); nc = p["Wc"] @ z
+        gn = g_fn(nc); yi = yin[blk]
+        s = s + yi * gn
+        hs = h_fn(s); yc = yout[blk] * hs
+        Y = sig(p["Wo"] @ yc); L += 0.5 * ((Y - T_[t]) ** 2).sum()
+        dSc += (yi * (4 - gn ** 2) / 4)[:, None] * z                    # A.25
+        dSi += (gn * yi * (1 - yi))[:, None] * z                        # A.23 (per cell, summed per block below)
+        dSb += gn * yi * (1 - yi)
+        dk = (Y - T_[t]) * Y * (1 - Y)
+        dyc = p["Wo"].T @ dk
+        es = yout[blk] * (1 - hs ** 2) / 2 * dyc                        # A.21
+        dno = np.bincount(blk, dyc * hs, nb) * yout * (1 - yout)        # A.19
+        g = {"Wo": np.outer(dk, yc), "Wc": es[:, None] * dSc, "Wout": np.outer(dno, z), "bout": dno,
+             "Win": np.zeros_like(p["Win"]), "bin": np.bincount(blk, es * dSb, nb)}
+        np.add.at(g["Win"], blk, es[:, None] * dSi)
+        for k in g:
+            gsq += float((g[k] ** 2).sum())
+            if lr is None: G[k] += g[k]
+            else: p[k] -= lr * g[k]
+        h = np.concatenate([yc, yin, yout])
+    return L, G, gsq ** 0.5
