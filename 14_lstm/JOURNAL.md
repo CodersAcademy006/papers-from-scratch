@@ -99,3 +99,30 @@ T/P symbol staying near chance, as seen in the Entry 2 diagnosis, but I did not 
 the exact train/test set construction, an eval rule difference, or more seeds being needed (the paper reports per-trial runs until success, so
 a seed-level difference could hide a difference in set size or stopping). No ablation was run. The adding problem and temporal order
 experiments (Sec 5.2+) were not run. README line stays unticked: the task is not solved at a meaningful rate.
+
+
+---
+
+## Entry 4 - Success criterion checked, diagnosis of the 0.97 plateau, rerun prepared (2026-12-25)
+
+**Deviations first.** No change to the model, the learning rule or the hyperparameters. Added per-context accuracy logging to
+`run_experiment.py`, 5 seeds per config instead of 3 (30 trials), and a guard so trials that would start after the deadline are skipped.
+
+**Was the criterion wrong? No.** Sec 5.1.3 of the paper says a trial succeeds if "the output unit(s) corresponding to the possible
+next symbol(s) is(are) always the most active ones", on all train and all test strings. `accuracy()` implements exactly that
+(the |valid| most active outputs equal the valid set), so argmax on a 50/50 symbol is not the problem. The 0.3 threshold I was
+asked to check is not in this paper. Other settings match Sec 5.1.4: 4x1 = 264 and 3x2 = 276 weights, init in [-0.2, 0.2], output gate
+biases -1, -2, -3 (-4 for the fourth block of 4x1; the paper does not give it), lr 0.1/0.2/0.5, 256 train / 256 disjoint test strings, no output bias.
+
+**Measured diagnosis (local, 3x2 lr 0.5 seed 1, 40k-90k sequences).** Test symbol accuracy sits at 0.969 and is frozen to every digit
+from 60k to 90k sequences. The T/P prediction at the second-last position is 1.0. All the errors are one context: the symbol after
+the first X of an inner string (valid set {S, X}) is wrong in 144 of 144 cases, i.e. the net answers {T, V} as if it were the second X.
+Telling the two apart needs one step of memory of the previous symbol. Two variants did not help over 90k sequences:
+multi-hot targets (0.938, T/P at chance) and negative input-gate biases (0.958, 65 of 144 wrong). Cause not established; the stall
+looks like a dead gradient, not a slow one.
+
+**Rerun.** `tools/kaggle/queue/14_lstm_reber2`: same six configs, 5 seeds, logs `acc_ctx_*` and `worst_ctx` per trial so the plateau
+is attributed to a context in every trial. Expected outcome, honestly: the criterion was not the blocker, so I expect the success rate to
+stay far below the paper's; the rerun adds seeds and per-context evidence, not a fix.
+
+**Gradcheck** (float64, logs/gradcheck.log) re-run: PASS, same numbers as Entry 2. **Not established:** why the first-X context stalls.
