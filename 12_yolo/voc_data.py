@@ -11,6 +11,22 @@ CLASSES = ["aeroplane", "bicycle", "bird", "boat", "bottle", "bus", "car", "cat"
            "train", "tvmonitor"]
 
 
+URL = "https://pjreddie.com/media/files/VOCtrainval_06-Nov-2007.tar"
+
+
+def ensure_voc():
+    """download + untar VOC2007 trainval (460,032,000 bytes) when the JPEGs are not there (Kaggle path)"""
+    if os.path.isdir(ROOT):
+        return
+    import subprocess
+    d = os.path.join(os.path.dirname(__file__), "data")
+    os.makedirs(d, exist_ok=True)
+    tar = os.path.join(d, "voc2007_trainval.tar")
+    if not os.path.exists(tar) or os.path.getsize(tar) != 460032000:
+        subprocess.run(["curl", "-sL", "-f", "--retry", "3", "-o", tar, URL], check=True, timeout=1500)
+    subprocess.run(["tar", "xf", tar, "-C", d], check=True, timeout=600)
+
+
 def parse(img_id):
     t = open(f"{ROOT}/Annotations/{img_id}.xml").read()
     W, H = (int(v) for v in re.findall(r"<(?:width|height)>(\d+)", t)[:2])
@@ -32,6 +48,7 @@ def build(split, size):
     if os.path.exists(cache):
         z = np.load(cache, allow_pickle=True)
         return z["imgs"], list(z["boxes"])
+    ensure_voc()
     ids = [l.strip() for l in open(f"{ROOT}/ImageSets/Main/{split}.txt")]
     imgs = np.empty((len(ids), size, size, 3), dtype=np.uint8)
     boxes = []
