@@ -1,0 +1,1589 @@
+/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+RUN /usr/bin/python3 -m pip install -q wandb matplotlib
+rc 0
+['figures.py', 'gat.py', 'run_experiments.py', 'test_gradcheck.py']
+no WANDB_API_KEY secret, wandb offline: Connection error trying to communicate with service.
+RUN /usr/bin/python3 test_gradcheck.py
+== gradcheck, real Cora, float64, central difference, eps in (1e-4, 1e-5, 1e-6) best-of, 8 sampled entries per parameter tensor ==
+== gradcheck, real Cora, float64, central difference, eps in (1e-4, 1e-5, 1e-6) best-of, 8 sampled entries per parameter tensor ==
+gat      K=8 dropout=0.0 median 3.5e-09 max 2.0e-06 n=61 ok=True {'W1': '2e-06', 'a_src1': '7e-08', 'a_dst1': '2e-08', 'b1': '5e-07', 'W2': '3e-08', 'a_src2': '1e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} 
+gat      K=8 dropout=0.0 median 3.5e-09 max 2.0e-06 n=61 ok=True {'W1': '2e-06', 'a_src1': '7e-08', 'a_dst1': '2e-08', 'b1': '5e-07', 'W2': '3e-08', 'a_src2': '1e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} 
+gat      K=1 dropout=0.0 median 6.3e-09 max 4.3e-07 n=61 ok=True {'W1': '6e-08', 'a_src1': '7e-08', 'a_dst1': '4e-07', 'b1': '2e-07', 'W2': '1e-08', 'a_src2': '7e-09', 'a_dst2': '1e-09', 'b2': '8e-08'} 
+gat      K=1 dropout=0.0 median 6.3e-09 max 4.3e-07 n=61 ok=True {'W1': '6e-08', 'a_src1': '7e-08', 'a_dst1': '4e-07', 'b1': '2e-07', 'W2': '1e-08', 'a_src2': '7e-09', 'a_dst2': '1e-09', 'b2': '8e-08'} 
+gat      K=8 dropout=0.6 median 6.0e-09 max 3.2e-07 n=61 ok=True {'W1': '3e-07', 'a_src1': '4e-08', 'a_dst1': '2e-08', 'b1': '3e-07', 'W2': '2e-09', 'a_src2': '7e-09', 'a_dst2': '8e-09', 'b2': '2e-08'} (fixed dropout masks)
+gat      K=8 dropout=0.6 median 6.0e-09 max 3.2e-07 n=61 ok=True {'W1': '3e-07', 'a_src1': '4e-08', 'a_dst1': '2e-08', 'b1': '3e-07', 'W2': '2e-09', 'a_src2': '7e-09', 'a_dst2': '8e-09', 'b2': '2e-08'} (fixed dropout masks)
+gat      K=1 dropout=0.6 median 5.6e-09 max 4.4e-07 n=61 ok=True {'W1': '2e-07', 'a_src1': '3e-07', 'a_dst1': '4e-07', 'b1': '3e-08', 'W2': '3e-09', 'a_src2': '6e-08', 'a_dst2': '6e-09', 'b2': '3e-07'} (fixed dropout masks)
+gat      K=1 dropout=0.6 median 5.6e-09 max 4.4e-07 n=61 ok=True {'W1': '2e-07', 'a_src1': '3e-07', 'a_dst1': '4e-07', 'b1': '3e-08', 'W2': '3e-09', 'a_src2': '6e-08', 'a_dst2': '6e-09', 'b2': '3e-07'} (fixed dropout masks)
+uniform  K=8 dropout=0.0 median 3.1e-09 max 6.9e-07 n=61 ok=True {'W1': '7e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '3e-07', 'W2': '4e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} 
+uniform  K=8 dropout=0.0 median 3.1e-09 max 6.9e-07 n=61 ok=True {'W1': '7e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '3e-07', 'W2': '4e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} 
+uniform  K=8 dropout=0.6 median 2.7e-09 max 1.1e-07 n=61 ok=True {'W1': '1e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '1e-07', 'W2': '8e-09', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} (fixed dropout masks)
+uniform  K=8 dropout=0.6 median 2.7e-09 max 1.1e-07 n=61 ok=True {'W1': '1e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '1e-07', 'W2': '8e-09', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} (fixed dropout masks)
+gcn      K=8 dropout=0.0 median 2.9e-09 max 3.5e-07 n=61 ok=True {'W1': '3e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '4e-07', 'W2': '1e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} 
+gcn      K=8 dropout=0.0 median 2.9e-09 max 3.5e-07 n=61 ok=True {'W1': '3e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '4e-07', 'W2': '1e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} 
+gcn      K=8 dropout=0.6 median 2.6e-09 max 1.1e-07 n=61 ok=True {'W1': '1e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '1e-07', 'W2': '4e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} (fixed dropout masks)
+== eps sweep, 8 heads gat, no dropout, entries of a_dst1 and W1 only: correct backward vs injected bugs ==
+gcn      K=8 dropout=0.6 median 2.6e-09 max 1.1e-07 n=61 ok=True {'W1': '1e-07', 'a_src1': '8e-09', 'a_dst1': '3e-08', 'b1': '1e-07', 'W2': '4e-08', 'a_src2': '2e-09', 'a_dst2': '3e-09', 'b2': '2e-08'} (fixed dropout masks)
+== eps sweep, 8 heads gat, no dropout, entries of a_dst1 and W1 only: correct backward vs injected bugs ==
+correct 4.6e-05 5.5e-06 7.0e-09 7.0e-09 5.4e-08 9.0e-07 8.1e-06 1.4e-04 6.6e-04 3.2e-03 6.9e-02 1.0e+00
+correct 4.6e-05 5.5e-06 7.0e-09 7.0e-09 5.4e-08 9.0e-07 8.1e-06 1.4e-04 6.6e-04 3.2e-03 6.9e-02 1.0e+00
+no_softmax_term 3.2e-03 3.6e-03 3.7e-03 3.7e-03 3.7e-03 3.7e-03 3.7e-03 3.5e-03 4.1e-03 7.5e-03 6.8e-02 1.0e+00
+no_softmax_term 3.2e-03 3.6e-03 3.7e-03 3.7e-03 3.7e-03 3.7e-03 3.7e-03 3.5e-03 4.1e-03 7.5e-03 6.8e-02 1.0e+00
+lrelu_slope1 6.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.8e-04 1.6e-03 6.3e-03 5.3e-02 1.0e+00
+lrelu_slope1 6.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.2e-04 7.8e-04 1.6e-03 6.3e-03 5.3e-02 1.0e+00
+no_elu_deriv 3.3e-04 1.4e-04 3.8e-05 1.5e-05 1.5e-05 1.7e-05 1.2e-05 1.6e-04 9.8e-04 1.5e-03 5.0e-02 1.0e+00
+no_elu_deriv 3.3e-04 1.4e-04 3.8e-05 1.5e-05 1.5e-05 1.7e-05 1.2e-05 1.6e-04 9.8e-04 1.5e-03 5.0e-02 1.0e+00
+no_l2_grad 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 9.6e-01 1.0e+00 1.0e+00
+no_l2_grad 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 9.6e-01 1.0e+00 1.0e+00
+scale_1pct 2.4e-03 2.4e-03 2.5e-03 2.5e-03 2.5e-03 2.5e-03 2.5e-03 2.3e-03 4.5e-03 5.3e-03 6.9e-02 1.0e+00
+min over eps: {'correct': '7.0e-09', 'no_softmax_term': '3.2e-03', 'lrelu_slope1': '6.2e-04', 'no_elu_deriv': '1.2e-05', 'no_l2_grad': '9.6e-01', 'scale_1pct': '2.3e-03'}
+PASS
+scale_1pct 2.4e-03 2.4e-03 2.5e-03 2.5e-03 2.5e-03 2.5e-03 2.5e-03 2.3e-03 4.5e-03 5.3e-03 6.9e-02 1.0e+00
+min over eps: {'correct': '7.0e-09', 'no_softmax_term': '3.2e-03', 'lrelu_slope1': '6.2e-04', 'no_elu_deriv': '1.2e-05', 'no_l2_grad': '9.6e-01', 'scale_1pct': '2.3e-03'}
+PASS
+rc 0
+RUN /usr/bin/python3 run_experiments.py --smoke
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032303-jn8pfdgf
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032303-jn8pfdgf
+wandb: View this run in the terminal with `wandb leet`
+
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032303-jn8pfdgf
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean █▄▁
+wandb: attn1_norm_entropy ▁▅█
+wandb: attn2_norm_entropy █▆▁
+wandb:          bad_count ▁▁▁
+wandb:              epoch ▁▅█
+wandb:       epoch_time_s █▁▁
+wandb:       grad_norm_W1 ▄█▁
+wandb:       grad_norm_W2 ▁█▁
+wandb:       grad_norm_a1 █▆▁
+wandb:    hidden_act_mean █▃▁
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.27701
+wandb:       attn1_norm_entropy 0.99998
+wandb:         attn1_same_label 0.82514
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99999
+wandb:         attn2_same_label 0.82519
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 0
+wandb:               ckpt_epoch 1
+wandb:                    epoch 3
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032303-jn8pfdgf
+wandb: Find logs at: ./wandb/offline-run-20261225_032303-jn8pfdgf/logs
+[  0.1m] main_gat          seed 0 stop    3 ckpt    1 test 0.246 val 0.210 (0.2s)
+done in 0.1 min
+[  0.1m] main_gat          seed 0 stop    3 ckpt    1 test 0.246 val 0.210 (0.2s)
+done in 0.1 min
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean █▄▁
+wandb: attn1_norm_entropy ▁▅█
+wandb: attn2_norm_entropy █▆▁
+wandb:          bad_count ▁▁▁
+wandb:              epoch ▁▅█
+wandb:       epoch_time_s █▁▁
+wandb:       grad_norm_W1 ▄█▁
+wandb:       grad_norm_W2 ▁█▁
+wandb:       grad_norm_a1 █▆▁
+wandb:    hidden_act_mean █▃▁
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.27701
+wandb:       attn1_norm_entropy 0.99998
+wandb:         attn1_same_label 0.82514
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99999
+wandb:         attn2_same_label 0.82519
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 0
+wandb:               ckpt_epoch 1
+wandb:                    epoch 3
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032303-jn8pfdgf
+wandb: Find logs at: ./wandb/offline-run-20261225_032303-jn8pfdgf/logs
+
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean █▄▁
+wandb: attn1_norm_entropy ▁▅█
+wandb: attn2_norm_entropy █▆▁
+wandb:          bad_count ▁▁▁
+wandb:              epoch ▁▅█
+wandb:       epoch_time_s █▁▁
+wandb:       grad_norm_W1 ▄█▁
+wandb:       grad_norm_W2 ▁█▁
+wandb:       grad_norm_a1 █▆▁
+wandb:    hidden_act_mean █▃▁
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.27701
+wandb:       attn1_norm_entropy 0.99998
+wandb:         attn1_same_label 0.82514
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99999
+wandb:         attn2_same_label 0.82519
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 0
+wandb:               ckpt_epoch 1
+wandb:                    epoch 3
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032303-jn8pfdgf
+wandb: Find logs at: ./wandb/offline-run-20261225_032303-jn8pfdgf/logs
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032308-lywehwri
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032308-lywehwri
+wandb: View this run in the terminal with `wandb leet`
+
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032308-lywehwri
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  attn1_max_mean ▁▁▁
+wandb:       bad_count ▁▁▁
+wandb:           epoch ▁▅█
+wandb:    epoch_time_s █▅▁
+wandb:    grad_norm_W1 ▄█▁
+wandb:    grad_norm_W2 ▁█▂
+wandb:    grad_norm_a1 █▄▁
+wandb: hidden_act_mean █▃▁
+wandb: hidden_frac_neg ██▁
+wandb:         l2_term █▄▁
+wandb:             +11 ...
+wandb: 
+wandb: Run summary:
+wandb:     attn1_max_mean 0.27532
+wandb: attn1_norm_entropy nan
+wandb: attn2_norm_entropy nan
+wandb:          bad_count 0
+wandb:         ckpt_epoch 3
+wandb:              epoch 3
+wandb:       epoch_time_s 0.03873
+wandb:       grad_norm_W1 0.05052
+wandb:       grad_norm_W2 0.01152
+wandb:       grad_norm_a1 0.00375
+wandb:                +18 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032308-lywehwri
+wandb: Find logs at: ./wandb/offline-run-20261225_032308-lywehwri/logs
+[  0.0m] uniform           seed 0 stop    3 ckpt    3 test 0.236 val 0.204 (0.1s)
+done in 0.0 min
+wandb: 
+wandb: Run history:
+wandb:  attn1_max_mean ▁▁▁
+wandb:       bad_count ▁▁▁
+wandb:           epoch ▁▅█
+wandb:    epoch_time_s █▅▁
+wandb:    grad_norm_W1 ▄█▁
+wandb:    grad_norm_W2 ▁█▂
+wandb:    grad_norm_a1 █▄▁
+wandb: hidden_act_mean █▃▁
+wandb: hidden_frac_neg ██▁
+wandb:         l2_term █▄▁
+wandb:             +11 ...
+wandb: 
+wandb: Run summary:
+wandb:     attn1_max_mean 0.27532
+wandb: attn1_norm_entropy nan
+wandb: attn2_norm_entropy nan
+wandb:          bad_count 0
+wandb:         ckpt_epoch 3
+wandb:              epoch 3
+wandb:       epoch_time_s 0.03873
+wandb:       grad_norm_W1 0.05052
+wandb:       grad_norm_W2 0.01152
+wandb:       grad_norm_a1 0.00375
+wandb:                +18 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032308-lywehwri
+wandb: Find logs at: ./wandb/offline-run-20261225_032308-lywehwri/logs
+
+wandb: 
+wandb: Run history:
+wandb:  attn1_max_mean ▁▁▁
+wandb:       bad_count ▁▁▁
+wandb:           epoch ▁▅█
+wandb:    epoch_time_s █▅▁
+wandb:    grad_norm_W1 ▄█▁
+wandb:    grad_norm_W2 ▁█▂
+wandb:    grad_norm_a1 █▄▁
+wandb: hidden_act_mean █▃▁
+wandb: hidden_frac_neg ██▁
+wandb:         l2_term █▄▁
+wandb:             +11 ...
+wandb: 
+wandb: Run summary:
+wandb:     attn1_max_mean 0.27532
+wandb: attn1_norm_entropy nan
+wandb: attn2_norm_entropy nan
+wandb:          bad_count 0
+wandb:         ckpt_epoch 3
+wandb:              epoch 3
+wandb:       epoch_time_s 0.03873
+wandb:       grad_norm_W1 0.05052
+wandb:       grad_norm_W2 0.01152
+wandb:       grad_norm_a1 0.00375
+wandb:                +18 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032308-lywehwri
+wandb: Find logs at: ./wandb/offline-run-20261225_032308-lywehwri/logs
+[  0.0m] uniform           seed 0 stop    3 ckpt    3 test 0.236 val 0.204 (0.1s)
+done in 0.0 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032310-3lwhf8va
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032310-3lwhf8va
+wandb: View this run in the terminal with `wandb leet`
+
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032310-3lwhf8va
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  attn1_max_mean ▁▁▁
+wandb:       bad_count ▁▁▁
+wandb:           epoch ▁▅█
+wandb:    epoch_time_s █▁▅
+wandb:    grad_norm_W1 ▅█▁
+wandb:    grad_norm_W2 ▁█▂
+wandb:    grad_norm_a1 █▄▁
+wandb: hidden_act_mean █▄▁
+wandb: hidden_frac_neg ▁▆█
+wandb:         l2_term █▄▁
+wandb:             +11 ...
+wandb: 
+wandb: Run summary:
+wandb:     attn1_max_mean 0.30256
+wandb: attn1_norm_entropy nan
+wandb: attn2_norm_entropy nan
+wandb:          bad_count 0
+wandb:         ckpt_epoch 3
+wandb:              epoch 3
+wandb:       epoch_time_s 0.04153
+wandb:       grad_norm_W1 0.04943
+wandb:       grad_norm_W2 0.01134
+wandb:       grad_norm_a1 0.00375
+wandb:                +18 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032310-3lwhf8va
+wandb: Find logs at: ./wandb/offline-run-20261225_032310-3lwhf8va/logs
+[  0.0m] gcn               seed 0 stop    3 ckpt    3 test 0.191 val 0.164 (0.1s)
+done in 0.0 min
+wandb: 
+wandb: Run history:
+wandb:  attn1_max_mean ▁▁▁
+wandb:       bad_count ▁▁▁
+wandb:           epoch ▁▅█
+wandb:    epoch_time_s █▁▅
+wandb:    grad_norm_W1 ▅█▁
+wandb:    grad_norm_W2 ▁█▂
+wandb:    grad_norm_a1 █▄▁
+wandb: hidden_act_mean █▄▁
+wandb: hidden_frac_neg ▁▆█
+wandb:         l2_term █▄▁
+wandb:             +11 ...
+wandb: 
+wandb: Run summary:
+wandb:     attn1_max_mean 0.30256
+wandb: attn1_norm_entropy nan
+wandb: attn2_norm_entropy nan
+wandb:          bad_count 0
+wandb:         ckpt_epoch 3
+wandb:              epoch 3
+wandb:       epoch_time_s 0.04153
+wandb:       grad_norm_W1 0.04943
+wandb:       grad_norm_W2 0.01134
+wandb:       grad_norm_a1 0.00375
+wandb:                +18 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032310-3lwhf8va
+wandb: Find logs at: ./wandb/offline-run-20261225_032310-3lwhf8va/logs
+
+wandb: 
+wandb: Run history:
+wandb:  attn1_max_mean ▁▁▁
+wandb:       bad_count ▁▁▁
+wandb:           epoch ▁▅█
+wandb:    epoch_time_s █▁▅
+wandb:    grad_norm_W1 ▅█▁
+wandb:    grad_norm_W2 ▁█▂
+wandb:    grad_norm_a1 █▄▁
+wandb: hidden_act_mean █▄▁
+wandb: hidden_frac_neg ▁▆█
+wandb:         l2_term █▄▁
+wandb:             +11 ...
+wandb: 
+wandb: Run summary:
+wandb:     attn1_max_mean 0.30256
+wandb: attn1_norm_entropy nan
+wandb: attn2_norm_entropy nan
+wandb:          bad_count 0
+wandb:         ckpt_epoch 3
+wandb:              epoch 3
+wandb:       epoch_time_s 0.04153
+wandb:       grad_norm_W1 0.04943
+wandb:       grad_norm_W2 0.01134
+wandb:       grad_norm_a1 0.00375
+wandb:                +18 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032310-3lwhf8va
+wandb: Find logs at: ./wandb/offline-run-20261225_032310-3lwhf8va/logs
+[  0.0m] gcn               seed 0 stop    3 ckpt    3 test 0.191 val 0.164 (0.1s)
+done in 0.0 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032313-lvkf8iao
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032313-lvkf8iao
+wandb: View this run in the terminal with `wandb leet`
+
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032313-lvkf8iao
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▃█
+wandb: attn1_norm_entropy █▇▁
+wandb: attn2_norm_entropy ▁▆█
+wandb:          bad_count ▁▁▁
+wandb:              epoch ▁▅█
+wandb:       epoch_time_s █▂▁
+wandb:       grad_norm_W1 █▁█
+wandb:       grad_norm_W2 █▄▁
+wandb:       grad_norm_a1 ▁█▅
+wandb:    hidden_act_mean █▃▁
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.27744
+wandb:       attn1_norm_entropy 0.99998
+wandb:         attn1_same_label 0.8252
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 1.0
+wandb:         attn2_same_label 0.82516
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 0
+wandb:               ckpt_epoch 3
+wandb:                    epoch 3
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032313-lvkf8iao
+wandb: Find logs at: ./wandb/offline-run-20261225_032313-lvkf8iao/logs
+[  0.0m] heads1            seed 0 stop    3 ckpt    3 test 0.279 val 0.268 (0.0s)
+done in 0.0 min
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▃█
+wandb: attn1_norm_entropy █▇▁
+wandb: attn2_norm_entropy ▁▆█
+wandb:          bad_count ▁▁▁
+wandb:              epoch ▁▅█
+wandb:       epoch_time_s █▂▁
+wandb:       grad_norm_W1 █▁█
+wandb:       grad_norm_W2 █▄▁
+wandb:       grad_norm_a1 ▁█▅
+wandb:    hidden_act_mean █▃▁
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.27744
+wandb:       attn1_norm_entropy 0.99998
+wandb:         attn1_same_label 0.8252
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 1.0
+wandb:         attn2_same_label 0.82516
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 0
+wandb:               ckpt_epoch 3
+wandb:                    epoch 3
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032313-lvkf8iao
+wandb: Find logs at: ./wandb/offline-run-20261225_032313-lvkf8iao/logs
+
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▃█
+wandb: attn1_norm_entropy █▇▁
+wandb: attn2_norm_entropy ▁▆█
+wandb:          bad_count ▁▁▁
+wandb:              epoch ▁▅█
+wandb:       epoch_time_s █▂▁
+wandb:       grad_norm_W1 █▁█
+wandb:       grad_norm_W2 █▄▁
+wandb:       grad_norm_a1 ▁█▅
+wandb:    hidden_act_mean █▃▁
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.27744
+wandb:       attn1_norm_entropy 0.99998
+wandb:         attn1_same_label 0.8252
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 1.0
+wandb:         attn2_same_label 0.82516
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 0
+wandb:               ckpt_epoch 3
+wandb:                    epoch 3
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032313-lvkf8iao
+wandb: Find logs at: ./wandb/offline-run-20261225_032313-lvkf8iao/logs
+[  0.0m] heads1            seed 0 stop    3 ckpt    3 test 0.279 val 0.268 (0.0s)
+done in 0.0 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032315-v78m8czf
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032315-v78m8czf
+wandb: View this run in the terminal with `wandb leet`
+
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032315-v78m8czf
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean █▇▁
+wandb: attn1_norm_entropy ▁▄█
+wandb: attn2_norm_entropy █▆▁
+wandb:          bad_count ▁▁▁
+wandb:              epoch ▁▅█
+wandb:       epoch_time_s █▂▁
+wandb:       grad_norm_W1 ▁█▅
+wandb:       grad_norm_W2 ▁▁█
+wandb:       grad_norm_a1 █▂▁
+wandb:    hidden_act_mean ▁▅█
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.27717
+wandb:       attn1_norm_entropy 0.99998
+wandb:         attn1_same_label 0.82513
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99999
+wandb:         attn2_same_label 0.82519
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 0
+wandb:               ckpt_epoch 3
+wandb:                    epoch 3
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032315-v78m8czf
+wandb: Find logs at: ./wandb/offline-run-20261225_032315-v78m8czf/logs
+[  0.0m] heads1_f64        seed 0 stop    3 ckpt    3 test 0.465 val 0.482 (0.1s)
+done in 0.0 min
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean █▇▁
+wandb: attn1_norm_entropy ▁▄█
+wandb: attn2_norm_entropy █▆▁
+wandb:          bad_count ▁▁▁
+wandb:              epoch ▁▅█
+wandb:       epoch_time_s █▂▁
+wandb:       grad_norm_W1 ▁█▅
+wandb:       grad_norm_W2 ▁▁█
+wandb:       grad_norm_a1 █▂▁
+wandb:    hidden_act_mean ▁▅█
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.27717
+wandb:       attn1_norm_entropy 0.99998
+wandb:         attn1_same_label 0.82513
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99999
+wandb:         attn2_same_label 0.82519
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 0
+wandb:               ckpt_epoch 3
+wandb:                    epoch 3
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032315-v78m8czf
+wandb: Find logs at: ./wandb/offline-run-20261225_032315-v78m8czf/logs
+
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean █▇▁
+wandb: attn1_norm_entropy ▁▄█
+wandb: attn2_norm_entropy █▆▁
+wandb:          bad_count ▁▁▁
+wandb:              epoch ▁▅█
+wandb:       epoch_time_s █▂▁
+wandb:       grad_norm_W1 ▁█▅
+wandb:       grad_norm_W2 ▁▁█
+wandb:       grad_norm_a1 █▂▁
+wandb:    hidden_act_mean ▁▅█
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.27717
+wandb:       attn1_norm_entropy 0.99998
+wandb:         attn1_same_label 0.82513
+wandb: attn1_same_label_uniform 0.82516
+wandb:       attn2_norm_entropy 0.99999
+wandb:         attn2_same_label 0.82519
+wandb: attn2_same_label_uniform 0.82516
+wandb:                bad_count 0
+wandb:               ckpt_epoch 3
+wandb:                    epoch 3
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032315-v78m8czf
+wandb: Find logs at: ./wandb/offline-run-20261225_032315-v78m8czf/logs
+[  0.0m] heads1_f64        seed 0 stop    3 ckpt    3 test 0.465 val 0.482 (0.1s)
+done in 0.0 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032320-geu4neo6
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032320-geu4neo6
+wandb: View this run in the terminal with `wandb leet`
+
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032320-geu4neo6
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean █▄▁
+wandb: attn1_norm_entropy ▁▅█
+wandb: attn2_norm_entropy █▇▁
+wandb:          bad_count ▁▁▁
+wandb:              epoch ▁▅█
+wandb:       epoch_time_s ▅█▁
+wandb:       grad_norm_W1 █▁▅
+wandb:       grad_norm_W2 ▁▄█
+wandb:       grad_norm_a1 █▄▁
+wandb:    hidden_act_mean ▁▆█
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.36006
+wandb:       attn1_norm_entropy 1.0
+wandb:         attn1_same_label 0.71659
+wandb: attn1_same_label_uniform 0.71659
+wandb:       attn2_norm_entropy 1.0
+wandb:         attn2_same_label 0.71661
+wandb: attn2_same_label_uniform 0.71659
+wandb:                bad_count 0
+wandb:               ckpt_epoch 3
+wandb:                    epoch 3
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032320-geu4neo6
+wandb: Find logs at: ./wandb/offline-run-20261225_032320-geu4neo6/logs
+[  0.1m] citeseer_gat      seed 0 stop    3 ckpt    3 test 0.252 val 0.232 (0.2s)
+done in 0.1 min
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean █▄▁
+wandb: attn1_norm_entropy ▁▅█
+wandb: attn2_norm_entropy █▇▁
+wandb:          bad_count ▁▁▁
+wandb:              epoch ▁▅█
+wandb:       epoch_time_s ▅█▁
+wandb:       grad_norm_W1 █▁▅
+wandb:       grad_norm_W2 ▁▄█
+wandb:       grad_norm_a1 █▄▁
+wandb:    hidden_act_mean ▁▆█
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.36006
+wandb:       attn1_norm_entropy 1.0
+wandb:         attn1_same_label 0.71659
+wandb: attn1_same_label_uniform 0.71659
+wandb:       attn2_norm_entropy 1.0
+wandb:         attn2_same_label 0.71661
+wandb: attn2_same_label_uniform 0.71659
+wandb:                bad_count 0
+wandb:               ckpt_epoch 3
+wandb:                    epoch 3
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032320-geu4neo6
+wandb: Find logs at: ./wandb/offline-run-20261225_032320-geu4neo6/logs
+
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean █▄▁
+wandb: attn1_norm_entropy ▁▅█
+wandb: attn2_norm_entropy █▇▁
+wandb:          bad_count ▁▁▁
+wandb:              epoch ▁▅█
+wandb:       epoch_time_s ▅█▁
+wandb:       grad_norm_W1 █▁▅
+wandb:       grad_norm_W2 ▁▄█
+wandb:       grad_norm_a1 █▄▁
+wandb:    hidden_act_mean ▁▆█
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.36006
+wandb:       attn1_norm_entropy 1.0
+wandb:         attn1_same_label 0.71659
+wandb: attn1_same_label_uniform 0.71659
+wandb:       attn2_norm_entropy 1.0
+wandb:         attn2_same_label 0.71661
+wandb: attn2_same_label_uniform 0.71659
+wandb:                bad_count 0
+wandb:               ckpt_epoch 3
+wandb:                    epoch 3
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032320-geu4neo6
+wandb: Find logs at: ./wandb/offline-run-20261225_032320-geu4neo6/logs
+[  0.1m] citeseer_gat      seed 0 stop    3 ckpt    3 test 0.252 val 0.232 (0.2s)
+done in 0.1 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032323-cayu3jke
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032323-cayu3jke
+wandb: View this run in the terminal with `wandb leet`
+
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032323-cayu3jke
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  attn1_max_mean ▁▁▁
+wandb:       bad_count ▁▁▁
+wandb:           epoch ▁▅█
+wandb:    epoch_time_s █▁▅
+wandb:    grad_norm_W1 █▁▅
+wandb:    grad_norm_W2 ▁▄█
+wandb:    grad_norm_a1 █▄▁
+wandb: hidden_act_mean ▁▆█
+wandb: hidden_frac_neg █▂▁
+wandb:         l2_term █▄▁
+wandb:             +11 ...
+wandb: 
+wandb: Run summary:
+wandb:     attn1_max_mean 0.35947
+wandb: attn1_norm_entropy nan
+wandb: attn2_norm_entropy nan
+wandb:          bad_count 0
+wandb:         ckpt_epoch 3
+wandb:              epoch 3
+wandb:       epoch_time_s 0.05463
+wandb:       grad_norm_W1 0.04721
+wandb:       grad_norm_W2 0.01067
+wandb:       grad_norm_a1 0.00345
+wandb:                +18 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032323-cayu3jke
+wandb: Find logs at: ./wandb/offline-run-20261225_032323-cayu3jke/logs
+[  0.0m] citeseer_uniform  seed 0 stop    3 ckpt    3 test 0.245 val 0.232 (0.2s)
+done in 0.0 min
+wandb: 
+wandb: Run history:
+wandb:  attn1_max_mean ▁▁▁
+wandb:       bad_count ▁▁▁
+wandb:           epoch ▁▅█
+wandb:    epoch_time_s █▁▅
+wandb:    grad_norm_W1 █▁▅
+wandb:    grad_norm_W2 ▁▄█
+wandb:    grad_norm_a1 █▄▁
+wandb: hidden_act_mean ▁▆█
+wandb: hidden_frac_neg █▂▁
+wandb:         l2_term █▄▁
+wandb:             +11 ...
+wandb: 
+wandb: Run summary:
+wandb:     attn1_max_mean 0.35947
+wandb: attn1_norm_entropy nan
+wandb: attn2_norm_entropy nan
+wandb:          bad_count 0
+wandb:         ckpt_epoch 3
+wandb:              epoch 3
+wandb:       epoch_time_s 0.05463
+wandb:       grad_norm_W1 0.04721
+wandb:       grad_norm_W2 0.01067
+wandb:       grad_norm_a1 0.00345
+wandb:                +18 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032323-cayu3jke
+wandb: Find logs at: ./wandb/offline-run-20261225_032323-cayu3jke/logs
+
+wandb: 
+wandb: Run history:
+wandb:  attn1_max_mean ▁▁▁
+wandb:       bad_count ▁▁▁
+wandb:           epoch ▁▅█
+wandb:    epoch_time_s █▁▅
+wandb:    grad_norm_W1 █▁▅
+wandb:    grad_norm_W2 ▁▄█
+wandb:    grad_norm_a1 █▄▁
+wandb: hidden_act_mean ▁▆█
+wandb: hidden_frac_neg █▂▁
+wandb:         l2_term █▄▁
+wandb:             +11 ...
+wandb: 
+wandb: Run summary:
+wandb:     attn1_max_mean 0.35947
+wandb: attn1_norm_entropy nan
+wandb: attn2_norm_entropy nan
+wandb:          bad_count 0
+wandb:         ckpt_epoch 3
+wandb:              epoch 3
+wandb:       epoch_time_s 0.05463
+wandb:       grad_norm_W1 0.04721
+wandb:       grad_norm_W2 0.01067
+wandb:       grad_norm_a1 0.00345
+wandb:                +18 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032323-cayu3jke
+wandb: Find logs at: ./wandb/offline-run-20261225_032323-cayu3jke/logs
+[  0.0m] citeseer_uniform  seed 0 stop    3 ckpt    3 test 0.245 val 0.232 (0.2s)
+done in 0.0 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032326-mmi7oun4
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032326-mmi7oun4
+wandb: View this run in the terminal with `wandb leet`
+
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032326-mmi7oun4
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  attn1_max_mean ▁▁▁
+wandb:       bad_count ▁█▁
+wandb:           epoch ▁▅█
+wandb:    epoch_time_s █▄▁
+wandb:    grad_norm_W1 █▁▄
+wandb:    grad_norm_W2 ▁▅█
+wandb:    grad_norm_a1 █▄▁
+wandb: hidden_act_mean ▁▅█
+wandb: hidden_frac_neg █▃▁
+wandb:         l2_term █▄▁
+wandb:             +11 ...
+wandb: 
+wandb: Run summary:
+wandb:     attn1_max_mean 0.3849
+wandb: attn1_norm_entropy nan
+wandb: attn2_norm_entropy nan
+wandb:          bad_count 0
+wandb:         ckpt_epoch 1
+wandb:              epoch 3
+wandb:       epoch_time_s 0.04637
+wandb:       grad_norm_W1 0.04566
+wandb:       grad_norm_W2 0.00988
+wandb:       grad_norm_a1 0.00345
+wandb:                +18 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032326-mmi7oun4
+wandb: Find logs at: ./wandb/offline-run-20261225_032326-mmi7oun4/logs
+[  0.0m] citeseer_gcn      seed 0 stop    3 ckpt    1 test 0.200 val 0.206 (0.2s)
+done in 0.0 min
+wandb: 
+wandb: Run history:
+wandb:  attn1_max_mean ▁▁▁
+wandb:       bad_count ▁█▁
+wandb:           epoch ▁▅█
+wandb:    epoch_time_s █▄▁
+wandb:    grad_norm_W1 █▁▄
+wandb:    grad_norm_W2 ▁▅█
+wandb:    grad_norm_a1 █▄▁
+wandb: hidden_act_mean ▁▅█
+wandb: hidden_frac_neg █▃▁
+wandb:         l2_term █▄▁
+wandb:             +11 ...
+wandb: 
+wandb: Run summary:
+wandb:     attn1_max_mean 0.3849
+wandb: attn1_norm_entropy nan
+wandb: attn2_norm_entropy nan
+wandb:          bad_count 0
+wandb:         ckpt_epoch 1
+wandb:              epoch 3
+wandb:       epoch_time_s 0.04637
+wandb:       grad_norm_W1 0.04566
+wandb:       grad_norm_W2 0.00988
+wandb:       grad_norm_a1 0.00345
+wandb:                +18 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032326-mmi7oun4
+wandb: Find logs at: ./wandb/offline-run-20261225_032326-mmi7oun4/logs
+
+wandb: 
+wandb: Run history:
+wandb:  attn1_max_mean ▁▁▁
+wandb:       bad_count ▁█▁
+wandb:           epoch ▁▅█
+wandb:    epoch_time_s █▄▁
+wandb:    grad_norm_W1 █▁▄
+wandb:    grad_norm_W2 ▁▅█
+wandb:    grad_norm_a1 █▄▁
+wandb: hidden_act_mean ▁▅█
+wandb: hidden_frac_neg █▃▁
+wandb:         l2_term █▄▁
+wandb:             +11 ...
+wandb: 
+wandb: Run summary:
+wandb:     attn1_max_mean 0.3849
+wandb: attn1_norm_entropy nan
+wandb: attn2_norm_entropy nan
+wandb:          bad_count 0
+wandb:         ckpt_epoch 1
+wandb:              epoch 3
+wandb:       epoch_time_s 0.04637
+wandb:       grad_norm_W1 0.04566
+wandb:       grad_norm_W2 0.00988
+wandb:       grad_norm_a1 0.00345
+wandb:                +18 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032326-mmi7oun4
+wandb: Find logs at: ./wandb/offline-run-20261225_032326-mmi7oun4/logs
+[  0.0m] citeseer_gcn      seed 0 stop    3 ckpt    1 test 0.200 val 0.206 (0.2s)
+done in 0.0 min
+/kaggle/working/src/figures.py:54: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+  plt.tight_layout(); plt.savefig(figs / f\"{tag}_ablations.png\", dpi=120); plt.close()
+/kaggle/working/src/figures.py:54: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+  plt.tight_layout(); plt.savefig(figs / f\"{tag}_ablations.png\", dpi=120); plt.close()
+
+/kaggle/working/src/figures.py:54: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+  plt.tight_layout(); plt.savefig(figs / f\"{tag}_ablations.png\", dpi=120); plt.close()
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032332-x8gi600x
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032332-x8gi600x
+wandb: View this run in the terminal with `wandb leet`
+
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032332-x8gi600x
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run summary:
+wandb:     citeseer_gat_test_mean 25.2
+wandb:     citeseer_gcn_test_mean 20
+wandb: citeseer_uniform_test_mean 24.5
+wandb:              gcn_test_mean 19.1
+wandb:       heads1_f64_test_mean 46.5
+wandb:           heads1_test_mean 27.9
+wandb:         main_gat_test_mean 24.6
+wandb:          uniform_test_mean 23.6
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032332-x8gi600x
+wandb: Find logs at: ./wandb/offline-run-20261225_032332-x8gi600x/logs
+| config | dataset | n | test % mean | std | min | max | val % | stop epoch | test % at stop (no restore) |
+|---|---|---|---|---|---|---|---|---|---|
+| GAT 8x8 | cora | 1 | 24.6 | 0.0 | 24.6 | 24.6 | 21.0 | 3.0 | 22.0 |
+| uniform 1/deg 8x8 | cora | 1 | 23.6 | 0.0 | 23.6 | 23.6 | 20.4 | 3.0 | 23.6 |
+| GCN-weights 8x8 | cora | 1 | 19.1 | 0.0 | 19.1 | 19.1 | 16.4 | 3.0 | 19.1 |
+| GAT 1 head x 8 | cora | 1 | 27.9 | 0.0 | 27.9 | 27.9 | 26.8 | 3.0 | 27.9 |
+| GAT 1 head x 64 | cora | 1 | 46.5 | 0.0 | 46.5 | 46.5 | 48.2 | 3.0 | 46.5 |
+| GAT 8x8 | citeseer | 1 | 25.2 | 0.0 | 25.2 | 25.2 | 23.2 | 3.0 | 25.2 |
+| uniform 1/deg 8x8 | citeseer | 1 | 24.5 | 0.0 | 24.5 | 24.5 | 23.2 | 3.0 | 24.5 |
+| GCN-weights 8x8 | citeseer | 1 | 20.0 | 0.0 | 20.0 | 20.0 | 20.6 | 3.0 | 10.3 |
+
+done in 0.1 min
+wandb: 
+wandb: Run summary:
+wandb:     citeseer_gat_test_mean 25.2
+wandb:     citeseer_gcn_test_mean 20
+wandb: citeseer_uniform_test_mean 24.5
+wandb:              gcn_test_mean 19.1
+wandb:       heads1_f64_test_mean 46.5
+wandb:           heads1_test_mean 27.9
+wandb:         main_gat_test_mean 24.6
+wandb:          uniform_test_mean 23.6
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032332-x8gi600x
+wandb: Find logs at: ./wandb/offline-run-20261225_032332-x8gi600x/logs
+
+wandb: 
+wandb: Run summary:
+wandb:     citeseer_gat_test_mean 25.2
+wandb:     citeseer_gcn_test_mean 20
+wandb: citeseer_uniform_test_mean 24.5
+wandb:              gcn_test_mean 19.1
+wandb:       heads1_f64_test_mean 46.5
+wandb:           heads1_test_mean 27.9
+wandb:         main_gat_test_mean 24.6
+wandb:          uniform_test_mean 23.6
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /kaggle/working/src/wandb/offline-run-20261225_032332-x8gi600x
+wandb: Find logs at: ./wandb/offline-run-20261225_032332-x8gi600x/logs
+| config | dataset | n | test % mean | std | min | max | val % | stop epoch | test % at stop (no restore) |
+|---|---|---|---|---|---|---|---|---|---|
+| GAT 8x8 | cora | 1 | 24.6 | 0.0 | 24.6 | 24.6 | 21.0 | 3.0 | 22.0 |
+| uniform 1/deg 8x8 | cora | 1 | 23.6 | 0.0 | 23.6 | 23.6 | 20.4 | 3.0 | 23.6 |
+| GCN-weights 8x8 | cora | 1 | 19.1 | 0.0 | 19.1 | 19.1 | 16.4 | 3.0 | 19.1 |
+| GAT 1 head x 8 | cora | 1 | 27.9 | 0.0 | 27.9 | 27.9 | 26.8 | 3.0 | 27.9 |
+| GAT 1 head x 64 | cora | 1 | 46.5 | 0.0 | 46.5 | 46.5 | 48.2 | 3.0 | 46.5 |
+| GAT 8x8 | citeseer | 1 | 25.2 | 0.0 | 25.2 | 25.2 | 23.2 | 3.0 | 25.2 |
+| uniform 1/deg 8x8 | citeseer | 1 | 24.5 | 0.0 | 24.5 | 24.5 | 23.2 | 3.0 | 24.5 |
+| GCN-weights 8x8 | citeseer | 1 | 20.0 | 0.0 | 20.0 | 20.0 | 20.6 | 3.0 | 10.3 |
+
+done in 0.1 min
+done in 0.5 min
+done in 0.5 min
+rc 0
+RUN /usr/bin/python3 run_experiments.py --seeds 10 --seed0 100 --tag kaggle --deadline-min 198
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032335-ys0dufqm
+wandb: View this run in the terminal with `wandb leet`
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032335-ys0dufqm
+wandb: View this run in the terminal with `wandb leet`
+
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.28.1
+wandb: W\u0026B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /kaggle/working/src/wandb/offline-run-20261225_032335-ys0dufqm
+wandb: View this run in the terminal with `wandb leet`
+[  0.6m] main_gat          seed 100 stop  679 ckpt  285 test 0.826 val 0.816 (37.0s)
+done in 0.6 min
+[  0.6m] main_gat          seed 100 stop  679 ckpt  285 test 0.826 val 0.816 (37.0s)
+done in 0.6 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.5m] uniform           seed 100 stop  678 ckpt  146 test 0.822 val 0.816 (26.3s)
+done in 0.5 min
+[  0.5m] uniform           seed 100 stop  678 ckpt  146 test 0.822 val 0.816 (26.3s)
+done in 0.5 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.5m] gcn               seed 100 stop  678 ckpt  169 test 0.836 val 0.818 (26.3s)
+done in 0.5 min
+[  0.5m] gcn               seed 100 stop  678 ckpt  169 test 0.836 val 0.818 (26.3s)
+done in 0.5 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.3m] heads1            seed 100 stop 1000 ckpt  479 test 0.817 val 0.808 (13.9s)
+done in 0.3 min
+[  0.3m] heads1            seed 100 stop 1000 ckpt  479 test 0.817 val 0.808 (13.9s)
+done in 0.3 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] heads1_f64        seed 100 stop  612 ckpt   57 test 0.818 val 0.822 (24.7s)
+done in 0.4 min
+[  0.4m] heads1_f64        seed 100 stop  612 ckpt   57 test 0.818 val 0.822 (24.7s)
+done in 0.4 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.8m] citeseer_gat      seed 100 stop  711 ckpt  109 test 0.710 val 0.726 (46.1s)
+done in 0.8 min
+[  0.8m] citeseer_gat      seed 100 stop  711 ckpt  109 test 0.710 val 0.726 (46.1s)
+done in 0.8 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.6m] citeseer_uniform  seed 100 stop  711 ckpt  128 test 0.706 val 0.732 (34.6s)
+done in 0.6 min
+[  0.6m] citeseer_uniform  seed 100 stop  711 ckpt  128 test 0.706 val 0.732 (34.6s)
+done in 0.6 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.7m] citeseer_gcn      seed 100 stop  781 ckpt  131 test 0.717 val 0.740 (39.6s)
+done in 0.7 min
+[  0.7m] citeseer_gcn      seed 100 stop  781 ckpt  131 test 0.717 val 0.740 (39.6s)
+done in 0.7 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.6m] main_gat          seed 101 stop  651 ckpt  550 test 0.827 val 0.824 (35.1s)
+done in 0.6 min
+[  0.6m] main_gat          seed 101 stop  651 ckpt  550 test 0.827 val 0.824 (35.1s)
+done in 0.6 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.5m] uniform           seed 101 stop  650 ckpt  549 test 0.832 val 0.822 (25.8s)
+done in 0.5 min
+[  0.5m] uniform           seed 101 stop  650 ckpt  549 test 0.832 val 0.822 (25.8s)
+done in 0.5 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.5m] gcn               seed 101 stop  649 ckpt  549 test 0.825 val 0.818 (26.6s)
+done in 0.5 min
+[  0.5m] gcn               seed 101 stop  649 ckpt  549 test 0.825 val 0.818 (26.6s)
+done in 0.5 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.3m] heads1            seed 101 stop 1000 ckpt  804 test 0.827 val 0.822 (14.3s)
+done in 0.3 min
+[  0.3m] heads1            seed 101 stop 1000 ckpt  804 test 0.827 val 0.822 (14.3s)
+done in 0.3 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.5m] heads1_f64        seed 101 stop  633 ckpt  372 test 0.820 val 0.824 (26.3s)
+done in 0.5 min
+[  0.5m] heads1_f64        seed 101 stop  633 ckpt  372 test 0.820 val 0.824 (26.3s)
+done in 0.5 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.8m] citeseer_gat      seed 101 stop  685 ckpt   11 test 0.716 val 0.740 (44.6s)
+done in 0.8 min
+[  0.8m] citeseer_gat      seed 101 stop  685 ckpt   11 test 0.716 val 0.740 (44.6s)
+done in 0.8 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.6m] citeseer_uniform  seed 101 stop  685 ckpt   12 test 0.701 val 0.734 (34.1s)
+done in 0.6 min
+[  0.6m] citeseer_uniform  seed 101 stop  685 ckpt   12 test 0.701 val 0.734 (34.1s)
+done in 0.6 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.6m] citeseer_gcn      seed 101 stop  685 ckpt  100 test 0.723 val 0.734 (33.8s)
+done in 0.6 min
+[  0.6m] citeseer_gcn      seed 101 stop  685 ckpt  100 test 0.723 val 0.734 (33.8s)
+done in 0.6 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+child main_gat seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'main_gat', '--seeds'
+child main_gat seed 102 no_wandb=False failed: TimeoutExpired(['/usr/bin/python3', '/kaggle/working/src/run_experiments.py', '--child', '--cfgs', 'main_gat', '--seeds'
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.6m] main_gat          seed 102 stop  702 ckpt   16 test 0.833 val 0.824 (36.8s)
+done in 0.6 min
+[  0.6m] main_gat          seed 102 stop  702 ckpt   16 test 0.833 val 0.824 (36.8s)
+done in 0.6 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] uniform           seed 102 stop  701 ckpt   16 test 0.834 val 0.822 (26.1s)
+done in 0.4 min
+[  0.4m] uniform           seed 102 stop  701 ckpt   16 test 0.834 val 0.822 (26.1s)
+done in 0.4 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] gcn               seed 102 stop  701 ckpt  142 test 0.824 val 0.812 (26.5s)
+done in 0.4 min
+[  0.4m] gcn               seed 102 stop  701 ckpt  142 test 0.824 val 0.812 (26.5s)
+done in 0.4 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.2m] heads1            seed 102 stop 1000 ckpt  421 test 0.820 val 0.818 (12.7s)
+done in 0.2 min
+[  0.2m] heads1            seed 102 stop 1000 ckpt  421 test 0.820 val 0.818 (12.7s)
+done in 0.2 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.5m] heads1_f64        seed 102 stop  742 ckpt  303 test 0.828 val 0.814 (28.0s)
+done in 0.5 min
+[  0.5m] heads1_f64        seed 102 stop  742 ckpt  303 test 0.828 val 0.814 (28.0s)
+done in 0.5 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.8m] citeseer_gat      seed 102 stop  725 ckpt  226 test 0.713 val 0.738 (46.5s)
+done in 0.8 min
+[  0.8m] citeseer_gat      seed 102 stop  725 ckpt  226 test 0.713 val 0.738 (46.5s)
+done in 0.8 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.6m] citeseer_uniform  seed 102 stop  724 ckpt   53 test 0.727 val 0.744 (34.3s)
+done in 0.6 min
+[  0.6m] citeseer_uniform  seed 102 stop  724 ckpt   53 test 0.727 val 0.744 (34.3s)
+done in 0.6 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.6m] citeseer_gcn      seed 102 stop  726 ckpt   52 test 0.743 val 0.740 (34.6s)
+done in 0.6 min
+[  0.6m] citeseer_gcn      seed 102 stop  726 ckpt   52 test 0.743 val 0.740 (34.6s)
+done in 0.6 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.5m] main_gat          seed 103 stop  630 ckpt  249 test 0.828 val 0.812 (32.5s)
+done in 0.5 min
+[  0.5m] main_gat          seed 103 stop  630 ckpt  249 test 0.828 val 0.812 (32.5s)
+done in 0.5 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] uniform           seed 103 stop  630 ckpt   97 test 0.826 val 0.812 (23.2s)
+done in 0.4 min
+[  0.4m] uniform           seed 103 stop  630 ckpt   97 test 0.826 val 0.812 (23.2s)
+done in 0.4 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] gcn               seed 103 stop  631 ckpt   79 test 0.821 val 0.812 (24.0s)
+done in 0.4 min
+[  0.4m] gcn               seed 103 stop  631 ckpt   79 test 0.821 val 0.812 (24.0s)
+done in 0.4 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.2m] heads1            seed 103 stop 1000 ckpt  600 test 0.827 val 0.822 (12.4s)
+done in 0.2 min
+[  0.2m] heads1            seed 103 stop 1000 ckpt  600 test 0.827 val 0.822 (12.4s)
+done in 0.2 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.5m] heads1_f64        seed 103 stop  854 ckpt  137 test 0.828 val 0.814 (32.6s)
+done in 0.5 min
+[  0.5m] heads1_f64        seed 103 stop  854 ckpt  137 test 0.828 val 0.814 (32.6s)
+done in 0.5 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.6m] citeseer_gat      seed 103 stop  608 ckpt  182 test 0.716 val 0.730 (38.0s)
+done in 0.6 min
+[  0.6m] citeseer_gat      seed 103 stop  608 ckpt  182 test 0.716 val 0.730 (38.0s)
+done in 0.6 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.5m] citeseer_uniform  seed 103 stop  608 ckpt  100 test 0.723 val 0.732 (28.6s)
+done in 0.5 min
+[  0.5m] citeseer_uniform  seed 103 stop  608 ckpt  100 test 0.723 val 0.732 (28.6s)
+done in 0.5 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.5m] citeseer_gcn      seed 103 stop  609 ckpt  269 test 0.722 val 0.732 (28.8s)
+done in 0.5 min
+[  0.5m] citeseer_gcn      seed 103 stop  609 ckpt  269 test 0.722 val 0.732 (28.8s)
+done in 0.5 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.5m] main_gat          seed 104 stop  546 ckpt   75 test 0.831 val 0.826 (28.2s)
+done in 0.5 min
+[  0.5m] main_gat          seed 104 stop  546 ckpt   75 test 0.831 val 0.826 (28.2s)
+done in 0.5 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.3m] uniform           seed 104 stop  545 ckpt   71 test 0.830 val 0.814 (20.3s)
+done in 0.3 min
+[  0.3m] uniform           seed 104 stop  545 ckpt   71 test 0.830 val 0.814 (20.3s)
+done in 0.3 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.3m] gcn               seed 104 stop  545 ckpt   68 test 0.836 val 0.830 (20.0s)
+done in 0.3 min
+[  0.3m] gcn               seed 104 stop  545 ckpt   68 test 0.836 val 0.830 (20.0s)
+done in 0.3 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.2m] heads1            seed 104 stop 1000 ckpt  186 test 0.815 val 0.812 (12.5s)
+done in 0.2 min
+[  0.2m] heads1            seed 104 stop 1000 ckpt  186 test 0.815 val 0.812 (12.5s)
+done in 0.2 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] heads1_f64        seed 104 stop  678 ckpt   77 test 0.835 val 0.820 (25.5s)
+done in 0.4 min
+[  0.4m] heads1_f64        seed 104 stop  678 ckpt   77 test 0.835 val 0.820 (25.5s)
+done in 0.4 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.7m] citeseer_gat      seed 104 stop  667 ckpt  469 test 0.711 val 0.728 (41.2s)
+done in 0.7 min
+[  0.7m] citeseer_gat      seed 104 stop  667 ckpt  469 test 0.711 val 0.728 (41.2s)
+done in 0.7 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.5m] citeseer_uniform  seed 104 stop  667 ckpt  469 test 0.710 val 0.730 (31.3s)
+done in 0.5 min
+[  0.5m] citeseer_uniform  seed 104 stop  667 ckpt  469 test 0.710 val 0.730 (31.3s)
+done in 0.5 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.5m] citeseer_gcn      seed 104 stop  668 ckpt  309 test 0.714 val 0.742 (31.2s)
+done in 0.5 min
+[  0.5m] citeseer_gcn      seed 104 stop  668 ckpt  309 test 0.714 val 0.742 (31.2s)
+done in 0.5 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.7m] main_gat          seed 105 stop  829 ckpt  404 test 0.829 val 0.814 (42.4s)
+done in 0.7 min
+[  0.7m] main_gat          seed 105 stop  829 ckpt  404 test 0.829 val 0.814 (42.4s)
+done in 0.7 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.3m] uniform           seed 105 stop  549 ckpt  404 test 0.827 val 0.810 (20.2s)
+done in 0.3 min
+[  0.3m] uniform           seed 105 stop  549 ckpt  404 test 0.827 val 0.810 (20.2s)
+done in 0.3 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] gcn               seed 105 stop  604 ckpt   67 test 0.825 val 0.812 (22.3s)
+done in 0.4 min
+[  0.4m] gcn               seed 105 stop  604 ckpt   67 test 0.825 val 0.812 (22.3s)
+done in 0.4 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.2m] heads1            seed 105 stop 1000 ckpt  515 test 0.820 val 0.822 (12.5s)
+done in 0.2 min
+[  0.2m] heads1            seed 105 stop 1000 ckpt  515 test 0.820 val 0.822 (12.5s)
+done in 0.2 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] heads1_f64        seed 105 stop  554 ckpt  451 test 0.833 val 0.820 (20.8s)
+done in 0.4 min
+[  0.4m] heads1_f64        seed 105 stop  554 ckpt  451 test 0.833 val 0.820 (20.8s)
+done in 0.4 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.7m] citeseer_gat      seed 105 stop  702 ckpt   48 test 0.723 val 0.734 (43.3s)
+done in 0.7 min
+[  0.7m] citeseer_gat      seed 105 stop  702 ckpt   48 test 0.723 val 0.734 (43.3s)
+done in 0.7 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.5m] citeseer_uniform  seed 105 stop  703 ckpt   47 test 0.713 val 0.736 (32.4s)
+done in 0.5 min
+[  0.5m] citeseer_uniform  seed 105 stop  703 ckpt   47 test 0.713 val 0.736 (32.4s)
+done in 0.5 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.6m] citeseer_gcn      seed 105 stop  766 ckpt   60 test 0.702 val 0.732 (35.8s)
+done in 0.6 min
+[  0.6m] citeseer_gcn      seed 105 stop  766 ckpt   60 test 0.702 val 0.732 (35.8s)
+done in 0.6 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.6m] main_gat          seed 106 stop  705 ckpt   35 test 0.811 val 0.812 (36.0s)
+done in 0.6 min
+[  0.6m] main_gat          seed 106 stop  705 ckpt   35 test 0.811 val 0.812 (36.0s)
+done in 0.6 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.3m] uniform           seed 106 stop  520 ckpt  319 test 0.830 val 0.812 (18.9s)
+done in 0.3 min
+[  0.3m] uniform           seed 106 stop  520 ckpt  319 test 0.830 val 0.812 (18.9s)
+done in 0.3 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] gcn               seed 106 stop  705 ckpt  605 test 0.831 val 0.804 (25.5s)
+done in 0.4 min
+[  0.4m] gcn               seed 106 stop  705 ckpt  605 test 0.831 val 0.804 (25.5s)
+done in 0.4 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.2m] heads1            seed 106 stop 1000 ckpt  544 test 0.825 val 0.818 (12.1s)
+done in 0.2 min
+[  0.2m] heads1            seed 106 stop 1000 ckpt  544 test 0.825 val 0.818 (12.1s)
+done in 0.2 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] heads1_f64        seed 106 stop  564 ckpt  358 test 0.830 val 0.818 (21.0s)
+done in 0.4 min
+[  0.4m] heads1_f64        seed 106 stop  564 ckpt  358 test 0.830 val 0.818 (21.0s)
+done in 0.4 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.8m] citeseer_gat      seed 106 stop  748 ckpt  387 test 0.709 val 0.722 (46.7s)
+done in 0.8 min
+[  0.8m] citeseer_gat      seed 106 stop  748 ckpt  387 test 0.709 val 0.722 (46.7s)
+done in 0.8 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.6m] citeseer_uniform  seed 106 stop  748 ckpt  124 test 0.714 val 0.726 (34.8s)
+done in 0.6 min
+[  0.6m] citeseer_uniform  seed 106 stop  748 ckpt  124 test 0.714 val 0.726 (34.8s)
+done in 0.6 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.5m] citeseer_gcn      seed 106 stop  627 ckpt  120 test 0.726 val 0.734 (29.4s)
+done in 0.5 min
+[  0.5m] citeseer_gcn      seed 106 stop  627 ckpt  120 test 0.726 val 0.734 (29.4s)
+done in 0.5 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.6m] main_gat          seed 107 stop  726 ckpt  130 test 0.825 val 0.818 (37.1s)
+done in 0.6 min
+[  0.6m] main_gat          seed 107 stop  726 ckpt  130 test 0.825 val 0.818 (37.1s)
+done in 0.6 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.3m] uniform           seed 107 stop  434 ckpt   74 test 0.836 val 0.820 (15.8s)
+done in 0.3 min
+[  0.3m] uniform           seed 107 stop  434 ckpt   74 test 0.836 val 0.820 (15.8s)
+done in 0.3 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.6m] gcn               seed 107 stop 1000 ckpt   77 test 0.835 val 0.818 (36.3s)
+done in 0.6 min
+[  0.6m] gcn               seed 107 stop 1000 ckpt   77 test 0.835 val 0.818 (36.3s)
+done in 0.6 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.2m] heads1            seed 107 stop 1000 ckpt  706 test 0.821 val 0.820 (12.3s)
+done in 0.2 min
+[  0.2m] heads1            seed 107 stop 1000 ckpt  706 test 0.821 val 0.820 (12.3s)
+done in 0.2 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.6m] heads1_f64        seed 107 stop 1000 ckpt  403 test 0.837 val 0.818 (37.0s)
+done in 0.6 min
+[  0.6m] heads1_f64        seed 107 stop 1000 ckpt  403 test 0.837 val 0.818 (37.0s)
+done in 0.6 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.7m] citeseer_gat      seed 107 stop  669 ckpt   51 test 0.726 val 0.744 (41.8s)
+done in 0.7 min
+[  0.7m] citeseer_gat      seed 107 stop  669 ckpt   51 test 0.726 val 0.744 (41.8s)
+done in 0.7 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.4m] citeseer_uniform  seed 107 stop  539 ckpt   50 test 0.723 val 0.740 (25.6s)
+done in 0.4 min
+[  0.4m] citeseer_uniform  seed 107 stop  539 ckpt   50 test 0.723 val 0.740 (25.6s)
+done in 0.4 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.4m] citeseer_gcn      seed 107 stop  538 ckpt   53 test 0.726 val 0.754 (25.2s)
+done in 0.4 min
+[  0.4m] citeseer_gcn      seed 107 stop  538 ckpt   53 test 0.726 val 0.754 (25.2s)
+done in 0.4 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.7m] main_gat          seed 108 stop  834 ckpt  734 test 0.833 val 0.818 (42.8s)
+done in 0.7 min
+[  0.7m] main_gat          seed 108 stop  834 ckpt  734 test 0.833 val 0.818 (42.8s)
+done in 0.7 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] uniform           seed 108 stop  671 ckpt   71 test 0.818 val 0.814 (24.6s)
+done in 0.4 min
+[  0.4m] uniform           seed 108 stop  671 ckpt   71 test 0.818 val 0.814 (24.6s)
+done in 0.4 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] gcn               seed 108 stop  575 ckpt   49 test 0.813 val 0.818 (20.9s)
+done in 0.4 min
+[  0.4m] gcn               seed 108 stop  575 ckpt   49 test 0.813 val 0.818 (20.9s)
+done in 0.4 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.2m] heads1            seed 108 stop 1000 ckpt  763 test 0.816 val 0.822 (12.5s)
+done in 0.2 min
+[  0.2m] heads1            seed 108 stop 1000 ckpt  763 test 0.816 val 0.822 (12.5s)
+done in 0.2 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] heads1_f64        seed 108 stop  699 ckpt  192 test 0.807 val 0.812 (26.2s)
+done in 0.4 min
+[  0.4m] heads1_f64        seed 108 stop  699 ckpt  192 test 0.807 val 0.812 (26.2s)
+done in 0.4 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.7m] citeseer_gat      seed 108 stop  641 ckpt   26 test 0.723 val 0.750 (40.2s)
+done in 0.7 min
+[  0.7m] citeseer_gat      seed 108 stop  641 ckpt   26 test 0.723 val 0.750 (40.2s)
+done in 0.7 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.5m] citeseer_uniform  seed 108 stop  641 ckpt   27 test 0.715 val 0.748 (29.8s)
+done in 0.5 min
+[  0.5m] citeseer_uniform  seed 108 stop  641 ckpt   27 test 0.715 val 0.748 (29.8s)
+done in 0.5 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.5m] citeseer_gcn      seed 108 stop  642 ckpt   67 test 0.718 val 0.734 (30.9s)
+done in 0.5 min
+[  0.5m] citeseer_gcn      seed 108 stop  642 ckpt   67 test 0.718 val 0.734 (30.9s)
+done in 0.5 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.5m] main_gat          seed 109 stop  610 ckpt   78 test 0.823 val 0.822 (31.7s)
+done in 0.5 min
+[  0.5m] main_gat          seed 109 stop  610 ckpt   78 test 0.823 val 0.822 (31.7s)
+done in 0.5 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] uniform           seed 109 stop  610 ckpt  141 test 0.829 val 0.814 (22.6s)
+done in 0.4 min
+[  0.4m] uniform           seed 109 stop  610 ckpt  141 test 0.829 val 0.814 (22.6s)
+done in 0.4 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.4m] gcn               seed 109 stop  610 ckpt   53 test 0.832 val 0.816 (22.1s)
+done in 0.4 min
+[  0.4m] gcn               seed 109 stop  610 ckpt   53 test 0.832 val 0.816 (22.1s)
+done in 0.4 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.2m] heads1            seed 109 stop 1000 ckpt  879 test 0.834 val 0.812 (12.3s)
+done in 0.2 min
+[  0.2m] heads1            seed 109 stop 1000 ckpt  879 test 0.834 val 0.812 (12.3s)
+done in 0.2 min
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+cora X(2708, 1433) undirected edges 5278 train/val/test [140, 500, 1000]
+[  0.3m] heads1_f64        seed 109 stop  553 ckpt  286 test 0.823 val 0.814 (20.7s)
+done in 0.3 min
+[  0.3m] heads1_f64        seed 109 stop  553 ckpt  286 test 0.823 val 0.814 (20.7s)
+done in 0.3 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.5m] citeseer_gat      seed 109 stop  521 ckpt   90 test 0.718 val 0.738 (32.1s)
+done in 0.5 min
+[  0.5m] citeseer_gat      seed 109 stop  521 ckpt   90 test 0.718 val 0.738 (32.1s)
+done in 0.5 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.4m] citeseer_uniform  seed 109 stop  521 ckpt   66 test 0.703 val 0.738 (24.2s)
+done in 0.4 min
+[  0.4m] citeseer_uniform  seed 109 stop  521 ckpt   66 test 0.703 val 0.738 (24.2s)
+done in 0.4 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+[  0.4m] citeseer_gcn      seed 109 stop  521 ckpt  127 test 0.721 val 0.740 (24.6s)
+done in 0.4 min
+[  0.4m] citeseer_gcn      seed 109 stop  521 ckpt  127 test 0.721 val 0.740 (24.6s)
+done in 0.4 min
+| config | dataset | n | test % mean | std | min | max | val % | stop epoch | test % at stop (no restore) |
+|---|---|---|---|---|---|---|---|---|---|
+| GAT 8x8 | cora | 10 | 82.66 | 0.61 | 81.1 | 83.3 | 81.86 | 691.2 | 82.35 |
+| uniform 1/deg 8x8 | cora | 10 | 82.84 | 0.51 | 81.8 | 83.6 | 81.56 | 598.8 | 82.05 |
+| GCN-weights 8x8 | cora | 10 | 82.78 | 0.71 | 81.3 | 83.6 | 81.58 | 669.8 | 82.35 |
+| GAT 1 head x 8 | cora | 10 | 82.22 | 0.57 | 81.5 | 83.4 | 81.76 | 1000.0 | 81.81 |
+| GAT 1 head x 64 | cora | 10 | 82.59 | 0.86 | 80.7 | 83.7 | 81.76 | 688.9 | 81.45 |
+| GAT 8x8 | citeseer | 10 | 71.65 | 0.56 | 70.9 | 72.6 | 73.5 | 667.7 | 69.91 |
+| uniform 1/deg 8x8 | citeseer | 10 | 71.35 | 0.84 | 70.1 | 72.7 | 73.6 | 654.7 | 69.77 |
+| GCN-weights 8x8 | citeseer | 10 | 72.12 | 0.99 | 70.2 | 74.3 | 73.82 | 656.3 | 70.26 |
+
+done in 0.1 min
+| config | dataset | n | test % mean | std | min | max | val % | stop epoch | test % at stop (no restore) |
+|---|---|---|---|---|---|---|---|---|---|
+| GAT 8x8 | cora | 10 | 82.66 | 0.61 | 81.1 | 83.3 | 81.86 | 691.2 | 82.35 |
+| uniform 1/deg 8x8 | cora | 10 | 82.84 | 0.51 | 81.8 | 83.6 | 81.56 | 598.8 | 82.05 |
+| GCN-weights 8x8 | cora | 10 | 82.78 | 0.71 | 81.3 | 83.6 | 81.58 | 669.8 | 82.35 |
+| GAT 1 head x 8 | cora | 10 | 82.22 | 0.57 | 81.5 | 83.4 | 81.76 | 1000.0 | 81.81 |
+| GAT 1 head x 64 | cora | 10 | 82.59 | 0.86 | 80.7 | 83.7 | 81.76 | 688.9 | 81.45 |
+| GAT 8x8 | citeseer | 10 | 71.65 | 0.56 | 70.9 | 72.6 | 73.5 | 667.7 | 69.91 |
+| uniform 1/deg 8x8 | citeseer | 10 | 71.35 | 0.84 | 70.1 | 72.7 | 73.6 | 654.7 | 69.77 |
+| GCN-weights 8x8 | citeseer | 10 | 72.12 | 0.99 | 70.2 | 74.3 | 73.82 | 656.3 | 70.26 |
+
+done in 0.1 min
+done in 41.7 min
+done in 41.7 min
+rc 0
+RUN wandb sync --sync-all
+rc 1
+done in 43.3 min
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'
+  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'
+  text = re.sub(r'_', '\\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+[NbConvertApp] Writing 70133 bytes to __notebook__.ipynb
+[NbConvertApp] Converting notebook __notebook__.ipynb to html
+[NbConvertApp] Writing 345142 bytes to __results__.html
