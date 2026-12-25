@@ -139,7 +139,7 @@ Results (final test symbol accuracy per seed):
 - 4-1, lr 0.5: 0.946, 0.907, 0.723, 0.972, 0.973. None solved.
 - 3-2, lr 0.1 (1 trial): 0.981, not solved.
 
-So **1 of 16 trials solved the task, against the paper's 97 to 100 percent**, and it is the first solved trial in this project. Most runs plateau near 0.97 and run to the 150,000-sequence cap. The solved trial shows the code can learn the grammar; it does not show the paper's success rate.
+So **1 of 16 trials solved the task, against the paper's 97 to 100 percent**, and it is the first solved trial on Kaggle (one local seed also solved earlier). Most runs plateau near 0.97 and run to the 150,000-sequence cap. The solved trial shows the code can learn the grammar; it does not show the paper's success rate.
 
 What I found about the plateau (diagnosis by a separate debug pass, local, one seed, 3x2 lr 0.5; not repeated on Kaggle):
 - No bug: grammar table, targets, and the truncated gradient path match the paper; gradcheck passes. After the second X the valid set is {T,V}; after the first X it is {S,X}.
