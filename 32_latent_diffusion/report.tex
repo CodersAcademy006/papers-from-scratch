@@ -1,0 +1,209 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype,array}
+\usepackage[T1]{fontenc}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+
+\title{Reproducing Latent Diffusion Models in NumPy with a hand-written backward pass\\[2pt]
+\large Rombach, Blattmann, Lorenz, Esser and Ommer, CVPR 2022, arXiv:2112.10752}
+\author{}
+\date{}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\noindent I reimplemented the two-stage latent diffusion recipe at toy scale in NumPy: a KL-regularised convolutional autoencoder (downsampling factor 4,
+$1\times32\times32\to4\times8\times8$) and an unconditional DDPM U-Net trained either on pixels or on the autoencoder's latents, with every backward pass written by hand.
+Float64 central-difference checks pass for all 20 autoencoder tensors and all 53 latent U-Net tensors (worst per-tensor median relative error $3.4\times10^{-8}$ in the Kaggle run, $2.1\times10^{-8}$ locally)
+and catch three injected bugs (maximum relative error about $2$, against a tolerance of $10^{-4}$). On real MNIST, with one seed, the latent model costs $15.6\times$ fewer multiply-accumulates per U-Net forward pass (counted from tensor shapes),
+$16\times$ less wall time per training step and per sampled image, and reaches a Fr\'echet distance (on features of a small MNIST classifier, not FID) of $30.2$ after 3\,200 steps against $108.7$ for the
+pixel model after 800 steps, using about a quarter of the training compute ($4.5\times10^{12}$ against $1.8\times10^{13}$ MACs). At an equal 800 steps the latent model scores $58.4$, but on 48 samples against 96, so that comparison is only indicative.
+The pixel model is far from converged (Fr\'echet distance $2147$ at step 400), so this is a statement about speed of learning and cost per step, not about converged quality.
+The autoencoder stopped at step 900 of 1\,500 on its own time budget, which the log confirms. The paper's conditioning, cross-attention, perceptual and adversarial autoencoder losses, and any image size beyond $32\times32$ were not attempted.
+\end{abstract}
+
+\section{The paper and its claims}
+Latent diffusion splits generation into perceptual compression and generative modelling. An encoder $\mathcal E$ maps an image to a latent $z=\mathcal E(x)$ (for a downsampling factor $f$, $z\in\mathbb R^{h/f\times w/f\times c}$) and a decoder $\mathcal D$ maps back; the diffusion model is trained on $z$ instead of on $x$ with the usual noise-prediction loss
+\begin{equation}
+L_{\rm LDM}=\mathbb E_{\mathcal E(x),\,\epsilon\sim\mathcal N(0,I),\,t}\big[\lVert\epsilon-\epsilon_\theta(z_t,t)\rVert_2^2\big],\qquad z_t=\sqrt{\bar\alpha_t}\,z+\sqrt{1-\bar\alpha_t}\,\epsilon ,
+\end{equation}
+and samples are decoded once at the end, $x=\mathcal D(z_0)$. The first stage is a KL-regularised autoencoder trained with a perceptual loss and a patch-based adversarial loss, with the latent rescaled to unit standard deviation. The paper's claims are that (i) a moderate compression ($f=4$ to 16) loses little perceptually while making training and sampling far cheaper, (ii) the latent model matches or beats pixel-space diffusion on FID at a fraction of the compute, and (iii) cross-attention gives flexible conditioning (text, layouts, classes), which is the paper's headline feature. This report tests only the cost and early-training parts of (i) and (ii), at a scale where the paper's absolute numbers do not apply. The paper's FID numbers are not in the repository and I make no numeric comparison to them.
+
+\section{Implementation}
+\subsection{Deviations (before any result)}
+\begin{itemize}\itemsep0pt
+\item \emph{Scale.} MNIST padded to $32\times32$, one channel, not $256^2$ or $512^2$ natural images. The U-Net has 414\,016 (pixel) or 415\,744 (latent, $4$ input and output channels) parameters, not about $4\times10^8$. Nothing here speaks to image quality at the paper's scale.
+\item \emph{First stage.} A small KL autoencoder (31\,712 parameters), $f=4$, $4\times8\times8=256$ numbers per image against 1\,024 pixels. The loss is plain squared error plus a KL term with weight $10^{-4}$ on a per-element mean. No perceptual loss, no adversarial loss (the code marks this with a \texttt{ponytail:} comment). Reconstructions are therefore blurrier than the paper's. The latent is the encoder mean, not a sample, rescaled by $1/\mathrm{std}(\mu)=0.636$ (the paper's section 4.1 and appendix G rescaling).
+\item \emph{Diffusion model.} The previous paper's U-Net (residual blocks, GroupNorm, SiLU, time embedding) with one added argument for the number of input channels. No cross-attention, no self-attention, no conditioning: this is the unconditional case only, which is not the paper's main contribution.
+\item \emph{Schedule.} $T=250$ steps with $\beta$ scaled by $4\times$ ($4\times10^{-4}$ to $0.08$) so that $\bar\alpha_T$ is about that of $T=1000$ with the linear $10^{-4}$ to $0.02$ schedule, and an ancestral sampler with $\sigma^2=\beta$. Adam, learning rate $2\times10^{-4}$, batch 64, EMA 0.995 (short runs).
+\item \emph{Metric.} No Inception network, so no FID. I train a 784-256-32-10 MLP on real MNIST training images (test accuracy $0.9776$, from \texttt{ref\_stats}) and report the Fr\'echet distance between Gaussians fitted to its 32-dimensional penultimate features of generated and of real test images, plus classifier confidence and the entropy of the predicted-class histogram. Numbers are not comparable to published FIDs.
+ A noise floor is reported: the same distance for real test images (disjoint slice) at $n=96$, which is $6.74$.
+\item \emph{Cost measures.} Multiply-accumulates (MACs) are counted from the real tensor shapes of a forward pass (convolutions and linear layers only, normalisations and activations ignored); wall times are measured. On Kaggle the two diffusion models trained as two processes sharing about 4 cores, so wall times are not those of an idle machine.
+\end{itemize}
+
+\subsection{What was built}
+\texttt{layers.py} (convolution, GroupNorm, linear, SiLU with explicit backward), \texttt{autoencoder.py} (encoder, decoder, reparameterisation and KL), \texttt{unet.py}, \texttt{ddpm.py} (loss, sampler, Adam with EMA),
+\texttt{evalnet.py} (classifier, Fr\'echet distance, MAC counter), \texttt{train\_ae.py}, \texttt{train\_diff.py} (\texttt{--space pixel|latent}), \texttt{compare.py}, and \texttt{run\_kaggle.py}, which runs the whole plan.
+Backward passes are hand-written for every layer. Two details a bug would most likely hide in are the upsampling backward, which must \emph{sum} the four repeated entries,
+$\partial L/\partial x_{c,i,j}=\sum_{a,b\in\{0,1\}}\partial L/\partial y_{c,2i+a,2j+b}$, and the GroupNorm backward, which includes the mean and variance terms, $\partial L/\partial x=\tfrac{1}{\sigma}\big(g-\bar g-\hat x\,\overline{g\hat x}\big)$ with $g=\partial L/\partial\hat x$ (bars denote the group mean).
+The reparameterisation $z=\mu+\exp(\tfrac12\log\sigma^2)\,\varepsilon$ gives $\partial L/\partial\log\sigma^2=\tfrac12\sigma\varepsilon\,\partial L/\partial z+$ the KL term, where the factor $\tfrac12$ is the third injected bug below.
+
+\section{Verification}
+\texttt{test\_gradcheck.py} runs in float64 with central differences ($\varepsilon=10^{-5}$), 20 randomly chosen entries per tensor, and an absolute floor of $10^{-6}$ in the relative-error denominator. For this test the KL weight is raised to $0.5$ so that the KL and reparameterisation paths matter. The check runs twice in the repository: locally (\texttt{logs/gradcheck.log}) and inside the Kaggle notebook (\texttt{logs\_kaggle/notebook.log}), on different random draws of entries.
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{lcccc}\toprule
+run & tensors (AE/U-Net) & worst median (AE/U-Net) & worst entry (AE/U-Net) & verdict\\\midrule
+local & 20 / 53 & $2.2\times10^{-9}$ / $2.1\times10^{-8}$ & $6.0\times10^{-7}$ / $1.5\times10^{-5}$ & pass\\
+Kaggle & 20 / 53 & $1.4\times10^{-9}$ / $3.4\times10^{-8}$ & $6.0\times10^{-7}$ / $4.3\times10^{-6}$ & pass\\\bottomrule
+\end{tabular}
+\caption{Gradcheck summary, recomputed from the per-tensor lines. The pass threshold for the largest single entry is $10^{-4}$. Sources: \texttt{logs/gradcheck.log}, \texttt{logs\_kaggle/notebook.log} (each line appears twice in that file because stdout was recorded twice; the totals above count each tensor once).}
+\end{table}
+\textbf{Noise versus bug.} Sweeping $\varepsilon$ over eleven values from $10^{-1}$ down to $10^{-11}$ on four tensors (an encoder convolution, a decoder convolution, a U-Net convolution and a U-Net GroupNorm scale) gives a V shape with the minimum at $\varepsilon=10^{-5}$, with median errors of $2\times10^{-10}$ to $10^{-9}$ at the bottom, $3\times10^{-3}$ to $3\times10^{-2}$ at $\varepsilon=10^{-1}$ and $2\times10^{-4}$ to $2\times10^{-3}$ at $10^{-11}$ (local log; the journal's quoted lower ends differ slightly from my reading of the log). Truncation error dominates on one side and round-off on the other, which is the signature of correct gradients; a real bug would leave a floor. Three negative controls are \emph{caught}:
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+injected bug & max relative error & result\\\midrule
+GroupNorm backward drops the mean term & $1.99$ & caught\\
+upsampling backward uses mean instead of sum & $1.98$ & caught\\
+autoencoder $\log\sigma^2$ gradient misses the factor $0.5$ & $1.97$ & caught\\\bottomrule
+\end{tabular}
+\caption{Negative controls, identical in both logs. The injected errors sit about four orders of magnitude above the $10^{-4}$ tolerance; the correct code has per-tensor medians about four orders below it, and its worst single entry ($1.5\times10^{-5}$) is below it.}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures_kaggle/gradcheck_summary.png}
+\caption{Gradcheck summary (\texttt{figures\_kaggle/gradcheck\_summary.png}).}
+\end{figure}
+A smoke run on real MNIST (20 autoencoder steps, 3 diffusion steps per arm, $T=100$, 4 samples) exercised every code path first and exited 0; its figures and tables are committed as \texttt{*\_smoke*} files and contain no results.
+It found two bugs, both fixed before the real run: the sample-grid helper returned an empty array for fewer than 8 images, and $T=10$ with the scaled $\beta$ range gave $\beta>1$ and NaN (the schedule now asserts $\beta<0.5$).
+
+\section{Experimental setup}
+\textbf{Data.} MNIST (60\,000 training and 10\,000 test images), padded by 2 pixels to $32\times32$ and scaled to $[-1,1]$. The classifier for the metric is trained on the MNIST training set; the Fr\'echet reference statistics use 2\,000 real test images, and the noise-floor images are a disjoint slice of the test set.
+
+\textbf{Platform.} A Kaggle CPU kernel (4 cores, \texttt{run\_kaggle.py --full 144}), total 99.0 min (last line of \texttt{logs\_kaggle/notebook.log}). The notebook ran the gradcheck, then the autoencoder, then the pixel and latent diffusion runs as two parallel processes, then \texttt{compare.py}.
+wandb ran offline (no API key on the kernel), so there is no online record; the JSON logs are the record. One seed (0) throughout, one run per arm.
+
+\textbf{Budgets and what stopped what.}
+\begin{itemize}\itemsep0pt
+\item \emph{Autoencoder.} Planned 1\,500 steps at batch 64 with a 12-minute deadline. The log contains the line ``\texttt{deadline hit, stopping}'' after step 900 (logged at 11.63 min, the next logging point would have been at 12.3 min), and \texttt{ae\_summary\_main.json} records \texttt{steps: 900}.
+ So the stop was by the deadline, as the journal says, and the autoencoder is under-trained: its test reconstruction error was still falling (Table~\ref{tab:ae}).
+\item \emph{Pixel DDPM.} 800 steps planned and completed (deadline setting 85.3 min, 68.8 min used, no deadline message). Each step took 4.70 s on the shared cores.
+\item \emph{Latent DDPM.} 3\,200 steps planned and completed (18.5 min). Same net size, 4 times the steps because each step is about 15 times cheaper.
+\end{itemize}
+\textbf{Evaluation.} Fr\'echet distance at checkpoints with $n=48$ samples (every 400 steps; for the pixel model at step 400 only, since it only ran to 800) and at the end with $n=96$ (the journal calls the table values ``$n=96$'', which is true for the final values only).
+Fr\'echet distances computed from few samples are generally biased upward (the covariances are 32-dimensional), so an $n=48$ value is expected to be higher than an $n=96$ value for the same model; I did not measure that bias for these models, only the floor at $n=96$.
+
+\section{Results}
+\subsection{First stage}
+\begin{table}[H]\centering\small
+\begin{tabular}{rcccc}\toprule
+step & train MSE & test MSE (subset) & KL (mean) & steps/s\\\midrule
+50 & 0.327 & 0.116 & 2.24 & 1.32\\
+200 & 0.060 & 0.050 & 4.47 & 1.31\\
+500 & 0.028 & 0.024 & 4.75 & 1.30\\
+900 & 0.0184 & 0.0162 & 4.62 & 1.30\\\bottomrule
+\end{tabular}
+\caption{Autoencoder training, from \texttt{logs\_kaggle/ae\_main.json}. The headline test reconstruction error of $0.0174$ (data in $[-1,1]$) is on the full test set after step 900 (\texttt{ae\_summary\_main.json}); the logged column is a subset and differs slightly.}
+\label{tab:ae}\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\textwidth]{figures_kaggle/ae_recon_main.png}
+\caption{Test originals and reconstructions from $4\times8\times8$ latents (\texttt{figures\_kaggle/ae\_recon\_main.png}). Digits are legible; strokes are blurrier than the originals.}
+\end{figure}
+The latent standard deviation was $1.572$ (scale factor $0.636$), computed after encoding all 60\,000 training images in 58 s.
+
+\subsection{Cost and quality: pixel against latent}
+\begin{table}[H]\centering\small
+\begin{tabular}{lrr}\toprule
+quantity & pixel DDPM & latent DDPM\\\midrule
+U-Net parameters & 414\,016 & 415\,744\\
+data per sample & $1\times32\times32$ (1\,024) & $4\times8\times8$ (256)\\
+training steps & 800 & 3\,200\\
+training wall time per step (batch 64) & 4.70 s & 0.289 s\\
+U-Net forward MACs per sample & $1.15\times10^{8}$ & $7.35\times10^{6}$\\
+sampling MACs per image (250 steps, plus decoder) & $2.87\times10^{10}$ & $1.84\times10^{9}$\\
+sampling wall time per image & 6.92 s & 0.439 s\\
+cumulative training MACs at the last checkpoint & $1.77\times10^{13}$ & $4.51\times10^{12}$\\
+final Fr\'echet distance ($n=96$; real-image floor $6.74$) & 108.7 & 30.2\\
+classifier confidence (real test $0.974$) & 0.751 & 0.741\\
+class entropy (max $2.303$, real $2.298$) & 1.943 & 2.156\\\bottomrule
+\end{tabular}
+\caption{Source: \texttt{logs\_kaggle/results\_table.md}, \texttt{diff\_pixel.json}, \texttt{diff\_latent.json}; the ratios below are recomputed.}
+\end{table}
+\textbf{Cost.} The counted ratios are $15.6\times$ for the forward pass and $15.6\times$ for sampling (including the decoder); the measured wall-clock ratios are $16.3\times$ per training step and $15.8\times$ per sampled image. These follow from the architecture (a quarter of the side length, so 16 times fewer spatial positions) and need no training; wall times carry the caveat that two processes shared the cores.
+The cost claim of the paper is therefore reproduced in the sense that $f=4$ gives the expected $\approx f^2$ reduction in cost for the same network. This is a statement about arithmetic and does not depend on seeds.
+
+\textbf{Quality over training.} Fr\'echet distance on the same checkpoints:
+\begin{table}[H]\centering\small
+\begin{tabular}{rrrrr}\toprule
+step & pixel FD ($n$) & latent FD ($n$) & pixel train time (s) & latent train time (s)\\\midrule
+400 & 2146.9 (48) & 120.1 (48) & 1\,884 & 117\\
+800 & 108.7 (96) & 58.4 (48) & 3\,758 & 232\\
+1200 & -- & 48.3 (48) & -- & 347\\
+1600 & -- & 38.4 (48) & -- & 463\\
+2000 & -- & 42.0 (48) & -- & 578\\
+2400 & -- & 35.4 (48) & -- & 692\\
+2800 & -- & 32.2 (48) & -- & 808\\
+3200 & -- & 30.2 (96) & -- & 924\\\bottomrule
+\end{tabular}
+\caption{Source: \texttt{evals} in \texttt{logs\_kaggle/diff\_pixel.json} and \texttt{diff\_latent.json}. Training times exclude evaluation.}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures_kaggle/compare_pixel_vs_latent.png}
+\caption{Fr\'echet distance against step and against training time, loss curves (not comparable in value between the two arms), classifier confidence, wall time and MACs (\texttt{figures\_kaggle/compare\_pixel\_vs\_latent.png}).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\textwidth]{figures_kaggle/samples_side_by_side.png}
+\caption{Final samples, EMA weights; left pixel model (800 steps), right latent model plus decoder (3\,200 steps) (\texttt{figures\_kaggle/samples\_side\_by\_side.png}).}
+\label{fig:samples}\end{figure}
+
+\subsection{Analysis}
+\textbf{What the numbers support.} At equal steps (800) the latent arm is better ($58.4$ against $108.7$), and the pixel arm is two orders of magnitude worse at step 400 ($2147$ against $120$). The latent arm reaches a lower distance than the pixel arm ever reached in about $6\%$ of the pixel arm's training time (step 800 at 232 s against 3\,758 s, a ratio of 16) and with about one quarter of its training MACs ($4.5\times10^{12}$ against $1.8\times10^{13}$, a ratio of 3.9 at the last checkpoints).
+The 800-step comparison is across different sample counts; the expected small-sample bias runs in the direction that makes the latent arm look worse ($n=48$), which would make the comparison conservative, but I did not measure it. The size of the evaluation noise is visible in the latent curve: from step 1600 to 2000 the distance moved from $38.4$ to $42.0$ with no change of regime, so differences of a few units at $n=48$ are not meaningful, while a factor of two or more is.
+
+\textbf{What it does not support.} (a) \emph{Equal-quality, equal-compute superiority in a converged setting.} The pixel model has not converged: its Fr\'echet distance at step 400 is $2147$ and its predicted-class entropy $0.74$ (against $2.30$ for real digits), and the step-800 gap is largely a speed-of-learning gap. Figure~\ref{fig:samples} shows pixel samples with noisy gray backgrounds and broken strokes at step 800, and latent samples with smooth black backgrounds and stroke-like but mostly illegible shapes.
+(b) \emph{A confound I did not test.} The decoder produces clean dark backgrounds by construction (compare the two panels of Figure~\ref{fig:samples}), which the Fr\'echet distance on classifier features may reward independently of how well the diffusion model learned the data distribution. Separating the two would need a pixel model trained much longer, or a latent-space metric; neither was run.
+(c) \emph{Classifier confidence does not distinguish the arms} ($0.751$ against $0.741$), and over the latent run it moves between $0.66$ and $0.80$ with no trend, so it is a weak measure here; the Fr\'echet distance is the informative one and it is computed on 48 or 96 samples.
+(d) \emph{Variance.} One seed, so no estimate of seed-to-seed variation exists. At 96 samples the Fr\'echet distance of real test images against the reference is already $6.74$, which gives the scale of the estimator's bias but not its variance.
+(e) \emph{First-stage quality.} The autoencoder is under-trained (test MSE still falling at step 900) and has no perceptual or adversarial loss, so the cost of compression at the paper's level of detail is not tested; digits reconstruct legibly but blurry.
+(f) \emph{Equal-time view.} The latent arm got four times as many steps. At the equal-step checkpoint the latent arm still wins, so the conclusion does not rest on the extra steps, but the equal-compute number (30.2 against 108.7) does combine the two effects.
+
+\section{Limitations and what is not established}
+\begin{itemize}\itemsep0pt
+\item MNIST at $32\times32$, a 415k-parameter U-Net, unconditional only. No cross-attention, no conditioning, no perceptual or adversarial first-stage loss, no comparison across downsampling factors, no FID. Nothing is said about natural images or the paper's FID values.
+\item Single seed and one run per arm; Fr\'echet distances at 48 and 96 samples; no confidence intervals. Differences of a few units at $n=48$ are within the visible noise.
+\item The pixel model got only 800 steps and is far from convergence; the quality comparison is therefore at early training only.
+\item The autoencoder stopped at step 900 of 1\,500 on its 12-minute deadline.
+\item Wall times were measured with two processes sharing four cores; the MAC counts are not affected, the wall times are.
+\item Whether the decoder's clean background accounts for part of the latent arm's Fr\'echet advantage is untested.
+\item The Kaggle gradcheck and the local gradcheck draw different random entries; both pass, and the journal quotes the local worst single entry ($1.5\times10^{-5}$), not the Kaggle one ($4.3\times10^{-6}$).
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}\itemsep0pt
+\item The hand-written backward passes of the autoencoder (including the KL and reparameterisation path) and of the 53-tensor U-Net agree with float64 finite differences (worst per-tensor median $\le3.4\times10^{-8}$ in both runs), with V-shaped $\varepsilon$ sweeps and three injected bugs caught at error about 2.
+\item With the same U-Net and $f=4$, the latent model costs $15.6\times$ less per forward pass and per sampled image in counted MACs, and ran $16\times$ faster per step and per image in measured wall time. These ratios are properties of the architecture.
+\item In this single-seed run the latent model reached Fr\'echet distance $30.2$ after 3\,200 steps (924\,s of training) against $108.7$ for the pixel model after 800 steps (3\,758\,s), and was ahead at equal steps ($58.4$ against $108.7$, with unequal sample counts, which should bias against the latent arm but were not measured).
+\item This is an early-training speed result. It does not establish that latent diffusion produces better samples than pixel diffusion at convergence, nor that it does so for the paper's data scale, and the decoder's clean backgrounds are an untested confound.
+\item The first stage was cut short by its deadline at step 900 (verified in the log); a better-trained autoencoder, several seeds and a pixel model run to convergence are the natural next experiments.
+\end{enumerate}
+
+\section*{Provenance of every number}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.55\textwidth}}\toprule
+claim & source in repository\\\midrule
+gradcheck, eps sweep, negative controls & \texttt{32\_latent\_diffusion/logs/gradcheck.log}; Kaggle copy inside \texttt{logs\_kaggle/notebook.log}; \texttt{figures\_kaggle/gradcheck\_summary.png}\\
+autoencoder curve, stop at step 900, deadline line & \texttt{logs\_kaggle/ae\_main.json}, \texttt{ae\_summary\_main.json}, \texttt{notebook.log}\\
+pixel and latent FD, confidence, entropy, step times, MACs, parameter counts & \texttt{logs\_kaggle/diff\_pixel.json}, \texttt{diff\_latent.json}, \texttt{results\_table.md}\\
+real-image floor $6.74$, classifier accuracy $0.9776$ & \texttt{ref\_stats} in the two diffusion JSON files\\
+total run time 99.0 min & last lines of \texttt{logs\_kaggle/notebook.log}\\
+smoke runs (no results) & \texttt{logs/*smoke*}, \texttt{logs\_kaggle/*smoke*}\\
+figures & \texttt{32\_latent\_diffusion/figures\_kaggle/}\\
+code & \texttt{autoencoder.py}, \texttt{unet.py}, \texttt{layers.py}, \texttt{ddpm.py}, \texttt{evalnet.py}, \texttt{train\_ae.py}, \texttt{train\_diff.py}, \texttt{test\_gradcheck.py}, \texttt{run\_kaggle.py}\\
+history & \texttt{32\_latent\_diffusion/JOURNAL.md}, Entries 1--3 (Entry 2 is a superseded placeholder)\\\bottomrule
+\end{tabular}
+\end{table}
+The paper PDF is not in the repository; no paper numbers are quoted.
+
+\end{document}
