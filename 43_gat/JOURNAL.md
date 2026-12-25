@@ -100,3 +100,24 @@ Test accuracy, best checkpoint restored, seeds 100-104/105 (Planetoid fixed spli
 Reading: same picture as the local run on fresh seeds. GAT matches the paper on Cora (82.9 vs 83.0), is 1.2 below on Citeseer (71.3 vs 72.5, n = 5), and uniform or GCN-weight averaging with the same recipe is within one std of GAT on both. Learned attention stays near uniform (normalised entropy of the main GAT in layer 1: 0.999 Cora, 1.000 Citeseer). Heads: 1 head x 8 is 0.8 below 8 heads on Cora, 1 x 64 is 0.3 below; with n = 5-6 and stds of 0.2-0.6 I do not claim an order.
 
 **Not shown.** No 10-seed result (n = 5-6, not 10), no Pubmed or PPI, no explanation of why the attention is near uniform, no wandb record for runs after the 26th. Differences between GAT, uniform and GCN-weights are smaller than the seed spread, so this run does not show an attention gain.
+
+## Entry 7 - Kaggle rerun, all 10 seeds (2026-12-25)
+
+Kaggle CPU `pfs43-gat-cpu` version 4 (patched child timeout 150 s, wandb switched off after the first hang). Status COMPLETE. Seeds 100 to 109 for all 8 configs (80 runs, 10 per config); per-run json, the notebook run log and `gradcheck.log` are in `logs_kaggle_v4/`, figures in `figures_kaggle_v4/`. This supersedes the partial table of Entry 6.
+
+Deviations first: one child (main_gat seed 102) still hit the timeout twice, visible as `TimeoutExpired` in `kaggle_run.log`; its json exists, so the run itself finished. wandb sync did not run on Kaggle (no API key), so there is no online wandb record for this run. 8 x 8 heads recipe as in Entry 1, early stop on val, test accuracy at the best-val checkpoint.
+
+Test accuracy, mean and std over 10 seeds:
+
+| config | test acc |
+|---|---|
+| Cora, GAT (8 heads x 8) | 82.66 +- 0.61 (paper 83.0) |
+| Cora, uniform coefficients | 82.84 +- 0.51 |
+| Cora, GCN-weight coefficients | 82.78 +- 0.71 |
+| Cora, 1 head | 82.22 +- 0.57 |
+| Cora, 1 head float64 | 82.59 +- 0.86 |
+| Citeseer, GAT | 71.65 +- 0.56 (paper 72.5) |
+| Citeseer, uniform | 71.35 +- 0.84 |
+| Citeseer, GCN-weight | 72.12 +- 0.99 |
+
+What this shows: GAT lands within 0.4 points of the paper on Cora and 0.9 below it on Citeseer. What it does not show an advantage for attention: the uniform and GCN-weight variants with the same recipe are within one std of GAT or slightly higher, and the learned Cora attention is near uniform (normalised entropy 0.999 in layer 1). So this reproduces the accuracy but not a benefit from learned attention at this setup. Seeds differ from the local run; one dataset split each.
