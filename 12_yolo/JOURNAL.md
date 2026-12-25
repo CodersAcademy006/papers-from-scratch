@@ -74,6 +74,22 @@ Consequences for scope (to be confirmed by the smoke run, not assumed):
 
 ---
 
+## Entry 3 — Kaggle CPU run finished (2026-12-24)
+
+Run `yolo-voc112-train` on the official Kaggle CPU account: 33 epochs, 8.2 h of training, about 2.7 img/s. Raw per-epoch log: `logs/train_main.json`; figure: `figures/kaggle_train_main.png`.
+
+| | epoch 1 | epoch 33 |
+|---|---|---|
+| total train loss | 7.95 | 5.27 |
+| xy | 3.19 | 2.08 |
+| wh | 1.83 | 0.53 |
+| conf obj | 0.24 | 0.39 |
+| conf noobj | 0.146 | 0.071 |
+| cls | 2.55 | 2.20 |
+| grad norm | 27.5 | 6.9 |
+
+Reading: the loss falls and every part moves the right way, so the training loop and the manual backward are doing real work. I have NOT measured mAP yet. The checkpoint came back with the run output, and an eval pass on the VOC val split is the missing step. Until it exists this entry claims a working training curve only, not a reproduced detector. The model is the 112px reduced variant, not the paper's 448px network, so absolute numbers will be far below the paper's 63.4 mAP.
+
 ## Entry 4 — Standalone mAP@0.5 evaluation built, not yet run at full size (2026-12-25)
 
 Deviations first:
@@ -96,3 +112,30 @@ Checks run on the Mac:
 - numpy prints "divide by zero / overflow encountered in matmul" on this Mac, including for a plain `rand @ rand` matmul with finite inputs, and the checkpoint and outputs are all finite. It is a platform warning, not a model problem.
 
 What is NOT established: any real mAP on the full val split, whether NMS helps here (the paper claims 2-3 points; at mAP near 0.01 that is unmeasurable), or anything about the model beyond "it barely detects". Expect the full run to land near the training-time numbers.
+
+## Entry 5 - Full-size val mAP@0.5 from Kaggle: it ran, it detects poorly (2026-12-25)
+
+Deviations first:
+- Evaluation is on VOC 2007 val (2510 images, 7818 ground-truth boxes), not test, so nothing here is comparable with the paper's 63.4 mAP. The model is the 112px reduced variant trained for 33 epochs (Entry 3).
+- This is NOT a reproduction of the paper. The README box for 12 stays unticked on purpose: the pipeline runs end to end and the detector learned something, but a detector at about 1% mAP does not reproduce YOLO.
+- The checkpoint is the float32 copy (`main_f32.npz`), as in Entry 4. Outputs are in `logs_kaggle/` and `figures_kaggle/` (`kaggle_eval.json`, `smoke_eval.json`, `kaggle_eval.png`, `smoke_eval.png`, gradcheck figure). The Mac `logs/` and `figures/` are unchanged.
+
+Result (`logs_kaggle/kaggle_eval.json`, one forward pass over all 2510 val images took 203 s, whole eval 293 s):
+
+| decode variant | mAP@0.5 | detections per image |
+|---|---|---|
+| NMS 0.5, thr 0.01, 11-point (default) | 0.0098 | 22.3 |
+| NMS 0.5, thr 0.01, area AP | 0.0047 | 22.3 |
+| NMS off, thr 0.01, 11-point | 0.0097 | 28.7 |
+| NMS 0.5, thr 0.05, 11-point | 0.0038 | 1.2 |
+| NMS 0.5, thr 0.001, 11-point | 0.0150 | 354.4 |
+| NMS 0.3, thr 0.01, 11-point | 0.0095 | 14.1 |
+
+- Train subset (first 500 train images), default decode: mAP 0.0151 against 0.0098 on val. Both are near zero, so the model underfits rather than memorises; the small gap does not show overfitting.
+- Per class at the default decode, 9 of 20 classes have AP exactly 0. The best is person at 0.083 (class 14); cat 0.023, car 0.025, dog 0.035 are the next ones. At thr 0.001 no class is at 0.
+- Prediction stats: mean of max confidence per image 0.153, mean predicted wh 0.326. Confidences are low, which is why thr 0.05 keeps about 1 detection per image and collapses mAP to 0.0038.
+- NMS 0.5 vs off changes mAP by +0.0001 (0.0098 vs 0.0097); NMS 0.3 is -0.0003. At this accuracy those differences are noise, so this run says nothing about the paper's claim that NMS adds 2-3 points.
+- 11-point AP is about twice the area-under-envelope AP (0.0098 vs 0.0047) at this score level, so the AP definition matters more than any decode choice here.
+- The 8.2 h CPU training run gives roughly 1% mAP (0.0098 default, 0.0150 best variant). The earlier in-training evals (0.002 to 0.0165) are in the same range.
+
+Not established: that the architecture or loss is wrong (gradcheck passes, the loss falls from 7.95 to 5.27, but 33 epochs at 112px on CPU is far from the paper's schedule and pretraining), that more epochs would fix it, anything about test-split mAP, or any statistic over seeds (one run). The 0.0150 figure at thr 0.001 uses 354 boxes per image and is a scoring convention, not a usable detector.
