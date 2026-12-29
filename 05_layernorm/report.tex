@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
-\usepackage[T1]{fontenc}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
 \captionsetup{font=small,labelfont=bf}
 \setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
@@ -26,6 +26,8 @@ no normalisation $9.52$\,\%). At batch size 4, BN is the worst of the three ($6.
 claim that LN converges faster than BN holds only at batch size 4. Because each cell is a single run, no difference here has a measured
 uncertainty, and a confound in my training code (a summed rather than averaged loss gradient) makes the two batch sizes differ in effective
 step size by a factor of 32.
+A later rerun with mean gradients, the full 60\,000 examples and 3 seeds (Section~\ref{sec:mg}) removes that confound: at batch size 4 LN reaches $1.93$\,\% test error and BN $4.66$\,\%,
+while BN stays ahead at batch size 128.
 \end{abstract}
 
 \section{Scope and what the paper claims}
@@ -146,8 +148,58 @@ variability from initialisation and data order is unmeasured, and the last-epoch
 \textbf{Unnormalised baseline.} At batch size 4 the network without normalisation reaches the lowest test error and the lowest train NLL of the three ($4.62$\,\%, $0.0047$), ahead of LN ($5.18$\,\%) by $0.56$ points. This is a single run with no measured uncertainty;
 I report it and do not claim LN hurts. At batch size 128 it is the worst ($9.52$\,\%), with test error above 40\,\% for the first three epochs. The journal's guess that small-batch normalisation adds noise that a short run does not repay is untested. A competing and equally untested explanation is the initial weight scale: weights with standard deviation $0.01$ in layers of width 1000 shrink the signal through the unnormalised network, which BN and LN undo by construction, and the summed gradient makes the batch-128 steps large.
 
+\section{Mean-gradient rerun on full MNIST, 3 seeds (2026-12-29)}\label{sec:mg}
+This section removes the summed-gradient confound, the 5\,000-example subset and the single seed. The six-run results above are kept as a record; where they disagree, this section replaces them. The bar was written in issue \#125 before the run.
+
+\textbf{Setup.} Same 784-1000-1000-10 network, SGD with the \emph{mean} batch gradient (step $\mathrm{lr}/B$ on the summed gradient, which is identical), $\mathrm{lr}=0.1$ for every cell with no tuning, 60\,000 training examples, 10 epochs, $B\in\{4,16,128\}$, seeds 0 to 2, \texttt{float32} (\texttt{run\_meangrad.py}). All 27 runs finished.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{llccc}\toprule
+bz & method & test err.\ (\%) & NLL epoch 1 & NLL epoch 10\\\midrule
+128 & none & $2.58 \pm 0.06$ & 0.9184 & 0.0587\\
+128 & BatchNorm & $1.54 \pm 0.03$ & 0.1689 & 0.0033\\
+128 & LayerNorm & $1.87 \pm 0.22$ & 0.4138 & 0.0065\\
+16 & none & $1.81 \pm 0.25$ & 0.3060 & 0.0054\\
+16 & BatchNorm & $1.65 \pm 0.05$ & 0.3119 & 0.0317\\
+16 & LayerNorm & $1.91 \pm 0.09$ & 0.2603 & 0.0122\\
+4 & none & $2.44 \pm 0.10$ & 0.2546 & 0.0307\\
+4 & BatchNorm & $4.66 \pm 0.84$ & 0.6985 & 0.2549\\
+4 & LayerNorm & $1.93 \pm 0.25$ & 0.2522 & 0.0135\\
+\bottomrule\end{tabular}
+\caption{Test error is the mean of the last 3 epochs, then mean $\pm$ sample std over 3 seeds. NLL is the epoch mean over training batches, averaged over seeds.}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/meangrad.png}
+\caption{Mean over 3 seeds, band from min to max.}
+\end{figure}
+
+\textbf{Against the bar, all three passed.} (1) At $B=4$, BN minus LN test error is $2.34$, $1.89$, $3.95$ points per seed (need mean $\ge0.5$, all positive). (2) From $B=128$ to $B=4$ LN changes by $+0.06$ points and BN by $+3.12$. (3) Train NLL after epoch 1 at $B=4$ is $0.248$--$0.258$ for LN and $0.694$--$0.702$ for BN.
+
+\textbf{What this does not say.} BN beats LN at $B=128$ ($1.54$ against $1.87$\,\%) and at $B=16$ ($1.65$ against $1.91$\,\%), so faster convergence than BN is a small-batch statement. At $B=4$ the unnormalised network is at $2.44$\,\% with $\mathrm{lr}=0.1$. BN's test-time statistics are a moving average over 4-example batches; training-statistics noise and inference-statistics noise are not separated. Three seeds, one dataset, one architecture.
+
+\textbf{Sensitivity, $\mathrm{lr}=0.01$} (not part of the bar).
+\begin{table}[H]\centering\small
+\begin{tabular}{llcccc}\toprule
+bz & method & seeds & test err.\ (\%) & NLL epoch 1 & NLL epoch 10\\\midrule
+128 & none & 3 & $9.92 \pm 0.10$ & 2.2844 & 0.3466\\
+128 & BatchNorm & 3 & $1.72 \pm 0.07$ & 0.3505 & 0.0159\\
+128 & LayerNorm & 3 & $1.91 \pm 0.01$ & 0.3433 & 0.0168\\
+16 & none & 3 & $2.89 \pm 0.04$ & 1.0333 & 0.0762\\
+16 & BatchNorm & 3 & $1.62 \pm 0.03$ & 0.2326 & 0.0232\\
+16 & LayerNorm & 3 & $1.67 \pm 0.07$ & 0.1927 & 0.0037\\
+4 & none & 2 & $1.87 \pm 0.12$ & 0.4749 & 0.0124\\
+4 & BatchNorm & 2 & $4.06 \pm 0.21$ & 0.5474 & 0.1880\\
+4 & LayerNorm & 2 & $1.90 \pm 0.16$ & 0.2072 & 0.0081\\
+\bottomrule\end{tabular}
+\caption{Complete runs only. The third seed at $B=4$ was stopped by the 80 minute deadline.}
+\end{table}
+The BN--LN ordering at $B=4$ is the same ($4.06$ against $1.90$\,\%). Here the unnormalised network at $B=4$ reaches $1.87$\,\%, level with LN, so the result is an advantage of LN over BN at small batches, not over no normalisation.
+
+\textbf{Grade.} The paper's main claim is on recurrent networks, which were not run, so the grade cannot exceed partial.
+
 \section{Limitations and what is not established}
 \begin{itemize}\itemsep0pt
+\item The limitations in this and the next item apply to the first six-run experiment only; Section~\ref{sec:mg} addresses them.
 \item \textbf{One seed, 5\,000 examples, 10 epochs.} No run-to-run variance exists. Test error differences below roughly 1 to 2 points are not resolved at batch size 128, where epoch-to-epoch swings reach 10 points early and about 1 point late.
 \item \textbf{Summed-gradient confound.} With loss summed over the batch, the step on the mean gradient is $0.01\times B$, i.e.\ $1.28$ at batch size 128 and $0.04$ at batch size 4. Batch size and effective learning rate are varied together. Whether BN's batch-4 weakness or LN's batch-128 weakness would persist at matched effective step size was not tested.
 \item BN at batch size 4 is evaluated with a moving-average of statistics from 4-example batches; I did not separate the cost of noisy training statistics from noisy inference statistics.
@@ -162,7 +214,7 @@ I report it and do not claim LN hurts. At batch size 128 it is the worst ($9.52$
 \item The three invariance claims of Table 1 that apply to a feed-forward layer hold numerically (matrix rescale and re-centre $5.3\times10^{-6}$, case rescale $2.7\times10^{-6}$, versus $2.80$ for the single-vector rescale the paper says is not invariant).
 \item In one run per cell, LN is better than BN at batch size 4 ($5.18$ vs $6.34$\,\% test error) and BN degrades relative to its own batch-128 result, which is the direction of the paper's batch-size claim; the size of the effect is not statistically established.
 \item The paper's faster-convergence claim does not hold at batch size 128 in this setup (BN $4.83$\,\%, LN $6.66$\,\%); the journal's scoping to small batches is plausible and unverified here.
-\item Whether normalisation helps at batch size 4 at all is not shown: the unnormalised network was best in this run ($4.62$\,\%). Repeats over seeds and an averaged (not summed) loss are the minimum next steps.
+\item Whether normalisation helps at batch size 4 at all is not shown: the unnormalised network was best in this run ($4.62$\,\%). The rerun of Section~\ref{sec:mg} did both.
 \end{enumerate}
 
 \section*{Provenance of every number}
@@ -174,6 +226,7 @@ full-MLP gradcheck, three modes & \texttt{05\_layernorm/test\_mlp\_gradcheck.py}
 invariance checks & \texttt{05\_layernorm/test\_invariance\_properties.py} (re-run); journal Entry 5\\
 bug $2.20\times10^{-2}$ before fix & journal Entry 4 only (no log file; unverified beyond the journal)\\
 final and last-3 means, best epochs, per-epoch curves & \texttt{05\_layernorm/logs/run\_*\_bz*.log} (6 files), recomputed\\
+mean-gradient rerun, both learning rates & \texttt{05\_layernorm/logs/meangrad*/}, \texttt{meangrad*\_table.md}, \texttt{meangrad*\_run.log}; \texttt{run\_meangrad.py}, \texttt{analyze\_meangrad.py}\\
 architecture, SGD, summed loss, seeds, subset & \texttt{mlp\_norm.py}, \texttt{run\_experiment.py}\\
 figure & \texttt{05\_layernorm/figures/fig6\_batchsize\_robustness.png}\\\bottomrule
 \end{tabular}
