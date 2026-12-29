@@ -68,3 +68,7 @@ What it does not show: that dilation is useless. 1000 steps is too short for the
 Looked for a bug behind the inverted ordering first. Backward, causality, receptive field and fast generation checks all pass. The comparison itself was unfair: loss was taken over every position of a 1536-sample crop, so for RF 1024 1023 of 1536 targets (two thirds) were predicted from zero-padded context, while eval scores only t >= 1023. RF 20 is hardly affected. How much of the gap this explains is not measured.
 
 Changes, same for all arms: loss on t >= 1023 only, crop 2047 (1024 targets), 20000 steps, 2000 clips, final score on every held-out target once, checkpoint at each eval. The success bar is in issue #116 and was written before the run. Kernel `tools/kaggle/queue/46_wavenet_long/`. Local checks: smoke and a 4-step pass through the driver's full path, outputs discarded.
+
+## Entry 8 - long rerun results (issue #116)
+
+20000 steps, all arms finished. Held-out bits (t >= 1023), seeds 0/1: dilated2 4.569/4.578, dilated1 4.616/4.616, undilated 4.672/4.677; order-1 5.621. Bar met (gap 0.101). Narrow: 2 seeds, dilation claim only, no listening test. Raw: logs_kaggle_long/.

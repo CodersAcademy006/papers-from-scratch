@@ -6,7 +6,7 @@ Hard research papers, implemented from scratch. No framework shortcuts — build
 
 To redeploy after editing `docs/index.html`: `cd docs && vercel deploy --prod --yes`. Project is already linked (`codersacademy006s-projects/papers-from-scratch`), so this is the only command needed — no new setup.
 
-Reproduced: 11 of 50. Reports: 50 of 50.
+Reproduced: 12 of 50. Reports: 50 of 50.
 
 Every paper folder has the code and a written report (`report.pdf`), most also a journal. A ticked box means reproduced: the paper's central claim is shown with evidence, usually at a much smaller scale that the report states. An unticked box means partial or failed, even where the code runs and is written up. An [audit of all 50](docs/audit/README.md) grades which ones reproduce the paper.
 
@@ -86,7 +86,7 @@ Negative results are kept: [YOLO](12_yolo/report.pdf), [Faster R-CNN](13_faster_
 
 ## J. Multimodal / speech / representation learning
 - [ ] 45 [CLIP](https://arxiv.org/abs/2103.00020) (2021) — `45_clip/` ([report](45_clip/report.pdf)) ([journal](45_clip/JOURNAL.md)) *(1 seed, 700 steps; zero-shot 55 percent vs 10 percent chance, see journal)*
-- [ ] 46 [WaveNet](https://arxiv.org/abs/1609.03499) (2016) — `46_wavenet/` ([report](46_wavenet/report.pdf))
+- [x] 46 [WaveNet](https://arxiv.org/abs/1609.03499) (2016) — `46_wavenet/` ([report](46_wavenet/report.pdf)) *(narrow: dilation claim only, 2 seeds, no listening test)*
 - [ ] 47 [Tacotron 2](https://arxiv.org/abs/1712.05884) (2017) — `47_tacotron2/` ([report](47_tacotron2/report.pdf)) ([journal](47_tacotron2/JOURNAL.md)) *(attention alignment did NOT form: align_corr -0.13, val loss overfits; not a reproduction, see journal)*
 - [ ] 48 [wav2vec 2.0](https://arxiv.org/abs/2006.11477) (2020) — `48_wav2vec2/` ([report](48_wav2vec2/report.pdf))
 - [x] 49 [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — `49_simclr/` ([report](49_simclr/report.pdf)) ([journal](49_simclr/JOURNAL.md)) *(long rerun 12-25: full 1200 steps, 2 seeds, see journal)*

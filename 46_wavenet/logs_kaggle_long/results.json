@@ -1,0 +1,92 @@
+{
+ "baselines": {
+  "uniform_bits": 8.0,
+  "unigram_bits": 7.393658833459244,
+  "order1_bits": 5.620836791660979
+ },
+ "table": [
+  {
+   "arm": "dilated2",
+   "RF": 1024,
+   "RF_ms": 128.0,
+   "layers": 18,
+   "params": 169088,
+   "seeds": 2,
+   "steps": 20000,
+   "bits_late_mean": 4.573697624339586,
+   "bits_late_min": 4.56930396164741,
+   "bits_late_max": 4.5780912870317625,
+   "bits_all_mean": 4.9133870162324245,
+   "acc_mean": 0.14995802220131327,
+   "wall_s_mean": 6682.464788675308
+  },
+  {
+   "arm": "dilated1",
+   "RF": 513,
+   "RF_ms": 64.125,
+   "layers": 9,
+   "params": 103136,
+   "seeds": 2,
+   "steps": 20000,
+   "bits_late_mean": 4.616027923061604,
+   "bits_late_min": 4.615813386803278,
+   "bits_late_max": 4.61624245931993,
+   "bits_all_mean": 4.957278593149923,
+   "acc_mean": 0.14737679422245356,
+   "wall_s_mean": 4238.040404319763
+  },
+  {
+   "arm": "undilated",
+   "RF": 20,
+   "RF_ms": 2.5,
+   "layers": 18,
+   "params": 169088,
+   "seeds": 2,
+   "steps": 20000,
+   "bits_late_mean": 4.674555561828388,
+   "bits_late_min": 4.672142547076171,
+   "bits_late_max": 4.676968576580606,
+   "bits_all_mean": 5.02455690326365,
+   "acc_mean": 0.14446305953715566,
+   "wall_s_mean": 6694.483427643776
+  }
+ ],
+ "data": {
+  "n_clips": 2000,
+  "train_clips": 1800,
+  "heldout_clips": 200,
+  "train_samples": 14400000,
+  "heldout_samples": 1600000,
+  "train_seconds_8k": 1800.0,
+  "heldout_seconds_8k": 200.0,
+  "words": [
+   "_silence_",
+   "_unknown_",
+   "down",
+   "go",
+   "left",
+   "no",
+   "off",
+   "on",
+   "right",
+   "stop",
+   "up",
+   "yes"
+  ]
+ },
+ "best_tag": {
+  "dilated2": "dilated2-s0",
+  "dilated1": "dilated1-s0",
+  "undilated": "undilated-s0"
+ },
+ "fast_vs_slow": {
+  "arm": "dilated2",
+  "n": 300,
+  "fast_s": 0.1767573356628418,
+  "slow_s": 5.046192169189453,
+  "speedup": 28.5487001162706,
+  "max_abs_logit_diff": 2.1316282072803006e-14,
+  "samples_equal": true,
+  "fast_ms_per_sample": 0.5891911188761393
+ }
+}
