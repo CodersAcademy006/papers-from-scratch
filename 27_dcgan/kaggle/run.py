@@ -15,4 +15,4 @@ try: sh([sys.executable, "-m", "pip", "install", "-q", "wandb"], 300); wb = ["--
 except Exception as e: print("wandb unavailable:", e); wb = []
 script = [sys.executable, "-u", f"{REPO}/27_dcgan/eval_features.py"] + wb
 sh(script + ["--smoke", "--out", "/kaggle/working/smoke", "--deadline", "15"], 16 * 60)
-sh(script + ["--out", "/kaggle/working/full", "--deadline", "90"], 92 * 60)
+sh(script + ["--out", "/kaggle/working/full", "--deadline", "300"], 302 * 60)
