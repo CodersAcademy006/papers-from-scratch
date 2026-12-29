@@ -1,0 +1,14 @@
+# Reproduction audit, 2026-12-29
+
+Read-only review of each report, journal and log. Nothing was retrained. Run hours in the detail files are estimates.
+REPRODUCED means the paper's central claim is shown with evidence at a stated, usually much smaller, scale.
+
+| Grade | Count | Papers |
+|---|---|---|
+| Reproduced | 11 | 01, 03, 23, 24, 28, 33, 40, 41, 42, 44, 49 |
+| Partial | 26 | 02, 05, 06, 10, 11, 15, 16, 17, 18, 19, 20, 22, 25, 26, 27, 31, 32, 35, 36, 37, 38, 39, 43, 45, 48, 50 |
+| Failed | 13 | 04, 07, 08, 09, 12, 13, 14, 21, 29, 30, 34, 46, 47 |
+
+12 and 14 are graded from their own reports, not by this audit. 33, 40, 44 and 49 are weak passes (see notes).
+
+Details: [01-10](audit_01.md), [11-20](audit_11.md), [21-30](audit_21.md), [31-40](audit_31.md), [41-50](audit_41.md).
