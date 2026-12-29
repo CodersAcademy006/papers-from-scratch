@@ -49,15 +49,15 @@ class Env:
         return o.astype(np.float32), r, term or trunc, bool(trunc and not term)
 
 
-def policy_states(env, act, n_states, max_eps=3, max_len=500):
+def policy_states(env, act, n_states, max_eps=3, max_len=500, min_eps=1):
     """Greedy episodes from reset. Returns (obs, raw) of up to n_states visited states, spread evenly over the visited ones."""
     O, Rw = [], []
-    for _ in range(max_eps):
+    for ep in range(max_eps):
         o, d, t = env.reset(), False, 0
         while not d and t < max_len:
             O.append(o); Rw.append(env.raw())
             o, _, d, _ = env.step(act(o)); t += 1
-        if len(O) >= n_states: break
+        if len(O) >= n_states and ep + 1 >= min_eps: break
     k = np.unique(np.linspace(0, len(O) - 1, min(n_states, len(O))).astype(int))
     return np.stack([O[i] for i in k]), np.stack([Rw[i] for i in k])
 
