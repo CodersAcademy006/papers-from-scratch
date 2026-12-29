@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
-\usepackage[T1]{fontenc}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
 \captionsetup{font=small,labelfont=bf}
 \setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
@@ -26,6 +26,8 @@ the paper's trade-off: with a rough value function the action-centred bias falls
 A 10-seed Kaggle sweep was cut short: only 114 of 360 planned runs finished (3 or 4 seeds per cell, three CartPole cells empty), and the journal's table for it
 mixes truncated runs into means. The Kaggle numbers are direction only. The paper's claim that the best $\lambda$ lies strictly below the best $\gamma$ is not
 confirmed here: on CartPole $\lambda$ between 0.95 and 1 is statistically indistinguishable.
+A later TRPO sweep on the paper's cart-pole setting (standardisation off, 20 seeds, Section~\ref{sec:trpo}) separates $\lambda=0.96$ from $\lambda=0$
+($533$ against $121$) but not from $\lambda=1$ ($536$), so the pre-stated interior-optimum test was missed. The ``no trust region'' statements above refer to the earlier sweeps.
 \end{abstract}
 
 \section{Paper and its claims}
@@ -193,9 +195,45 @@ The Kaggle result for $\gamma=0.96$ that $\lambda=1$ is worse than $\lambda=0.95
 \textbf{What they do not support.} The paper's claim that the best $\lambda$ is below the best $\gamma$ is not reproduced: on CartPole all of $\lambda\in\{0.95,0.99,1\}$ give final returns within noise of the cap. The estimator study does show the variance cost of $\lambda=1$ (std 8.9 against 3.4 at $\lambda=0.9$, fitted $V$), but that cost does not appear in the final return.
 Candidate causes, none tested: CartPole is too easy and the return saturates at the cap of 500; the value net is large enough that bias is small; per-batch advantage standardisation removes the scale of the high-variance estimator; vanilla policy gradient with Adam is less sensitive to advantage noise than TRPO.
 
+\section{TRPO on the paper's cart-pole setting (2026-12-29)}\label{sec:trpo}
+This section supersedes the ``no trust region'' and ``advantages standardised'' deviations for cart-pole only. The success bar was written in issue \#124 before any run.
+
+\textbf{Setup.} Linear softmax policy, value net with one 20-unit tanh layer, 20 episodes per batch, at most 1000 steps, advantages not standardised. Policy step: conjugate gradient (10 iterations, damping $10^{-4}$) on a hand-written Fisher-vector product $Fv=\frac1N\sum J^\top(\mathrm{diag}\,p-pp^\top)Jv$, scaled to a KL of $0.01$, with a backtracking line search. Value step: Gauss--Newton direction by the same CG, trust region $\frac1N\sum (V-V_{\mathrm{old}})^2/2\sigma^2\le0.01$, never longer than the Gauss--Newton step. The value net is fitted after the policy step. The KL bound, value radius, CG count and damping are my choices. The simulator is a vectorised NumPy copy of Barto cart-pole, checked against Gymnasium on 2000 random transitions (max state difference $1.2\times10^{-7}$, no termination mismatch). Seeds 0--19, 50 iterations, 640 of 640 runs, 811 s on 4 processes.
+
+\textbf{Checks} (\texttt{test\_trpo.py}). The Fisher-vector product matches a finite-difference Hessian-vector product of the KL with worst relative error $4.4\times10^{-11}$; with the $pp^\top$ term deliberately dropped the same check reads at least $0.57$. CG matches a dense solve to $9.4\times10^{-14}$. The value Gauss--Newton product matches finite differences to $2.9\times10^{-11}$.
+
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccccc}\toprule
+$\gamma\backslash\lambda$ & 0 & 0.5 & 0.9 & 0.92 & 0.96 & 0.98 & 0.99 & 1\\\midrule
+0.96 & $150 \pm 114$ & $145 \pm 98$ & $311 \pm 203$ & $364 \pm 180$ & $473 \pm 318$ & $450 \pm 338$ & $442 \pm 305$ & $423 \pm 323$\\
+0.98 & $131 \pm 147$ & $191 \pm 196$ & $328 \pm 228$ & $318 \pm 270$ & $429 \pm 312$ & $505 \pm 368$ & $605 \pm 383$ & $609 \pm 356$\\
+0.99 & $121 \pm 141$ & $177 \pm 160$ & $404 \pm 339$ & $492 \pm 378$ & $533 \pm 398$ & $561 \pm 384$ & $615 \pm 383$ & $536 \pm 346$\\
+1.0 & $125 \pm 132$ & $127 \pm 161$ & $396 \pm 360$ & $457 \pm 369$ & $583 \pm 372$ & $604 \pm 392$ & $590 \pm 387$ & $538 \pm 327$\\
+\bottomrule
+\end{tabular}
+\caption{Mean episode length (cap 1000), iterations 16--20, mean $\pm$ sample std, $n=20$.}
+\end{table}
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccccc}\toprule
+$\gamma\backslash\lambda$ & 0 & 0.5 & 0.9 & 0.92 & 0.96 & 0.98 & 0.99 & 1\\\midrule
+0.96 & $278 \pm 191$ & $304 \pm 198$ & $335 \pm 79$ & $392 \pm 236$ & $653 \pm 312$ & $701 \pm 283$ & $757 \pm 298$ & $658 \pm 321$\\
+0.98 & $288 \pm 195$ & $335 \pm 245$ & $424 \pm 179$ & $485 \pm 260$ & $751 \pm 288$ & $826 \pm 277$ & $746 \pm 327$ & $880 \pm 238$\\
+0.99 & $412 \pm 260$ & $400 \pm 238$ & $617 \pm 332$ & $648 \pm 340$ & $828 \pm 278$ & $759 \pm 339$ & $733 \pm 320$ & $759 \pm 311$\\
+1.0 & $236 \pm 242$ & $414 \pm 276$ & $482 \pm 305$ & $571 \pm 336$ & $726 \pm 353$ & $708 \pm 344$ & $712 \pm 362$ & $719 \pm 338$\\
+\bottomrule
+\end{tabular}
+\caption{Same, iterations 46--50.}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/trpo_sweep.png}
+\caption{Left: learning curves at $\gamma=0.99$, mean $\pm$ standard error. Right: return at iterations 16--20.}
+\end{figure}
+
+\textbf{Against the bar.} (1) Checks: passed. (2) Best cell at iterations 16--20 at least 500: passed, $615$ at $\gamma=\lambda=0.99$. (3) At $\gamma=0.99$, $\lambda=0.96$ beats both $\lambda=0$ and $\lambda=1$ (one-sided Welch $p<0.05$): \textbf{missed}. It beats $\lambda=0$ ($533$ against $121$, $p=1.1\times10^{-4}$) but not $\lambda=1$ ($533$ against $536$, $p=0.51$). The interior optimum in $\lambda$ is therefore still not shown. Between-seed standard deviations of 300 to 400 mean that 20 seeds resolve only large gaps. The higher reading of $\lambda=0.96$ over $\lambda=1$ at iterations 46--50 ($828$ against $759$) is outside the pre-stated window and is not claimed.
+
 \section{Limitations and what is not established}
 \begin{itemize}\itemsep0pt
-\item No trust region, no locomotion tasks, discrete actions only. Absolute numbers are not comparable with the paper, and the paper's headline results are not tested.
+\item No locomotion tasks, discrete actions only; a trust region only in the cart-pole sweep of Section~\ref{sec:trpo}. Absolute numbers are not comparable with the paper, and the paper's headline results are not tested.
 \item The local Acrobot sweep has $n=3$ and the Kaggle sweep has $n=3$ or 4 with three empty CartPole cells. Neither supports a claim about the optimum in $\lambda$.
 \item The 10-seed Kaggle sweep was not completed: 114 of 360 planned runs finished. The cause is a deadline according to the journal; the logs show the pattern but not the time (Section~4).
 \item The estimator study uses one policy, one seed, 100 states, $K=40$ and $K_{\mathrm{ref}}=80$, a horizon of 250 that is never reached, and an approximate noise correction that assumes the baseline term is independent. No Kaggle replication exists (the Kaggle study produced zero states).
@@ -211,7 +249,7 @@ Candidate causes, none tested: CartPole is too easy and the return saturates at 
 \item The estimator shows the bias and variance trade-off: with a rough $V$ at $\gamma=0.99$, the centred bias is 2.58, 1.24, 0 and the std is 0, 2.61, 8.92 for $\lambda=0,0.95,1$ (Table~\ref{tab:est}); one policy, one seed.
 \item The paper's interior optimum for $\lambda$ is visible in the estimator RMSE (best at $\lambda=0.5$ for a rough $V$) but not in the final return on CartPole, where $\lambda\in[0.95,1]$ are indistinguishable at $n=8$.
 \item The Kaggle sweep is partial (114 of 360 runs) and its journal table mixes truncated runs into some cells; use Tables~\ref{tab:kcp} and \ref{tab:kac} instead. Nothing on Acrobot separates the $\lambda$ values.
-\item Open: a trust-region baseline, a continuous-action task, and a run with advantage standardisation off.
+\item With TRPO and no standardisation, $\lambda=0.96$ is not better than $\lambda=1$ on cart-pole (Section~\ref{sec:trpo}). Open: a continuous-action task.
 \end{enumerate}
 
 \section*{Provenance of every number}
@@ -225,6 +263,7 @@ estimator bias and variance & \texttt{39\_gae/logs/local\_estimator\_study.json}
 Kaggle sweep tables, empty and truncated runs, wall times & 326 files \texttt{39\_gae/logs\_kaggle/kaggle\_*\_g*\_l*\_s*.json}, recomputed\\
 journal's Kaggle table (disagrees) & \texttt{39\_gae/logs\_kaggle/kaggle\_tables\_recomputed.md}, \texttt{JOURNAL.md} Entry 4 (second)\\
 figures & \texttt{39\_gae/figures/}; \texttt{figures\_kaggle/} not used (empty cells)\\
+TRPO sweep and checks & \texttt{39\_gae/logs/trpo/}, \texttt{trpo\_tables.md}, \texttt{trpo\_check.log}, \texttt{trpo\_sweep.log}; \texttt{trpo.py}, \texttt{run\_trpo.py}, \texttt{analyze\_trpo.py}\\
 code & \texttt{39\_gae/gae.py}, \texttt{run\_experiment.py}, \texttt{estimator\_study.py}, \texttt{test\_gradcheck.py}\\\bottomrule
 \end{tabular}
 \end{table}

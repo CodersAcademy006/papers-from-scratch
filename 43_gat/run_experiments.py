@@ -13,8 +13,9 @@ HERE = Path(__file__).resolve().parent
 CONFIGS = {  # name -> (dataset, mode, heads, hidden per head)
     "main_gat": ("cora", "gat", 8, 8), "uniform": ("cora", "uniform", 8, 8), "gcn": ("cora", "gcn", 8, 8),
     "heads1": ("cora", "gat", 1, 8), "heads1_f64": ("cora", "gat", 1, 64),
-    "citeseer_gat": ("citeseer", "gat", 8, 8), "citeseer_uniform": ("citeseer", "uniform", 8, 8), "citeseer_gcn": ("citeseer", "gcn", 8, 8),
+    "citeseer_featdrop": ("citeseer", "gat", 8, 8), "citeseer_gat": ("citeseer", "gat", 8, 8), "citeseer_uniform": ("citeseer", "uniform", 8, 8), "citeseer_gcn": ("citeseer", "gcn", 8, 8),
 }
+P_FEAT = {"citeseer_featdrop": 0.6}  # authors' dropout on the transformed features
 
 
 def wandb_run(tag, cfg, seed, ds, mode, heads, hid, epochs):
@@ -22,7 +23,7 @@ def wandb_run(tag, cfg, seed, ds, mode, heads, hid, epochs):
         import wandb
         return wandb.init(project="papers-from-scratch", group="43_gat", job_type=cfg, name=f"{tag}-{cfg}-s{seed}", reinit=True,
                           config=dict(paper="1710.10903", tag=tag, config=cfg, seed=seed, dataset=ds, mode=mode, heads=heads, hidden=hid,
-                                      dropout_in=0.6, dropout_att=0.6, l2=5e-4, lr=0.005, max_epochs=epochs, patience=100),
+                                      dropout_in=0.6, dropout_att=0.6, dropout_feat=P_FEAT.get(cfg, 0.0), l2=5e-4, lr=0.005, max_epochs=epochs, patience=100),
                           settings=wandb.Settings(init_timeout=90))
     except Exception as e:  # never let logging kill the run
         print("wandb init failed, continuing without:", repr(e)[:200], flush=True)
@@ -90,7 +91,7 @@ def main():
             X, g, y, split = data[ds]
             run = None if a.no_wandb else wandb_run(a.tag, cfg, seed, ds, mode, heads, hid, a.epochs)
             t0 = time.time()
-            h = gat.train(X, g, y, split, mode=mode, heads=heads, hid=hid, epochs=a.epochs, seed=seed, log=(lambda d: run.log(d)) if run else None)
+            h = gat.train(X, g, y, split, mode=mode, heads=heads, hid=hid, epochs=a.epochs, seed=seed, log=(lambda d: run.log(d)) if run else None, p_feat=P_FEAT.get(cfg, 0.0))
             net, params = h.pop("net"), h.pop("params")
             r = dict(cfg=cfg, dataset=ds, mode=mode, heads=heads, hid=hid, seed=seed, stop_epoch=h["stop_epoch"], ckpt_epoch=h["ckpt_epoch"],
                      test_acc=h["test_acc_final"], val_acc=h["val_acc_final"], test_acc_at_stop=h["test_acc_at_stop"], train_acc=h["train_acc"][-1],

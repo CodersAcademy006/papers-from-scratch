@@ -1,0 +1,4 @@
+gradcheck passed, worst relative error across sampled params = 6.80e-10
+saved figures/gradcheck_summary.png
+symmetry, all 17 entries: 6.80e-10; injected bug (1-y1 dropped): 5.91e-01; injected bug (b2 x0.99): 1.00e-02
+family tree, every existing weight and bias: 7.84e-06

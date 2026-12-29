@@ -110,3 +110,20 @@ acrobot final return (mean of last 5 iters), mean +- std (n seeds)
 | 0.995 | -86 +- 2 (3) | -85 +- 3 (3) | -83 +- 1 (3) | -84 +- 1 (3) | -87 +- 2 (3) | -84 +- 3 (3) |
 
 Reading: on CartPole lambda 0 is clearly worst (170-300) and lambda 0.9-0.99 reaches 420-500; gamma 0.96 and 0.995 agree. lambda=1 (Monte-Carlo) is worse than 0.95-0.99 at gamma 0.96 (365 vs ~495) but not at 0.995, with n=4 so I do not claim a sharp interior optimum. Acrobot is flat in lambda for gamma 0.99 and 0.995, and only lambda 0 / 0.5 at gamma 0.96 are clearly worse. Small n, so treat these as direction only.
+
+---
+
+## Entry 5 - TRPO on the paper's cart-pole setting (2026-12-29, issue #124)
+
+Bar was written in issue #124 before any run. `trpo.py`: conjugate gradient + Fisher-vector product by hand (forward-mode Jacobian-vector product, then the existing backward pass), KL line search (delta 0.01), trust-region value fit (Gauss-Newton + CG, eps 0.01, step capped at the Gauss-Newton step). Linear policy, 4-20-1 tanh value net, 20 episodes per batch, max 1000 steps, advantages not standardised. Cart-pole is a vectorised numpy copy of the Barto equations, checked against Gymnasium (max state diff 1.2e-7, 0 termination mismatches on 2000 samples). Value net is updated after the policy step.
+
+Checks (`test_trpo.py`, `logs/trpo_check.log`): FVP against finite-difference Hessian-vector product of the KL, worst rel err 4.4e-11; with the p p' term deliberately dropped the same check gives at least 0.57, so it does catch that bug. CG against dense solve 9.4e-14.
+
+Sweep: gamma {0.96, 0.98, 0.99, 1} x lambda {0, 0.5, 0.9, 0.92, 0.96, 0.98, 0.99, 1}, seeds 0-19, 50 iterations, 640 of 640 runs, 811 s with 4 processes. Tables in `logs/trpo_tables.md`, per-run json in `logs/trpo/`, figure `figures/trpo_sweep.png`.
+
+Result against the bar:
+1. Checks: pass.
+2. Best cell at iterations 16-20 is gamma 0.99, lambda 0.99 with 615 (>= 500): pass.
+3. gamma 0.99, lambda 0.96: 533 vs 121 at lambda 0 (p = 0.0001), but 533 vs 536 at lambda 1 (p = 0.51): **missed**.
+
+So lambda <= 0.5 is clearly bad, and I still cannot show that an intermediate lambda beats lambda = 1. Seed spread is large (std 300-400 at iteration 20, some seeds stuck), so 20 seeds resolve only big gaps. At iterations 46-50 lambda 0.96 reads 828 against 759 for lambda 1; that window was not the pre-stated one and I claim nothing from it. 3D locomotion not attempted, so the grade stays partial.

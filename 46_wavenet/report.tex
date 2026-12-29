@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
-\usepackage[T1]{fontenc}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
 \captionsetup{font=small,labelfont=bf}
 \setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
@@ -15,14 +15,9 @@
 \maketitle
 
 \begin{abstract}
-\noindent I reimplemented WaveNet (gated dilated causal convolutions with residual and skip connections and a 256-way mu-law softmax)
-in NumPy, with the backward pass derived and coded by hand, at a scale about four orders of magnitude below the paper: 169k parameters,
-8\,kHz audio, 270 s of training speech. The backward pass matches central finite differences on all 41 parameter tensors (worst median relative error $3.4\times10^{-8}$),
-the error versus step size has the V shape of a correct gradient while an injected sigmoid-derivative bug stays flat near $0.32$, and three injected bugs are caught.
-Queue-based fast generation reproduces the slow generator to $1.1\times10^{-16}$ in the unit test. On held-out Speech Commands clips all three trained
-arms beat an order-1 count model (5.458 bits per sample) with 5.13 to 5.34 bits. The result runs against the paper's motivation for dilation: with equal depth and parameters, the
-network with receptive field 20 samples (5.131 bits, 2 seeds) beats the one with receptive field 1024 (5.228 bits), with non-overlapping seed ranges.
-This is a 1000-step training-budget result with two seeds per arm. It does not show that dilation is useless, and I make no claim about speech quality: no audio was listened to.
+\noindent I reimplemented WaveNet in NumPy with a hand-written backward pass at a very small scale (169k parameters, 8\,kHz). In the latest run (Section~\ref{sec:long}: 20\,000 steps, 2 seeds, bar fixed beforehand) the dilated network with a
+1024-sample receptive field reaches $4.574$ held-out bits per sample against $4.675$ for the same network without dilation (receptive field 20), and both beat an order-1 count model ($5.621$).
+\textbf{This reproduces one claim only: dilation helps at equal depth and parameter count.} Speech quality, conditioning and text-to-speech were not tested. An earlier 1000-step run (Sections 4 to 6) gave the opposite ordering; its loss included positions with zero-padded context, and it was far shorter.
 \end{abstract}
 
 \section{The paper and its claims}
@@ -156,7 +151,26 @@ I did not test this: it needs longer training and a comparison at convergence. \
 
 \textbf{Held-out set.} 30 clips from the same recording pool, with speaker overlap not controlled. The order-1 baseline's 5.458 bits is on the same samples. Per-clip peak normalisation changes the amplitude statistics, so absolute bits here are not comparable with other corpora or the paper.
 
+\section{Long rerun with a pre-registered bar}\label{sec:long}
+\textbf{What changed, for all arms alike.} The loss is taken only at $t\ge1023$, where every arm sees real context (before, two thirds of the RF 1024 targets saw zero padding); crop 2047; 20\,000 steps instead of 1000; 2000 clips, 1800 for training (1800\,s) and 200 held out (200\,s); the final score uses all 1\,598\,464 held-out targets. How much each change contributes to the reversal was not measured.
+
+\textbf{Bar, posted on issue \#116 before the run.} \texttt{dilated2} below \texttt{undilated} in both seeds; mean gap at least 0.05 bits; both beat the order-1 count model; every compared run completes 20\,000 steps.
+\begin{center}\small\begin{tabular}{lrcc}\toprule
+arm & receptive field & bits, seed 0 / seed 1 & mean\\\midrule
+\texttt{dilated2} & 1024 & 4.569 / 4.578 & 4.574\\
+\texttt{dilated1} (not in the bar) & 513 & 4.616 / 4.616 & 4.616\\
+\texttt{undilated} & 20 & 4.672 / 4.677 & 4.675\\
+order-1 count model & & & 5.621\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Met}: gap $0.101$ bits, same sign in both seeds, all runs finished. With two seeds this is not a significance test. No audio was listened to. Records: \texttt{logs\_kaggle\_long/}.
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\textwidth]{figures_long/arms_bits.png}
+\includegraphics[width=0.8\textwidth]{figures_long/curves.png}
+\caption{Long rerun: held-out bits by arm, and curves.}
+\end{figure}
+
 \section{Limitations and what is not established}
+Sections 4 to 6 and the items on step count and ordering below describe the 1000-step run; Section~\ref{sec:long} supersedes its ordering.
 \begin{itemize}\itemsep0pt
 \item Two seeds and 1000 steps per arm. No convergence, no significance test, no confidence interval beyond the two-point range.
 \item No evidence about speech quality: samples were generated (2 s per arm, spectrograms in \texttt{figures\_kaggle/spectrograms.png}) but I did not listen to them, and no wav files are committed in this folder. The unconditional, 270-second setup cannot be expected to yield intelligible speech.
@@ -170,7 +184,7 @@ I did not test this: it needs longer training and a comparison at convergence. \
 \item The hand-written backward pass is correct on the toy net: all 41 tensors agree with central differences (worst median error $3.4\times10^{-8}$), the error--$\varepsilon$ curve is U-shaped, and three injected bugs are caught (\texttt{logs/gradcheck.log}).
 \item The queue-based generator is exactly equivalent to the batch forward (difference $\le1.1\times10^{-14}$, identical samples) and about $28\times$ faster on the trained model (\texttt{logs\_kaggle/results.json}).
 \item At 1000 steps on 270 s of speech, a 20-sample receptive field beats a 1024-sample one at equal depth and parameters by 0.097 bits per sample, with non-overlapping seeds ($n=2$) (\texttt{logs\_kaggle/*-s*.json}).
-\item This is a training-budget outcome and says nothing either way about the paper's long-context claim; speech quality is unassessed.
+\item With the loss restricted to full-context positions and 20\,000 steps, the ordering reverses: 1024 samples beats 20 by 0.101 bits (Section~\ref{sec:long}). Speech quality is unassessed.
 \end{enumerate}
 
 \section*{Provenance}

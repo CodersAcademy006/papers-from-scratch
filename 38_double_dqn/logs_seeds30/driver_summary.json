@@ -1,0 +1,602 @@
+[
+ {
+  "tag": "cartpole-ddqn-s100",
+  "rc": 0,
+  "min": 2.77
+ },
+ {
+  "tag": "cartpole-dqn-s100",
+  "rc": 0,
+  "min": 3.0
+ },
+ {
+  "tag": "cartpole-ddqn-s101",
+  "rc": 0,
+  "min": 3.2
+ },
+ {
+  "tag": "cartpole-dqn-s101",
+  "rc": 0,
+  "min": 3.23
+ },
+ {
+  "tag": "cartpole-dqn-s102",
+  "rc": 0,
+  "min": 3.1
+ },
+ {
+  "tag": "cartpole-dqn-s103",
+  "rc": 0,
+  "min": 2.83
+ },
+ {
+  "tag": "cartpole-ddqn-s102",
+  "rc": 0,
+  "min": 3.13
+ },
+ {
+  "tag": "cartpole-ddqn-s103",
+  "rc": 0,
+  "min": 2.93
+ },
+ {
+  "tag": "cartpole-dqn-s104",
+  "rc": 0,
+  "min": 2.8
+ },
+ {
+  "tag": "cartpole-ddqn-s104",
+  "rc": 0,
+  "min": 2.97
+ },
+ {
+  "tag": "cartpole-ddqn-s105",
+  "rc": 0,
+  "min": 2.9
+ },
+ {
+  "tag": "cartpole-dqn-s105",
+  "rc": 0,
+  "min": 3.07
+ },
+ {
+  "tag": "cartpole-dqn-s106",
+  "rc": 0,
+  "min": 2.77
+ },
+ {
+  "tag": "cartpole-ddqn-s106",
+  "rc": 0,
+  "min": 3.0
+ },
+ {
+  "tag": "cartpole-dqn-s107",
+  "rc": 0,
+  "min": 2.93
+ },
+ {
+  "tag": "cartpole-ddqn-s107",
+  "rc": 0,
+  "min": 3.0
+ },
+ {
+  "tag": "cartpole-dqn-s108",
+  "rc": 0,
+  "min": 2.7
+ },
+ {
+  "tag": "cartpole-dqn-s109",
+  "rc": 0,
+  "min": 2.77
+ },
+ {
+  "tag": "cartpole-ddqn-s109",
+  "rc": 0,
+  "min": 2.63
+ },
+ {
+  "tag": "cartpole-ddqn-s108",
+  "rc": 0,
+  "min": 3.13
+ },
+ {
+  "tag": "cartpole-dqn-s110",
+  "rc": 0,
+  "min": 2.87
+ },
+ {
+  "tag": "cartpole-ddqn-s110",
+  "rc": 0,
+  "min": 2.9
+ },
+ {
+  "tag": "cartpole-dqn-s111",
+  "rc": 0,
+  "min": 2.97
+ },
+ {
+  "tag": "cartpole-ddqn-s111",
+  "rc": 0,
+  "min": 3.0
+ },
+ {
+  "tag": "cartpole-dqn-s112",
+  "rc": 0,
+  "min": 2.97
+ },
+ {
+  "tag": "cartpole-ddqn-s112",
+  "rc": 0,
+  "min": 2.73
+ },
+ {
+  "tag": "cartpole-dqn-s113",
+  "rc": 0,
+  "min": 2.6
+ },
+ {
+  "tag": "cartpole-ddqn-s113",
+  "rc": 0,
+  "min": 3.23
+ },
+ {
+  "tag": "cartpole-dqn-s114",
+  "rc": 0,
+  "min": 2.9
+ },
+ {
+  "tag": "cartpole-dqn-s115",
+  "rc": 0,
+  "min": 2.7
+ },
+ {
+  "tag": "cartpole-ddqn-s114",
+  "rc": 0,
+  "min": 2.93
+ },
+ {
+  "tag": "cartpole-ddqn-s115",
+  "rc": 0,
+  "min": 3.07
+ },
+ {
+  "tag": "cartpole-dqn-s116",
+  "rc": 0,
+  "min": 2.83
+ },
+ {
+  "tag": "cartpole-ddqn-s116",
+  "rc": 0,
+  "min": 3.17
+ },
+ {
+  "tag": "cartpole-dqn-s117",
+  "rc": 0,
+  "min": 3.13
+ },
+ {
+  "tag": "cartpole-ddqn-s117",
+  "rc": 0,
+  "min": 3.0
+ },
+ {
+  "tag": "cartpole-dqn-s118",
+  "rc": 0,
+  "min": 2.8
+ },
+ {
+  "tag": "cartpole-ddqn-s118",
+  "rc": 0,
+  "min": 2.73
+ },
+ {
+  "tag": "cartpole-dqn-s119",
+  "rc": 0,
+  "min": 2.9
+ },
+ {
+  "tag": "cartpole-ddqn-s119",
+  "rc": 0,
+  "min": 3.0
+ },
+ {
+  "tag": "cartpole-dqn-s120",
+  "rc": 0,
+  "min": 2.93
+ },
+ {
+  "tag": "cartpole-ddqn-s120",
+  "rc": 0,
+  "min": 2.9
+ },
+ {
+  "tag": "cartpole-dqn-s121",
+  "rc": 0,
+  "min": 2.63
+ },
+ {
+  "tag": "cartpole-ddqn-s121",
+  "rc": 0,
+  "min": 2.63
+ },
+ {
+  "tag": "cartpole-dqn-s122",
+  "rc": 0,
+  "min": 2.37
+ },
+ {
+  "tag": "cartpole-dqn-s123",
+  "rc": 0,
+  "min": 2.63
+ },
+ {
+  "tag": "cartpole-ddqn-s122",
+  "rc": 0,
+  "min": 2.77
+ },
+ {
+  "tag": "cartpole-ddqn-s123",
+  "rc": 0,
+  "min": 2.6
+ },
+ {
+  "tag": "cartpole-dqn-s124",
+  "rc": 0,
+  "min": 2.8
+ },
+ {
+  "tag": "cartpole-ddqn-s124",
+  "rc": 0,
+  "min": 2.6
+ },
+ {
+  "tag": "cartpole-dqn-s125",
+  "rc": 0,
+  "min": 2.77
+ },
+ {
+  "tag": "cartpole-ddqn-s125",
+  "rc": 0,
+  "min": 2.73
+ },
+ {
+  "tag": "cartpole-dqn-s126",
+  "rc": 0,
+  "min": 2.57
+ },
+ {
+  "tag": "cartpole-ddqn-s126",
+  "rc": 0,
+  "min": 2.7
+ },
+ {
+  "tag": "cartpole-dqn-s127",
+  "rc": 0,
+  "min": 2.53
+ },
+ {
+  "tag": "cartpole-ddqn-s127",
+  "rc": 0,
+  "min": 2.67
+ },
+ {
+  "tag": "cartpole-dqn-s128",
+  "rc": 0,
+  "min": 2.6
+ },
+ {
+  "tag": "cartpole-dqn-s129",
+  "rc": 0,
+  "min": 2.77
+ },
+ {
+  "tag": "cartpole-ddqn-s128",
+  "rc": 0,
+  "min": 2.87
+ },
+ {
+  "tag": "cartpole-ddqn-s129",
+  "rc": 0,
+  "min": 2.57
+ },
+ {
+  "tag": "acrobot-dqn-s100",
+  "rc": 0,
+  "min": 6.13
+ },
+ {
+  "tag": "acrobot-dqn-s101",
+  "rc": 0,
+  "min": 5.33
+ },
+ {
+  "tag": "acrobot-ddqn-s101",
+  "rc": 0,
+  "min": 4.9
+ },
+ {
+  "tag": "acrobot-ddqn-s100",
+  "rc": 0,
+  "min": 6.27
+ },
+ {
+  "tag": "acrobot-dqn-s102",
+  "rc": 0,
+  "min": 5.17
+ },
+ {
+  "tag": "acrobot-dqn-s103",
+  "rc": 0,
+  "min": 4.67
+ },
+ {
+  "tag": "acrobot-ddqn-s102",
+  "rc": 0,
+  "min": 5.17
+ },
+ {
+  "tag": "acrobot-ddqn-s103",
+  "rc": 0,
+  "min": 5.17
+ },
+ {
+  "tag": "acrobot-dqn-s104",
+  "rc": 0,
+  "min": 4.97
+ },
+ {
+  "tag": "acrobot-ddqn-s104",
+  "rc": 0,
+  "min": 5.33
+ },
+ {
+  "tag": "acrobot-ddqn-s105",
+  "rc": 0,
+  "min": 4.47
+ },
+ {
+  "tag": "acrobot-dqn-s105",
+  "rc": 0,
+  "min": 5.43
+ },
+ {
+  "tag": "acrobot-ddqn-s107",
+  "rc": 0,
+  "min": 3.67
+ },
+ {
+  "tag": "acrobot-dqn-s106",
+  "rc": 0,
+  "min": 5.4
+ },
+ {
+  "tag": "acrobot-dqn-s107",
+  "rc": 0,
+  "min": 4.9
+ },
+ {
+  "tag": "acrobot-ddqn-s106",
+  "rc": 0,
+  "min": 7.03
+ },
+ {
+  "tag": "acrobot-dqn-s109",
+  "rc": 0,
+  "min": 4.17
+ },
+ {
+  "tag": "acrobot-dqn-s108",
+  "rc": 0,
+  "min": 5.7
+ },
+ {
+  "tag": "acrobot-ddqn-s108",
+  "rc": 0,
+  "min": 5.13
+ },
+ {
+  "tag": "acrobot-ddqn-s109",
+  "rc": 0,
+  "min": 4.57
+ },
+ {
+  "tag": "acrobot-dqn-s110",
+  "rc": 0,
+  "min": 4.33
+ },
+ {
+  "tag": "acrobot-ddqn-s110",
+  "rc": 0,
+  "min": 5.17
+ },
+ {
+  "tag": "acrobot-dqn-s111",
+  "rc": 0,
+  "min": 4.97
+ },
+ {
+  "tag": "acrobot-ddqn-s111",
+  "rc": 0,
+  "min": 5.1
+ },
+ {
+  "tag": "acrobot-dqn-s112",
+  "rc": 0,
+  "min": 5.47
+ },
+ {
+  "tag": "acrobot-dqn-s113",
+  "rc": 0,
+  "min": 4.2
+ },
+ {
+  "tag": "acrobot-ddqn-s112",
+  "rc": 0,
+  "min": 5.43
+ },
+ {
+  "tag": "acrobot-ddqn-s113",
+  "rc": 0,
+  "min": 4.07
+ },
+ {
+  "tag": "acrobot-dqn-s114",
+  "rc": 0,
+  "min": 5.0
+ },
+ {
+  "tag": "acrobot-ddqn-s114",
+  "rc": 0,
+  "min": 4.83
+ },
+ {
+  "tag": "acrobot-dqn-s115",
+  "rc": 0,
+  "min": 4.93
+ },
+ {
+  "tag": "acrobot-ddqn-s115",
+  "rc": 0,
+  "min": 4.6
+ },
+ {
+  "tag": "acrobot-dqn-s116",
+  "rc": 0,
+  "min": 4.67
+ },
+ {
+  "tag": "acrobot-ddqn-s116",
+  "rc": 0,
+  "min": 5.0
+ },
+ {
+  "tag": "acrobot-dqn-s117",
+  "rc": 0,
+  "min": 4.43
+ },
+ {
+  "tag": "acrobot-ddqn-s117",
+  "rc": 0,
+  "min": 5.03
+ },
+ {
+  "tag": "acrobot-ddqn-s118",
+  "rc": 0,
+  "min": 5.33
+ },
+ {
+  "tag": "acrobot-dqn-s119",
+  "rc": 0,
+  "min": 5.2
+ },
+ {
+  "tag": "acrobot-dqn-s118",
+  "rc": 0,
+  "min": 6.27
+ },
+ {
+  "tag": "acrobot-ddqn-s119",
+  "rc": 0,
+  "min": 4.9
+ },
+ {
+  "tag": "acrobot-dqn-s120",
+  "rc": 0,
+  "min": 4.97
+ },
+ {
+  "tag": "acrobot-ddqn-s120",
+  "rc": 0,
+  "min": 4.7
+ },
+ {
+  "tag": "acrobot-dqn-s121",
+  "rc": 0,
+  "min": 5.67
+ },
+ {
+  "tag": "acrobot-ddqn-s121",
+  "rc": 0,
+  "min": 6.27
+ },
+ {
+  "tag": "acrobot-dqn-s122",
+  "rc": 0,
+  "min": 5.67
+ },
+ {
+  "tag": "acrobot-ddqn-s122",
+  "rc": 0,
+  "min": 5.63
+ },
+ {
+  "tag": "acrobot-dqn-s123",
+  "rc": 0,
+  "min": 5.27
+ },
+ {
+  "tag": "acrobot-ddqn-s123",
+  "rc": 0,
+  "min": 4.63
+ },
+ {
+  "tag": "acrobot-dqn-s125",
+  "rc": 0,
+  "min": 4.1
+ },
+ {
+  "tag": "acrobot-dqn-s124",
+  "rc": 0,
+  "min": 5.1
+ },
+ {
+  "tag": "acrobot-ddqn-s124",
+  "rc": 0,
+  "min": 5.5
+ },
+ {
+  "tag": "acrobot-ddqn-s125",
+  "rc": 0,
+  "min": 4.77
+ },
+ {
+  "tag": "acrobot-dqn-s126",
+  "rc": 0,
+  "min": 4.57
+ },
+ {
+  "tag": "acrobot-ddqn-s126",
+  "rc": 0,
+  "min": 4.43
+ },
+ {
+  "tag": "acrobot-dqn-s127",
+  "rc": 0,
+  "min": 4.97
+ },
+ {
+  "tag": "acrobot-ddqn-s127",
+  "rc": 0,
+  "min": 6.27
+ },
+ {
+  "tag": "acrobot-ddqn-s128",
+  "rc": 0,
+  "min": 4.53
+ },
+ {
+  "tag": "acrobot-dqn-s128",
+  "rc": 0,
+  "min": 4.87
+ },
+ {
+  "tag": "acrobot-dqn-s129",
+  "rc": 0,
+  "min": 4.4
+ },
+ {
+  "tag": "acrobot-ddqn-s129",
+  "rc": 0,
+  "min": 3.73
+ }
+]

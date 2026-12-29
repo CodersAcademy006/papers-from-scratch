@@ -70,6 +70,49 @@ def main():
 
     print(f"gradcheck passed, worst relative error across sampled params = {worst:.2e}")
     save_summary_figure()
+    extended()
+
+
+def worst_err(loss, params, grads, masks=None):
+    """worst relative error over every entry of every tensor, central difference."""
+    out = 0.0
+    for k, (P, G) in enumerate(zip(params, grads)):
+        for i in np.ndindex(P.shape):
+            if masks is not None and not np.broadcast_to(masks[k], P.shape)[i]:
+                continue                                     # connection that does not exist
+            o = P[i]
+            P[i] = o + EPS
+            a = loss()
+            P[i] = o - EPS
+            b = loss()
+            P[i] = o
+            num = (a - b) / (2 * EPS)
+            out = max(out, abs(num - G[i]) / max(abs(num), abs(G[i]), 1e-8))
+    return out
+
+
+def extended():
+    """all 17 symmetry parameters, two broken backward passes (must fail), and every parameter of the family-tree net."""
+    import family_tree as ft
+    X, D = make_symmetry_dataset()
+    X, D = X[:8], D[:8]
+    net = Network(n_in=6, n_hidden=2, n_out=1, seed=RNG_SEED)
+    y1, y2 = net.forward(X)
+    g = net.backward(X, y1, y2, D)
+    params = [net.W1, net.b1, net.W2, net.b2]
+    loss = lambda: net.error(net.forward(X)[1], D)
+    good = worst_err(loss, params, g)
+    d2 = (y2 - D) * y2 * (1 - y2)
+    d1 = (d2 @ net.W2) * y1                                      # bug: (1 - y1) dropped
+    bug1 = worst_err(loss, params, (d1.T @ X, d1.sum(0), g[2], g[3]))
+    bug2 = worst_err(loss, params, (g[0], g[1], g[2], 0.99 * g[3]))
+    print(f"symmetry, all 17 entries: {good:.2e}; injected bug (1-y1 dropped): {bug1:.2e}; injected bug (b2 x0.99): {bug2:.2e}")
+    X, D, tr, _, _ = ft.data(0)
+    net = ft.Net(RNG_SEED, init=1.0)
+    loss = lambda: 0.5 * np.sum((net.forward(X[tr])[-1] - D[tr]) ** 2)
+    fam = worst_err(loss, net.W + net.b, net.backward(net.forward(X[tr]), D[tr], margin=False), net.mask + [1.0] * 4)
+    print(f"family tree, every existing weight and bias: {fam:.2e}")
+    assert good < REL_TOL and fam < REL_TOL and bug1 > REL_TOL and bug2 > REL_TOL
 
 
 def save_summary_figure():

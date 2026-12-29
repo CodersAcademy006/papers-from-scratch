@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
-\usepackage[T1]{fontenc}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
 \captionsetup{font=small,labelfont=bf}
 \setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
@@ -20,11 +20,12 @@ product quantiser, contrastive and diversity losses) in NumPy, with every backwa
 115\,536 parameters. The paper's setting (960 h of LibriSpeech, 64 GPUs, word error rate) is out of reach, so the experiment is a
 toy few-label test: pretrain on 3\,328 unlabelled one-second Speech Commands clips for 2\,500 steps, then classify 12 word classes
 from 2 to 25 labelled clips per class. The gradients agree with central finite differences (worst per-tensor median relative
-error $4.5\times10^{-7}$ on the training gradient) and four injected bugs are caught. Pretraining helps: a frozen pretrained encoder
-with a ridge probe reaches $0.300\pm0.031$ test accuracy at 25 labels per class against $0.171\pm0.018$ for a frozen random encoder
-(chance $0.083$; mean $\pm$ sample std over 3 label draws, one pretraining seed). Removing the diversity loss did not hurt
-($0.342\pm0.014$ at 25 labels, $p=0.13$ against the full model), so the paper's claim that the diversity term is needed is not
-supported here. No word error rate is reported, there is one pretraining run per arm, and nothing about scaling is shown.
+error $4.5\times10^{-7}$ on the training gradient) and four injected bugs are caught. Pretraining helps: over 3 pretraining seeds, a frozen pretrained encoder
+with a ridge probe reaches $0.311\pm0.004$ test accuracy at 25 labels per class against $0.171$ for a frozen random encoder
+(chance $0.083$). Removing the diversity loss changes nothing that can be resolved ($0.314\pm0.004$ without it), so the paper's claim
+that the diversity term is needed is not supported here; the bar fixed for it in advance (with minus without $\ge0.02$) is missed.
+The other sections describe the first run (one pretraining seed, Kaggle CPU); Section~\ref{sec:seeds} has the 3-seed run that supersedes
+its pretraining-variance caveats. No word error rate is reported and nothing about scaling is shown.
 \end{abstract}
 
 \section{The paper and its claims}
@@ -155,7 +156,7 @@ Frozen-probe beats fine-tuning for the pretrained encoder at every count (differ
 \caption{Left: test accuracy against labels per class (error bars are population std as plotted by \texttt{plot.py}, so about 18\% narrower than the sample std in Table~\ref{tab:down}). Right: fine-tuning loss at 25 labels (\texttt{figures\_kaggle/downstream\_main.png}).}
 \end{figure}
 
-\subsection{Diversity-loss ablation}
+\subsection{Diversity-loss ablation}\label{sec:abl}
 \begin{table}[H]\centering\small
 \begin{tabular}{lcccc}\toprule
 labels / class & 2 & 5 & 10 & 25\\\midrule
@@ -168,13 +169,44 @@ Welch $p$ & 0.077 & 0.63 & 0.58 & 0.13\\\bottomrule
 \end{table}
 No difference reaches $p<0.05$, and the sign flips between 2 and 5 labels. The honest reading is that the diversity loss made no resolvable difference here. The largest gap (25 labels, $+0.041$ for no diversity) is about 1.3 standard deviations of the main arm. One pretraining seed per arm means a gap of this size can be a seed effect, which this design cannot separate from a loss effect.
 
+\section{Three pretraining seeds}
+\label{sec:seeds}
+\textbf{Protocol (issue \#118).} Pretraining seeds 0, 1, 2 for \texttt{main} ($\alpha=0.1$) and \texttt{nodiv} ($\alpha=0$), 2\,500 steps each, then the
+same downstream test as above (3 label seeds, $n\in\{2,5,10,25\}$; fine-tuning for \texttt{main} only). Everything was run again on one machine
+(Apple M5, 4 single-thread processes, 13.7 minutes in total, \texttt{run\_seeds.py}), seed 0 included, so these numbers are not mixed with the Kaggle ones.
+Seed 0 here does not equal the Kaggle seed 0 exactly (different machine and BLAS). Bars fixed before the run, at 25 labels per class:
+(1) main probe minus random probe $\ge0.05$ in every pretraining seed; (2) main minus \texttt{nodiv} probe $\ge+0.02$ in the mean over seeds.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+encoder, evaluation & 2 & 5 & 10 & 25 labels/class\\\midrule
+random, probe & 0.139 & 0.147 & 0.154 & 0.171\\
+\texttt{main}, probe & $0.187\pm0.008$ & $0.238\pm0.005$ & $0.269\pm0.017$ & $0.311\pm0.004$\\
+\texttt{nodiv}, probe & $0.182\pm0.003$ & $0.228\pm0.008$ & $0.270\pm0.011$ & $0.314\pm0.004$\\
+random, trained on labels & 0.150 & 0.168 & 0.197 & 0.219\\
+\texttt{main}, fine-tuned & $0.167\pm0.007$ & $0.196\pm0.013$ & $0.240\pm0.011$ & $0.246\pm0.005$\\\bottomrule
+\end{tabular}
+\caption{Test accuracy: mean over 3 label seeds, then mean $\pm$ sample std over 3 pretraining seeds. Random-encoder rows do not depend on the pretraining seed.
+\texttt{logs/seeds\_summary.md}.}
+\end{table}
+\textbf{Bar 1 is met:} the gap is 0.144, 0.140 and 0.136 for seeds 0, 1, 2. \textbf{Bar 2 is missed:} main minus \texttt{nodiv} is $-0.001$, $-0.006$, $-0.002$
+(mean $-0.003$). The 0.04 advantage of the no-diversity arm in the first run (Section~\ref{sec:abl}) did not repeat; at three seeds the two arms are equal to
+within 0.01 at every label count. The fine-tuned encoder is below its own frozen probe at all four counts here, and at 25 labels its margin over training
+from scratch is 0.027, smaller than the 0.051 of the first run.
+Code perplexity at the last step was 11.1 to 13.9 with the diversity loss and 8.9 to 12.2 without it (of 80), so the term has a small effect on code use
+that does not show up downstream.
+\begin{figure}[H]\centering
+\includegraphics[width=0.65\textwidth]{figures/seeds_downstream.png}
+\caption{Frozen-encoder probe accuracy; dots are the three pretraining seeds (\texttt{figures/seeds\_downstream.png}).}
+\end{figure}
+
 \section{Analysis}
 Pretraining on the unlabelled clips produces features that a linear classifier can use: all four probe gaps are between 0.055 and 0.130 absolute, i.e. the probe accuracy rises by a factor of 1.4 at 2 labels and 1.8 at 25 labels compared with random features. A random transformer already gives about 0.14 to 0.17, roughly twice chance, which I attribute (untested) to mean-pooled random conv features carrying some word information. The pretrained features carry more of it, but even at 25 labels per class the best accuracy is 0.30 on a 12-way task, far from a usable classifier. Part of the gap to a supervised system is the model size (115\,k parameters) and 3\,328 clips; I did not test which.
 Pretrained fine-tuning exceeds random-init training at every count by 0.02 to 0.06, but both fine-tuned arms stay below the frozen pretrained probe at 5 to 25 labels, so these 150-step fine-tunes mostly add noise (fine-tuning at a lower learning rate or with a frozen encoder early on, as the paper does, was not tried).
 
 \section{Limitations and what is not established}
 \begin{itemize}\itemsep0pt
-\item One pretraining seed per arm; the $\pm$ values are over label sampling, with $n=3$. Pretraining-seed variance is unknown, and the diversity ablation in particular cannot be separated from seed luck.
+\item Three pretraining seeds and three label seeds (Section~\ref{sec:seeds}); this is enough to show the pretraining gap, not to resolve differences of about 0.01. The first-run tables use one pretraining seed.
 \item No WER, no CTC, no LibriSpeech, no scaling study. The only paper-level claim tested is the qualitative few-label benefit of pretraining.
 \item The paper's quantitative results are not quoted: the paper PDF is not in the repository and was not re-read for this report.
 \item The diversity result is specific to $G=2$, $V=40$, $\alpha=0.1$ and 2\,500 steps. Code perplexity collapsed to about 13 of 80 in both arms; whether a larger $\alpha$ would change the conclusion is untested.
@@ -188,8 +220,8 @@ Pretrained fine-tuning exceeds random-init training at every count by 0.02 to 0.
 \item The hand-written backward pass, including the straight-through quantiser, matches finite differences (worst median $4.5\times10^{-7}$) and four injected bugs are caught, with error floors of 0.22 to 1.0 against $4.5\times10^{-7}$ for the correct backward (about six orders of magnitude).
 \item The pretraining objective trains at toy scale: contrastive accuracy rises from chance (0.09) to 0.54 on training batches and 0.52 on validation in 2\,500 steps, 6.5 minutes on CPU.
 \item Pretraining helps few-label classification: $0.300\pm0.031$ against $0.171\pm0.018$ at 25 labels per class for a frozen probe, positive at every count, with $n=3$ label seeds and one pretraining seed.
-\item The diversity loss gave no resolvable benefit ($0.342\pm0.014$ without against $0.300\pm0.031$ with, $p=0.13$). The paper's claim that it is needed is not supported in this setting, and not refuted either.
-\item No claim is made about WER, about the paper's scale, or about pretraining-seed variance.
+\item The diversity loss gave no benefit over 3 pretraining seeds ($0.314\pm0.004$ without against $0.311\pm0.004$ with). The paper's claim that it is needed is not supported in this setting.
+\item No claim is made about WER or about the paper's scale.
 \end{enumerate}
 
 \section*{Provenance of every number}
@@ -203,6 +235,7 @@ few-label table, paired tests & \texttt{logs\_kaggle/down\_main\_s0.json}, \text
 diversity ablation & \texttt{logs\_kaggle/down\_nodiv\_s0.json}; Welch tests recomputed\\
 figures & \texttt{48\_wav2vec2/figures/}, \texttt{figures\_kaggle/}\\
 history, killed pilots, deviations & \texttt{48\_wav2vec2/JOURNAL.md}, Entries 1--5; \texttt{logs/aborted/}\\
+3-seed run & \texttt{run\_seeds.py}, \texttt{logs/seeds\_*}, \texttt{logs/pre\_*\_p*}, \texttt{logs/down\_*\_p*}\\
 code & \texttt{w2v.py}, \texttt{data.py}, \texttt{pretrain.py}, \texttt{downstream.py}, \texttt{test\_gradcheck.py}\\\bottomrule
 \end{tabular}
 \end{table}

@@ -1,0 +1,27 @@
+logs/meangrad_lr001/none_bz128_s0.csv done err=0.0961 50s
+logs/meangrad_lr001/batchnorm_bz128_s0.csv done err=0.0174 66s
+logs/meangrad_lr001/layernorm_bz128_s0.csv done err=0.0182 67s
+logs/meangrad_lr001/none_bz16_s0.csv done err=0.0277 261s
+logs/meangrad_lr001/batchnorm_bz16_s0.csv done err=0.0156 316s
+logs/meangrad_lr001/layernorm_bz16_s0.csv done err=0.0162 318s
+logs/meangrad_lr001/none_bz128_s1.csv done err=0.0938 56s
+logs/meangrad_lr001/batchnorm_bz128_s1.csv done err=0.0174 72s
+logs/meangrad_lr001/layernorm_bz128_s1.csv done err=0.0190 73s
+logs/meangrad_lr001/none_bz16_s1.csv done err=0.0260 290s
+logs/meangrad_lr001/none_bz4_s0.csv done err=0.0179 1107s
+logs/meangrad_lr001/batchnorm_bz16_s1.csv done err=0.0156 332s
+logs/meangrad_lr001/batchnorm_bz4_s0.csv done err=0.0411 1155s
+logs/meangrad_lr001/layernorm_bz16_s1.csv done err=0.0152 333s
+logs/meangrad_lr001/layernorm_bz4_s0.csv done err=0.0185 1152s
+logs/meangrad_lr001/none_bz128_s2.csv done err=0.0956 57s
+logs/meangrad_lr001/batchnorm_bz128_s2.csv done err=0.0160 77s
+logs/meangrad_lr001/layernorm_bz128_s2.csv done err=0.0189 74s
+logs/meangrad_lr001/none_bz16_s2.csv done err=0.0286 293s
+logs/meangrad_lr001/none_bz4_s1.csv done err=0.0209 2293s
+logs/meangrad_lr001/batchnorm_bz16_s2.csv done err=0.0180 2217s
+logs/meangrad_lr001/batchnorm_bz4_s1.csv done err=0.0430 2964s
+logs/meangrad_lr001/layernorm_bz16_s2.csv done err=0.0155 997s
+logs/meangrad_lr001/layernorm_bz4_s1.csv done err=0.0240 3019s
+logs/meangrad_lr001/layernorm_bz4_s2.csv STOPPED at deadline, epoch 2
+logs/meangrad_lr001/batchnorm_bz4_s2.csv STOPPED at deadline, epoch 2
+logs/meangrad_lr001/none_bz4_s2.csv STOPPED at deadline, epoch 4

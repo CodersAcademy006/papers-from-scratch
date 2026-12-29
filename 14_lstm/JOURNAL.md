@@ -148,3 +148,8 @@ What I found about the plateau (diagnosis by a separate debug pass, local, one s
 - Untruncated BPTT (checked against finite differences, worst relative error 2e-3) did not resolve the context either, so truncation is not the cause.
 
 Not tested: a bounded or smaller `Wo` init, or lr decay, as a fix. The Kaggle lr 0.1 runs also plateau near 0.97, so lowering lr alone is unlikely to help. Why one lr 0.1 seed escaped the plateau is not established.
+
+## Entry 6 - ablation and 1M-sequence run (issue #9)
+
+numba port checked against numpy. 150k ablation, solved of 150: paper rule 35, de-duplicated strings (our old data) 11, per-sequence update 15, cross-entropy 12.
+1M run, paper rule, solved of 30: 3x2 lr .1 8, lr .2 18, lr .5 15; 4x1 lr .1 7, lr .5 3; total 51/150. Bar (3x2 >= 90% at some lr) missed: best 60%. Partial. Cause of the remaining stalls not established.

@@ -1,0 +1,153 @@
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/494278494759/scratchpad/w43/43_gat/wandb/offline-run-20261229_104257-f0tvpdk7
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▄▅▅▅▄▅▆▆▆▄▅▇▇▇▆▆▆▇▅▅▄▄▄▄▄▄▄▅▆▅▆▆▆▆███▆▄
+wandb: attn1_norm_entropy ██▆▄▄▅▆▆▄▄▆▅▁▂▄▆▄▅▅▆▇▇▆▅▃▃▃▃▃▃▄▄▁▁▂▆▆▇▇█
+wandb: attn2_norm_entropy ███▇▆▂▂▁▅▅▆▇▆▇▇▆▆▆▅▅▆▅▅▆▆▆▆▆▆▇▇▇▆▆▆▅▅▅▇▇
+wandb:          bad_count ▁▁▁▁▁▁▂▂▁▂▁▂▂▃▁▅▁▁▃█▅▅█▁▁▄▄▄▅▂▃▄▅▅▅▁▁▂▃▃
+wandb:              epoch ▁▂▂▂▂▃▃▃▃▃▄▄▄▄▄▅▅▅▅▅▆▆▆▆▆▇▇▇▇▇▇▇████████
+wandb:       epoch_time_s █▃▃▁▁▂▂▃▅▃▃▃▃▃▂▃▅▃▃▃▃▃▅▃▅▅▅▅▃▄▄█▇▄▄▅▄▄▄▄
+wandb:       grad_norm_W1 ▁▁▁▁▂▂▂▃▃▂▃▃▂▄▄▂▄▄▃▃▄▃▄▄▆▅▅▄▃▃▄▅▅▅▆▄▅█▄▄
+wandb:       grad_norm_W2 ▁▂▅▄█▇▅▆▅▅▅▅▅▄▃▄▆▅▅▇▅▃▅▅▅▄▅▄▄▆▄▄▃▅▅▄▅▄▄▃
+wandb:       grad_norm_a1 ▂▁▁▁▁▁▂▂▂▂▁▁▃▃▃▃▂▂▂▂█▃▃▃▅▂▃▃▅▄▃▂▄▃▃▅▃▃▅▃
+wandb:    hidden_act_mean ▁▃▃▂▂▁▂▃▃▄▃▃▆▆▆▅▆▇▆▆▇▆▆▅▅▅▅▅▄▅▅▅▄▅▇█▆██▅
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.36022
+wandb:       attn1_norm_entropy 1.0
+wandb:         attn1_same_label 0.71661
+wandb: attn1_same_label_uniform 0.71659
+wandb:       attn2_norm_entropy 0.99988
+wandb:         attn2_same_label 0.71678
+wandb: attn2_same_label_uniform 0.71659
+wandb:                bad_count 48
+wandb:               ckpt_epoch 85
+wandb:                    epoch 1000
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/494278494759/scratchpad/w43/43_gat/wandb/offline-run-20261229_104257-f0tvpdk7
+wandb: Find logs at: ./wandb/offline-run-20261229_104257-f0tvpdk7/logs
+[  0.7m] citeseer_featdrop seed 108 stop 1000 ckpt   85 test 0.726 val 0.738 (43.9s)
+done in 0.7 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/494278494759/scratchpad/w43/43_gat/wandb/offline-run-20261229_104342-ndlepfrg
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▃▄▅▆▆▆▇▇▇▇▇▇▇▇▇▇▇▇████▇▇▇▇███████████▇
+wandb: attn1_norm_entropy ███▆▆▅▅▄▃▃▃▂▂▂▂▃▃▃▂▂▂▂▂▂▃▂▂▂▂▂▁▂▂▁▁▁▁▂▂▂
+wandb: attn2_norm_entropy ▇▇▅▄▁▂▃▆▇▇▇█▇▇██████████████████████████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▂▂▁▂▁▁▂▄▂▁▁▂▃▁▂▄▁▂▁▃▃▃▄▅▅▆▆█
+wandb:              epoch ▁▁▁▁▁▂▂▂▃▃▃▃▃▃▃▄▄▄▄▄▄▄▅▅▅▅▅▆▆▆▆▇▇▇▇▇████
+wandb:       epoch_time_s ▁▁▁▁▁▁▁▁▁▂▁▂█▂▂▁▁▁▂▂▂▂▂▃▁▁▂▁▁▃▂▁▂▂▂▂▂▂▂▂
+wandb:       grad_norm_W1 ▁▃▃▄▄▄▄▄▄▃▄▄▄▃▃▄▄▄▄▄▄▃▅▅▄▅▄▅▅█▄▃▄▆▃▃▅▃▄▄
+wandb:       grad_norm_W2 ▆█▇█▇▅▅▅▄▃▃▃▃▄▃▃▃▂▃▂▂▂▂▂▁▁▁▁▁▂▁▁▁▁▃▁▁▂▁▁
+wandb:       grad_norm_a1 ▇▃▄▃▅▃▃▂▄▂▄▅▂▃▃▂▆▄▃▅▄▃▂▄▂▆▅▂█▂▄▄▅▂▂▁▄▂▁▂
+wandb:    hidden_act_mean ▁▁▁▄▇██▆▆▅▅▅▄▄▆▅▅▅▅▅▃▃▃▄▄▄▃▂▂▂▄▄▄▃▄▄▄▄▄▄
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.36194
+wandb:       attn1_norm_entropy 0.99999
+wandb:         attn1_same_label 0.71662
+wandb: attn1_same_label_uniform 0.71659
+wandb:       attn2_norm_entropy 0.99996
+wandb:         attn2_same_label 0.71673
+wandb: attn2_same_label_uniform 0.71659
+wandb:                bad_count 100
+wandb:               ckpt_epoch 26
+wandb:                    epoch 641
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/494278494759/scratchpad/w43/43_gat/wandb/offline-run-20261229_104342-ndlepfrg
+wandb: Find logs at: ./wandb/offline-run-20261229_104342-ndlepfrg/logs
+[  0.6m] citeseer_gat      seed 108 stop  641 ckpt   26 test 0.723 val 0.750 (31.9s)
+done in 0.6 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/494278494759/scratchpad/w43/43_gat/wandb/offline-run-20261229_104416-7ldhtjd3
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▂▅▆▇▆▆▆▅▅▅▅▄▄▄▄▄▄▄▄▅▆█▅▅▅▅▄▄▄▇▇▆▆▄▃▃▃▄▅
+wandb: attn1_norm_entropy █▇▆▄▃▄▄▅▅▄▄▅▆▅▅▄▃▄▃▃▂▁▁▂▃▄▄▄▅▅▄▃▃▃▆▅▅▅▄▅
+wandb: attn2_norm_entropy █▄▂▁▁▁▂▂▃▄▅▅▆▆▇▇▇▇▇████████▆▆▆▇▇▇▇▆▇▇▇▇▇
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▁▁▁▁▂▁▁▃▄▄▂▁▂▂▂▁▃▄▆█
+wandb:              epoch ▁▁▁▁▂▂▂▂▂▂▃▃▃▃▃▃▃▄▄▄▅▅▅▅▅▅▅▆▆▆▆▆▆▆▆▇▇▇▇█
+wandb:       epoch_time_s ▁▁▁▁▁▃▄▂▂▂▃▂▃▅▅▅▄▇▆▄▄▄▄▄▃▃█▄▅▅▆▃▄▄▆▄▄▆▄▄
+wandb:       grad_norm_W1 ▁▁▁▁▁▂▂▂▃▃▄▃▄▃▃▃▃▃▄▅▅▄▃▄▄▄▇▄▄▇▅▆▄▅▄▄▃▅█▆
+wandb:       grad_norm_W2 ▁▂▃▃▅▅▇▄▄▆▅▅▃▆▄▅▅▃▃█▅▄▆█▄▅▅▅▆▅█▇▃▄▄▄▅▅▅▅
+wandb:       grad_norm_a1 ▄▃▃▂▂▂▂▂▁▂▁▁▄▂▂▄▂▃▃▄▄▂▂▂▄▂▃▅▄▂▂█▃▅▂▃▂▃▂▃
+wandb:    hidden_act_mean ▁▃▄▅▅▆▆▆▆▆▆▃▂▂▅▅▆▅▆▆▇▇▆▆▇▅▇▇██▅▅▅▆█▅▄▄▄▄
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.36029
+wandb:       attn1_norm_entropy 1.0
+wandb:         attn1_same_label 0.71659
+wandb: attn1_same_label_uniform 0.71659
+wandb:       attn2_norm_entropy 0.99964
+wandb:         attn2_same_label 0.71688
+wandb: attn2_same_label_uniform 0.71659
+wandb:                bad_count 100
+wandb:               ckpt_epoch 115
+wandb:                    epoch 683
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/494278494759/scratchpad/w43/43_gat/wandb/offline-run-20261229_104416-7ldhtjd3
+wandb: Find logs at: ./wandb/offline-run-20261229_104416-7ldhtjd3/logs
+[  0.8m] citeseer_featdrop seed 109 stop  683 ckpt  115 test 0.732 val 0.736 (44.4s)
+done in 0.8 min
+citeseer X(3327, 3703) undirected edges 4552 train/val/test [120, 500, 1000]
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /private/tmp/claude-501/s/494278494759/scratchpad/w43/43_gat/wandb/offline-run-20261229_104503-0t5r2hgk
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:     attn1_max_mean ▁▁▂▂▂▄▄▄▅▆▆▆▆▇█████████████▇███▇▇▇▇▇▇▇▇▇
+wandb: attn1_norm_entropy ████▇▆▆▆▅▃▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▁▁▂▂▂▁▂▃▃▃▃▃▃▃
+wandb: attn2_norm_entropy ████▇▁▁▂▃▃▆▇▇▇▇▇▇▇▇████████████▇████████
+wandb:          bad_count ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▂▂▂▂▁▁▂▁▁▃▃▃▃▃▃▆▁▁▂▂▄▆▇█
+wandb:              epoch ▁▁▁▁▁▂▂▂▂▂▃▃▃▃▃▃▃▃▃▄▄▄▄▄▄▅▅▅▅▆▇▇▇▇▇█████
+wandb:       epoch_time_s ▄▃▅▂▇▂▃▁▄▆▄▃▂▅▅▂▃▁▂▅▃▂▂▂▂█▃▂▂▂▂▂▃▁▂▇▃▅▅▅
+wandb:       grad_norm_W1 ▁▂▂▃▄▄▄▅▄▄▅▄▅▄▆▅▄▄▆▄▅▅▅▄▄▅▅█▇▆▄▇▇▄▅▇▆▆▆▆
+wandb:       grad_norm_W2 ▅▆█▇█▆▅▅▄▄▄▄▃▃▃▄▂▃▂▂▂▃▃▂▂▂▂▂▂▂▁▂▂▁▁▁▂▂▁▂
+wandb:       grad_norm_a1 █▆▅▄▄▄▄▄▅▅▂▂▆▂▃▂▂▅▁▃▃▂▂▄▁▅▁▃▃▃▅▇▅▂▅▅▄▃▃▃
+wandb:    hidden_act_mean ▁▁▂▄▅▆▇▇██▇▇▅▄▃▃▂▂▄▄▅▅▅▅▅▃▄▄▅▅▃▂▂▂▂▃▃▃▂▃
+wandb:                +11 ...
+wandb: 
+wandb: Run summary:
+wandb:           attn1_max_mean 0.36203
+wandb:       attn1_norm_entropy 0.99997
+wandb:         attn1_same_label 0.71661
+wandb: attn1_same_label_uniform 0.71659
+wandb:       attn2_norm_entropy 0.9976
+wandb:         attn2_same_label 0.71717
+wandb: attn2_same_label_uniform 0.71659
+wandb:                bad_count 100
+wandb:               ckpt_epoch 90
+wandb:                    epoch 521
+wandb:                      +22 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /private/tmp/claude-501/s/494278494759/scratchpad/w43/43_gat/wandb/offline-run-20261229_104503-0t5r2hgk
+wandb: Find logs at: ./wandb/offline-run-20261229_104503-0t5r2hgk/logs
+[  0.6m] citeseer_gat      seed 109 stop  521 ckpt   90 test 0.718 val 0.738 (36.3s)
+done in 0.6 min
+done in 2.7 min

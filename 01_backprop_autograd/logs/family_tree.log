@@ -1,0 +1,45 @@
+triples 104, cases 96, seeds 20, sweeps 1500
+seed  0 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed  1 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed  2 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed  3 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed  4 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed  5 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed  6 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed  7 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed  8 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed  9 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed 10 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed 11 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed 12 train 0/92 held-out 0/4 top1 1/4 margin 0/4 max_nationality_gap 0.00
+seed 13 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed 14 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed 15 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed 16 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed 17 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed 18 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+seed 19 train 0/92 held-out 0/4 top1 0/4 margin 0/4 max_nationality_gap 0.00
+held-out all-units mean 0.00 of 4 (std 0.00), top1 mean 0.05, margin mean 0.00
+seeds with every training case correct: 0 of 20; 3.0 s
+sensitivity, all 112 triples (20 seeds, no bar): held-out mean 0.00 of 4, train all correct 0 of 20
+post hoc seed  0 train 92/92 held-out 0/4 top1 0/4 max_nationality_gap 0.59
+post hoc seed  1 train 92/92 held-out 0/4 top1 0/4 max_nationality_gap 0.54
+post hoc seed  2 train 91/92 held-out 0/4 top1 1/4 max_nationality_gap 0.61
+post hoc seed  3 train 91/92 held-out 0/4 top1 0/4 max_nationality_gap 0.67
+post hoc seed  4 train 91/92 held-out 0/4 top1 0/4 max_nationality_gap 0.57
+post hoc seed  5 train 90/92 held-out 3/4 top1 4/4 max_nationality_gap 0.61
+post hoc seed  6 train 90/92 held-out 0/4 top1 0/4 max_nationality_gap 0.50
+post hoc seed  7 train 90/92 held-out 2/4 top1 2/4 max_nationality_gap 0.72
+post hoc seed  8 train 88/92 held-out 3/4 top1 4/4 max_nationality_gap 0.54
+post hoc seed  9 train 88/92 held-out 1/4 top1 1/4 max_nationality_gap 0.53
+post hoc seed 10 train 91/92 held-out 1/4 top1 2/4 max_nationality_gap 0.53
+post hoc seed 11 train 89/92 held-out 2/4 top1 2/4 max_nationality_gap 0.48
+post hoc seed 12 train 91/92 held-out 2/4 top1 2/4 max_nationality_gap 0.45
+post hoc seed 13 train 90/92 held-out 1/4 top1 1/4 max_nationality_gap 0.52
+post hoc seed 14 train 90/92 held-out 4/4 top1 4/4 max_nationality_gap 0.60
+post hoc seed 15 train 92/92 held-out 0/4 top1 1/4 max_nationality_gap 0.66
+post hoc seed 16 train 92/92 held-out 3/4 top1 3/4 max_nationality_gap 0.55
+post hoc seed 17 train 92/92 held-out 0/4 top1 0/4 max_nationality_gap 0.40
+post hoc seed 18 train 90/92 held-out 1/4 top1 1/4 max_nationality_gap 0.59
+post hoc seed 19 train 92/92 held-out 1/4 top1 1/4 max_nationality_gap 0.57
+post hoc (no decay, eps 0.02, 20 seeds): held-out mean 1.20 of 4, top1 1.45, train all correct 6 of 20, share of training cases correct 0.985; 45.5 s total

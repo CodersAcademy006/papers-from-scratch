@@ -16,8 +16,8 @@ tr = split["train"]
 NAMES = ["W1", "a_src1", "a_dst1", "b1", "W2", "a_src2", "a_dst2", "b2"]
 
 
-def make(mode, heads, p, bug=None, seed=0):
-    net = gat.GAT(X.shape[1], heads, 8, 7, G, np.random.default_rng(seed), mode, p, p, 5e-4)
+def make(mode, heads, p, bug=None, seed=0, pf=0.0):
+    net = gat.GAT(X.shape[1], heads, 8, 7, G, np.random.default_rng(seed), mode, p, p, 5e-4, pf)
     net._bug = bug
     for i in (3, 7):  # biases start at 0, give them values so their gradients are tested away from the origin
         net.params[i] += np.random.default_rng(5).normal(0, 0.05, net.params[i].shape)
@@ -86,13 +86,14 @@ EPS = [1e-4, 1e-5, 1e-6]
 results, ok = [], True
 say("== gradcheck, real Cora, float64, central difference, eps in (1e-4, 1e-5, 1e-6) best-of, 8 sampled entries per parameter tensor ==")
 CFGS = [("gat", 8, 0.0), ("gat", 1, 0.0), ("gat", 8, 0.6), ("gat", 1, 0.6), ("uniform", 8, 0.0), ("uniform", 8, 0.6), ("gcn", 8, 0.0), ("gcn", 8, 0.6)]
-for mode, heads, p in CFGS:
-    errs = check(make(mode, heads, p), 8, EPS)
+CFGS = [c + (0.0,) for c in CFGS] + [("gat", 8, 0.6, 0.6), ("gat", 1, 0.6, 0.6)]  # last two: with feature dropout
+for mode, heads, p, pf in CFGS:
+    errs = check(make(mode, heads, p, pf=pf), 8, EPS)
     allv = np.concatenate(list(errs.values()))
-    r = dict(mode=mode, heads=heads, dropout=p, median=float(np.median(allv)), max=float(allv.max()), n=len(allv), ok=bool(allv.max() < 1e-5),
+    r = dict(mode=mode, heads=heads, dropout=p, feat_dropout=pf, median=float(np.median(allv)), max=float(allv.max()), n=len(allv), ok=bool(allv.max() < 1e-5),
              per_param={k: float(v.max()) for k, v in errs.items()})
     results.append(r); ok &= r["ok"]
-    say(f"{mode:8s} K={heads} dropout={p} median {r['median']:.1e} max {r['max']:.1e} n={r['n']} ok={r['ok']}", {k: f"{v:.0e}" for k, v in r["per_param"].items()}, "(fixed dropout masks)" if p else "")
+    say(f"{mode:8s} K={heads} dropout={p} feat={pf} median {r['median']:.1e} max {r['max']:.1e} n={r['n']} ok={r['ok']}", {k: f"{v:.0e}" for k, v in r["per_param"].items()}, "(fixed dropout masks)" if p else "")
 
 say("== eps sweep, 8 heads gat, no dropout, entries of a_dst1 and W1 only: correct backward vs injected bugs ==")
 eps_list = [10.0 ** -k for k in range(1, 13)]
@@ -119,7 +120,7 @@ for k, v in sweep.items():
     ax[0].loglog(eps_list, v, "o-", label=k)
 ax[0].axhline(1e-6, color="gray", ls=":"); ax[0].set_xlabel("finite-difference eps"); ax[0].set_ylabel("median relative error")
 ax[0].set_title("eps sweep: noise gives a V, a bug gives a floor"); ax[0].legend(fontsize=8); ax[0].invert_xaxis()
-lab = [f"{r['mode']} K={r['heads']}" + (" drop" if r["dropout"] else "") for r in results]
+lab = [f"{r['mode']} K={r['heads']}" + (" drop" if r["dropout"] else "") + (" +feat" if r["feat_dropout"] else "") for r in results]
 ax[1].barh(range(len(results)), [max(r["max"], 1e-16) for r in results]); ax[1].set_xscale("log"); ax[1].set_yticks(range(len(results)))
 ax[1].set_yticklabels(lab, fontsize=7); ax[1].axvline(1e-5, color="r", ls=":"); ax[1].set_title("max rel error per config (best eps)")
 plt.tight_layout(); plt.savefig(HERE / "figures" / "gradcheck_summary.png", dpi=120)
