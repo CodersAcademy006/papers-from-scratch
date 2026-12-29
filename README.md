@@ -8,7 +8,7 @@ To redeploy after editing `docs/index.html`: `cd docs && vercel deploy --prod --
 
 Ticked: 48 of 50. Reports: 50 of 50.
 
-Every paper folder has the code and a written report (`report.pdf`), most also a journal. A ticked box means the implementation runs and is written up. It does not mean the paper's numbers were reproduced; each report says which it is.
+Every paper folder has the code and a written report (`report.pdf`), most also a journal. A ticked box means the implementation runs and is written up. It does not mean the paper's numbers were reproduced; each report says which it is. An [audit of all 50](docs/audit/README.md) grades which ones reproduce the paper.
 
 ## Selected results
 
