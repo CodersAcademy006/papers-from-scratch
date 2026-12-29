@@ -42,7 +42,7 @@ Negative results are kept: [YOLO](12_yolo/report.pdf), [Faster R-CNN](13_faster_
 - [ ] 13 [Faster R-CNN](https://arxiv.org/abs/1506.01497) (2015) — `13_faster_rcnn/` ([report](13_faster_rcnn/report.pdf)) ([journal](13_faster_rcnn/JOURNAL.md)) *(ran, detects poorly: mAP 0.5 percent alternating, 2.9 percent joint; not a reproduction, see journal)*
 
 ## D. RNN / sequence models
-- [ ] 14 [LSTM](https://www.bioinf.jku.at/publications/older/2604.pdf) (Hochreiter & Schmidhuber 1997) — `14_lstm/` ([report](14_lstm/report.pdf)) (ran on Kaggle, solved in 1 of 16 finished Reber trials (paper 97 to 100%), not a reproduction, [journal](14_lstm/JOURNAL.md))
+- [ ] 14 [LSTM](https://www.bioinf.jku.at/publications/older/2604.pdf) (Hochreiter & Schmidhuber 1997) — `14_lstm/` ([report](14_lstm/report.pdf)) (best setting solves embedded Reber in 18 of 30 trials, paper 97 to 100%; partial, [journal](14_lstm/JOURNAL.md))
 - [ ] 15 [GRU (RNN Encoder-Decoder)](https://arxiv.org/abs/1406.1078) (Cho et al 2014) — `15_gru/` ([report](15_gru/report.pdf)) ([journal](15_gru/JOURNAL.md))
 - [ ] 16 [Sequence to Sequence Learning](https://arxiv.org/abs/1409.3215) (2014) — `16_seq2seq/` ([report](16_seq2seq/report.pdf))
 - [ ] 17 [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473) (Bahdanau attention, 2014) — `17_bahdanau_attention/` ([report](17_bahdanau_attention/report.pdf))
