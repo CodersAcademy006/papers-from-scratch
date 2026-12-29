@@ -1,0 +1,287 @@
+clips 4890 classes ['_silence_', '_unknown_', 'down', 'go', 'left', 'no', 'off', 'on', 'right', 'stop', 'up', 'yes'] {'train': 3328, 'val': 275, 'test': 1287}
+params 115536 frames 48
+  y = cols @ P[f"conv{i}.W"] + P[f"conv{i}.b"]; x, gc = gelu(y); cs.append((cols, gc, L, cin, k, s))
+  y = cols @ P[f"conv{i}.W"] + P[f"conv{i}.b"]; x, gc = gelu(y); cs.append((cols, gc, L, cin, k, s))
+  y = cols @ P[f"conv{i}.W"] + P[f"conv{i}.b"]; x, gc = gelu(y); cs.append((cols, gc, L, cin, k, s))
+  pr = zn @ P["fproj.W"] + P["fproj.b"]; d = pr.shape[-1]
+  pr = zn @ P["fproj.W"] + P["fproj.b"]; d = pr.shape[-1]
+  pr = zn @ P["fproj.W"] + P["fproj.b"]; d = pr.shape[-1]
+  q, k, v = sp(xq @ P[n + ".Wq"], Tq), sp(xkv @ P[n + ".Wk"], Tk), sp(xkv @ P[n + ".Wv"], Tk)
+  q, k, v = sp(xq @ P[n + ".Wq"], Tq), sp(xkv @ P[n + ".Wk"], Tk), sp(xkv @ P[n + ".Wv"], Tk)
+  q, k, v = sp(xq @ P[n + ".Wq"], Tq), sp(xkv @ P[n + ".Wk"], Tk), sp(xkv @ P[n + ".Wv"], Tk)
+  s = np.where(mask, q @ k.transpose(0, 1, 3, 2) / (dk ** .5), -1e9)
+  s = np.where(mask, q @ k.transpose(0, 1, 3, 2) / (dk ** .5), -1e9)
+  s = np.where(mask, q @ k.transpose(0, 1, 3, 2) / (dk ** .5), -1e9)
+  c = (a @ v).transpose(0, 2, 1, 3).reshape(B, Tq, d)
+  c = (a @ v).transpose(0, 2, 1, 3).reshape(B, Tq, d)
+  c = (a @ v).transpose(0, 2, 1, 3).reshape(B, Tq, d)
+  return c @ P[n + ".Wo"], (xq, xkv, q, k, v, a, c)
+  return c @ P[n + ".Wo"], (xq, xkv, q, k, v, a, c)
+  return c @ P[n + ".Wo"], (xq, xkv, q, k, v, a, c)
+  z = x @ P[n + ".W1"] + P[n + ".b1"]; r = np.maximum(z, 0); return r @ P[n + ".W2"] + P[n + ".b2"], (x, z, r)
+  z = x @ P[n + ".W1"] + P[n + ".b1"]; r = np.maximum(z, 0); return r @ P[n + ".W2"] + P[n + ".b2"], (x, z, r)
+  z = x @ P[n + ".W1"] + P[n + ".b1"]; r = np.maximum(z, 0); return r @ P[n + ".W2"] + P[n + ".b2"], (x, z, r)
+  x = ctx_in(P, zn, mask); c, cc = ctx_f(P, cfg, x, drng); cp = c @ P["cproj.W"] + P["cproj.b"]
+  x = ctx_in(P, zn, mask); c, cc = ctx_f(P, cfg, x, drng); cp = c @ P["cproj.W"] + P["cproj.b"]
+  x = ctx_in(P, zn, mask); c, cc = ctx_f(P, cfg, x, drng); cp = c @ P["cproj.W"] + P["cproj.b"]
+  lg = (zn @ P["qlog.W"] + P["qlog.b"]).reshape(B, T, Gn, V); ys = sm((lg + gum) / tau); idx = ys.argmax(-1)
+  lg = (zn @ P["qlog.W"] + P["qlog.b"]).reshape(B, T, Gn, V); ys = sm((lg + gum) / tau); idx = ys.argmax(-1)
+  lg = (zn @ P["qlog.W"] + P["qlog.b"]).reshape(B, T, Gn, V); ys = sm((lg + gum) / tau); idx = ys.argmax(-1)
+  qcat = np.einsum("btgv,gvk->btgk", y, P["cb"]).reshape(B, T, dq); q = qcat @ P["qproj.W"] + P["qproj.b"]
+  qcat = np.einsum("btgv,gvk->btgk", y, P["cb"]).reshape(B, T, dq); q = qcat @ P["qproj.W"] + P["qproj.b"]
+  qcat = np.einsum("btgv,gvk->btgk", y, P["cb"]).reshape(B, T, dq); q = qcat @ P["qproj.W"] + P["qproj.b"]
+  G["cproj.W"] += c.reshape(-1, c.shape[-1]).T @ dcp.reshape(-1, dq); G["cproj.b"] += dcp.reshape(-1, dq).sum(0)
+  G["cproj.W"] += c.reshape(-1, c.shape[-1]).T @ dcp.reshape(-1, dq); G["cproj.b"] += dcp.reshape(-1, dq).sum(0)
+  G["cproj.W"] += c.reshape(-1, c.shape[-1]).T @ dcp.reshape(-1, dq); G["cproj.b"] += dcp.reshape(-1, dq).sum(0)
+  dx = ctx_b(dcp @ P["cproj.W"].T, P, cfg, cc, G); dzn = ctx_in_b(dx, P, zn, mask, G)
+  dx = ctx_b(dcp @ P["cproj.W"].T, P, cfg, cc, G); dzn = ctx_in_b(dx, P, zn, mask, G)
+  dx = ctx_b(dcp @ P["cproj.W"].T, P, cfg, cc, G); dzn = ctx_in_b(dx, P, zn, mask, G)
+  G[n + ".W2"] += r.reshape(-1, f).T @ dy.reshape(-1, d); G[n + ".b2"] += dy.reshape(-1, d).sum(0)
+  G[n + ".W2"] += r.reshape(-1, f).T @ dy.reshape(-1, d); G[n + ".b2"] += dy.reshape(-1, d).sum(0)
+  G[n + ".W2"] += r.reshape(-1, f).T @ dy.reshape(-1, d); G[n + ".b2"] += dy.reshape(-1, d).sum(0)
+  dz = (dy @ P[n + ".W2"].T) * (z > 0)
+  dz = (dy @ P[n + ".W2"].T) * (z > 0)
+  dz = (dy @ P[n + ".W2"].T) * (z > 0)
+  G[n + ".W1"] += x.reshape(-1, d).T @ dz.reshape(-1, f); G[n + ".b1"] += dz.reshape(-1, f).sum(0); return dz @ P[n + ".W1"].T
+  G[n + ".W1"] += x.reshape(-1, d).T @ dz.reshape(-1, f); G[n + ".b1"] += dz.reshape(-1, f).sum(0); return dz @ P[n + ".W1"].T
+  G[n + ".W1"] += x.reshape(-1, d).T @ dz.reshape(-1, f); G[n + ".b1"] += dz.reshape(-1, f).sum(0); return dz @ P[n + ".W1"].T
+  G[n + ".Wo"] += c.reshape(-1, d).T @ dy.reshape(-1, d)
+  G[n + ".Wo"] += c.reshape(-1, d).T @ dy.reshape(-1, d)
+  G[n + ".Wo"] += c.reshape(-1, d).T @ dy.reshape(-1, d)
+  dc = (dy @ P[n + ".Wo"].T).reshape(B, Tq, h, dk).transpose(0, 2, 1, 3)
+  dc = (dy @ P[n + ".Wo"].T).reshape(B, Tq, h, dk).transpose(0, 2, 1, 3)
+  dc = (dy @ P[n + ".Wo"].T).reshape(B, Tq, h, dk).transpose(0, 2, 1, 3)
+  da = dc @ v.transpose(0, 1, 3, 2); dv = a.transpose(0, 1, 3, 2) @ dc
+  da = dc @ v.transpose(0, 1, 3, 2); dv = a.transpose(0, 1, 3, 2) @ dc
+  da = dc @ v.transpose(0, 1, 3, 2); dv = a.transpose(0, 1, 3, 2) @ dc
+  dq = ds @ k; dkk = ds.transpose(0, 1, 3, 2) @ q
+  dq = ds @ k; dkk = ds.transpose(0, 1, 3, 2) @ q
+  dq = ds @ k; dkk = ds.transpose(0, 1, 3, 2) @ q
+  G[n + ".Wq"] += xq.reshape(-1, d).T @ dq.reshape(-1, d)
+  G[n + ".Wq"] += xq.reshape(-1, d).T @ dq.reshape(-1, d)
+  G[n + ".Wq"] += xq.reshape(-1, d).T @ dq.reshape(-1, d)
+  G[n + ".Wk"] += xkv.reshape(-1, d).T @ dkk.reshape(-1, d); G[n + ".Wv"] += xkv.reshape(-1, d).T @ dv.reshape(-1, d)
+  G[n + ".Wk"] += xkv.reshape(-1, d).T @ dkk.reshape(-1, d); G[n + ".Wv"] += xkv.reshape(-1, d).T @ dv.reshape(-1, d)
+  G[n + ".Wk"] += xkv.reshape(-1, d).T @ dkk.reshape(-1, d); G[n + ".Wv"] += xkv.reshape(-1, d).T @ dv.reshape(-1, d)
+  return dq @ P[n + ".Wq"].T, dkk @ P[n + ".Wk"].T + dv @ P[n + ".Wv"].T  # (grad xq, grad xkv)
+  return dq @ P[n + ".Wq"].T, dkk @ P[n + ".Wk"].T + dv @ P[n + ".Wv"].T  # (grad xq, grad xkv)
+  return dq @ P[n + ".Wq"].T, dkk @ P[n + ".Wk"].T + dv @ P[n + ".Wv"].T  # (grad xq, grad xkv)
+  d = dx.shape[-1]; G["fproj.W"] += zn.reshape(-1, zn.shape[-1]).T @ dx.reshape(-1, d); G["fproj.b"] += dx.reshape(-1, d).sum(0)
+  d = dx.shape[-1]; G["fproj.W"] += zn.reshape(-1, zn.shape[-1]).T @ dx.reshape(-1, d); G["fproj.b"] += dx.reshape(-1, d).sum(0)
+  d = dx.shape[-1]; G["fproj.W"] += zn.reshape(-1, zn.shape[-1]).T @ dx.reshape(-1, d); G["fproj.b"] += dx.reshape(-1, d).sum(0)
+  return dx @ P["fproj.W"].T
+  return dx @ P["fproj.W"].T
+  return dx @ P["fproj.W"].T
+  G["qproj.W"] += qcat.reshape(-1, dq).T @ dq_.reshape(-1, dq); G["qproj.b"] += dq_.reshape(-1, dq).sum(0)
+  G["qproj.W"] += qcat.reshape(-1, dq).T @ dq_.reshape(-1, dq); G["qproj.b"] += dq_.reshape(-1, dq).sum(0)
+  G["qproj.W"] += qcat.reshape(-1, dq).T @ dq_.reshape(-1, dq); G["qproj.b"] += dq_.reshape(-1, dq).sum(0)
+  dqc = (dq_ @ P["qproj.W"].T).reshape(B, T, Gn, dq // Gn)
+  dqc = (dq_ @ P["qproj.W"].T).reshape(B, T, Gn, dq // Gn)
+  dqc = (dq_ @ P["qproj.W"].T).reshape(B, T, Gn, dq // Gn)
+  dlg = dlg.reshape(B, T, Gn * V); G["qlog.W"] += zn.reshape(-1, Cc).T @ dlg.reshape(-1, Gn * V); G["qlog.b"] += dlg.reshape(-1, Gn * V).sum(0)
+  dlg = dlg.reshape(B, T, Gn * V); G["qlog.W"] += zn.reshape(-1, Cc).T @ dlg.reshape(-1, Gn * V); G["qlog.b"] += dlg.reshape(-1, Gn * V).sum(0)
+  dlg = dlg.reshape(B, T, Gn * V); G["qlog.W"] += zn.reshape(-1, Cc).T @ dlg.reshape(-1, Gn * V); G["qlog.b"] += dlg.reshape(-1, Gn * V).sum(0)
+  dzn = dzn + dlg @ P["qlog.W"].T
+  dzn = dzn + dlg @ P["qlog.W"].T
+  dzn = dzn + dlg @ P["qlog.W"].T
+  G[f"conv{i}.W"] += cols.reshape(-1, cols.shape[-1]).T @ dy.reshape(-1, C); G[f"conv{i}.b"] += dy.reshape(-1, C).sum(0)
+  G[f"conv{i}.W"] += cols.reshape(-1, cols.shape[-1]).T @ dy.reshape(-1, C); G[f"conv{i}.b"] += dy.reshape(-1, C).sum(0)
+  G[f"conv{i}.W"] += cols.reshape(-1, cols.shape[-1]).T @ dy.reshape(-1, C); G[f"conv{i}.b"] += dy.reshape(-1, C).sum(0)
+  dcols = (dy @ P[f"conv{i}.W"].T).reshape(B, Lo, cin, k); dx = np.zeros((B, L, cin), dy.dtype)
+  dcols = (dy @ P[f"conv{i}.W"].T).reshape(B, Lo, cin, k); dx = np.zeros((B, L, cin), dy.dtype)
+  dcols = (dy @ P[f"conv{i}.W"].T).reshape(B, Lo, cin, k); dx = np.zeros((B, L, cin), dy.dtype)
+step=1 loss=2.866 lm=2.866 ld=-0.09171 acc=0.1103 ppl=75.57 tau=1.998 grad_norm=11.1 clips_s=304.2
+step=25 loss=2.583 lm=2.583 ld=-0.09144 acc=0.1237 ppl=74.99 tau=1.951 grad_norm=2.918 clips_s=405.5
+step=50 loss=2.438 lm=2.438 ld=-0.09085 acc=0.1383 ppl=75.2 tau=1.902 grad_norm=0.9136 clips_s=485.7
+step=75 loss=2.414 lm=2.414 ld=-0.09068 acc=0.1101 ppl=71.24 tau=1.855 grad_norm=0.5417 clips_s=402.6
+step=100 loss=2.397 lm=2.397 ld=-0.09053 acc=0.1132 ppl=73.02 tau=1.81 grad_norm=0.4136 clips_s=464.4
+step=125 loss=2.402 lm=2.402 ld=-0.08985 acc=0.1 ppl=71.79 tau=1.765 grad_norm=0.413 clips_s=317.8
+step=150 loss=2.397 lm=2.397 ld=-0.09013 acc=0.1393 ppl=71.87 tau=1.721 grad_norm=0.3302 clips_s=401.8
+step=175 loss=2.407 lm=2.407 ld=-0.0886 acc=0.1406 ppl=67.65 tau=1.679 grad_norm=0.4645 clips_s=451.4
+step=200 loss=2.363 lm=2.363 ld=-0.08383 acc=0.1611 ppl=57.08 tau=1.637 grad_norm=0.7012 clips_s=437.3
+  y = cols @ P[f"conv{i}.W"] + P[f"conv{i}.b"]; x, gc = gelu(y); cs.append((cols, gc, L, cin, k, s))
+  y = cols @ P[f"conv{i}.W"] + P[f"conv{i}.b"]; x, gc = gelu(y); cs.append((cols, gc, L, cin, k, s))
+  y = cols @ P[f"conv{i}.W"] + P[f"conv{i}.b"]; x, gc = gelu(y); cs.append((cols, gc, L, cin, k, s))
+  pr = zn @ P["fproj.W"] + P["fproj.b"]; d = pr.shape[-1]
+  pr = zn @ P["fproj.W"] + P["fproj.b"]; d = pr.shape[-1]
+  pr = zn @ P["fproj.W"] + P["fproj.b"]; d = pr.shape[-1]
+  q, k, v = sp(xq @ P[n + ".Wq"], Tq), sp(xkv @ P[n + ".Wk"], Tk), sp(xkv @ P[n + ".Wv"], Tk)
+  q, k, v = sp(xq @ P[n + ".Wq"], Tq), sp(xkv @ P[n + ".Wk"], Tk), sp(xkv @ P[n + ".Wv"], Tk)
+  q, k, v = sp(xq @ P[n + ".Wq"], Tq), sp(xkv @ P[n + ".Wk"], Tk), sp(xkv @ P[n + ".Wv"], Tk)
+  s = np.where(mask, q @ k.transpose(0, 1, 3, 2) / (dk ** .5), -1e9)
+  s = np.where(mask, q @ k.transpose(0, 1, 3, 2) / (dk ** .5), -1e9)
+  s = np.where(mask, q @ k.transpose(0, 1, 3, 2) / (dk ** .5), -1e9)
+  c = (a @ v).transpose(0, 2, 1, 3).reshape(B, Tq, d)
+  c = (a @ v).transpose(0, 2, 1, 3).reshape(B, Tq, d)
+  c = (a @ v).transpose(0, 2, 1, 3).reshape(B, Tq, d)
+  return c @ P[n + ".Wo"], (xq, xkv, q, k, v, a, c)
+  return c @ P[n + ".Wo"], (xq, xkv, q, k, v, a, c)
+  return c @ P[n + ".Wo"], (xq, xkv, q, k, v, a, c)
+  z = x @ P[n + ".W1"] + P[n + ".b1"]; r = np.maximum(z, 0); return r @ P[n + ".W2"] + P[n + ".b2"], (x, z, r)
+  z = x @ P[n + ".W1"] + P[n + ".b1"]; r = np.maximum(z, 0); return r @ P[n + ".W2"] + P[n + ".b2"], (x, z, r)
+  z = x @ P[n + ".W1"] + P[n + ".b1"]; r = np.maximum(z, 0); return r @ P[n + ".W2"] + P[n + ".b2"], (x, z, r)
+  x = ctx_in(P, zn, mask); c, cc = ctx_f(P, cfg, x, drng); cp = c @ P["cproj.W"] + P["cproj.b"]
+  x = ctx_in(P, zn, mask); c, cc = ctx_f(P, cfg, x, drng); cp = c @ P["cproj.W"] + P["cproj.b"]
+  x = ctx_in(P, zn, mask); c, cc = ctx_f(P, cfg, x, drng); cp = c @ P["cproj.W"] + P["cproj.b"]
+  lg = (zn @ P["qlog.W"] + P["qlog.b"]).reshape(B, T, Gn, V); ys = sm((lg + gum) / tau); idx = ys.argmax(-1)
+  lg = (zn @ P["qlog.W"] + P["qlog.b"]).reshape(B, T, Gn, V); ys = sm((lg + gum) / tau); idx = ys.argmax(-1)
+  lg = (zn @ P["qlog.W"] + P["qlog.b"]).reshape(B, T, Gn, V); ys = sm((lg + gum) / tau); idx = ys.argmax(-1)
+  qcat = np.einsum("btgv,gvk->btgk", y, P["cb"]).reshape(B, T, dq); q = qcat @ P["qproj.W"] + P["qproj.b"]
+  qcat = np.einsum("btgv,gvk->btgk", y, P["cb"]).reshape(B, T, dq); q = qcat @ P["qproj.W"] + P["qproj.b"]
+  qcat = np.einsum("btgv,gvk->btgk", y, P["cb"]).reshape(B, T, dq); q = qcat @ P["qproj.W"] + P["qproj.b"]
+  G["cproj.W"] += c.reshape(-1, c.shape[-1]).T @ dcp.reshape(-1, dq); G["cproj.b"] += dcp.reshape(-1, dq).sum(0)
+  G["cproj.W"] += c.reshape(-1, c.shape[-1]).T @ dcp.reshape(-1, dq); G["cproj.b"] += dcp.reshape(-1, dq).sum(0)
+  G["cproj.W"] += c.reshape(-1, c.shape[-1]).T @ dcp.reshape(-1, dq); G["cproj.b"] += dcp.reshape(-1, dq).sum(0)
+  dx = ctx_b(dcp @ P["cproj.W"].T, P, cfg, cc, G); dzn = ctx_in_b(dx, P, zn, mask, G)
+  dx = ctx_b(dcp @ P["cproj.W"].T, P, cfg, cc, G); dzn = ctx_in_b(dx, P, zn, mask, G)
+  dx = ctx_b(dcp @ P["cproj.W"].T, P, cfg, cc, G); dzn = ctx_in_b(dx, P, zn, mask, G)
+  G[n + ".W2"] += r.reshape(-1, f).T @ dy.reshape(-1, d); G[n + ".b2"] += dy.reshape(-1, d).sum(0)
+  G[n + ".W2"] += r.reshape(-1, f).T @ dy.reshape(-1, d); G[n + ".b2"] += dy.reshape(-1, d).sum(0)
+  G[n + ".W2"] += r.reshape(-1, f).T @ dy.reshape(-1, d); G[n + ".b2"] += dy.reshape(-1, d).sum(0)
+  dz = (dy @ P[n + ".W2"].T) * (z > 0)
+  dz = (dy @ P[n + ".W2"].T) * (z > 0)
+  dz = (dy @ P[n + ".W2"].T) * (z > 0)
+  G[n + ".W1"] += x.reshape(-1, d).T @ dz.reshape(-1, f); G[n + ".b1"] += dz.reshape(-1, f).sum(0); return dz @ P[n + ".W1"].T
+  G[n + ".W1"] += x.reshape(-1, d).T @ dz.reshape(-1, f); G[n + ".b1"] += dz.reshape(-1, f).sum(0); return dz @ P[n + ".W1"].T
+  G[n + ".W1"] += x.reshape(-1, d).T @ dz.reshape(-1, f); G[n + ".b1"] += dz.reshape(-1, f).sum(0); return dz @ P[n + ".W1"].T
+  G[n + ".Wo"] += c.reshape(-1, d).T @ dy.reshape(-1, d)
+  G[n + ".Wo"] += c.reshape(-1, d).T @ dy.reshape(-1, d)
+  G[n + ".Wo"] += c.reshape(-1, d).T @ dy.reshape(-1, d)
+  dc = (dy @ P[n + ".Wo"].T).reshape(B, Tq, h, dk).transpose(0, 2, 1, 3)
+  dc = (dy @ P[n + ".Wo"].T).reshape(B, Tq, h, dk).transpose(0, 2, 1, 3)
+  dc = (dy @ P[n + ".Wo"].T).reshape(B, Tq, h, dk).transpose(0, 2, 1, 3)
+  da = dc @ v.transpose(0, 1, 3, 2); dv = a.transpose(0, 1, 3, 2) @ dc
+  da = dc @ v.transpose(0, 1, 3, 2); dv = a.transpose(0, 1, 3, 2) @ dc
+  da = dc @ v.transpose(0, 1, 3, 2); dv = a.transpose(0, 1, 3, 2) @ dc
+  dq = ds @ k; dkk = ds.transpose(0, 1, 3, 2) @ q
+  dq = ds @ k; dkk = ds.transpose(0, 1, 3, 2) @ q
+  dq = ds @ k; dkk = ds.transpose(0, 1, 3, 2) @ q
+  G[n + ".Wq"] += xq.reshape(-1, d).T @ dq.reshape(-1, d)
+  G[n + ".Wq"] += xq.reshape(-1, d).T @ dq.reshape(-1, d)
+  G[n + ".Wq"] += xq.reshape(-1, d).T @ dq.reshape(-1, d)
+  G[n + ".Wk"] += xkv.reshape(-1, d).T @ dkk.reshape(-1, d); G[n + ".Wv"] += xkv.reshape(-1, d).T @ dv.reshape(-1, d)
+  G[n + ".Wk"] += xkv.reshape(-1, d).T @ dkk.reshape(-1, d); G[n + ".Wv"] += xkv.reshape(-1, d).T @ dv.reshape(-1, d)
+  G[n + ".Wk"] += xkv.reshape(-1, d).T @ dkk.reshape(-1, d); G[n + ".Wv"] += xkv.reshape(-1, d).T @ dv.reshape(-1, d)
+  return dq @ P[n + ".Wq"].T, dkk @ P[n + ".Wk"].T + dv @ P[n + ".Wv"].T  # (grad xq, grad xkv)
+  return dq @ P[n + ".Wq"].T, dkk @ P[n + ".Wk"].T + dv @ P[n + ".Wv"].T  # (grad xq, grad xkv)
+  return dq @ P[n + ".Wq"].T, dkk @ P[n + ".Wk"].T + dv @ P[n + ".Wv"].T  # (grad xq, grad xkv)
+  d = dx.shape[-1]; G["fproj.W"] += zn.reshape(-1, zn.shape[-1]).T @ dx.reshape(-1, d); G["fproj.b"] += dx.reshape(-1, d).sum(0)
+  d = dx.shape[-1]; G["fproj.W"] += zn.reshape(-1, zn.shape[-1]).T @ dx.reshape(-1, d); G["fproj.b"] += dx.reshape(-1, d).sum(0)
+  d = dx.shape[-1]; G["fproj.W"] += zn.reshape(-1, zn.shape[-1]).T @ dx.reshape(-1, d); G["fproj.b"] += dx.reshape(-1, d).sum(0)
+  return dx @ P["fproj.W"].T
+  return dx @ P["fproj.W"].T
+  return dx @ P["fproj.W"].T
+  G["qproj.W"] += qcat.reshape(-1, dq).T @ dq_.reshape(-1, dq); G["qproj.b"] += dq_.reshape(-1, dq).sum(0)
+  G["qproj.W"] += qcat.reshape(-1, dq).T @ dq_.reshape(-1, dq); G["qproj.b"] += dq_.reshape(-1, dq).sum(0)
+  G["qproj.W"] += qcat.reshape(-1, dq).T @ dq_.reshape(-1, dq); G["qproj.b"] += dq_.reshape(-1, dq).sum(0)
+  dqc = (dq_ @ P["qproj.W"].T).reshape(B, T, Gn, dq // Gn)
+  dqc = (dq_ @ P["qproj.W"].T).reshape(B, T, Gn, dq // Gn)
+  dqc = (dq_ @ P["qproj.W"].T).reshape(B, T, Gn, dq // Gn)
+  dlg = dlg.reshape(B, T, Gn * V); G["qlog.W"] += zn.reshape(-1, Cc).T @ dlg.reshape(-1, Gn * V); G["qlog.b"] += dlg.reshape(-1, Gn * V).sum(0)
+  dlg = dlg.reshape(B, T, Gn * V); G["qlog.W"] += zn.reshape(-1, Cc).T @ dlg.reshape(-1, Gn * V); G["qlog.b"] += dlg.reshape(-1, Gn * V).sum(0)
+  dlg = dlg.reshape(B, T, Gn * V); G["qlog.W"] += zn.reshape(-1, Cc).T @ dlg.reshape(-1, Gn * V); G["qlog.b"] += dlg.reshape(-1, Gn * V).sum(0)
+  dzn = dzn + dlg @ P["qlog.W"].T
+  dzn = dzn + dlg @ P["qlog.W"].T
+  dzn = dzn + dlg @ P["qlog.W"].T
+  G[f"conv{i}.W"] += cols.reshape(-1, cols.shape[-1]).T @ dy.reshape(-1, C); G[f"conv{i}.b"] += dy.reshape(-1, C).sum(0)
+  G[f"conv{i}.W"] += cols.reshape(-1, cols.shape[-1]).T @ dy.reshape(-1, C); G[f"conv{i}.b"] += dy.reshape(-1, C).sum(0)
+  G[f"conv{i}.W"] += cols.reshape(-1, cols.shape[-1]).T @ dy.reshape(-1, C); G[f"conv{i}.b"] += dy.reshape(-1, C).sum(0)
+  dcols = (dy @ P[f"conv{i}.W"].T).reshape(B, Lo, cin, k); dx = np.zeros((B, L, cin), dy.dtype)
+  dcols = (dy @ P[f"conv{i}.W"].T).reshape(B, Lo, cin, k); dx = np.zeros((B, L, cin), dy.dtype)
+  dcols = (dy @ P[f"conv{i}.W"].T).reshape(B, Lo, cin, k); dx = np.zeros((B, L, cin), dy.dtype)
+step=225 loss=2.37 lm=2.37 ld=-0.07572 acc=0.1704 ppl=41.03 tau=1.597 grad_norm=1.546 clips_s=454
+  Wt = np.linalg.solve(A1.T @ A1 + R, A1.T @ Y); pred = (np.c_[B, np.ones(len(B))] @ Wt).argmax(1)
+  Wt = np.linalg.solve(A1.T @ A1 + R, A1.T @ Y); pred = (np.c_[B, np.ones(len(B))] @ Wt).argmax(1)
+  Wt = np.linalg.solve(A1.T @ A1 + R, A1.T @ Y); pred = (np.c_[B, np.ones(len(B))] @ Wt).argmax(1)
+step=250 loss=2.132 lm=2.132 ld=-0.0705 acc=0.2393 ppl=33.18 tau=1.557 grad_norm=1.462 clips_s=344.2 val_loss=2.173 val_acc=0.2237 probe_acc=0.3445
+step=275 loss=2 lm=2 ld=-0.06078 acc=0.308 ppl=22.49 tau=1.519 grad_norm=1.569 clips_s=437.3
+step=300 loss=2.082 lm=2.082 ld=-0.05778 acc=0.3036 ppl=21.61 tau=1.481 grad_norm=0.9173 clips_s=379.4
+step=325 loss=1.888 lm=1.888 ld=-0.05579 acc=0.3843 ppl=18.23 tau=1.445 grad_norm=1.557 clips_s=439.7
+step=350 loss=1.823 lm=1.823 ld=-0.05365 acc=0.3452 ppl=18.2 tau=1.409 grad_norm=1.436 clips_s=440.7
+step=375 loss=2.044 lm=2.044 ld=-0.05289 acc=0.3191 ppl=18.74 tau=1.374 grad_norm=1.264 clips_s=425.2
+step=400 loss=1.824 lm=1.824 ld=-0.05082 acc=0.4136 ppl=16.27 tau=1.34 grad_norm=1.197 clips_s=434
+step=425 loss=1.81 lm=1.81 ld=-0.05428 acc=0.4207 ppl=17.15 tau=1.307 grad_norm=1.016 clips_s=420.4
+step=450 loss=1.803 lm=1.803 ld=-0.05246 acc=0.4337 ppl=16.18 tau=1.275 grad_norm=1.431 clips_s=428.2
+step=475 loss=1.638 lm=1.638 ld=-0.04679 acc=0.4664 ppl=13.21 tau=1.243 grad_norm=1.03 clips_s=430.1
+step=500 loss=1.709 lm=1.709 ld=-0.04954 acc=0.4483 ppl=14.8 tau=1.213 grad_norm=1.781 clips_s=369.9 val_loss=1.615 val_acc=0.5031 probe_acc=0.3684
+step=525 loss=1.504 lm=1.504 ld=-0.04679 acc=0.5816 ppl=12.33 tau=1.183 grad_norm=1.63 clips_s=408.8
+step=550 loss=1.571 lm=1.571 ld=-0.04438 acc=0.4916 ppl=11.98 tau=1.154 grad_norm=1.558 clips_s=422.9
+step=575 loss=1.496 lm=1.496 ld=-0.04991 acc=0.5159 ppl=13.89 tau=1.125 grad_norm=2.537 clips_s=399
+step=600 loss=1.375 lm=1.375 ld=-0.04589 acc=0.5904 ppl=12.22 tau=1.097 grad_norm=1.258 clips_s=420.3
+step=625 loss=1.461 lm=1.461 ld=-0.04396 acc=0.5309 ppl=12.08 tau=1.07 grad_norm=2.059 clips_s=408.4
+step=650 loss=1.65 lm=1.65 ld=-0.04711 acc=0.5308 ppl=12.87 tau=1.044 grad_norm=1.66 clips_s=376.8
+step=675 loss=1.659 lm=1.659 ld=-0.05009 acc=0.5086 ppl=14.77 tau=1.018 grad_norm=1.84 clips_s=410.7
+step=700 loss=1.638 lm=1.638 ld=-0.05053 acc=0.5019 ppl=15.12 tau=0.9928 grad_norm=1.128 clips_s=384.6
+step=725 loss=1.443 lm=1.443 ld=-0.04157 acc=0.5551 ppl=9.91 tau=0.9683 grad_norm=2.282 clips_s=425.6
+step=750 loss=1.562 lm=1.562 ld=-0.05044 acc=0.5338 ppl=14.05 tau=0.9444 grad_norm=2.727 clips_s=411 val_loss=1.481 val_acc=0.5662 probe_acc=0.3732
+step=775 loss=1.487 lm=1.487 ld=-0.0435 acc=0.5571 ppl=11.2 tau=0.9211 grad_norm=0.9815 clips_s=371.9
+step=800 loss=1.381 lm=1.381 ld=-0.05063 acc=0.5941 ppl=15.26 tau=0.8983 grad_norm=2.889 clips_s=344.3
+step=825 loss=1.405 lm=1.405 ld=-0.04522 acc=0.5551 ppl=11.9 tau=0.8761 grad_norm=1.994 clips_s=299.1
+step=850 loss=1.242 lm=1.242 ld=-0.04445 acc=0.6432 ppl=12.03 tau=0.8545 grad_norm=1.139 clips_s=346.5
+step=875 loss=1.183 lm=1.183 ld=-0.04126 acc=0.6638 ppl=9.926 tau=0.8334 grad_norm=1.446 clips_s=350
+step=900 loss=1.426 lm=1.426 ld=-0.04326 acc=0.5898 ppl=11.12 tau=0.8128 grad_norm=1.43 clips_s=316.3
+step=925 loss=1.339 lm=1.339 ld=-0.04375 acc=0.5912 ppl=10.92 tau=0.7927 grad_norm=1.155 clips_s=302
+step=950 loss=1.382 lm=1.382 ld=-0.04742 acc=0.5865 ppl=12.96 tau=0.7731 grad_norm=1.888 clips_s=376.3
+step=975 loss=1.378 lm=1.378 ld=-0.04878 acc=0.5773 ppl=14.11 tau=0.754 grad_norm=1.619 clips_s=383.8
+step=1000 loss=1.568 lm=1.568 ld=-0.04811 acc=0.5323 ppl=13.66 tau=0.7354 grad_norm=1.61 clips_s=385.7 val_loss=1.449 val_acc=0.5614 probe_acc=0.3876
+step=1025 loss=1.56 lm=1.56 ld=-0.0473 acc=0.5385 ppl=12.58 tau=0.7172 grad_norm=1.558 clips_s=298
+step=1050 loss=1.524 lm=1.524 ld=-0.04553 acc=0.5255 ppl=11.89 tau=0.6995 grad_norm=2.221 clips_s=360.4
+step=1075 loss=1.486 lm=1.486 ld=-0.0451 acc=0.5328 ppl=12.18 tau=0.6822 grad_norm=2.319 clips_s=363.1
+step=1100 loss=1.478 lm=1.478 ld=-0.04466 acc=0.541 ppl=11.54 tau=0.6654 grad_norm=5.175 clips_s=361.7
+step=1125 loss=1.439 lm=1.439 ld=-0.04277 acc=0.5833 ppl=10.71 tau=0.6489 grad_norm=2.422 clips_s=291.3
+step=1150 loss=1.378 lm=1.378 ld=-0.04564 acc=0.5709 ppl=12.16 tau=0.6329 grad_norm=1.216 clips_s=280.2
+step=1175 loss=1.5 lm=1.5 ld=-0.04686 acc=0.5296 ppl=12.8 tau=0.6173 grad_norm=3.379 clips_s=338.1
+step=1200 loss=1.476 lm=1.476 ld=-0.04703 acc=0.5195 ppl=12.85 tau=0.602 grad_norm=2.644 clips_s=294.8
+step=1225 loss=1.338 lm=1.338 ld=-0.04339 acc=0.597 ppl=10.99 tau=0.5872 grad_norm=1.58 clips_s=333
+step=1250 loss=1.555 lm=1.555 ld=-0.04775 acc=0.4828 ppl=13.35 tau=0.5727 grad_norm=2.676 clips_s=326.2 val_loss=1.542 val_acc=0.5045 probe_acc=0.4019
+step=1275 loss=1.555 lm=1.555 ld=-0.04521 acc=0.4862 ppl=11.95 tau=0.5585 grad_norm=3.799 clips_s=325.8
+step=1300 loss=1.605 lm=1.605 ld=-0.04558 acc=0.498 ppl=12.56 tau=0.5447 grad_norm=1.498 clips_s=281.8
+step=1325 loss=1.529 lm=1.529 ld=-0.04374 acc=0.5644 ppl=11.4 tau=0.5313 grad_norm=2.969 clips_s=317.5
+step=1350 loss=1.448 lm=1.448 ld=-0.04736 acc=0.5172 ppl=12.81 tau=0.5181 grad_norm=3.357 clips_s=305
+step=1375 loss=1.493 lm=1.493 ld=-0.04595 acc=0.5123 ppl=11.85 tau=0.5053 grad_norm=1.419 clips_s=271.6
+step=1400 loss=1.646 lm=1.646 ld=-0.04622 acc=0.4385 ppl=12.43 tau=0.5 grad_norm=1.906 clips_s=298.4
+step=1425 loss=1.382 lm=1.382 ld=-0.04467 acc=0.5414 ppl=11.87 tau=0.5 grad_norm=1.664 clips_s=289.8
+step=1450 loss=1.666 lm=1.666 ld=-0.04536 acc=0.4799 ppl=12.31 tau=0.5 grad_norm=2.273 clips_s=288.8
+step=1475 loss=1.466 lm=1.466 ld=-0.04264 acc=0.5321 ppl=10.95 tau=0.5 grad_norm=1.233 clips_s=299.2
+step=1500 loss=1.55 lm=1.55 ld=-0.04558 acc=0.5198 ppl=12.3 tau=0.5 grad_norm=1.117 clips_s=223.2 val_loss=1.482 val_acc=0.5306 probe_acc=0.4067
+step=1525 loss=1.548 lm=1.548 ld=-0.0419 acc=0.5215 ppl=10.21 tau=0.5 grad_norm=1.508 clips_s=256
+step=1550 loss=1.6 lm=1.6 ld=-0.0435 acc=0.5368 ppl=11.14 tau=0.5 grad_norm=5.359 clips_s=274.1
+step=1575 loss=1.366 lm=1.366 ld=-0.04523 acc=0.5184 ppl=11.57 tau=0.5 grad_norm=2.923 clips_s=234.4
+step=1600 loss=1.333 lm=1.333 ld=-0.04439 acc=0.5242 ppl=11.36 tau=0.5 grad_norm=2.192 clips_s=260.8
+step=1625 loss=1.7 lm=1.7 ld=-0.04483 acc=0.4219 ppl=12.06 tau=0.5 grad_norm=3.53 clips_s=257.1
+step=1650 loss=1.494 lm=1.494 ld=-0.04564 acc=0.5072 ppl=12.55 tau=0.5 grad_norm=3.422 clips_s=260.1
+step=1675 loss=1.405 lm=1.405 ld=-0.04435 acc=0.5551 ppl=11.44 tau=0.5 grad_norm=1.931 clips_s=255
+step=1700 loss=1.462 lm=1.462 ld=-0.04456 acc=0.5473 ppl=11.81 tau=0.5 grad_norm=1.35 clips_s=247.3
+step=1725 loss=1.47 lm=1.47 ld=-0.04465 acc=0.5304 ppl=11.8 tau=0.5 grad_norm=1.667 clips_s=231
+step=1750 loss=1.422 lm=1.422 ld=-0.04605 acc=0.6148 ppl=12.53 tau=0.5 grad_norm=2.471 clips_s=229.9 val_loss=1.446 val_acc=0.5519 probe_acc=0.4402
+step=1775 loss=1.284 lm=1.284 ld=-0.04427 acc=0.6275 ppl=11.39 tau=0.5 grad_norm=2.958 clips_s=211.6
+step=1800 loss=1.638 lm=1.638 ld=-0.04784 acc=0.4506 ppl=13.68 tau=0.5 grad_norm=2.697 clips_s=217.6
+step=1825 loss=1.484 lm=1.484 ld=-0.04318 acc=0.5462 ppl=11.31 tau=0.5 grad_norm=1.561 clips_s=214.2
+step=1850 loss=1.454 lm=1.454 ld=-0.04342 acc=0.5059 ppl=10.89 tau=0.5 grad_norm=1.789 clips_s=250
+step=1875 loss=1.453 lm=1.453 ld=-0.04593 acc=0.5946 ppl=11.96 tau=0.5 grad_norm=2.318 clips_s=231.6
+step=1900 loss=1.248 lm=1.248 ld=-0.04301 acc=0.6231 ppl=10.84 tau=0.5 grad_norm=3.996 clips_s=221.2
+step=1925 loss=1.474 lm=1.474 ld=-0.0441 acc=0.5056 ppl=11.75 tau=0.5 grad_norm=4.138 clips_s=213.3
+step=1950 loss=1.444 lm=1.444 ld=-0.04492 acc=0.5347 ppl=11.84 tau=0.5 grad_norm=1.514 clips_s=234.1
+step=1975 loss=1.475 lm=1.475 ld=-0.04441 acc=0.4802 ppl=11.66 tau=0.5 grad_norm=7.811 clips_s=179.1
+step=2000 loss=1.299 lm=1.299 ld=-0.04495 acc=0.5929 ppl=11.62 tau=0.5 grad_norm=3.9 clips_s=233.1 val_loss=1.34 val_acc=0.6016 probe_acc=0.4402
+step=2025 loss=1.403 lm=1.403 ld=-0.04518 acc=0.5481 ppl=12.41 tau=0.5 grad_norm=5.98 clips_s=236.9
+step=2050 loss=1.358 lm=1.358 ld=-0.04248 acc=0.566 ppl=10.53 tau=0.5 grad_norm=6.463 clips_s=201.2
+step=2075 loss=1.487 lm=1.487 ld=-0.04545 acc=0.5745 ppl=11.89 tau=0.5 grad_norm=4.129 clips_s=183.9
+step=2100 loss=1.31 lm=1.31 ld=-0.04419 acc=0.6 ppl=11.72 tau=0.5 grad_norm=1.469 clips_s=231.2
+step=2125 loss=1.463 lm=1.463 ld=-0.04233 acc=0.5714 ppl=10.81 tau=0.5 grad_norm=4.05 clips_s=227.6
+step=2150 loss=1.308 lm=1.308 ld=-0.04217 acc=0.6178 ppl=10.19 tau=0.5 grad_norm=1.4 clips_s=210.1
+step=2175 loss=1.153 lm=1.153 ld=-0.04274 acc=0.6691 ppl=10.68 tau=0.5 grad_norm=2.526 clips_s=221.9
+step=2200 loss=1.166 lm=1.166 ld=-0.04334 acc=0.637 ppl=11.41 tau=0.5 grad_norm=1.6 clips_s=172.4
+step=2225 loss=1.271 lm=1.271 ld=-0.04432 acc=0.6142 ppl=11.32 tau=0.5 grad_norm=1.786 clips_s=212.7
+step=2250 loss=1.399 lm=1.399 ld=-0.04421 acc=0.5795 ppl=11.09 tau=0.5 grad_norm=1.776 clips_s=224.7 val_loss=1.377 val_acc=0.5817 probe_acc=0.4163
+step=2275 loss=1.582 lm=1.582 ld=-0.04701 acc=0.4748 ppl=12.92 tau=0.5 grad_norm=1.355 clips_s=231.4
+step=2300 loss=1.264 lm=1.264 ld=-0.04492 acc=0.5724 ppl=11.55 tau=0.5 grad_norm=1.348 clips_s=236.1
+step=2325 loss=1.461 lm=1.461 ld=-0.04446 acc=0.5213 ppl=11.25 tau=0.5 grad_norm=4.175 clips_s=223.1
+step=2350 loss=1.492 lm=1.492 ld=-0.04532 acc=0.55 ppl=12.13 tau=0.5 grad_norm=3.134 clips_s=215.4
+step=2375 loss=1.372 lm=1.372 ld=-0.04323 acc=0.5551 ppl=11.01 tau=0.5 grad_norm=5.312 clips_s=236.5
+step=2400 loss=1.424 lm=1.424 ld=-0.0421 acc=0.5836 ppl=10.6 tau=0.5 grad_norm=2.363 clips_s=214.8
+step=2425 loss=1.207 lm=1.207 ld=-0.04223 acc=0.6367 ppl=10.66 tau=0.5 grad_norm=2.289 clips_s=238.1
+step=2450 loss=1.523 lm=1.523 ld=-0.04683 acc=0.5513 ppl=12.91 tau=0.5 grad_norm=1.237 clips_s=224
+step=2475 loss=1.474 lm=1.474 ld=-0.04389 acc=0.5727 ppl=11.12 tau=0.5 grad_norm=5.247 clips_s=237.2
+step=2500 loss=1.429 lm=1.429 ld=-0.04496 acc=0.5399 ppl=12.24 tau=0.5 grad_norm=1.702 clips_s=238.1 val_loss=1.354 val_acc=0.5881 probe_acc=0.4067
+done 2.476251967748006 min

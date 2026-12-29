@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
-\usepackage[T1]{fontenc}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
 \captionsetup{font=small,labelfont=bf}
 \sloppy\setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
@@ -22,7 +22,7 @@ Central differences agree with the hand-written gradient to a median relative er
 indistinguishable and I recorded a null result. An 8-seed run on Kaggle then showed, on CartPole, a lower mean bias for Double DQN in the second half of training
 ($-1.63\pm1.84$ against $+3.57\pm5.87$, difference $5.2$, bootstrap 95\,\% interval $[1.2,9.3]$, Welch $p=0.043$), and no difference on Acrobot ($+5.89$ against $+7.07$, interval $[-3.6,+6.1]$).
 Final returns do not separate the algorithms (CartPole $492.5$ against $467.6$; Acrobot $-98.3$ against $-89.7$, with one Double DQN seed at $-166$). None of the 20 comparisons I ran survives
-a correction for multiple testing, so the CartPole bias gap is suggestive and not established. The paper's Atari scores and its synthetic function-fit experiment were not attempted.
+a correction for multiple testing, so on that data the CartPole gap was only suggestive. A follow-up with the success bar written beforehand (Section~\ref{sec:follow}) then reproduced the paper's synthetic Fig.~1 and Fig.~2 and, on 30 new seeds per arm, found the CartPole bias gap again ($5.85$, 95\,\% interval $[3.57,8.14]$, Welch $p=8\times10^{-6}$). The paper's Atari scores were not attempted.
 \end{abstract}
 
 \section{The paper and its claims}
@@ -46,7 +46,7 @@ I test whether the bias gap appears in two small control tasks, and whether it c
 \subsection{Deviations from the paper (stated before any result)}
 \begin{itemize}\itemsep0pt
 \item \emph{No Atari.} CartPole-v1 (4 inputs, 2 actions) and Acrobot-v1 (6 inputs, 3 actions), network $n_{\mathrm{in}}\!-\!64\!-\!64\!-\!n_{\mathrm{actions}}$ with ReLU. The paper's 49-game scores are not reproduced and no claim about them is made.
-\item \emph{Synthetic demonstration skipped.} The paper's Fig.~1 and Fig.~2 (function fit with 10 actions) were not reproduced. Only the spirit of its Fig.~3 is: value estimate against true return, on real environments.
+\item \emph{Synthetic demonstration.} Skipped in the first two runs; Fig.~1 and Fig.~2 were added later (Section~\ref{sec:follow}). Sections 4 to 6 otherwise describe the earlier runs.
 \item \emph{Hyperparameters.} Target sync every 500 steps (paper: 10\,000 frames), replay 50\,000, $\epsilon$ from 1 to 0.05 over 20\,000 steps, 1\,000 warm-up steps, batch 32, $\gamma=0.99$, RMSProp (learning rate $10^{-3}$, decay 0.95, $\epsilon=0.01$), 1 update per environment step. DQN and Double DQN share every hyperparameter and every seed; only the target differs.
 \item \emph{Ground truth from restored simulator states.} At each 4\,000-step epoch, 24 states are spread over greedy episodes of the current policy; for each, the simulator is restored and the greedy policy is rolled for 500 steps, summing $\gamma^t r$. The environments are deterministic after reset, so one rollout is exact. The horizon cap leaves a residual of $\gamma^{500}=0.0066$ of the value (about 0.7 for CartPole at $Q\approx100$). Time-limit truncation is ignored in the rollout and bootstrapped through in training, so both sides estimate the same infinite-horizon value. The paper instead uses returns from the end of episodes of the best learned policy.
 \item \emph{Bias definition.} bias $=\overline{\max_a Q(s,a)}-\overline{G(s)}$ over the 24 probe states, where $G$ is the measured discounted return of the \emph{current greedy} policy from $s$. A positive value means overestimation of the policy's own value.
@@ -145,7 +145,38 @@ Acrobot & Double DQN & $-88.8\pm4.5$ & $+3.91\pm8.61$ & $+2.82\pm3.69$ & 0.43\\\
 \end{table}
 In this run the bias differences are all inside noise. On CartPole the sign matches the Kaggle run but the gap is smaller ($-0.06$ against $-1.67$, difference 1.6, Welch $p=0.72$). The journal's first reading was that the paper's effect is \emph{not} reproduced; the 3-seed data cannot distinguish a null from a difference of the Kaggle size. The journal's later statement that the Kaggle run supersedes the 3-seed read ``for the bias direction only'' overstates it for Acrobot: there the Kaggle difference ($+1.17$, interval spanning zero) is no larger than the local one ($-1.28$) and of unstable sign.
 
+\section{Follow-up with a pre-registered bar}\label{sec:follow}
+The bar below was posted on issue \#115 before any of these runs. Scripts: \texttt{synthetic.py}, \texttt{run\_seeds.py}; records: \texttt{logs\_seeds30/}.
+
+\textbf{Fig.~1} ($m$ actions, all true values zero, $N(0,1)$ errors, a second independent set for the double estimate; 30 seeds $\times$ 100 repetitions). Bar: the single estimator's bias rises at every doubling of $m$ and is within 3 standard errors of the exact $\mathbb E[\max$ of $m$ normals$]$; the double estimator is within 3 standard errors of zero. \textbf{Met}: the bias rises from $0.545$ ($m=2$) to $3.249$ ($m=1024$), the largest deviation from exact is 2.0 standard errors, the largest double-estimator deviation from zero is 1.8.
+
+\textbf{Fig.~2} (10 actions, polynomial fits on integer states in $[-6,6]$, deterministic). Bar: mean single-estimator bias within 10\,\% of the paper's value and $|$double$|\le0.05$. \textbf{Met.}
+\begin{center}\small\begin{tabular}{lccc}\toprule
+true value, degree & paper & measured single & measured double\\\midrule
+$\sin s$, 6 & $+0.61$ & $+0.612$ & $-0.021$\\
+$2e^{-s^2}$, 6 & $+0.47$ & $+0.473$ & $+0.016$\\
+$2e^{-s^2}$, 9 & $+3.35$ & $+3.349$ & $-0.016$\\\bottomrule
+\end{tabular}\end{center}
+The mean of the double estimate is near zero but its mean absolute error is not ($0.15$, $0.22$, $0.07$): positive and negative errors cancel.
+
+\textbf{CartPole, one primary test.} Seeds 100 to 129 (unused before), 100\,000 steps, same hyperparameters, probe bias now over 100 states from 10 greedy episodes, averaged over epochs after step 50\,000. Bar: DQN $-$ Double DQN $>0$, Welch $p<0.05$, bootstrap interval above zero, at least 20 complete runs per arm. \textbf{Met} with 30 per arm: DQN $+4.83\pm4.54$, Double DQN $-1.02\pm4.70$, difference $5.85$, interval $[3.57,8.14]$, $p=8\times10^{-6}$. Double DQN's mean is slightly below zero.
+
+\textbf{Exploratory} (cannot change the verdict). Acrobot bias: $8.06$ against $8.56$, $p=0.76$, no difference. Final returns: CartPole $430.1$ against $461.3$ ($p=0.25$), Acrobot $-90.8$ against $-95.0$ ($p=0.10$), no resolved difference. All 120 jobs returned code 0.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{figures_seeds30/synth_fig1.png}
+\includegraphics[width=\textwidth]{figures_seeds30/synth_fig2.png}
+\caption{Reproductions of the paper's Fig.~1 and Fig.~2.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\textwidth]{figures_seeds30/bias.png}
+\caption{Bias against steps, 30 seeds per arm.}
+\end{figure}
+
+\textbf{Scope.} This reproduces the overestimation mechanism and its reduction, on synthetic data exactly and on CartPole. It does not reproduce the Atari scores, and Acrobot shows no effect.
+
 \section{Limitations and what is not established}
+The items on seed count, probe states and the missing planned test describe the 8-seed run; Section~\ref{sec:follow} addresses them for CartPole bias.
 \begin{itemize}\itemsep0pt
 \item The effect of the paper's Atari setting (large action spaces, noisy values, millions of frames) is not tested; only two small control tasks with 2 and 3 actions, where the bound $\sqrt{C/(m-1)}$ is weak.
 \item Bias is measured on 24 states per epoch from one to three greedy episodes, so the states are strongly correlated. The per-epoch bias spread across probe states is 3 to 4 units (CartPole: 4.1 and 4.4; Acrobot: 3.2 and 3.5), as large as the effect measured. Final-epoch bias (one epoch, sd 19 to 30 on Acrobot) is too noisy to use.
@@ -164,7 +195,7 @@ In this run the bias differences are all inside noise. On CartPole the sign matc
 \item On Acrobot, both algorithms overestimate by 6 to 7 units and do not differ. Most early overestimation (about $+85$) is shared by both and comes from untrained bootstrapping.
 \item Double DQN did not improve final return in either task (CartPole $492.5$ against $467.6$, Acrobot $-98.3$ against $-89.7$, both inside the seed spread), in line with the paper's gains having been measured on Atari.
 \item The per-batch target gap is positive, as the identity requires, and small (0.03 to 0.05) next to the value scale; this is the mechanism-level observation that holds without statistics.
-\item To settle the CartPole effect, a pre-registered test with more seeds ($\ge 20$) and a larger probe set from independent episodes is the obvious next step; I did not do it.
+\item The pre-registered test with 30 new seeds confirms the CartPole effect, and Fig.~1 and Fig.~2 match the paper (Section~\ref{sec:follow}).
 \end{enumerate}
 
 \section*{Provenance of every number}

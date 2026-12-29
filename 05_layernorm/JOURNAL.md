@@ -336,3 +336,25 @@ that this same architecture trains fine without any special handling in
 some regimes and badly in others, i.e. this network's trainability is
 sensitive to exact setup in ways that don't always point the direction a
 mechanism's motivating story suggests.
+
+## Entry 8 — Mean-gradient rerun (2026-12-29, issue #125)
+
+The Entry 7 run used a summed loss gradient, so batch 128 took steps 32x larger than batch 4 for the same per-example gradient. Rerun: same net, step lr/B (= mean-gradient SGD), full 60k, 10 epochs, batch 4/16/128, seeds 0-2, lr 0.1 for every cell, float32 (`run_meangrad.py`). Bar written in issue #125 before the run. All 27 runs finished (`logs/meangrad/`).
+
+Test error %, mean of last 3 epochs, mean +- std over 3 seeds:
+
+| batch | none | BatchNorm | LayerNorm |
+|---|---|---|---|
+| 128 | 2.58 +- 0.06 | 1.54 +- 0.03 | 1.87 +- 0.22 |
+| 16 | 1.81 +- 0.25 | 1.65 +- 0.05 | 1.91 +- 0.09 |
+| 4 | 2.44 +- 0.10 | 4.66 +- 0.84 | 1.93 +- 0.25 |
+
+Bar: (1) BN - LN at batch 4 per seed 2.34, 1.89, 3.95: pass. (2) 128 -> 4: LN +0.06, BN +3.12: pass. (3) NLL after epoch 1 at batch 4: LN 0.25-0.26, BN 0.69-0.70: pass.
+
+Also true: BN is better than LN at batch 128 (1.54 vs 1.87) and at 16. "LN converges faster than BN" holds at batch 4 (and barely at 16 after epoch 1, after which BN has higher NLL but lower test error), not at 128.
+
+Sensitivity at lr 0.01 (not part of the bar, `logs/meangrad_lr001_table.md`): same picture at batch 4 (LN 1.90, BN 4.06), but only 2 seeds there, the third was cut by the 80 min deadline. Unnormalised net at batch 4 gets 1.87, level with LN, so LN's win is over BN, not over no normalisation.
+
+Timing: one step is about 2 ms alone, but 4 processes slowed each other about 4x (likely the shared matrix unit, not checked), so parallelism bought little.
+
+RNN experiments still not run. Grade stays partial.

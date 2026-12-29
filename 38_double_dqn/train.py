@@ -19,11 +19,13 @@ p.add_argument("--eps-steps", type=int, default=20000); p.add_argument("--learn-
 p.add_argument("--target-every", type=int, default=500)
 p.add_argument("--epoch", type=int, default=4000); p.add_argument("--eval-eps", type=int, default=5)
 p.add_argument("--probe-states", type=int, default=24); p.add_argument("--heldout", type=int, default=500)
+p.add_argument("--probe-eps", type=int, default=1)
 p.add_argument("--final-eps", type=int, default=100); p.add_argument("--deadline", type=float, default=20)
 p.add_argument("--tag", default=None); p.add_argument("--smoke", action="store_true")
 a = p.parse_args()
 if a.smoke:
     a.steps, a.epoch, a.learn_start, a.replay, a.eval_eps, a.heldout, a.probe_states, a.final_eps, a.target_every = 800, 400, 100, 500, 1, 50, 6, 3, 100
+    a.probe_eps = min(a.probe_eps, 2)
 t0 = time.time(); dl = a.deadline * 60
 short = a.env.split("-")[0].lower()
 tag = a.tag or f"{short}-{a.algo}-s{a.seed}"
@@ -77,7 +79,7 @@ for t in range(1, a.steps + 1):
         if t % a.target_every == 0: sync()
     if t % a.epoch == 0 or t == a.steps or time.time() - t0 > dl:
         qh = Q(net, H); ev = run_eval(a.eval_eps)
-        po, pr = policy_states(penv, greedy, a.probe_states)  # states the current greedy policy visits
+        po, pr = policy_states(penv, greedy, a.probe_states, max_eps=max(3, a.probe_eps), min_eps=a.probe_eps)  # states the current greedy policy visits
         qp = Q(net, po).max(1); G = true_returns(penv, greedy, pr, po, a.gamma); bias = qp - G
         row = dict(step=t, eps=eps, train_ret_mean=float(np.mean(ep_ret)) if ep_ret else float("nan"),
                    train_ret_max=float(np.max(ep_ret)) if ep_ret else float("nan"), train_ret_min=float(np.min(ep_ret)) if ep_ret else float("nan"),

@@ -62,3 +62,7 @@ eps sweep on the double path (`figures/gradcheck_summary.png`): median error fal
 | Acrobot | Double DQN | -98.3 | +6.19 | +5.89 | 0.51 |
 
 Reading: with 8 seeds the paper's direction shows up in the bias: plain DQN overestimates more than Double DQN on both envs (CartPole +3.6 vs -1.6, Acrobot +7.1 vs +5.9 in the second half), and Double DQN even tips to underestimation on CartPole. Returns do not follow cleanly: Double DQN is better on CartPole (492.5 vs 467.6) and worse on Acrobot (-98.3 vs -89.7). I did not compute confidence intervals, so I do not claim the return differences are real. This supersedes the 3-seed null read in Entry 3 for the bias direction only.
+
+## Entry 5 - pre-registered follow-up (issue #115, Kaggle pfs38-ddqn-seeds30)
+
+Bar posted before the runs. Fig 1: met (single bias 0.545 to 3.249, max 2.0 SE from exact; double within 1.8 SE of 0). Fig 2: met (single 0.612 / 0.473 / 3.349 vs paper 0.61 / 0.47 / 3.35; double -0.021 / +0.016 / -0.016). CartPole, seeds 100-129, 30 per arm: bias DQN +4.83 +- 4.54, Double DQN -1.02 +- 4.70, diff 5.85, CI [3.57, 8.14], Welch p 8e-6: met. Exploratory: Acrobot bias no difference (8.06 vs 8.56, p 0.76); returns no resolved difference. 120/120 jobs ok. Raw: logs_seeds30/. Atari not attempted.

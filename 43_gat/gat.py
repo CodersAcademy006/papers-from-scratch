@@ -98,7 +98,8 @@ class GAT:
 
     _bug = None  # test hook: gradcheck injects a wrong backward here to show what a real bug looks like
 
-    def __init__(self, din, heads, hid, ncls, graph, rng, mode="gat", p_in=0.6, p_att=0.6, l2=5e-4):
+    def __init__(self, din, heads, hid, ncls, graph, rng, mode="gat", p_in=0.6, p_att=0.6, l2=5e-4, p_feat=0.0):
+        self.p_feat = p_feat  # authors' code: dropout on W h used in the aggregation, after the attention logits are computed
         self.layers = [(heads, hid), (1, ncls)]
         self.params, d = [], din
         for K, F in self.layers:
@@ -139,10 +140,12 @@ class GAT:
                 alpha = np.repeat((1.0 / self.deg[dst])[:, None], K, 1)
             else:  # gcn: D^-1/2 (A+I) D^-1/2
                 alpha = np.repeat((1.0 / np.sqrt(self.deg[dst] * self.deg[src]))[:, None], K, 1)
+            mf = self._drop(Wh.shape, self.p_feat) if train and self.p_feat > 0 else None
+            Wa = Wh * mf if mf is not None else Wh
             am = self._drop(alpha.shape, self.p_att) if train and self.p_att > 0 else None
             ad = alpha * am if am is not None else alpha
-            out = np.add.reduceat(ad[:, :, None] * Wh[src], ptr, axis=0).reshape(n, K * F) + b
-            self.cache.append(dict(Hd=Hd, m=m, Wh=Wh, z=z, alpha=alpha, am=am, ad=ad, out=out))
+            out = np.add.reduceat(ad[:, :, None] * Wa[src], ptr, axis=0).reshape(n, K * F) + b
+            self.cache.append(dict(Hd=Hd, m=m, Wh=Wh, Wa=Wa, mf=mf, z=z, alpha=alpha, am=am, ad=ad, out=out))
             H = elu(out) if l < len(self.layers) - 1 else out
         return H
 
@@ -167,9 +170,11 @@ class GAT:
             db = dout.sum(0)
             do3 = dout.reshape(n, K, F)
             dWh = (self.M_src @ (ad[:, :, None] * do3[dst]).reshape(len(src), K * F)).reshape(n, K, F)  # out_i = sum_e ad_e Wh_src(e)
+            if c["mf"] is not None:
+                dWh = dWh * c["mf"]
             da_s, da_d = np.zeros((K, F)), np.zeros((K, F))
             if self.mode == "gat":
-                dad = (do3[dst] * Wh[src]).sum(-1)                     # d loss / d (alpha after dropout)
+                dad = (do3[dst] * c["Wa"][src]).sum(-1)                     # d loss / d (alpha after dropout)
                 dal = dad * c["am"] if c["am"] is not None else dad
                 ssum = np.add.reduceat(alpha * dal, ptr, axis=0) * (self._bug != "no_softmax_term")       # softmax backward: alpha * (dalpha - sum_j alpha_j dalpha_j)
                 dz = alpha * (dal - ssum[dst]) * np.where(c["z"] > 0, 1.0, 0.2)  # LeakyReLU 0.2
@@ -244,12 +249,12 @@ def attn_stats(alpha, g, y, bins=50):
 
 
 def train(X, graph, y, split, mode="gat", heads=8, hid=8, p_in=0.6, p_att=0.6, l2=5e-4, lr=0.005, epochs=1000, patience=100,
-          seed=0, log=None):
+          seed=0, log=None, p_feat=0.0):
     """One run. Early stopping as in the original code: the patience counter resets when val acc or val loss improves, the checkpoint
     is taken when both improve, stop after `patience` epochs with neither; test acc is reported with the checkpoint restored."""
     rng = np.random.default_rng(seed)
     C = int(y.max()) + 1
-    net = GAT(X.shape[1], heads, hid, C, graph, rng, mode, p_in, p_att, l2)
+    net = GAT(X.shape[1], heads, hid, C, graph, rng, mode, p_in, p_att, l2, p_feat)
     opt = Adam(net.params, lr)
     tr, va, te = split["train"], split["val"], split["test"]
     hist = {k: [] for k in ["train_loss", "train_ce", "l2_term", "train_acc", "val_loss", "val_acc", "test_acc", "grad_norm_W1", "grad_norm_a1",
