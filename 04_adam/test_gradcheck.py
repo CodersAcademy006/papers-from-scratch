@@ -25,7 +25,7 @@ KINK_MARGIN = 1e-3  # exclude units whose pre-activation is this close to 0 for 
 CHECK_LOG = []  # (name, worst_rel_err) -- for figures/gradcheck_summary.png
 
 
-def main():
+def main(dropout=False):
     rng = np.random.default_rng(5)
     n, d_in, d_out = 10, 8, 4
     X = rng.normal(size=(n, d_in))
@@ -34,8 +34,11 @@ def main():
     D[np.arange(n), labels] = 1.0
 
     net = ReLUMLP([d_in, 6, 5, d_out], l2=0.01, seed=5)
-    activations, pre_act = net.forward(X)
-    grads = net.backward(activations, pre_act, D)
+    masks = None
+    if dropout:  # fixed masks, so the loss is a deterministic function of the parameters
+        masks = [(rng.random((n, w)) < 0.7) / 0.7 for w in (d_in, 6, 5)]
+    activations, pre_act = net.forward(X, masks)
+    grads = net.backward(activations, pre_act, D, masks)
     params = net.params()
 
     # per-layer set of output-unit indices that are safely away from the
@@ -52,7 +55,7 @@ def main():
     def loss_at(p_idx, value_at_index, idx):
         saved = params[p_idx][idx]
         params[p_idx][idx] = value_at_index
-        a2, _ = net.forward(X)
+        a2, _ = net.forward(X, masks)
         loss = net.loss(a2[-1], D)
         params[p_idx][idx] = saved
         return loss
@@ -92,7 +95,8 @@ def main():
 
     print(f"gradcheck passed, {checked} params sampled ({skipped} skipped as kink-adjacent), "
           f"worst relative error = {worst:.2e}")
-    save_summary_figure()
+    if not dropout:
+        save_summary_figure()
 
 
 def save_summary_figure():
@@ -124,3 +128,5 @@ def save_summary_figure():
 
 if __name__ == "__main__":
     main()
+    print("with fixed dropout masks:")
+    main(dropout=True)

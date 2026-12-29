@@ -44,19 +44,19 @@ class Adam:
 
 
 class MomentumSGD:
-    """Classical momentum, the paper's own 6.2 baseline ("SGDNesterov" in
-    their figures). Plain momentum here, not Nesterov's lookahead variant --
-    documented simplification, see journal entry 5."""
+    """Momentum SGD. nesterov=True is the paper's 6.2 baseline ("SGDNesterov"),
+    in the usual rewritten form that takes the gradient at the current point."""
 
-    def __init__(self, params, lr=0.01, momentum=0.9):
+    def __init__(self, params, lr=0.01, momentum=0.9, nesterov=False):
         self.lr = lr
         self.momentum = momentum
+        self.nesterov = nesterov
         self.v = [np.zeros_like(p) for p in params]
 
     def step(self, params, grads):
         for i, (p, g) in enumerate(zip(params, grads)):
             self.v[i] = self.momentum * self.v[i] - self.lr * g
-            p += self.v[i]
+            p += self.momentum * self.v[i] - self.lr * g if self.nesterov else self.v[i]
 
 
 class AdaGrad:

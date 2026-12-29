@@ -24,7 +24,7 @@ def _download(name):
     os.makedirs(DATA_DIR, exist_ok=True)
     path = os.path.join(DATA_DIR, name)
     if not os.path.exists(path):
-        subprocess.run(["curl", "-sL", "-f", BASE_URL + name, "-o", path], check=True)
+        subprocess.run(["curl", "-sL", "-f", "--max-time", "300", BASE_URL + name, "-o", path], check=True)
     return path
 
 

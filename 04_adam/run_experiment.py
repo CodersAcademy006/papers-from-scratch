@@ -1,14 +1,25 @@
 """
-Section 6.2's deterministic multi-layer network comparison: Adam vs.
-momentum-SGD vs. AdaGrad, 784-1000-1000-10 ReLU MLP, minibatch 128, full
-MNIST, cross-entropy + L2 weight decay. See JOURNAL.md entry 3 for scope
-(full 200-epoch run not reproduced -- see EPOCHS below).
+Section 6.2 rerun: Adam vs AdaGrad vs SGD+Nesterov on the 784-1000-1000-10
+ReLU MLP with dropout, mean mini-batch gradients. Success bar: GitHub issue #114.
 
-Also runs entry 2/3's bias-correction ablation: Adam with vs. without the
-bias-correction division, at beta2=0.999, on this same network -- testing
-Section 6.4's claim directly rather than needing the paper's own VAE setup.
+Stages: (1) learning-rate grid, seed 0; (2) chosen rate, seeds 1-3;
+(3) bias-correction on/off (deterministic net, secondary). One CSV per run,
+written epoch by epoch to logs/rerun/; summary.json holds the verdict.
+
+    python3 run_experiment.py --smoke          # all code paths, tiny data
+    python3 run_experiment.py --deadline-min 600
 """
 import os
+for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_k, "1")  # one BLAS thread per worker process
+
+import argparse
+import csv
+import json
+import resource
+import time
+from multiprocessing import Pool
+
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -19,114 +30,264 @@ from mnist_data import load_mnist, one_hot
 from optimizer import Adam, MomentumSGD, AdaGrad
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LOG_DIR = os.path.join(HERE, "logs")
-FIG_DIR = os.path.join(HERE, "figures")
-os.makedirs(LOG_DIR, exist_ok=True)
-os.makedirs(FIG_DIR, exist_ok=True)
-
 ARCH = [784, 1000, 1000, 10]
 BATCH = 128
-# Paper's Fig. 2 runs to 200 "iterations over entire dataset" (epochs).
-# Measured ~36s/epoch for this network on full 60k-example MNIST in pure
-# numpy (smoke-tested before committing to a run length) -- 200 epochs x 3
-# optimizers would be ~6 hours. Scoped to 8 here, enough to show the
-# convergence-speed ordering the paper reports within a few minutes per
-# optimizer, not a full run.
-EPOCHS = 8
+L2 = 1e-4
+KEEP = (0.8, 0.5, 0.5)  # input, hidden, hidden
+EVAL_N = 10000
+GRID = {"adam": [1e-4, 3e-4, 1e-3, 3e-3],
+        "adagrad": [1e-3, 3e-3, 1e-2, 3e-2],
+        "nesterov": [0.01, 0.03, 0.1, 0.3]}
+SEEDS = [1, 2, 3]
+FIELDS = ["epoch", "train_cost", "train_ce", "train_l2", "clean_train_cost", "clean_train_err",
+          "test_cost", "test_err", "best_test_err", "w0_norm", "w1_norm", "w2_norm",
+          "g0_norm", "g1_norm", "g2_norm", "update_norm", "epoch_sec", "steps_per_sec",
+          "rss_gb", "elapsed_min", "lr"]
+DATA = {}
 
 
-def make_net(seed):
-    return ReLUMLP(ARCH, weight_std=0.01, l2=1e-4, seed=seed)
+def init_worker(n_train, n_eval):
+    X, y, Xt, yt = load_mnist()
+    X, Xt = X.astype(np.float32), Xt.astype(np.float32)
+    D = one_hot(y).astype(np.float32)
+    Dt = one_hot(yt).astype(np.float32)
+    DATA.update(X=X[:n_train], D=D[:n_train], Xt=Xt[:n_eval], Dt=Dt[:n_eval],
+                Xe=X[:min(n_eval, n_train)], De=D[:min(n_eval, n_train)])
 
 
-def train(opt_name, make_opt, X_train, D_train, epochs, seed, log_path):
-    net = make_net(seed)
-    opt = make_opt(net.params())
-    rng = np.random.default_rng(seed)
-    n = X_train.shape[0]
-    history = []  # (epoch_fraction, loss) once per epoch
+def make_opt(cfg, params):
+    if cfg["opt"] == "adam":
+        return Adam(params, alpha=cfg["lr"], beta2=cfg.get("beta2", 0.999),
+                    bias_correction=cfg.get("bc", True))
+    if cfg["opt"] == "adagrad":
+        return AdaGrad(params, alpha=cfg["lr"])
+    return MomentumSGD(params, lr=cfg["lr"], momentum=0.9, nesterov=True)
 
-    with open(log_path, "w") as log:
-        log.write("epoch,avg_loss\n")
-        for epoch in range(epochs):
+
+def evaluate(net, X, D):
+    y = net.forward(X)[0][-1]
+    return float(net.loss(y, D)), float(np.mean(y.argmax(1) != D.argmax(1)))
+
+
+def run_one(cfg):
+    X, D = DATA["X"], DATA["D"]
+    net = ReLUMLP(ARCH, weight_std=0.01, l2=L2, seed=cfg["seed"])
+    net.W = [w.astype(np.float32) for w in net.W]
+    net.b = [b.astype(np.float32) for b in net.b]
+    params = net.params()
+    opt = make_opt(cfg, params)
+    rng = np.random.default_rng(cfg["seed"])          # batch order, same for every optimizer
+    drop = np.random.default_rng(cfg["seed"] + 1000)  # dropout masks, ditto
+    n, best, t0 = X.shape[0], 1.0, time.time()
+    status = "done"
+    with open(cfg["path"], "w", newline="") as fh:
+        out = csv.DictWriter(fh, FIELDS)
+        out.writeheader()
+        for epoch in range(cfg["epochs"]):
+            if time.time() > cfg["end"]:
+                status = "deadline"
+                break
+            te = time.time()
             perm = rng.permutation(n)
-            total_loss = 0.0
-            n_batches = 0
+            w0 = net.W[0].copy()
+            cost = l2_sum = 0.0
+            steps = 0
             for start in range(0, n, BATCH):
                 idx = perm[start:start + BATCH]
-                Xb, Db = X_train[idx], D_train[idx]
-                activations, pre_act = net.forward(Xb)
-                loss = net.loss(activations[-1], Db)
-                grads = net.backward(activations, pre_act, Db)
-                opt.step(net.params(), grads)
-                total_loss += loss / Xb.shape[0]
-                n_batches += 1
-            avg_loss = total_loss / n_batches
-            history.append((epoch, avg_loss))
-            log.write(f"{epoch},{avg_loss:.6f}\n")
-            print(f"[{opt_name}] epoch {epoch:3d} avg_loss={avg_loss:.4f}")
+                masks = None
+                if cfg["dropout"]:
+                    masks = [(drop.random((len(idx), w), dtype=np.float32) < k).astype(np.float32) / np.float32(k)
+                             for w, k in zip(ARCH[:-1], KEEP)]
+                acts, pre = net.forward(X[idx], masks)
+                Db = D[idx]
+                l2 = 0.5 * L2 * sum(float(np.vdot(w, w)) for w in net.W)
+                cost += float(net.loss(acts[-1], Db))
+                l2_sum += l2
+                grads = net.backward(acts, pre, Db, masks)
+                opt.step(params, grads)
+                steps += 1
+            sec = time.time() - te
+            cost /= steps
+            l2_sum /= steps
+            clean_cost, clean_err = evaluate(net, DATA["Xe"], DATA["De"])
+            test_cost, test_err = evaluate(net, DATA["Xt"], DATA["Dt"])
+            best = min(best, test_err)
+            row = dict(epoch=epoch + 1, train_cost=cost, train_ce=cost - l2_sum, train_l2=l2_sum,
+                       clean_train_cost=clean_cost, clean_train_err=clean_err, test_cost=test_cost,
+                       test_err=test_err, best_test_err=best,
+                       update_norm=float(np.linalg.norm(net.W[0] - w0)), epoch_sec=sec,
+                       steps_per_sec=steps / sec, lr=cfg["lr"],
+                       rss_gb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1e9 if os.uname().sysname == "Darwin" else 1e6),
+                       elapsed_min=(time.time() - t0) / 60)
+            for i in range(3):
+                row[f"w{i}_norm"] = float(np.linalg.norm(net.W[i]))
+                row[f"g{i}_norm"] = float(np.linalg.norm(grads[i]))
+            out.writerow(row)
+            fh.flush()
+            if not np.isfinite(cost):
+                status = "diverged"
+                break
+    cfg["status"] = status
+    return cfg
 
-    return net, history
+
+def read(path):
+    with open(path) as fh:
+        return [{k: float(v) for k, v in r.items()} for r in csv.DictReader(fh)]
+
+
+def log_wandb(cfg):
+    try:
+        import wandb
+        run = wandb.init(project="pfs-04-adam", name=os.path.basename(cfg["path"])[:-4],
+                         group=cfg["stage"], reinit=True,
+                         config={k: v for k, v in cfg.items() if k not in ("path", "end")},
+                         settings=wandb.Settings(init_timeout=60))
+        for row in read(cfg["path"]):
+            run.log(row)
+        run.finish()
+    except Exception as e:  # logging only; the CSVs are the record
+        print("wandb skipped:", type(e).__name__, e, flush=True)
+
+
+def run_stage(pool, cfgs, wandb_on):
+    for cfg in pool.imap_unordered(run_one, cfgs):
+        rows = read(cfg["path"])
+        last = rows[-1] if rows else {}
+        print(f"{os.path.basename(cfg['path'])}: {cfg['status']} epochs={len(rows)} "
+              f"train_cost={last.get('train_cost', float('nan')):.5f} test_err={last.get('test_err', float('nan')):.4f} "
+              f"sec/epoch={last.get('epoch_sec', 0):.1f}", flush=True)
+        if wandb_on:
+            log_wandb(cfg)
+
+
+def verdict(finals):
+    """finals: {(opt, seed): rows}. Applies the bar written in issue #114."""
+    E = min(len(r) for r in finals.values())
+    res = {"common_epoch": E}
+    if E == 0:
+        return dict(res, verdict="INCONCLUSIVE")
+    for opt in GRID:
+        res[opt] = {
+            "train_cost_last5_by_seed": [float(np.mean([r["train_cost"] for r in finals[opt, s][max(0, E - 5):E]])) for s in SEEDS],
+            "test_err_by_seed": [finals[opt, s][E - 1]["test_err"] for s in SEEDS]}
+    wins = {b: sum(a < c for a, c in zip(res["adam"]["train_cost_last5_by_seed"], res[b]["train_cost_last5_by_seed"]))
+            for b in ("adagrad", "nesterov")}
+    trained = all(e < 0.05 for opt in GRID for e in res[opt]["test_err_by_seed"])
+    beaten = sum(w == len(SEEDS) for w in wins.values())
+    if E < 50:
+        v = "INCONCLUSIVE"
+    elif not trained:
+        v = "INVALID (an arm has test error >= 5%)"
+    else:
+        v = ["FAILED", "PARTIAL", "REPRODUCED"][beaten]
+    return dict(res, adam_seed_wins=wins, all_arms_trained=trained, verdict=v)
+
+
+def plot(figdir, groups, key, title, name):
+    """groups: {label: [rows, ...]}; line = mean over runs, band = min..max."""
+    plt.figure(figsize=(7, 5))
+    for label, runs in groups.items():
+        E = min(len(r) for r in runs)
+        if not E:
+            continue
+        a = np.array([[r[key] for r in run[:E]] for run in runs])
+        x = np.arange(1, E + 1)
+        plt.plot(x, a.mean(0), label=label, marker="o" if E < 25 else None, markersize=3)
+        plt.fill_between(x, a.min(0), a.max(0), alpha=0.2)
+    plt.xlabel("epoch")
+    plt.ylabel(key)
+    plt.yscale("log")
+    plt.title(title)
+    plt.legend(fontsize=8)
+    plt.tight_layout()
+    plt.savefig(os.path.join(figdir, name), dpi=150)
+    plt.close()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--deadline-min", type=float, default=600)
+    ap.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 1))
+    a = ap.parse_args()
+    start = time.time()
+    end = start + a.deadline_min * 60
+    sub = "smoke" if a.smoke else "rerun"
+    logdir, figdir = os.path.join(HERE, "logs", sub), os.path.join(HERE, "figures", sub)
+    os.makedirs(logdir, exist_ok=True)
+    os.makedirs(figdir, exist_ok=True)
+    n_train, n_eval = (512, 256) if a.smoke else (60000, EVAL_N)
+    grid_epochs, final_max, bias_epochs = (1, 1, 1) if a.smoke else (15, 100, 8)
+    wandb_on = not a.smoke or os.environ.get("WANDB_MODE") == "offline"
+    load_mnist()  # download once, before the workers race for it
+    summary = {"arch": ARCH, "batch": BATCH, "l2": L2, "keep": KEEP, "smoke": a.smoke, "n_train": n_train}
+
+    def save():
+        summary["elapsed_min"] = (time.time() - start) / 60
+        with open(os.path.join(logdir, "summary.json"), "w") as fh:
+            json.dump(summary, fh, indent=1)
+
+    def cfg(stage, name, opt, lr, seed, epochs, stop, dropout=True, **kw):
+        return dict(stage=stage, path=os.path.join(logdir, name + ".csv"), opt=opt, lr=lr, seed=seed,
+                    epochs=epochs, end=stop, dropout=dropout, **kw)
+
+    with Pool(a.workers, initializer=init_worker, initargs=(n_train, n_eval)) as pool:
+        # 1. grid (capped at a quarter of the deadline)
+        grid = [cfg("grid", f"grid_{o}_lr{lr:g}", o, lr, 0, grid_epochs, start + 0.25 * (end - start))
+                for o, lrs in GRID.items() for lr in lrs]
+        run_stage(pool, grid, wandb_on)
+        chosen, sec = {}, []
+        summary["grid"] = {}
+        for c in grid:
+            rows = read(c["path"])
+            sec += [r["epoch_sec"] for r in rows]
+            score = float(np.mean([r["train_cost"] for r in rows[-2:]])) if len(rows) == grid_epochs else float("inf")
+            score = score if np.isfinite(score) else float("inf")
+            summary["grid"][f"{c['opt']}_{c['lr']:g}"] = {"score": score, "epochs": len(rows)}
+            if score < chosen.get(c["opt"], (float("inf"), None))[0]:
+                chosen[c["opt"]] = (score, c["lr"])
+        assert len(chosen) == len(GRID), f"an optimizer has no finished grid run: {chosen}"
+        summary["chosen_lr"] = {o: lr for o, (_, lr) in chosen.items()}
+        summary["lr_at_grid_edge"] = {o: lr in (GRID[o][0], GRID[o][-1]) for o, lr in summary["chosen_lr"].items()}
+        save()
+        print("chosen", summary["chosen_lr"], flush=True)
+
+        # 2. finals. Same epoch count for every run, sized from the measured grid speed.
+        bias_reserve = min(60 * 60, 0.15 * (end - start))
+        waves = int(np.ceil(len(GRID) * len(SEEDS) / a.workers))
+        fit = int((end - bias_reserve - time.time()) / (waves * np.median(sec) * 1.15 + 1e-9))
+        epochs = final_max if a.smoke else max(1, min(final_max, fit))
+        summary["final_epochs_planned"] = epochs
+        finals = [cfg("final", f"final_{o}_seed{s}", o, summary["chosen_lr"][o], s, epochs, end - bias_reserve)
+                  for s in SEEDS for o in GRID]
+        run_stage(pool, finals, wandb_on)
+        rows = {(c["opt"], c["seed"]): read(c["path"]) for c in finals}
+        summary["final"] = verdict(rows)
+        save()
+        print(json.dumps(summary["final"], indent=1), flush=True)
+        for key, name in [("train_cost", "fig2a_dropout_train_cost.png"), ("test_err", "test_error.png")]:
+            plot(figdir, {f"{o} lr={summary['chosen_lr'][o]:g}": [rows[o, s] for s in SEEDS] for o in GRID},
+                 key, "MNIST 784-1000-1000-10, dropout, 3 seeds", name)
+        plot(figdir, {f"{c['opt']} {c['lr']:g}": [read(c["path"])] for c in grid},
+             "train_cost", "learning-rate grid, seed 0", "lr_grid.png")
+
+        # 3. bias correction on/off
+        bias = [cfg("bias", f"bias_b2{b2}_{'on' if bc else 'off'}_seed{s}", "adam", 1e-3, s, bias_epochs, end,
+                    dropout=False, beta2=b2, bc=bc)
+                for s in SEEDS for b2 in (0.999, 0.9999) for bc in (True, False)]
+        run_stage(pool, bias, wandb_on)
+        groups, summary["bias"] = {}, {}
+        for c in bias:
+            r = read(c["path"])
+            label = f"beta2={c['beta2']} {'with' if c['bc'] else 'without'} correction"
+            groups.setdefault(label, []).append(r)
+            summary["bias"].setdefault(label, []).append(
+                {"seed": c["seed"], "epochs": len(r), "train_cost": r[-1]["train_cost"] if r else None})
+        plot(figdir, groups, "train_cost", "bias correction, deterministic MLP, alpha=0.001", "bias_correction.png")
+        save()
+    print(f"done in {(time.time() - start) / 60:.1f} min", flush=True)
 
 
 if __name__ == "__main__":
-    X_train, y_train, X_test, y_test = load_mnist()
-    D_train = one_hot(y_train)
-
-    print("=== main comparison: Adam vs MomentumSGD vs AdaGrad ===")
-    _, hist_adam = train("Adam", lambda p: Adam(p), X_train, D_train, EPOCHS, seed=1,
-                          log_path=os.path.join(LOG_DIR, "run_adam.log"))
-    _, hist_momentum = train("MomentumSGD", lambda p: MomentumSGD(p, lr=0.01, momentum=0.9),
-                              X_train, D_train, EPOCHS, seed=1,
-                              log_path=os.path.join(LOG_DIR, "run_momentum.log"))
-    _, hist_adagrad = train("AdaGrad", lambda p: AdaGrad(p, alpha=0.01),
-                             X_train, D_train, EPOCHS, seed=1,
-                             log_path=os.path.join(LOG_DIR, "run_adagrad.log"))
-
-    plt.figure(figsize=(7, 5))
-    for hist, label, color in [(hist_adam, "Adam", "#4C72B0"),
-                                 (hist_momentum, "MomentumSGD", "#C44E52"),
-                                 (hist_adagrad, "AdaGrad", "#55A868")]:
-        plt.plot([h[0] for h in hist], [h[1] for h in hist], label=label, color=color, marker="o", markersize=3)
-    plt.xlabel("iterations over entire dataset (epoch)")
-    plt.ylabel("training cost (avg cross-entropy + L2)")
-    plt.yscale("log")
-    plt.title("MNIST, 784-1000-1000-10 ReLU MLP, deterministic objective")
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(os.path.join(FIG_DIR, "fig2b_optimizer_comparison.png"), dpi=150)
-    plt.close()
-    print("wrote figures/fig2b_optimizer_comparison.png")
-
-    print("\n=== bias-correction ablation, beta2=0.999 (Section 6.4) ===")
-    # Bumped from 3 to 8 after the first 3-epoch run came back disagreeing
-    # with the paper's claim (without-correction faster, not less stable)
-    # -- extended to see whether the trend reverses with more steps.
-    # It doesn't, over this run length; see JOURNAL.md entry 7.
-    EPOCHS_ABLATION = 8
-    _, hist_with_bc = train("Adam-with-bias-correction",
-                             lambda p: Adam(p, beta2=0.999, bias_correction=True),
-                             X_train, D_train, EPOCHS_ABLATION, seed=2,
-                             log_path=os.path.join(LOG_DIR, "run_bias_correction_on.log"))
-    _, hist_without_bc = train("Adam-without-bias-correction",
-                                lambda p: Adam(p, beta2=0.999, bias_correction=False),
-                                X_train, D_train, EPOCHS_ABLATION, seed=2,
-                                log_path=os.path.join(LOG_DIR, "run_bias_correction_off.log"))
-
-    plt.figure(figsize=(7, 5))
-    plt.plot([h[0] for h in hist_with_bc], [h[1] for h in hist_with_bc],
-              label="with bias correction", color="#4C72B0", marker="o", markersize=4)
-    plt.plot([h[0] for h in hist_without_bc], [h[1] for h in hist_without_bc],
-              label="without bias correction (= RMSProp+momentum)", color="#C44E52", marker="o", markersize=4)
-    plt.xlabel("epoch")
-    plt.ylabel("training cost (avg cross-entropy + L2)")
-    plt.yscale("log")
-    plt.title("Section 6.4 ablation: bias correction at beta2=0.999")
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(os.path.join(FIG_DIR, "fig4_bias_correction_ablation.png"), dpi=150)
-    plt.close()
-    print("wrote figures/fig4_bias_correction_ablation.png")
-
-    print(f"\nfinal losses: Adam={hist_adam[-1][1]:.4f} MomentumSGD={hist_momentum[-1][1]:.4f} AdaGrad={hist_adagrad[-1][1]:.4f}")
-    print(f"bias-correction ablation final losses: with_bc={hist_with_bc[-1][1]:.4f} without_bc={hist_without_bc[-1][1]:.4f}")
+    main()

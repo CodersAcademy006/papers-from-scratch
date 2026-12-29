@@ -363,3 +363,17 @@ off rather than caused instability. Both are real, documented outcomes of
 the same mechanism; which one shows up depends on the loss landscape, and
 this repo's finding is simply a different point in that space than the
 paper's own.
+
+## Rerun (issue #114): mean gradients, lr grid, 3 seeds, Nesterov
+
+The first run cannot support the Section 6.2 claim: gradients were summed over
+the batch (momentum SGD never trained), one seed, 8 epochs, unequal tuning. The
+two bias-correction logs have 4 decimals while the committed script writes 6, so
+that script did not produce them.
+
+Changed: `mlp_relu.py` returns mean loss and mean gradients and takes optional
+dropout masks; `MomentumSGD` has a `nesterov` switch; `run_experiment.py` is
+rewritten (grid, 3 seeds, bias ablation, writes to `logs/rerun/`). The success
+bar is in issue #114, written before the run. Gradcheck passes with and without
+fixed dropout masks. Runs on Kaggle CPU via `tools/kaggle/queue/04_adam/`.
+No results yet; the old logs and report describe the old code.
