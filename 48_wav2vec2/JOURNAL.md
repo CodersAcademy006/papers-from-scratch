@@ -72,3 +72,13 @@ Diversity-loss ablation (alpha = 0, probe on frozen encoder): 0.172, 0.253, 0.27
 What it shows: self-supervised pretraining helps. A frozen pretrained encoder with a linear probe beats a frozen random one by 0.06 to 0.13 absolute at every label count, and pretrained fine-tuning beats training from random init at every count (0.171 vs 0.150 at 2 labels, 0.270 vs 0.219 at 25), though the fine-tuned gap at 2 and 10 labels is within about one standard deviation. This is the paper's few-label direction, at toy scale.
 
 What it does not show: the diversity loss does not help here. Without it (alpha 0) the pretraining contrastive accuracy is higher (0.643 vs 0.537 at the end) and the 25-label probe is better (0.342 vs 0.300); at the other counts the two are within noise. One pretraining seed per arm means that gap could be seed luck, but there is no evidence for the paper's claim that the codebook diversity term is needed. Also not shown: any word-error-rate result (this is a classification stand-in, not LibriSpeech ASR), and anything at the paper's scale. Fine-tuning is below frozen probing at several counts, so with this little data fine-tuning mostly overfits.
+
+## Entry 6 - 3 pretraining seeds (issue #118)
+
+Bars fixed before the run, 25 labels per class: (1) main probe - random probe >= 0.05 in every pretraining seed; (2) main - nodiv probe >= +0.02 mean.
+
+- `python run_seeds.py`: 6 pretrains x 2500 steps + downstream on the Mac, 4 single-thread processes, 13.7 min, wandb offline. Seed 0 rerun here too, nothing mixed with Kaggle.
+- Bar 1 **met**: 0.144 / 0.140 / 0.136. Main 0.311 +- 0.004, random 0.171.
+- Bar 2 **missed**: -0.001 / -0.006 / -0.002. nodiv 0.314 +- 0.004. The +0.04 for nodiv in entry 5 was seed/label noise or platform, it does not repeat.
+- Fine-tuned main 0.246 +- 0.005 at 25 (scratch 0.219), below the frozen probe at every n.
+- Tables: `logs/seeds_summary.md`. Per-run `logs/pre_*_p*.jsonl`, `logs/down_*_p*.json`. Figure `figures/seeds_downstream.png`. Checkpoints not committed.
