@@ -1,0 +1,13 @@
+cartpole_step vs gymnasium, 2000 random (s,a): max state diff 1.2e-07, termination mismatches 0
+sizes [4, 2] (10 params): surrogate gradient vs finite diff, rel err 2.7e-10
+  KL gradient vs finite diff of KL, rel err 8.8e-11
+  Fisher-vector product vs finite-diff Hessian-vector product of KL, 10 directions: worst rel err 1.7e-11
+  same check on a broken FVP (p p' term dropped): smallest rel err 8.3e-01
+  CG vs dense solve (damping 1e-2): rel err 6.6e-15; max |F - F'| 2.8e-17
+sizes [4, 8, 2] (58 params): surrogate gradient vs finite diff, rel err 5.7e-10
+  KL gradient vs finite diff of KL, rel err 2.3e-10
+  Fisher-vector product vs finite-diff Hessian-vector product of KL, 10 directions: worst rel err 4.4e-11
+  same check on a broken FVP (p p' term dropped): smallest rel err 5.7e-01
+  CG vs dense solve (damping 1e-2): rel err 9.4e-14; max |F - F'| 3.5e-17
+value Gauss-Newton vector product vs finite diff (zero residual), worst rel err 2.9e-11
+PASS
