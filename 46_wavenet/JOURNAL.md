@@ -62,3 +62,9 @@ Baselines on the same samples: uniform 8.000, unigram 7.189, order-1 count model
 What it shows: all three models beat the order-1 count model by 0.1 to 0.3 bits and the unigram baseline by about 2 bits, so they learned the local waveform statistics. The long receptive field gave NO benefit here: the undilated net with RF 20 is the best (5.131), better than the RF 1024 net (5.228) at the same depth and parameter count, with seed ranges that do not overlap (5.123 to 5.139 vs 5.212 to 5.244). The paper's claim that dilation buys useful long context is not supported at this scale.
 
 What it does not show: that dilation is useless. 1000 steps is too short for the long-range taps to be learned, the data is 270 s of speech and the model is tiny, and the longer-RF nets are likely slower to train. This is a training-budget result. I did not listen to the generated wav samples and make no speech-quality claim. Next step if continued: many more steps, then compare again.
+
+## Entry 7 - Long rerun, setup (issue #116, no results yet)
+
+Looked for a bug behind the inverted ordering first. Backward, causality, receptive field and fast generation checks all pass. The comparison itself was unfair: loss was taken over every position of a 1536-sample crop, so for RF 1024 1023 of 1536 targets (two thirds) were predicted from zero-padded context, while eval scores only t >= 1023. RF 20 is hardly affected. How much of the gap this explains is not measured.
+
+Changes, same for all arms: loss on t >= 1023 only, crop 2047 (1024 targets), 20000 steps, 2000 clips, final score on every held-out target once, checkpoint at each eval. The success bar is in issue #116 and was written before the run. Kernel `tools/kaggle/queue/46_wavenet_long/`. Local checks: smoke and a 4-step pass through the driver's full path, outputs discarded.
