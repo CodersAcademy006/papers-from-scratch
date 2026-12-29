@@ -10,7 +10,7 @@ from data import get_data, SR
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser(); ap.add_argument("--prefix", default=""); ap.add_argument("--gen_seconds", type=float, default=2.0)
-ap.add_argument("--clips", type=int, default=300); ap.add_argument("--slow_n", type=int, default=300)
+ap.add_argument("--clips", type=int, default=2000); ap.add_argument("--slow_n", type=int, default=300)
 a = ap.parse_args()
 LOG, FIG, SMP = [os.path.join(HERE, d) for d in ("logs", "figures", "samples")]
 for d in (FIG, SMP): os.makedirs(d, exist_ok=True)

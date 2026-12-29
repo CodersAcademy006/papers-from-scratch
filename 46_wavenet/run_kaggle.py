@@ -5,8 +5,8 @@ Rounds of J parallel jobs (J<=cores, 1 BLAS thread each); a job gets min(round b
 import argparse, os, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser(); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--full", type=float, default=0)
-ap.add_argument("--steps", type=int, default=1200); ap.add_argument("--seeds", type=int, default=2); ap.add_argument("--parallel", type=int, default=3)
-ap.add_argument("--prefix", default="")
+ap.add_argument("--steps", type=int, default=20000); ap.add_argument("--seeds", type=int, default=2); ap.add_argument("--parallel", type=int, default=3)
+ap.add_argument("--prefix", default=""); ap.add_argument("--clips", type=int, default=2000)
 a = ap.parse_args()
 env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", WANDB_CONSOLE="off")
 env.setdefault("WANDB_MODE", "offline")
@@ -33,9 +33,11 @@ for i, rd in enumerate(rounds):
     left_min = (total - (time.time() - T0)) / 60 - 8          # keep 8 min for figures/gen
     if left_min < 3: print("out of time, skipping remaining rounds", flush=True); break
     budget = left_min / (len(rounds) - i)
-    procs = [subprocess.Popen(f"{py} train.py --arm {arm} --seed {s} --steps {a.steps} --deadline_min {budget:.1f}", shell=True, cwd=HERE, env=env) for arm, s in rd]
+    procs = [subprocess.Popen([py, "train.py", "--arm", arm, "--seed", str(s), "--steps", str(a.steps), "--clips", str(a.clips), "--deadline_min", f"{budget:.1f}"], cwd=HERE, env=env) for arm, s in rd]
+    end = time.time() + budget * 60 + 900   # margin for the full held-out eval after the deadline
     for p in procs:
-        try: p.wait(timeout=budget * 60 + 240)
+        try: print("job exit code", p.wait(timeout=max(1, end - time.time())), flush=True)
         except subprocess.TimeoutExpired: p.kill(); print("killed a job", flush=True)
-sh(f"{py} figures.py --gen_seconds 2", 900)
+rc = sh(f"{py} figures.py --gen_seconds 2 --clips {a.clips}", 1800)
 print("driver done %.1f min" % ((time.time() - T0) / 60), flush=True)
+sys.exit(rc)
