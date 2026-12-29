@@ -20,5 +20,6 @@ REPRODUCED means the paper's central claim is shown with evidence at a stated, u
 - 39: TRPO sweep run, interior-lambda bar missed (PR #126). Still partial.
 - 14: 1M-sequence run, 3x2 best 18 of 30 against a bar of 90%. Moved from failed to partial.
 - 46: 20k-step rerun, dilation bar met (4.574 vs 4.675 bits, 2 seeds). Moved from failed to reproduced, narrow.
+- 27: discriminator-feature probe met its bar (95.82 vs about 93 random, MNIST). No guideline ablation, still partial.
 
 Details: [01-10](audit_01.md), [11-20](audit_11.md), [21-30](audit_21.md), [31-40](audit_31.md), [41-50](audit_41.md).

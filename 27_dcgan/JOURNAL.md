@@ -47,3 +47,10 @@ Reading, with limits:
 - Quantitative claim limited to: generator trained 12 epochs on MNIST is stable, covers all classes, and interpolates smoothly, judged by a 97%-accurate MLP.
 - wandb ran offline in the notebook and was not synced from this session.
 - The eval script ran locally on the Mac in 4 s (one process, 1 BLAS thread, 5,000 samples); smoke outputs are saved with a `_smoke` suffix.
+
+## 2026-12-29 Discriminator features for classification (issue #113)
+Protocol and success bar are in the issue, written before any run. `eval_features.py` uses the committed D weights (c=64, d=32; the load asserts every D tensor shape), so no retraining. Kaggle CPU wrapper in `kaggle/`. Only a tiny local smoke has run; no results yet.
+
+## Feature probe results (issue #113)
+
+Trained D 95.82, random D 93.17 / 93.23 / 92.40, raw pixels 87.23 (10 draws, 1000 labels). Bar met: +2.88 over random, +8.59 over pixels, 10/10 wins. First run hit its 90 min deadline; rerun with 300 min, nothing else changed. MNIST only; guideline ablation still missing, grade stays partial.

@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
-\usepackage[T1]{fontenc}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
 \captionsetup{font=small,labelfont=bf}
 \setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
@@ -28,6 +28,7 @@ digits than on real ones ($0.859$ against $0.958$), and the class mix differs me
 $p<10^{-30}$ against uniform and $p\approx10^{-14}$ against real test images). Interpolating between random latent vectors gives smooth
 frame-to-frame changes. This is a single-seed MNIST demonstration with a small network. It does not reproduce the paper's LSUN, faces or ImageNet
 results, no FID or Inception score was computed, and none of the paper's architectural guidelines was ablated.
+A follow-up shows the trained discriminator's features classify MNIST better than random ones (95.82 against about 93\,\%, Section~\ref{sec:feat}).
 \end{abstract}
 
 \section{The paper and what it claims}
@@ -180,9 +181,24 @@ Eight random $z$ pairs, ten linear steps each, generated in one batch of 250 wit
 Frames change smoothly in thickness, slant and topology (for example a 7 closing into a 9, a 5 thickening into a 3 and then a 6). The predicted class changes at plausible points, though several paths contain ambiguous mid-path frames
 and some paths change class two or three times. This shows the latent mapping is continuous at this scale, which the paper cites as evidence against memorisation. No attribute or vector arithmetic was attempted, so nothing is shown about disentangled directions. The paths come from one random draw and were not selected.
 
+\section{Follow-up: are the discriminator features useful?}\label{sec:feat}
+Protocol and bar were posted on issue \#113 before any run. Features are all three discriminator convolution layers after LeakyReLU, max-pooled to $4\times4$ (3584 values), from the committed weights; a linear L2-SVM is trained on 1000 MNIST labels, $C$ chosen on a separate 1000, and scored on the 10\,000 test images over 10 label draws. Batch-norm running statistics are re-estimated from unlabelled images in the same way for every network.
+\begin{center}\small\begin{tabular}{lc}\toprule
+features & test accuracy (\%), mean $\pm$ std over draws\\\midrule
+trained discriminator & $95.82 \pm 0.21$\\
+random discriminator, three initialisations & $93.17 \pm 0.44$, $93.23 \pm 0.34$, $92.40 \pm 0.35$\\
+raw pixels & $87.23 \pm 0.35$\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Bar met:} the trained features beat the random ones by 2.88 points and raw pixels by 8.59 points, winning 10 of 10 draws against each. This is MNIST features tested on MNIST, not the paper's ImageNet-to-CIFAR-10 transfer, and most of the gain over pixels already comes from the random convolutional architecture. The guideline ablations are still not done, so the overall grade stays partial.
+\begin{figure}[H]\centering
+\includegraphics[width=0.7\textwidth]{figures_features/feature_accuracy.png}
+\caption{Accuracy by feature source.}
+\end{figure}
+
 \section{Limitations and what is not established}
+Feature classification was added later at MNIST scale (Section~\ref{sec:feat}); the items below otherwise describe the first run.
 \begin{itemize}\itemsep0pt
-\item The paper's actual experiments (LSUN, faces, ImageNet, feature-classification on CIFAR-10 and SVHN, vector arithmetic) were not attempted. This is not a reproduction of the paper's results.
+\item The paper's actual experiments (LSUN, faces, ImageNet, transfer to CIFAR-10 and SVHN, vector arithmetic) were not attempted. This is not a reproduction of the paper's results.
 \item One seed, one 12-epoch run. Stability under other seeds and longer training is unknown, and the generator gradient norm is rising at the end of the run.
 \item No ablation of any guideline (batch norm, LeakyReLU against ReLU, strided convolution against pooling, separate real and fake batches). The paper's central claim, that these choices are what stabilise training, is untested here.
 \item No FID, Inception score or precision and recall. The only sample-quality measurement is an MLP classifier with $97.2\%$ test accuracy, which is a coarse judge.
