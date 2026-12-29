@@ -121,3 +121,13 @@ Test accuracy, mean and std over 10 seeds:
 | Citeseer, GCN-weight | 72.12 +- 0.99 |
 
 What this shows: GAT lands within 0.4 points of the paper on Cora and 0.9 below it on Citeseer. What it does not show an advantage for attention: the uniform and GCN-weight variants with the same recipe are within one std of GAT or slightly higher, and the learned Cora attention is near uniform (normalised entropy 0.999 in layer 1). So this reproduces the accuracy but not a benefit from learned attention at this setup. Seeds differ from the local run; one dataset split each.
+
+## Entry 8 - Citeseer with the authors' feature dropout (issue #117)
+
+Bar fixed before the run: 10-seed mean >= 71.8. **Met: 72.98** (paper 72.5 +- 0.7).
+
+- `p_feat=0.6`: dropout on W h used in the aggregation, attention logits from the undropped W h, as in the authors' code. Gradcheck passes with it (worst 4.3e-7).
+- Seeds 100-109, both arms on the Mac (4 single-thread processes, wandb offline): baseline 71.65 +- 0.56 (same mean as Kaggle), feature dropout 72.98 +- 0.62 (population std). Paired +1.33, t = 4.24, 9/10 seeds up.
+- 3 of 10 feature-dropout runs hit the 1000 epoch cap. Attention still uniform (entropy 1.0000).
+- Still different from the authors: input dropout mask shared across heads. Cora and the uniform / GCN ablations not rerun with feature dropout.
+- Run: `sh run_featdrop.sh`, then `python summarize_featdrop.py`.
