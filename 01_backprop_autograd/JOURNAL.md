@@ -119,3 +119,15 @@ Gradient check: see `test_gradcheck.py` in the prior commit — passed, worst re
 - **No mini-batch or online variant implemented**, even though the paper mentions it as a valid alternative to full-batch accumulation — left out because the paper's own reported experiment uses full-batch, and that's what's being reproduced; a genuinely complete treatment of the paper would implement both and compare.
 - **Family-tree encoder (Figs. 2-4) and the recurrent/layered-net equivalence (Fig. 5) are not implemented at all** (see Entry 3 for the scoping reasoning). If this folder gets revisited, the family-tree task is the natural next addition since it's the paper's other fully-specified, checkable experiment.
 - **The local-minima histogram is a nice result but n=100 is a fairly small sample** for precisely characterising a ~25% convergence rate; the count would tighten with more seeds, but 100 was enough to make the point clearly without turning this into a long-running job for a 1986 toy problem.
+
+## Entry 7 - Family trees, longer budget, gradcheck log (issue #119)
+
+Bars fixed before running: mean held-out >= 3 of 4 over 20 seeds; all training cases right in >= 18 of 20 seeds. **Both missed.**
+
+- `family_tree.py`, paper settings: 0/20 seeds learn any training case, held-out 0.00 of 4. Training error flat near 72 (input-independent plateau). Same on all 112 triples.
+- 104 vs 112: plain kinship rules give 112. I count nephew/niece only for blood uncles/aunts to get 104. The paper does not say what it dropped.
+- Not a gradient bug: check over every existing weight and bias, worst rel. error 7.8e-6, and seed 0 fits 92/92 once decay is off and it runs long.
+- Post hoc, not against the bar (no decay, eps 0.02, 20000 sweeps, picked on seed 0 training fit): 98.5% of training cases, held-out 1.20 +- 1.28 of 4, top-1 1.45, 4 of 20 seeds get 3 or more.
+- `longer_budget.py` now committed: 25 / 63 / 85 of 100 seeds at 1425 / 5000 / 14250 sweeps (`logs/longer_budget.log`). Gradcheck output in `logs/gradcheck.log`.
+- Correction to entry 5: Fig. 1 of the paper reads 14.2, 3.6, 7.2 from edge to centre, not 14.2, 7.2, 3.6. The paper's magnitudes do not increase steadily outward.
+- The "Left out" note in entry 3 about family trees is superseded by this entry.

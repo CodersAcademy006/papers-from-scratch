@@ -1,0 +1,10 @@
+seed 0 paper settings: train cases right 0/92 E 71.9
+seed 0 {'margin': False}: train cases right 0/92 E 47.5
+seed 0 {'decay': 0}: train cases right 0/92 E 73.3
+seed 0 {'init': 1.0}: train cases right 0/92 E 72.0
+seed 0 {'sweeps': 10000}: train cases right 0/92 E 72.5
+seed 0 {'sweeps': 50000}: train cases right 0/92 E 71.3
+seed 0 {'sweeps': 50000, 'decay': 0}: train cases right 90/92 E 5.8
+seed 0 {'sweeps': 20000, 'eps2': 0.02, 'decay': 0}: train cases right 92/92 E 4.5
+seed 0 {'sweeps': 20000, 'init': 1.0, 'decay': 0}: train cases right 92/92 E 5.4
+seed 0 {'sweeps': 20000, 'init': 1.0}: train cases right 0/92 E 72.3
