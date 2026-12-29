@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{booktabs,graphicx,amsmath,amssymb,hyperref,caption,float,microtype}
-\usepackage[T1]{fontenc}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
 \captionsetup{font=small,labelfont=bf}
 \setlength{\emergencystretch}{3em}\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
@@ -15,17 +15,10 @@
 \maketitle
 
 \begin{abstract}
-\noindent I reimplemented the 1997 LSTM (memory cell blocks with input and output gates, no forget gate, constant error carousel,
-truncated online RTRL) in NumPy and ran the paper's first experiment, the embedded Reber grammar, on Kaggle CPU kernels.
-\textbf{This is a negative result, not a reproduction.} Across 24 distinct trials (two architectures, three learning rates, 3 to 5
-seeds, up to 150\,000 training sequences each), \textbf{1 trial solved the task} (4 blocks of size 1, learning rate 0.1, seed 3,
-solved at 33\,000 sequences). The paper reports success in 97 to 100\,\% of trials (as quoted in the journal, not re-read). The 95\,\% Wilson interval for my success rate is
-0.7\,\% to 20\,\%. The other 23 trials ended at 72 to 99.9\,\% test symbol accuracy; 9 of the 24 sit near 0.97. The backward pass is
-correct: it agrees with central finite differences (median relative error at most $5.6\times10^{-7}$ per tensor at $\varepsilon=10^{-6}$)
-and with truncated BPTT to $5.6\times10^{-17}$, and three injected bugs are caught. A second Kaggle run intended to add seeds was cut by a stage
-timeout after 16 of its 30 planned trials, and 10 of those 16 were bit-for-bit repeats of trials from the first run. The journal
-attributes the plateau to saturated logistic outputs, diagnosed on one local seed. The per-context accuracies logged on Kaggle point
-elsewhere for most trials, and I could not establish the cause.
+\noindent I reimplemented the 1997 LSTM (no forget gate, truncated online RTRL) in NumPy and ran the paper's first experiment, the embedded Reber grammar.
+\textbf{This is a partial result, not a reproduction.} In the latest run (Section~\ref{sec:long}: up to 1\,000\,000 sequences, 30 trials per configuration) 51 of 150 trials solved the task;
+the best setting, $3\times2$ at learning rate 0.2, solved 18 of 30 (60\,\%), against a bar of 90\,\% fixed beforehand and the 97 to 100\,\% the paper reports. The backward pass agrees with central finite differences
+(median relative error at most $5.6\times10^{-7}$ at $\varepsilon=10^{-6}$) and three injected bugs are caught. Sections 2 to 7 describe the earlier, smaller runs (1 of 24 solved).
 \end{abstract}
 
 \section{Paper and its claims}
@@ -158,7 +151,26 @@ Further journal statements checked against the logs:
 \item ``The first solved trial on Kaggle'' is correct; one earlier local seed solved (file \texttt{diag\_online\_seeds.log} in \texttt{logs}, seed 3 at about 57\,000 sequences, but that file reports per-position accuracies at 5 checkpoints and no success flag).
 \end{itemize}
 
+\section{Follow-up: ablation and long run}\label{sec:long}
+The kernel was ported to numba (\texttt{fast.py}) and checked against \texttt{lstm.rtrl} for both the online and the summed-gradient update (largest weight difference about $10^{-15}$, \texttt{test\_fast.py}).
+Trials use seeds 0 to 29 on three train/test set pairs.
+
+\textbf{Ablation at 150\,000 sequences} (150 trials per variant). Paper rule, training strings drawn with duplicates as in Sec.~5.1.3: 35 solved. Same rule with de-duplicated training strings, which the earlier runs here used: 11. One update per sequence: 15. Cross-entropy loss: 12. De-duplicating the training set was therefore a departure that hurt.
+
+\textbf{Long run} (paper rule only, cap 1\,000\,000). The bar, posted on issue \#9 before the run: the $3\times2$ network solves at least 90\,\% of trials at some learning rate.
+\begin{center}\small\begin{tabular}{llcc}\toprule
+arch & lr & solved of 30 & median sequences, solved trials\\\midrule
+$3\times2$ & 0.1 & 8 & 542\,500\\
+$3\times2$ & 0.2 & 18 & 110\,000\\
+$3\times2$ & 0.5 & 15 & 52\,000\\
+$4\times1$ & 0.1 & 7 & 131\,000\\
+$4\times1$ & 0.5 & 3 & 82\,000\\\bottomrule
+\end{tabular}\end{center}
+\textbf{The bar is missed.} Every unsolved trial ran the full million sequences. The paper reports 8\,440 to 39\,740 sequences to solve; solved trials here are mostly slower. Why the remaining trials stall is not established.
+Records: \texttt{logs\_kaggle\_fast/results\_150k.json}, \texttt{results\_1m.json}.
+
 \section{Limitations and what is not established}
+This section and the next describe the earlier runs; Section~\ref{sec:long} supersedes their success rates.
 \begin{itemize}\itemsep0pt
 \item \textbf{Cause of failure.} Not established. Candidates, all untested: saturated outputs with growing $W_o$, a detail of the paper's initialisation or bias settings, differences in the string sets or stopping rule, or a missing input-gate bias scheme for state drift (Sec.~4.8).
 No ablation was run; none of the journal's local variants has a committed log.
