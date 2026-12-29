@@ -6,12 +6,13 @@ import numpy as np
 for p in (Path(__file__).resolve().parent.parent / "30_ddpm", Path(__file__).resolve().parent):  # repo layout, or flat Kaggle dir
     if p.is_dir(): sys.path.insert(0, str(p))
 from unet import UNet
+from xp import np as xp, host
 from ddpm import schedule
 
 
 def load_net(path, ch=32):
     net = UNet(np.random.default_rng(0), ch=ch); z = np.load(path)
-    for n, p, _, _ in net.params(): p[...] = z[n]
+    for n, p, _, _ in net.params(): p[...] = xp.asarray(z[n])
     return net
 
 
@@ -29,30 +30,34 @@ def sigma(abar_t, abar_prev, eta):
 
 def step(x, eps, abar_t, abar_prev, eta, rng=None):
     """Eq. (12): x_prev = sqrt(abar_prev) x0_pred + sqrt(1-abar_prev-sigma^2) eps + sigma z."""
-    x0p = (x - np.sqrt(1 - abar_t) * eps) / np.sqrt(abar_t); s = sigma(abar_t, abar_prev, eta)
-    out = np.sqrt(abar_prev) * x0p + np.sqrt(np.maximum(1 - abar_prev - s ** 2, 0)) * eps
-    if s > 0: out = out + s * rng.standard_normal(x.shape)
+    abar_t, abar_prev = float(abar_t), float(abar_prev)
+    hat = eta == "hat"  # sigma-hat: the eta=1 (posterior) mean with the larger noise sqrt(1 - abar_t/abar_prev), none on the last step
+    s = float(sigma(abar_t, abar_prev, 1.0 if hat else eta))
+    x0p = (x - np.sqrt(1 - abar_t).item() * eps) / np.sqrt(abar_t).item()
+    out = np.sqrt(abar_prev).item() * x0p + np.sqrt(max(1 - abar_prev - s ** 2, 0)).item() * eps
+    if hat: s = float(np.sqrt(1 - abar_t / abar_prev)) if abar_prev < 1 else 0.0
+    if s > 0: out = out + s * xp.asarray(rng.standard_normal(x.shape))
     return out.astype(x.dtype)
 
 
 def sample(net, xT, S, eta, rng=None, T=1000, kind="linear", clip=True, deadline=None):
     """Generate from xT (n,1,32,32) with S steps. eta=0 is DDIM (no rng use), eta=1 is DDPM-style ancestral sampling over the same sub-sequence."""
-    _, _, abar = schedule(T); tau = tau_seq(S, T, kind); x = xT.copy(); n = len(x)
+    _, _, abar = schedule(T); tau = tau_seq(S, T, kind); x = xp.asarray(xT); n = len(x)
     for i in range(len(tau) - 1, -1, -1):
         if deadline and __import__("time").time() > deadline: return None
         t = tau[i]; ap = abar[tau[i - 1]] if i > 0 else 1.0
-        x = step(x, net.forward(x, np.full(n, t, x.dtype)), abar[t], ap, eta, rng)
-    return np.clip(x, -1, 1) if clip else x
+        x = step(x, net.forward(x, np.full(n, t, np.float32)), abar[t], ap, eta, rng)
+    return host(xp.clip(x, -1, 1) if clip else x)
 
 
 def encode(net, x0, S, T=1000, kind="linear"):
     """Reverse of the eta=0 ODE (paper Sec. 5.2 / eq. 14): x0 -> xT by running the same update toward higher noise, eps taken at the current (lower-noise) level."""
-    _, _, abar = schedule(T); tau = tau_seq(S, T, kind); x = x0.copy(); n = len(x)
+    _, _, abar = schedule(T); tau = tau_seq(S, T, kind); x = xp.asarray(x0); n = len(x)
     cur_t, cur_ab = 0, 1.0  # level 0: abar=1; model queried at timestep index 0 (approximation, see JOURNAL)
     for t in tau:
-        eps = net.forward(x, np.full(n, cur_t, x.dtype)); x0p = (x - np.sqrt(1 - cur_ab) * eps) / np.sqrt(cur_ab)
-        x = (np.sqrt(abar[t]) * x0p + np.sqrt(1 - abar[t]) * eps).astype(x0.dtype); cur_t, cur_ab = t, abar[t]
-    return x
+        eps = net.forward(x, np.full(n, cur_t, np.float32)); x0p = (x - float(np.sqrt(1 - cur_ab)) * eps) / float(np.sqrt(cur_ab))
+        x = (float(np.sqrt(abar[t])) * x0p + float(np.sqrt(1 - abar[t])) * eps).astype(x0.dtype); cur_t, cur_ab = t, abar[t]
+    return host(x)
 
 
 def slerp(z0, z1, a):

@@ -1,6 +1,7 @@
 """Small DDPM U-Net (Ho et al. 2020, App. B shape: ResBlocks with GroupNorm+SiLU, sinusoidal time embedding through an MLP, skip concat, nearest upsample), numpy, manual backward.
 ponytail: no self-attention at 16x16 and no dropout (MNIST 32x32, 2 downsamplings); convs have no bias (GroupNorm follows, time-embedding projection adds a per-channel bias). Ceiling: add Attn for CIFAR10-size runs."""
-import numpy as np
+import math
+from xp import np
 from layers import Conv, Linear
 
 
@@ -55,7 +56,7 @@ class Up2:
 
 
 def temb(t, dim):
-    f = np.exp(-np.log(10000) * np.arange(dim // 2) / (dim // 2)); a = t[:, None] * f[None]; return np.concatenate([np.sin(a), np.cos(a)], 1)
+    f = np.exp(-math.log(10000) * np.arange(dim // 2) / (dim // 2)); a = t[:, None] * f[None]; return np.concatenate([np.sin(a), np.cos(a)], 1)
 
 
 class UNet:
@@ -69,6 +70,7 @@ class UNet:
         s.u1 = Up2(); s.r2 = Res(4 * ch, 2 * ch, e, rng, dtype); s.u0 = Up2(); s.r3 = Res(3 * ch, ch, e, rng, dtype)
         s.no, s.ao, s.co = GN(ch, 8, dtype), SiLU(), Conv(ch, 1, 3, 1, 1, rng, 0.02, dtype)
         s.mods = [s.t1, s.ta, s.t2, s.cin, s.r0, s.d1, s.r1, s.d2, s.rm, s.r2, s.r3, s.no, s.ao, s.co]
+        for l in s.leaves(): l.p = {k: np.asarray(v) for k, v in l.p.items()}  # init uses the NumPy rng, then moves to the device
 
     def leaves(s):
         out = []
@@ -79,7 +81,7 @@ class UNet:
         return [(f"{i}.{type(l).__name__}.{k}", v, l.g, k) for i, l in enumerate(s.leaves()) for k, v in l.p.items()]
 
     def forward(s, x, t):
-        te = s.t2.forward(s.ta.forward(s.t1.forward(temb(t, s.tdim).astype(s.dt)))); s.h = h = s.cin.forward(x)
+        te = s.t2.forward(s.ta.forward(s.t1.forward(temb(np.asarray(t), s.tdim).astype(s.dt)))); s.h = h = s.cin.forward(np.asarray(x))
         s.s0 = h = s.r0.forward(h, te); h = s.d1.forward(h); s.s1 = h = s.r1.forward(h, te); h = s.d2.forward(h); h = s.rm.forward(h, te)
         h = np.concatenate([s.u1.forward(h), s.s1], 1); h = s.r2.forward(h, te); h = np.concatenate([s.u0.forward(h), s.s0], 1); h = s.r3.forward(h, te)
         return s.co.forward(s.ao.forward(s.no.forward(h)))

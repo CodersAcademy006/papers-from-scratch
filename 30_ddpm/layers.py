@@ -1,6 +1,6 @@
 """Layers for DCGAN in numpy, manual backward. conv / transposed conv through im2col, batchnorm, activations.
 Every layer: forward(x, train) -> y, backward(dy) -> dx, grads stored in self.g (same keys as self.p)."""
-import numpy as np
+from xp import np
 
 
 def im2col(x, k, s, p):
